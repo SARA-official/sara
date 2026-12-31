@@ -1,0 +1,3 @@
+:where(.root) {
+  margin-block-end: var(--sara-space-6);
+}

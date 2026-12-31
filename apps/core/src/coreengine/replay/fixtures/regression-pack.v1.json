@@ -1,0 +1,289 @@
+[
+  {
+    "label": "email-followup-anchor-01",
+    "mode": "strict",
+    "baseline": {
+      "label": "email-followup-anchor-01",
+      "intent": {
+        "intent": "email.thread_body_excerpt",
+        "payload": { "thread_id": "00000000-0000-4000-8000-000000000001" }
+      },
+      "anchors": {
+        "last_email_thread_id": "00000000-0000-4000-8000-000000000001",
+        "last_entity_refs": [
+          { "entity_type": "email_thread", "entity_id": "00000000-0000-4000-8000-000000000001" }
+        ]
+      },
+      "policy_gate": "instant",
+      "tool_calls": [{ "type": "email.thread_body_excerpt" }],
+      "execution_status": "executed"
+    }
+  },
+  {
+    "label": "email-followup-anchor-02",
+    "mode": "strict",
+    "baseline": {
+      "label": "email-followup-anchor-02",
+      "intent": {
+        "intent": "email.thread_quick_info",
+        "payload": { "subject_query": "invoice february" }
+      },
+      "anchors": { "last_entity_refs": [] },
+      "policy_gate": "instant",
+      "tool_calls": [{ "type": "email.thread_quick_info" }],
+      "execution_status": "executed"
+    }
+  },
+  {
+    "label": "email-not-found-01",
+    "mode": "tolerant",
+    "baseline": {
+      "label": "email-not-found-01",
+      "intent": {
+        "intent": "email.thread_body_excerpt",
+        "payload": { "subject_query": "unknown-subject" }
+      },
+      "anchors": { "last_entity_refs": [] },
+      "policy_gate": "instant",
+      "tool_calls": [{ "type": "email.thread_body_excerpt" }],
+      "execution_status": "executed",
+      "semantic_keys": ["not_found:true"]
+    }
+  },
+  {
+    "label": "workspace-summary-01",
+    "mode": "strict",
+    "baseline": {
+      "label": "workspace-summary-01",
+      "intent": {
+        "intent": "workspace.latest_tasks_and_mails",
+        "payload": { "limit": 5, "focus": "all" }
+      },
+      "anchors": { "last_entity_refs": [] },
+      "policy_gate": "instant",
+      "tool_calls": [{ "type": "workspace.latest_tasks_and_mails" }],
+      "execution_status": "executed"
+    }
+  },
+  {
+    "label": "workspace-summary-02",
+    "mode": "strict",
+    "baseline": {
+      "label": "workspace-summary-02",
+      "intent": {
+        "intent": "workspace.latest_tasks_and_mails",
+        "payload": { "limit": 3, "focus": "mails" }
+      },
+      "anchors": { "last_entity_refs": [] },
+      "policy_gate": "instant",
+      "tool_calls": [{ "type": "workspace.latest_tasks_and_mails" }],
+      "execution_status": "executed"
+    }
+  },
+  {
+    "label": "calendar-recent-01",
+    "mode": "strict",
+    "baseline": {
+      "label": "calendar-recent-01",
+      "intent": { "intent": "calendar.entries_recent", "payload": { "limit": 5 } },
+      "anchors": { "last_entity_refs": [] },
+      "policy_gate": "instant",
+      "tool_calls": [{ "type": "calendar.entries_recent" }],
+      "execution_status": "executed"
+    }
+  },
+  {
+    "label": "calendar-recent-02",
+    "mode": "strict",
+    "baseline": {
+      "label": "calendar-recent-02",
+      "intent": { "intent": "calendar.entries_recent", "payload": { "limit": 10 } },
+      "anchors": { "last_entity_refs": [] },
+      "policy_gate": "instant",
+      "tool_calls": [{ "type": "calendar.entries_recent" }],
+      "execution_status": "executed"
+    }
+  },
+  {
+    "label": "tasks-create-confirm-01",
+    "mode": "strict",
+    "baseline": {
+      "label": "tasks-create-confirm-01",
+      "intent": { "intent": "tasks.create", "payload": { "title": "Prepare Q1 review" } },
+      "anchors": { "last_entity_refs": [] },
+      "policy_gate": "confirm",
+      "tool_calls": [{ "type": "task.create" }],
+      "execution_status": "noop"
+    }
+  },
+  {
+    "label": "tasks-create-confirm-02",
+    "mode": "strict",
+    "baseline": {
+      "label": "tasks-create-confirm-02",
+      "intent": { "intent": "tasks.create", "payload": { "title": "Send contract update" } },
+      "anchors": { "last_entity_refs": [] },
+      "policy_gate": "confirm",
+      "tool_calls": [{ "type": "task.create" }],
+      "execution_status": "noop"
+    }
+  },
+  {
+    "label": "tasks-move-status-01",
+    "mode": "strict",
+    "baseline": {
+      "label": "tasks-move-status-01",
+      "intent": {
+        "intent": "tasks.move_status",
+        "payload": { "task_ids": ["00000000-0000-4000-8000-000000000011"], "status": "done" }
+      },
+      "anchors": {
+        "last_entity_refs": [
+          { "entity_type": "task", "entity_id": "00000000-0000-4000-8000-000000000011" }
+        ]
+      },
+      "policy_gate": "confirm",
+      "tool_calls": [{ "type": "task.move_status" }],
+      "execution_status": "noop"
+    }
+  },
+  {
+    "label": "tasks-search-01",
+    "mode": "strict",
+    "baseline": {
+      "label": "tasks-search-01",
+      "intent": { "intent": "tasks.search", "payload": { "status": "todo", "limit": 20 } },
+      "anchors": { "last_entity_refs": [] },
+      "policy_gate": "instant",
+      "tool_calls": [{ "type": "tasks.search" }],
+      "execution_status": "executed"
+    }
+  },
+  {
+    "label": "tasks-search-02",
+    "mode": "strict",
+    "baseline": {
+      "label": "tasks-search-02",
+      "intent": { "intent": "tasks.search", "payload": { "query": "invoice", "limit": 10 } },
+      "anchors": { "last_entity_refs": [] },
+      "policy_gate": "instant",
+      "tool_calls": [{ "type": "tasks.search" }],
+      "execution_status": "executed"
+    }
+  },
+  {
+    "label": "timeline-query-01",
+    "mode": "strict",
+    "baseline": {
+      "label": "timeline-query-01",
+      "intent": { "intent": "timeline.query", "payload": { "limit": 25 } },
+      "anchors": { "last_entity_refs": [] },
+      "policy_gate": "instant",
+      "tool_calls": [{ "type": "timeline.query" }],
+      "execution_status": "executed"
+    }
+  },
+  {
+    "label": "timeline-query-02",
+    "mode": "strict",
+    "baseline": {
+      "label": "timeline-query-02",
+      "intent": { "intent": "timeline.query", "payload": { "limit": 50 } },
+      "anchors": { "last_entity_refs": [] },
+      "policy_gate": "instant",
+      "tool_calls": [{ "type": "timeline.query" }],
+      "execution_status": "executed"
+    }
+  },
+  {
+    "label": "ask-user-01",
+    "mode": "strict",
+    "baseline": {
+      "label": "ask-user-01",
+      "intent": {
+        "intent": "system.ask_user",
+        "payload": { "question": "Proceed?", "options": ["yes", "no"] }
+      },
+      "anchors": { "last_entity_refs": [] },
+      "policy_gate": "instant",
+      "tool_calls": [{ "type": "system.ask_user" }],
+      "execution_status": "executed"
+    }
+  },
+  {
+    "label": "ask-user-02",
+    "mode": "strict",
+    "baseline": {
+      "label": "ask-user-02",
+      "intent": { "intent": "system.ask_user", "payload": { "question": "Confirm deletion?" } },
+      "anchors": { "last_entity_refs": [] },
+      "policy_gate": "instant",
+      "tool_calls": [{ "type": "system.ask_user" }],
+      "execution_status": "executed"
+    }
+  },
+  {
+    "label": "automation-run-now-01",
+    "mode": "strict",
+    "baseline": {
+      "label": "automation-run-now-01",
+      "intent": {
+        "intent": "automations.run_now",
+        "payload": { "automation_id": "00000000-0000-4000-8000-000000000041" }
+      },
+      "anchors": { "last_entity_refs": [] },
+      "policy_gate": "confirm",
+      "tool_calls": [{ "type": "automations.run_now" }],
+      "execution_status": "noop"
+    }
+  },
+  {
+    "label": "automation-import-01",
+    "mode": "strict",
+    "baseline": {
+      "label": "automation-import-01",
+      "intent": {
+        "intent": "automations.import",
+        "payload": { "payload": { "version": 1, "name": "Sample" } }
+      },
+      "anchors": { "last_entity_refs": [] },
+      "policy_gate": "confirm",
+      "tool_calls": [{ "type": "automations.import" }],
+      "execution_status": "noop"
+    }
+  },
+  {
+    "label": "agent-preview-01",
+    "mode": "strict",
+    "baseline": {
+      "label": "agent-preview-01",
+      "intent": {
+        "intent": "agent.get_resolved_prompt_preview",
+        "payload": { "agent_id": "00000000-0000-4000-8000-000000000051" }
+      },
+      "anchors": { "last_entity_refs": [] },
+      "policy_gate": "instant",
+      "tool_calls": [{ "type": "agent.get_resolved_prompt_preview" }],
+      "execution_status": "executed"
+    }
+  },
+  {
+    "label": "hat-context-pack-01",
+    "mode": "strict",
+    "baseline": {
+      "label": "hat-context-pack-01",
+      "intent": {
+        "intent": "hat.get_context_pack",
+        "payload": { "hat_id": "00000000-0000-4000-8000-000000000061" }
+      },
+      "anchors": {
+        "last_entity_refs": [
+          { "entity_type": "hat", "entity_id": "00000000-0000-4000-8000-000000000061" }
+        ]
+      },
+      "policy_gate": "instant",
+      "tool_calls": [{ "type": "hat.get_context_pack" }],
+      "execution_status": "executed"
+    }
+  }
+]

@@ -1,0 +1,22 @@
+{
+  "schema": "sara.db-baseline.component.v1",
+  "id": "reference-seeds",
+  "kind": "reference-seeds",
+  "order": 30,
+  "data_policy": "reference-data",
+  "requires": ["security-bootstrap"],
+  "provenance": [
+    "apps/core/src/migrations/20260430_unified_object_metadata_ai_enrichment_core_v1.ts",
+    "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts",
+    "apps/core/src/migrations/20260508_object_intelligence_all_object_fields_v1.ts",
+    "apps/core/src/migrations/20260509_object_layer_all_object_finish_v1.ts",
+    "apps/core/src/migrations/20260509_object_layer_finalization_hardening_v1.ts",
+    "supabase/migrations/20260718100000_settings_workload_limits_wave.sql",
+    "supabase/migrations/20260722130000_ai_budget_price_seeds_v1.sql",
+    "supabase/migrations/20260722190000_ai_budget_deepseek_prices_v2.sql"
+  ],
+  "files": [
+    "database/baseline/reference-seed-assertions.json",
+    "database/baseline/sql/30-reference-seeds.sql"
+  ]
+}

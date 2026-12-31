@@ -1,0 +1,335 @@
+/*
+ * Layout of the calendar's own panels: event details, event form, settings and calendar picker.
+ * Placement and type roles only; every control is an unchanged design-system component.
+ */
+.stack,
+.group,
+.picker {
+  display: flex;
+  min-inline-size: 0;
+  flex-direction: column;
+}
+
+.stack {
+  gap: var(--sara-space-5);
+}
+
+.group {
+  gap: var(--sara-space-3);
+}
+
+.picker {
+  gap: var(--sara-space-4);
+}
+
+.section {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--sara-space-2);
+}
+
+.section > * {
+  margin: 0;
+}
+
+.sectionTitle {
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-label-strong-size);
+  font-weight: var(--sara-text-label-strong-weight);
+  line-height: var(--sara-text-label-strong-line-height);
+}
+
+.groupTitle {
+  margin: 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-strong-size);
+  font-weight: var(--sara-text-body-strong-weight);
+  line-height: var(--sara-text-body-strong-line-height);
+}
+
+.text {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+}
+
+.strong {
+  font-weight: var(--sara-text-label-weight);
+}
+
+.meta {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.description {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  white-space: pre-line;
+  -webkit-line-clamp: 4;
+}
+
+.eyebrow {
+  margin: 0;
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-eyebrow-size);
+  font-weight: var(--sara-text-eyebrow-weight);
+  letter-spacing: var(--sara-text-eyebrow-letter-spacing);
+  line-height: var(--sara-text-eyebrow-line-height);
+  overflow-wrap: anywhere;
+  text-transform: uppercase;
+}
+
+.row,
+.actions {
+  display: flex;
+  min-inline-size: 0;
+  align-items: center;
+  gap: var(--sara-space-2);
+}
+
+.actions {
+  flex-wrap: wrap;
+}
+
+.between {
+  justify-content: space-between;
+  gap: var(--sara-space-3);
+}
+
+/* The control at the end keeps its width, so its label never breaks; the text beside it wraps. */
+.between > :last-child:not(:only-child),
+.errorContent > :last-child {
+  flex: none;
+}
+
+.top {
+  align-items: flex-start;
+}
+
+/* A calendar's own colour is data and arrives in --cal-accent. */
+.dot {
+  flex: none;
+  border-radius: var(--sara-radius-pill);
+  background: var(--cal-accent);
+  block-size: var(--sara-space-3);
+  inline-size: var(--sara-space-3);
+}
+
+.grow {
+  min-inline-size: 0;
+  flex: 1 1 auto;
+}
+
+.truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.list {
+  display: grid;
+  gap: var(--sara-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.facts {
+  display: grid;
+  gap: var(--sara-space-1) var(--sara-space-3);
+  grid-template-columns: auto minmax(0, 1fr);
+  margin: 0;
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+}
+
+.facts dt {
+  color: hsl(var(--sara-color-text-secondary));
+}
+
+.facts dd {
+  margin: 0;
+}
+
+.link {
+  color: hsl(var(--sara-color-text-link));
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+}
+
+.link:hover {
+  text-decoration: underline;
+}
+
+.link:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: var(--sara-space-1);
+}
+
+/* The detail panel inside the desktop day view: it owns its header, the sheet brings its own. */
+.panel {
+  display: flex;
+  block-size: 100%;
+  min-block-size: 0;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* Title and close share the first line, the actions stand below; the tab order stays edit, delete, close. */
+.panelHeader {
+  display: grid;
+  align-items: start;
+  grid-template-areas:
+    'title close'
+    'actions actions';
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--sara-space-2);
+  padding: var(--sara-space-3) var(--sara-space-4);
+  border-block-end: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+}
+
+.panelHeader > .actions {
+  grid-area: actions;
+}
+
+.panelHeader > button {
+  grid-area: close;
+}
+
+.panelTitle {
+  grid-area: title;
+  min-inline-size: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-subsection-title-size);
+  font-weight: var(--sara-text-subsection-title-weight);
+  line-height: var(--sara-text-subsection-title-line-height);
+}
+
+.panelBody {
+  min-block-size: 0;
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--sara-space-4);
+}
+
+/* Form ---------------------------------------------------------------------------------------- */
+.form {
+  display: grid;
+  gap: var(--sara-space-4);
+}
+
+/* Label over a select, with the gap of the canonical Field. */
+.labelled {
+  display: grid;
+  min-inline-size: 0;
+  gap: calc(var(--sara-space-1) * var(--sara-density-factor));
+}
+
+.settingsHeading {
+  display: grid;
+  gap: var(--sara-space-1);
+}
+
+.settingsTitle,
+.settingsFooter {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sara-space-2);
+  align-items: center;
+  justify-content: space-between;
+}
+
+.settingsFooter {
+  padding: var(--sara-space-2) var(--sara-space-4);
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-divider));
+}
+
+.displayFields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: var(--sara-space-3);
+}
+
+.pair {
+  display: grid;
+  align-items: end;
+  gap: var(--sara-space-3);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.pairTop {
+  align-items: start;
+}
+
+.switchRow {
+  display: flex;
+  min-block-size: var(--sara-density-hit-target);
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sara-space-3);
+}
+
+.tiles {
+  display: grid;
+  gap: var(--sara-space-3);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.tileValue {
+  margin: 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-section-title-size);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--sara-text-section-title-weight);
+  line-height: var(--sara-text-section-title-line-height);
+}
+
+/* One line label: the 44 px target of the switch already brings the air of the row. */
+.oneLine {
+  margin-block: calc(-1 * var(--sara-space-2));
+}
+
+/* Desktop stage ------------------------------------------------------------------------------- */
+.errorSlot {
+  position: absolute;
+  z-index: var(--sara-z-sticky);
+  inset-block-start: var(--sara-space-3);
+  inset-inline: var(--sara-space-3);
+}
+
+.errorContent {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sara-space-3);
+}
+
+.loading {
+  display: grid;
+  block-size: 100%;
+  inline-size: 100%;
+  align-content: start;
+  gap: var(--sara-space-6);
+  padding: var(--sara-space-4);
+}
+
+/* The route title is the date jump: the window title role of the text inside the button. */
+.titleText {
+  display: block;
+  overflow: hidden;
+  font-size: var(--sara-text-window-title-size);
+  font-weight: var(--sara-text-window-title-weight);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

@@ -1,0 +1,198 @@
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-2);
+}
+
+.sectionTitle {
+  margin: 0;
+  color: hsl(var(--sara-color-text-secondary));
+  font-family: var(--sara-text-eyebrow-family);
+  font-size: var(--sara-text-eyebrow-size);
+  font-weight: var(--sara-text-eyebrow-weight);
+  letter-spacing: var(--sara-text-eyebrow-letter-spacing);
+  line-height: var(--sara-text-eyebrow-line-height);
+  text-transform: uppercase;
+}
+
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-1);
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+}
+
+.radio {
+  flex-shrink: 0;
+}
+
+.choiceLabel {
+  min-inline-size: 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-family: var(--sara-text-body-small-family);
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+/* Boards v7 filter popover (spec 6, prototype lines 434-505): 6px inner padding, conditions, quick
+   filters and facets, then a sticky result footer. It fills the popover (the design system's
+   Popover is 412 wide; the prototype's filter is 400). Nothing in it is wider than the popover. */
+.filterBody {
+  display: flex;
+  flex-direction: column;
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+/* The record board editor keeps its own layout inside the same compact inset. */
+.recordBody {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+.filterBody .section {
+  gap: 0;
+}
+
+.filterBody .sectionTitle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sara-space-2);
+  padding: var(--sara-space-2) var(--sara-space-2) var(--sara-space-1);
+  color: hsl(var(--sara-color-text-muted));
+}
+
+.dividedSection {
+  display: flex;
+  flex-direction: column;
+  margin-block-start: var(--sara-space-0-5);
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-divider));
+}
+
+/* One condition: field, operator, value, remove. */
+.conditionRow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  align-items: center;
+  gap: var(--sara-space-1);
+  min-inline-size: 0;
+  padding: var(--sara-space-0-5) var(--sara-space-2);
+}
+
+.conditionCell {
+  display: grid;
+  min-inline-size: 0;
+}
+
+.conditionHint {
+  margin: 0;
+  padding: 0 var(--sara-space-2) var(--sara-space-2);
+  color: hsl(var(--sara-color-text-muted));
+  font-family: var(--sara-text-body-small-family);
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.addRow {
+  display: flex;
+  padding: 0 0 var(--sara-space-1);
+}
+
+/* One quick filter or facet option: 6px 9px, 10 gap, 12.5 label. */
+.optionRow {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+  min-inline-size: 0;
+  padding: var(--sara-measure-dense-option-padding-block) var(--sara-space-2);
+  border-radius: var(--sara-radius-xs);
+  color: hsl(var(--sara-color-text-primary));
+  font-family: var(--sara-text-label-family);
+  font-size: var(--sara-text-label-size);
+  font-weight: var(--sara-text-body-weight);
+  line-height: var(--sara-text-label-line-height);
+}
+
+label.optionRow {
+  cursor: pointer;
+}
+
+label.optionRow:hover {
+  background: hsl(var(--sara-color-bg-hover));
+}
+
+/* Under a finger a row is one touch target high. */
+@media (pointer: coarse) {
+  .optionRow {
+    min-block-size: var(--sara-density-hit-target);
+    padding-block: 0;
+  }
+}
+
+.optionLabel {
+  flex: 1;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pendingBlock {
+  padding: var(--sara-space-0-5) var(--sara-space-2) var(--sara-space-2);
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-text-label-line-height);
+}
+
+/* Sticky result footer: 9px 15px, 12.5 muted, the number 700 primary. */
+.stickyFooter {
+  position: sticky;
+  /* Down to the popover's edge, over its compact inset, so no row shows below the line. */
+  inset-block-end: calc(-1 * var(--sara-measure-overlay-inset-compact));
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-1);
+  /* Bleeds over the popover's 6px compact inset, as in the prototype. */
+  margin: var(--sara-space-2) calc(-1 * var(--sara-measure-overlay-inset-compact)) calc(-1 * var(--sara-measure-overlay-inset-compact));
+  padding: var(--sara-space-2) var(--sara-space-4);
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-divider));
+  background: hsl(var(--sara-color-bg-surface-raised));
+  color: hsl(var(--sara-color-text-muted));
+  font-family: var(--sara-text-label-family);
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-text-label-line-height);
+}
+
+/* In the phone sheet the panel owns the insets, so the result line reaches the sheet's edges and
+   nothing scrolls past below it. */
+.sheetPanel {
+  padding: var(--sara-space-2) var(--sara-space-3) 0;
+}
+
+.sheetPanel .stickyFooter {
+  inset-block-end: 0;
+  min-block-size: var(--sara-density-hit-target);
+  margin: var(--sara-space-2) calc(-1 * var(--sara-space-3)) 0;
+  padding: var(--sara-space-2) var(--sara-space-5) calc(var(--sara-space-2) + env(safe-area-inset-bottom, 0px));
+}
+
+.sheetPanel .recordBody {
+  padding-block-end: var(--sara-space-4);
+}
+
+.resultCount {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.resultNumber {
+  color: hsl(var(--sara-color-text-primary));
+  font-weight: var(--sara-text-body-strong-weight);
+  font-variant-numeric: tabular-nums;
+}

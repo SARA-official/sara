@@ -1,0 +1,55 @@
+/* Placement inside the canonical Card. Colour, border and radius belong to the Card itself. */
+:where(.host) {
+  margin-block-end: var(--sara-space-6);
+}
+
+.header {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--sara-space-2);
+  margin-block-end: var(--sara-space-4);
+}
+
+.title {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--sara-space-2);
+  margin: 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-label-strong-size);
+  font-weight: var(--sara-text-label-strong-weight);
+  line-height: var(--sara-text-label-strong-line-height);
+}
+
+.icon {
+  flex: none;
+  width: var(--sara-icon-size-sm);
+  height: var(--sara-icon-size-sm);
+  color: hsl(var(--sara-color-text-meta));
+}
+
+.titleText {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.helpTitle {
+  display: block;
+  margin-block-end: var(--sara-space-2);
+  font-weight: var(--sara-text-label-strong-weight);
+}
+
+.helpBody {
+  white-space: pre-line;
+}
+
+/* The card brings 16 px; from tablet width on the content gets 24 px in total. */
+@media (min-width: 640px) {
+  .content {
+    padding: var(--sara-space-2);
+  }
+}

@@ -1,0 +1,37 @@
+[
+  {
+    "credential_id": "04ee08d5-7a02-44a3-a307-4e0d46af2276",
+    "dedupe_key": "provider.outage:deepseek:1993395",
+    "observed_at": "2026-11-07T12:57:34.665+00:00",
+    "provider": "deepseek",
+    "reason": "PROVIDER_BILLING_REQUIRED"
+  },
+  {
+    "credential_id": "04ee08d5-7a02-44a3-a307-4e0d46af2276",
+    "dedupe_key": "provider.outage:deepseek:1993403",
+    "observed_at": "2026-11-07T14:59:37.992+00:00",
+    "provider": "deepseek",
+    "reason": "PROVIDER_BILLING_REQUIRED"
+  },
+  {
+    "credential_id": "04ee08d5-7a02-44a3-a307-4e0d46af2276",
+    "dedupe_key": "provider.outage:deepseek:1993407",
+    "observed_at": "2026-11-07T15:55:34.795+00:00",
+    "provider": "deepseek",
+    "reason": "PROVIDER_BILLING_REQUIRED"
+  },
+  {
+    "credential_id": "04ee08d5-7a02-44a3-a307-4e0d46af2276",
+    "dedupe_key": "provider.outage:deepseek:1993410",
+    "observed_at": "2026-11-07T16:31:57.04+00:00",
+    "provider": "deepseek",
+    "reason": "PROVIDER_BILLING_REQUIRED"
+  },
+  {
+    "credential_id": "04ee08d5-7a02-44a3-a307-4e0d46af2276",
+    "dedupe_key": "provider.outage:deepseek:1993411",
+    "observed_at": "2026-11-07T16:50:02.118+00:00",
+    "provider": "deepseek",
+    "reason": "PROVIDER_BILLING_REQUIRED"
+  }
+]

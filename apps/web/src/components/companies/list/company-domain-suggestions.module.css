@@ -1,0 +1,218 @@
+/* "Domains, keine Firmen": the same head, row and section look as the companies list beside it. */
+.root {
+  --domain-decide-col: calc(var(--sara-space-20) + var(--sara-space-6));
+  --domain-grid: minmax(0, 1fr) minmax(0, 1.2fr) minmax(0, 1fr) var(--domain-decide-col);
+
+  inline-size: 100%;
+  min-inline-size: 0;
+  max-inline-size: calc(2 * var(--sara-measure-content));
+  padding-inline: var(--sara-space-5);
+}
+
+.scope {
+  padding: var(--sara-space-3) var(--sara-space-3) var(--sara-space-1);
+}
+
+.head,
+.row {
+  display: grid;
+  grid-template-columns: var(--domain-grid);
+  align-items: center;
+  gap: var(--sara-space-4);
+  padding: var(--sara-space-2) var(--sara-space-3);
+}
+
+.head {
+  border-block-end: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default));
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  font-weight: var(--sara-text-label-strong-weight);
+}
+
+.head > span {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.head > span:last-child {
+  text-align: end;
+}
+
+.section {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+  padding: var(--sara-space-3) var(--sara-space-3) var(--sara-space-1);
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  font-weight: var(--sara-text-label-strong-weight);
+}
+
+.section small {
+  font-size: var(--sara-text-metadata-size);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--sara-text-metadata-weight);
+}
+
+.row {
+  border-radius: var(--sara-radius-md);
+}
+
+.row:hover,
+.row:focus-within {
+  background: hsl(var(--sara-color-bg-panel));
+}
+
+.identity {
+  display: flex;
+  min-inline-size: 0;
+  align-items: center;
+  gap: var(--sara-space-3);
+}
+
+.name,
+.cell {
+  display: grid;
+  min-inline-size: 0;
+}
+
+.name > span {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.name > span:first-child {
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-window-title-size);
+}
+
+.cell {
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-label-size);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--sara-text-label-line-height);
+}
+
+.cell > span {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.name > span + span,
+.cell > span + span {
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.cell[data-empty='true'] {
+  color: hsl(var(--sara-color-text-muted));
+}
+
+.decide {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--sara-space-1);
+}
+
+.notice {
+  inline-size: auto;
+  margin: var(--sara-space-3) var(--sara-space-3) 0;
+}
+
+.noticeRow {
+  --sara-hit-neighbour-gap-block: var(--sara-space-1);
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-1) var(--sara-space-3);
+}
+
+.noticeRow a {
+  color: inherit;
+  font-weight: var(--sara-text-body-strong-weight);
+  text-decoration: underline;
+}
+
+.message {
+  padding: var(--sara-space-3);
+}
+
+.emptyArea {
+  display: grid;
+  padding: var(--sara-space-12) var(--sara-space-4);
+  place-items: center;
+}
+
+.balance {
+  padding: var(--sara-space-5) var(--sara-space-3) 0;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.balance p {
+  margin: 0;
+}
+
+.dismissed {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sara-space-1) var(--sara-space-3);
+  margin: var(--sara-space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+  padding: var(--sara-space-3) var(--sara-space-3) 0;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  font-variant-numeric: tabular-nums;
+}
+
+@container companies-list (max-width: 720px) {
+  .root {
+    padding-inline: var(--sara-space-2);
+  }
+
+  .head {
+    display: none;
+  }
+
+  .row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: var(--sara-space-1) var(--sara-space-3);
+    padding-block: var(--sara-space-3);
+  }
+
+  .cell {
+    grid-column: 1 / -1;
+    margin-inline-start: calc(var(--sara-control-height-sm) + var(--sara-space-3));
+  }
+
+  .name > span {
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
+  /* 28 px boxes with 16 px between them give every button its own 44 px of touch room. */
+  .decide {
+    --sara-hit-neighbour-gap: var(--sara-space-4);
+
+    grid-row: 1;
+    grid-column: 2;
+    gap: var(--sara-space-4);
+  }
+}

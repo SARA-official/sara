@@ -1,0 +1,32 @@
+.grid {
+  display: grid;
+  gap: var(--sara-density-section-gap);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr));
+  align-items: start;
+}
+
+.cell {
+  display: grid;
+  gap: var(--sara-space-2);
+  min-inline-size: 0;
+}
+
+.caption {
+  margin: 0;
+  color: hsl(var(--sara-color-text-meta));
+  font-size: var(--sara-text-metadata-size);
+}
+
+.frame {
+  block-size: calc(var(--sara-space-16) * 9);
+  overflow: hidden;
+  border: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-lg);
+  background: hsl(var(--sara-color-bg-surface));
+}
+
+/* The 390 px phone width of the composer drawer. */
+.phone {
+  inline-size: 100%;
+  max-inline-size: 390px;
+}

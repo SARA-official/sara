@@ -1,0 +1,23 @@
+{
+  "id": "zai_123",
+  "model": "glm-4.5",
+  "choices": [
+    {
+      "finish_reason": "tool_calls",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "id": "call_zai_1",
+            "type": "function",
+            "function": {
+              "name": "known_item_bundle_read",
+              "arguments": "{\"object_ref_ids\":[\"ref_1\"]}"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+:root {
+  --sara-motion-fast: 140ms;
+  --sara-motion-dismiss-fade: 160ms;
+  --sara-motion-dismiss-collapse: 220ms;
+  --sara-motion-enter: 260ms;
+  --sara-motion-panel: 320ms;
+  --sara-motion-spinner: 900ms;
+  /* A rotation must be continuous: ease-out per turn (the old ease-standard) reads as flick-and-stall. */
+  --sara-ease-spinner: linear;
+  /* Reduced-motion stand-in for a spinner: a slow opacity pulse, not collapsed (it is not a rotation). */
+  --sara-motion-pulse: 1600ms;
+  /* Product toast: not collapsed under reduced motion (the reduced rule uses its own fade durations). */
+  --sara-motion-toast-in: 220ms;
+  --sara-motion-toast-out: 180ms;
+  --sara-motion-toast-fade-in: 200ms;
+  --sara-motion-toast-fade-out: 120ms;
+  --sara-ease-toast-in: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  /*
+   * How long a transient notice holds before it decays on its own — the composer event slot and
+   * comparable in-surface notices. It is a dwell time, not an animation: a reader has to be able
+   * to finish the sentence, so it stays at 9s under `prefers-reduced-motion` while the other
+   * motion durations collapse to 0ms. Appearance and disappearance must stay perceptible there.
+   */
+  --sara-motion-notice-decay: 9s;
+  --sara-ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+  /* SideDrawer (canon-g): enter 220 ms, width change 240 ms (approved composer prototype). */
+  --sara-motion-side-drawer-enter: 220ms;
+  --sara-motion-side-drawer-width: 240ms;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --sara-motion-fast: 0ms;
+    --sara-motion-dismiss-fade: 0ms;
+    --sara-motion-dismiss-collapse: 0ms;
+    --sara-motion-enter: 0ms;
+    --sara-motion-panel: 0ms;
+    --sara-motion-spinner: 0ms;
+    --sara-motion-side-drawer-enter: 0ms;
+    --sara-motion-side-drawer-width: 0ms;
+  }
+
+  .animate-in,
+  .animate-out {
+    animation-name: none !important;
+    animation-duration: 0ms !important;
+    transition-duration: 0ms !important;
+  }
+}
+
+[data-reduced-motion='always'] {
+  --sara-motion-fast: 0ms;
+  --sara-motion-dismiss-fade: 0ms;
+  --sara-motion-dismiss-collapse: 0ms;
+  --sara-motion-enter: 0ms;
+  --sara-motion-panel: 0ms;
+  --sara-motion-spinner: 0ms;
+  --sara-motion-side-drawer-enter: 0ms;
+  --sara-motion-side-drawer-width: 0ms;
+}
+
+[data-reduced-motion='always'] .animate-in,
+[data-reduced-motion='always'] .animate-out,
+[data-reduced-motion='always'].animate-in,
+[data-reduced-motion='always'].animate-out {
+  animation-name: none !important;
+  animation-duration: 0ms !important;
+  transition-duration: 0ms !important;
+}

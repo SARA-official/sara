@@ -1,0 +1,5 @@
+/* High contrast is intentionally a permanent visual no-op until a palette is commissioned. */
+:root,
+[data-contrast='high'] {
+  --sara-contrast-adjustment: 0;
+}

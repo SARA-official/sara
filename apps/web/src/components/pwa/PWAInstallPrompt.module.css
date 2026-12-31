@@ -1,0 +1,19 @@
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sara-space-3);
+}
+
+/* On the phone the brief has no gap of its own; each block brings its air (as SetupCard does). */
+@media (max-width: 767px) {
+  .card {
+    margin-block-start: var(--sara-space-4);
+  }
+}
+
+/* Installed on the same cookies (Android): the server may still draw it, the app never shows it. */
+@media (display-mode: standalone), (display-mode: fullscreen), (display-mode: minimal-ui) {
+  .card {
+    display: none;
+  }
+}

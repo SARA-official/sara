@@ -1,0 +1,30 @@
+{
+  "shape": "background_handoff",
+  "source_run_id": "86d194d0-b252-4580-bff5-aa7b7200d137",
+  "captured_at": "2026-08-19",
+  "stop_reason": "background_tool_handoff",
+  "executed_action_count": 1,
+  "steps": [
+    {
+      "step_index": 1,
+      "tool_key": "connected_system_read",
+      "handler_kind": "native_tool_use",
+      "result_status": "success"
+    }
+  ],
+  "events": [
+    { "event_type": "session.resumed" },
+    { "event_type": "run.started" },
+    { "event_type": "step.started", "step_index": 1 },
+    { "event_type": "tool.requested", "tool_key": "connected_system_read" },
+    {
+      "event_type": "tool.progress",
+      "tool_key": "connected_system_read",
+      "label_key": "evidence_research.background_handoff"
+    },
+    { "event_type": "tool.completed", "tool_key": "connected_system_read" },
+    { "event_type": "step.completed", "step_index": 1 },
+    { "event_type": "run.completed", "state": "yielded", "status_key": "completed" }
+  ],
+  "note": "run.completed.status_key is 'completed' even though this run yielded to a background handoff — only the nested state field ('yielded' vs 'completed') distinguishes it. A reader who only checks status_key cannot tell a normal finish from a background handoff."
+}

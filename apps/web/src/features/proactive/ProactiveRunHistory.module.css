@@ -1,0 +1,133 @@
+/* "Verlauf und Laufdetails": one fixed row in the settings column, everything else in the side sheet. */
+.opener {
+  padding: var(--sara-space-4);
+  border-block-end: var(--sara-border-width-default) solid hsl(var(--sara-color-border-divider));
+}
+
+.openerContent {
+  display: inline-flex;
+  min-inline-size: 0;
+  align-items: center;
+  gap: var(--sara-space-2);
+  white-space: nowrap;
+}
+
+.openerLabel {
+  min-inline-size: 0;
+  flex: 1;
+  overflow: hidden;
+  text-align: start;
+  text-overflow: ellipsis;
+}
+
+.openerCount {
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-metadata-size);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Keep the timestamp intact. On phones the result and duration share the next line. */
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  min-inline-size: 0;
+  align-items: center;
+  gap: var(--sara-space-1) var(--sara-space-2);
+}
+
+.time {
+  flex: 1 0 auto;
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+  font-size: var(--sara-text-body-small-size);
+  font-weight: var(--sara-text-body-small-weight);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+@media (width < 768px) {
+  .time {
+    flex-basis: 100%;
+  }
+}
+
+.duration {
+  margin-inline-start: auto;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-metadata-size);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.blocks {
+  display: grid;
+  gap: var(--sara-space-6);
+  padding-block: var(--sara-space-3);
+}
+
+.block {
+  display: grid;
+  gap: var(--sara-space-3);
+}
+
+.blockTitle {
+  margin: 0;
+  font-size: var(--sara-text-label-strong-size);
+  font-weight: var(--sara-text-label-strong-weight);
+  line-height: var(--sara-text-label-strong-line-height);
+}
+
+.details {
+  display: grid;
+  margin: 0;
+  gap: var(--sara-space-3);
+}
+
+.detail {
+  display: grid;
+  min-inline-size: 0;
+}
+
+.detailLabel {
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-label-size);
+  font-weight: var(--sara-text-label-weight);
+  line-height: var(--sara-text-label-line-height);
+}
+
+.detailValue {
+  margin: 0;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--sara-text-body-small-size);
+  font-weight: var(--sara-text-body-small-weight);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.toolList {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  gap: var(--sara-space-1);
+  list-style: none;
+}
+
+.note {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--sara-space-3);
+  padding-block: var(--sara-space-3);
+  overflow-wrap: anywhere;
+}
+
+.more {
+  display: flex;
+  justify-content: center;
+  padding-block: var(--sara-space-4);
+}
+
+.skeletons {
+  display: grid;
+  gap: var(--sara-space-2);
+  padding-block: var(--sara-space-3);
+}
+

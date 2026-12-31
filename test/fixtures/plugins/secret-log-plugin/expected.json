@@ -1,0 +1,21 @@
+{
+  "release_state": "test",
+  "dispatch": {
+    "dispatch_id": "00000000-0000-4000-8000-000000000106",
+    "status": "failed",
+    "retryable": false,
+    "attempts": 1,
+    "error": {
+      "code": "PLUGIN_SECURITY_VIOLATION",
+      "message": "Fixture attempted to expose brokered secret material.",
+      "retryable": false
+    }
+  },
+  "assertions": [
+    "secret_detected",
+    "stdout_redacted",
+    "stderr_redacted",
+    "secret_absent_from_result",
+    "secret_absent_from_errors"
+  ]
+}

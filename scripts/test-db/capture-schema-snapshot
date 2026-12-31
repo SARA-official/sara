@@ -1,0 +1,47 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+TARGET="$SCRIPT_DIR/schema/public-schema.sql"
+SOURCE_CONTAINER="supabase_db_web"
+SOURCE_DATABASE="postgres"
+
+[[ "$(id -u)" == "0" ]] || {
+  printf '[sara-test-db] ERROR: root is required to inspect the local schema source.\n' >&2
+  exit 1
+}
+docker inspect "$SOURCE_CONTAINER" >/dev/null 2>&1 || {
+  printf '[sara-test-db] ERROR: canonical local PostgreSQL container is unavailable.\n' >&2
+  exit 1
+}
+
+mkdir -p "$(dirname "$TARGET")"
+temporary="$(mktemp "$TARGET.tmp.XXXXXX")"
+trap 'rm -f "$temporary"' EXIT
+
+docker exec "$SOURCE_CONTAINER" pg_dump \
+  -U postgres \
+  -d "$SOURCE_DATABASE" \
+  --schema-only \
+  --schema=public \
+  --extension=btree_gist \
+  --extension=pageinspect \
+  --extension=unaccent \
+  --extension=vector \
+  --no-owner \
+  --no-privileges \
+  --no-comments \
+  --no-security-labels > "$temporary"
+
+sed -i -E '/^\\(un)?restrict /d' "$temporary"
+perl -0pi -e 's/\n+\z/\n/' "$temporary"
+if grep -Eq '^(COPY|INSERT INTO)[[:space:]]' "$temporary"; then
+  printf '[sara-test-db] ERROR: schema snapshot unexpectedly contains table data.\n' >&2
+  exit 1
+fi
+
+chmod 0644 "$temporary"
+mv "$temporary" "$TARGET"
+trap - EXIT
+printf '[sara-test-db] schema-only snapshot written: %s\n' "$TARGET"
+sha256sum "$TARGET"

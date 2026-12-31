@@ -1,0 +1,37 @@
+.figure {
+  /* The place of the dock's layer, beside the page it lies over. */
+  position: relative;
+  margin: 0;
+}
+
+.caption {
+  margin-block-end: var(--sara-space-2);
+  color: hsl(var(--sara-color-text-secondary));
+  font-family: var(--sara-text-label-family);
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-text-label-line-height);
+}
+
+.page {
+  max-inline-size: 440px;
+  block-size: 420px;
+  padding-inline: var(--sara-space-4);
+  overflow-x: hidden;
+  overflow-y: auto;
+  border: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+  background: hsl(var(--sara-color-bg-canvas));
+}
+
+.lines {
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+}
+
+.box {
+  padding: var(--sara-space-2) var(--sara-space-3);
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default));
+  border-radius: 24px;
+  background: hsl(var(--sara-color-bg-surface));
+  box-shadow: var(--sara-shadow-composer);
+}

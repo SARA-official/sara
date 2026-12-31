@@ -1,0 +1,104 @@
+/* Placement only: the Views button, its clear and options buttons, the dirty pair. Every control is
+   a canonical design-system component. */
+.group {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sara-space-1);
+  flex: 0 0 auto;
+}
+
+/* One line per view: name, inline marks, then the fixed check slot (prototype: gap 9, check 13). */
+.itemRow {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+  min-inline-size: 0;
+  inline-size: 100%;
+}
+
+.itemMark {
+  display: inline-flex;
+  flex: 0 0 auto;
+  color: hsl(var(--sara-color-text-meta));
+}
+
+/* Present on every row, so names align whether or not the row is the selected one. */
+.checkSlot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  inline-size: var(--sara-icon-size-sm);
+  margin-inline-start: auto;
+  color: hsl(var(--sara-color-text-link));
+}
+
+.itemLabel {
+  min-inline-size: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dot {
+  display: inline-block;
+  flex: 0 0 auto;
+  inline-size: var(--sara-space-2);
+  block-size: var(--sara-space-2);
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.hint {
+  margin: 0;
+  padding: 0 var(--sara-space-2) var(--sara-space-2);
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.dirty {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sara-space-1);
+  flex: 0 0 auto;
+  padding-inline-end: var(--sara-space-1);
+  margin-inline-end: var(--sara-space-1);
+  border-inline-end: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-divider));
+}
+
+/* Prototype menu section label: 10.5/700 uppercase, 0.06em, meta colour, 7px 9px 4px. */
+.eyebrow {
+  margin: 0;
+  padding: var(--sara-space-2) var(--sara-space-2) var(--sara-space-1);
+  color: hsl(var(--sara-color-text-meta));
+  font-family: var(--sara-text-eyebrow-family);
+  font-size: var(--sara-text-eyebrow-size);
+  font-weight: var(--sara-text-eyebrow-weight);
+  letter-spacing: var(--sara-text-eyebrow-letter-spacing);
+  line-height: var(--sara-text-eyebrow-line-height);
+  text-transform: uppercase;
+}
+
+/* Where the saved views would be listed (five rows of 30px in the prototype). */
+.pendingList {
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-text-label-line-height);
+  padding: var(--sara-space-0-5) var(--sara-space-2) var(--sara-space-2);
+}
+
+/* Widths come from the menu's own width prop (Views md 270, view options xs 240). */
+.menuBody,
+.optionsBody {
+  min-inline-size: 0;
+}
+
+/* The active view's name in the Views button, with its marks inline (gap 6 like the prototype). */
+.triggerLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sara-tasks-control-gap);
+  min-inline-size: 0;
+  max-inline-size: calc(2 * var(--sara-space-20) + var(--sara-space-5));
+}

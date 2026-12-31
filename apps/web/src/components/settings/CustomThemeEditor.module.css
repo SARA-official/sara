@@ -1,0 +1,110 @@
+.metaGrid,
+.editorGrid {
+  display: grid;
+  min-width: 0;
+  gap: var(--sara-density-row-gap);
+}
+
+.modes {
+  display: flex;
+}
+
+.roleList {
+  display: grid;
+  gap: var(--sara-space-2);
+}
+
+.roleRow {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: var(--sara-density-hit-target) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--sara-space-2);
+}
+
+.roleLabel {
+  grid-column: 1 / -1;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+}
+
+.roleColor {
+  min-width: 0;
+}
+
+.error,
+.success {
+  margin: 0;
+  grid-column: 1 / -1;
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.error {
+  color: hsl(var(--sara-color-status-danger-text));
+}
+
+.success {
+  color: hsl(var(--sara-color-status-success-text));
+}
+
+.preview {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: var(--sara-space-3);
+}
+
+.previewCanvas {
+  padding: var(--sara-space-5);
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-lg);
+}
+
+.previewPanel {
+  display: grid;
+  gap: var(--sara-space-3);
+  padding: var(--sara-space-4);
+  border-radius: var(--sara-radius-md);
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+}
+
+.previewAction {
+  padding: var(--sara-space-2) var(--sara-space-3);
+  border-radius: var(--sara-radius-sm);
+  font-weight: var(--sara-text-label-strong-weight);
+  text-align: center;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--sara-space-2);
+}
+
+@media (min-width: 768px) {
+  .metaGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .roleRow {
+    grid-template-columns: minmax(0, 1fr) var(--sara-control-height-sm) var(--sara-space-24) auto;
+  }
+
+  .roleLabel {
+    grid-column: auto;
+  }
+
+  .editorGrid {
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .preview {
+    position: sticky;
+    inset-block-start: var(--sara-space-4);
+  }
+}

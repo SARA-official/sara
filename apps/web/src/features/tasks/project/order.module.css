@@ -1,0 +1,185 @@
+/* The order sections inside the task drawer (v7 drawer: box 14/16, checks 12.5/18, gap 10). */
+.top,
+.body,
+.sectionBody {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+.body {
+  gap: var(--sara-space-1);
+}
+
+.top {
+  gap: var(--sara-space-3);
+  padding-block-end: var(--sara-space-3);
+  padding-block-start: var(--sara-space-4);
+}
+
+.sectionBody {
+  gap: var(--sara-space-2);
+}
+
+.box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sara-space-1);
+  padding: var(--sara-space-3) var(--sara-space-4);
+  border: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-lg);
+  background: hsl(var(--sara-color-bg-surface-inset));
+}
+
+.box[data-tone='attention'] {
+  border-color: hsl(var(--sara-color-status-warning-border));
+  background: hsl(var(--sara-color-status-warning-bg));
+}
+
+.boxTitle,
+.boxText,
+.hint,
+.checkText,
+.checkLine {
+  margin: 0;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+.boxTitle {
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-strong-size);
+  font-weight: var(--sara-text-body-strong-weight);
+  line-height: var(--sara-text-body-strong-line-height);
+}
+
+.boxText,
+.checkLine {
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-text-label-line-height);
+}
+
+.hint,
+.byline {
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-label-size);
+  font-weight: var(--sara-text-body-weight);
+  line-height: var(--sara-text-label-line-height);
+}
+
+.byline {
+  display: block;
+}
+
+.actions,
+.attemptHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-2);
+}
+
+.actions {
+  padding-block-start: var(--sara-space-1);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.check,
+.linkRow {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sara-space-2);
+  padding-block: var(--sara-space-2);
+}
+
+.checkIcon {
+  display: flex;
+  flex: 0 0 auto;
+  padding-block-start: var(--sara-space-0-5);
+  color: hsl(var(--sara-color-text-muted));
+}
+
+.checkIcon[data-state='met'] {
+  color: hsl(var(--sara-color-text-link));
+}
+
+.checkIcon[data-state='failed'] {
+  color: hsl(var(--sara-color-status-danger-icon));
+}
+
+.checkIcon[data-state='not_measurable_yet'] {
+  color: hsl(var(--sara-color-status-warning-icon));
+}
+
+.checkLine[data-state='failed'] {
+  color: hsl(var(--sara-color-status-danger-text));
+}
+
+.checkMain {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+.checkText {
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+}
+
+.checkEdit {
+  display: grid;
+  gap: var(--sara-space-3);
+  padding: var(--sara-space-3);
+  border: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-lg);
+  list-style: none;
+}
+
+.attempt {
+  display: flex;
+  flex-direction: column;
+  padding-block: var(--sara-space-2);
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sara-space-1);
+  color: hsl(var(--sara-color-text-link));
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-text-label-line-height);
+}
+
+.link:hover {
+  text-decoration: underline;
+}
+
+@media (width < 768px) {
+  .actions {
+    --sara-hit-neighbour-gap: var(--sara-space-3);
+    gap: var(--sara-space-3);
+  }
+
+  .top > .link {
+    min-block-size: var(--sara-density-hit-target);
+  }
+}
+
+/* Names of Themen and milestones are read whole in the drawer; the shared chip would cut them. */
+.whole.whole {
+  overflow: visible;
+  text-align: start;
+  text-overflow: clip;
+  white-space: normal;
+}

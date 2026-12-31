@@ -1,0 +1,111 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+LIFECYCLE="$SCRIPT_DIR/sara-test-db"
+CLIENT="$SCRIPT_DIR/cleanup-proof-client.ts"
+# Host-global, exactly like the singleton container and port it guards. This
+# proof used to derive the path from its own checkout, which made it agree with
+# only the worktree it happened to run from.
+STATE_ROOT="/srv/sara/.sara-test-postgres/state"
+LOCK_FILE="$STATE_ROOT/lifecycle.lock"
+MOUNT_ROOT="/srv/sara/.sara-test-postgres/mnt"
+HOST_PORT="25432"
+
+die() {
+  printf '[sara-test-db-cleanup-proof] ERROR: %s\n' "$*" >&2
+  exit 1
+}
+
+[[ "$(id -u)" == "0" ]] || die 'root is required'
+for tool in docker flock mountpoint openssl pgrep setsid ss timeout; do
+  command -v "$tool" >/dev/null 2>&1 || die "required tool is unavailable: $tool"
+done
+
+mkdir -p "$STATE_ROOT"
+chmod 0700 "$STATE_ROOT"
+PROOF_ROOT="$(mktemp -d "$STATE_ROOT/cleanup-proof.XXXXXXXX")"
+AUTH_MARKER="$PROOF_ROOT/authentication-hang.json"
+INTERRUPT_MARKER="$PROOF_ROOT/interrupted-run.json"
+PROOF_ID="$(openssl rand -hex 8)"
+ACTIVE_PROCESS_GROUP=''
+
+wait_for_lifecycle_unlock() {
+  local attempt
+  for attempt in $(seq 1 300); do
+    flock -n "$LOCK_FILE" true 2>/dev/null && return
+    sleep 0.2
+  done
+  return 1
+}
+
+cleanup_proof() {
+  if [[ -n "$ACTIVE_PROCESS_GROUP" ]] && kill -0 "$ACTIVE_PROCESS_GROUP" 2>/dev/null; then
+    kill -TERM -- "-$ACTIVE_PROCESS_GROUP" 2>/dev/null || true
+    wait "$ACTIVE_PROCESS_GROUP" 2>/dev/null || true
+  fi
+  ACTIVE_PROCESS_GROUP=''
+  wait_for_lifecycle_unlock || true
+  "$LIFECYCLE" down >/dev/null 2>&1 || true
+  rm -f "$AUTH_MARKER" "$INTERRUPT_MARKER"
+  rmdir "$PROOF_ROOT" 2>/dev/null || true
+}
+trap 'cleanup_proof' EXIT INT TERM
+
+assert_stopped() {
+  local state
+  state="$("$LIFECYCLE" status)"
+  grep -Fxq 'state=stopped' <<< "$state" || die 'test database is not stopped'
+  grep -Fxq 'filesystem=unmounted' <<< "$state" || die 'test filesystem remains mounted'
+  [[ -z "$(docker ps --no-trunc -aq --filter 'name=^/sara-postgres-test$')" ]] ||
+    die 'test database container remains'
+  ! ss -ltnH "sport = :$HOST_PORT" | grep -q . || die 'test database listener remains'
+  ! mountpoint -q "$MOUNT_ROOT" || die 'bounded test filesystem remains mounted'
+  ! pgrep -af '(^|/)(createdb|dropdb).*sara_test_' >/dev/null ||
+    die 'test-database create/drop process remains'
+  ! pgrep -af "$PROOF_ID" >/dev/null || die 'cleanup-proof client process remains'
+}
+
+wait_for_marker() {
+  local marker="$1"
+  local attempt
+  for attempt in $(seq 1 300); do
+    [[ -s "$marker" ]] && return
+    sleep 0.2
+  done
+  die "proof client did not become ready: $marker"
+}
+
+assert_stopped
+
+set +e
+"$LIFECYCLE" run --timeout 10 -- \
+  pnpm exec tsx "$CLIENT" authentication-hang "$AUTH_MARKER" "$PROOF_ID"
+AUTH_STATUS=$?
+set -e
+[[ "$AUTH_STATUS" -eq 124 ]] || die "authentication hang returned $AUTH_STATUS instead of 124"
+grep -Fq '"state":"postgres_startup_received_without_authentication_response"' "$AUTH_MARKER" ||
+  die 'authentication-hang client did not reach the PostgreSQL startup/authentication boundary'
+assert_stopped
+
+setsid "$LIFECYCLE" run --timeout 300 -- \
+  pnpm exec tsx "$CLIENT" interruptible "$INTERRUPT_MARKER" "$PROOF_ID" &
+ACTIVE_PROCESS_GROUP=$!
+wait_for_marker "$INTERRUPT_MARKER"
+kill -TERM -- "-$ACTIVE_PROCESS_GROUP"
+set +e
+wait "$ACTIVE_PROCESS_GROUP"
+INTERRUPT_STATUS=$?
+set -e
+ACTIVE_PROCESS_GROUP=''
+[[ "$INTERRUPT_STATUS" -ne 0 ]] || die 'externally interrupted run returned success'
+wait_for_lifecycle_unlock || die 'interrupted lifecycle did not release its lock'
+grep -Fq '"state":"waiting_for_external_interrupt"' "$INTERRUPT_MARKER" ||
+  die 'interruptible client never reached its waiting state'
+assert_stopped
+
+trap - EXIT INT TERM
+rm -f "$AUTH_MARKER" "$INTERRUPT_MARKER"
+rmdir "$PROOF_ROOT"
+printf '%s\n' \
+  '{"status":"passed","authentication_hang":"timeout_124_clean","external_interrupt":"terminated_clean","container":"absent","listener":"absent","mount":"absent","client_processes":"absent","createdb_dropdb_processes":"absent"}'

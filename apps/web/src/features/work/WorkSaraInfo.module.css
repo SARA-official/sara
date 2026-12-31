@@ -1,0 +1,61 @@
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* One wrapping row at every width; the links keep apart by space, they have no frame. */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-3) var(--sara-space-5);
+}
+
+/* Sentence case on desktop and phone; the card itself switches between the two. */
+.kind {
+  display: inline-block;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.kind::first-letter {
+  text-transform: uppercase;
+}
+
+.body {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.clamped {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.entries {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.more {
+  display: flex;
+  margin-top: var(--sara-space-2);
+}
+
+.tests {
+  margin-top: var(--sara-space-2);
+}

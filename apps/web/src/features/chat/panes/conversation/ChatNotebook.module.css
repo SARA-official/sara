@@ -1,0 +1,69 @@
+/* The scratchpad inside the menu of the chat: text on the edge of the menu's rows, one small size. */
+.root {
+  display: grid;
+  gap: var(--sara-space-3);
+  padding: var(--sara-space-1) var(--sara-space-2);
+  outline: none;
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-text-body-line-height);
+}
+
+.root p {
+  margin: 0;
+}
+
+.loading {
+  display: grid;
+  gap: var(--sara-space-3);
+}
+
+.lines {
+  display: grid;
+  gap: var(--sara-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.line {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sara-space-2);
+}
+
+.note {
+  min-inline-size: 0;
+  flex: 1;
+}
+
+.root .text {
+  color: hsl(var(--sara-color-text-primary));
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+/* The 44 px target stands around its glyph: beside the first line, and the glyph on the text's right edge. */
+.delete {
+  flex: none;
+  margin-block: calc(-1 * (var(--sara-space-2) + var(--sara-space-0-5))) calc(-1 * var(--sara-space-2));
+  margin-inline-end: calc((var(--sara-icon-size-md) - var(--sara-density-hit-target)) / 2);
+}
+
+.empty {
+  display: block;
+  color: hsl(var(--sara-color-text-primary));
+  font-weight: var(--sara-text-body-strong-weight);
+}
+
+.more {
+  display: grid;
+  gap: var(--sara-space-2);
+  justify-items: start;
+}
+
+@media (width < 768px), (pointer: coarse) {
+  .root {
+    font-size: var(--sara-text-body-size);
+  }
+}

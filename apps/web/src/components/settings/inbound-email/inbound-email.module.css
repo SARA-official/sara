@@ -1,0 +1,553 @@
+/* Layout and text roles shared by the inbound email settings panels. Canonical parts own their look. */
+/* Block layout like the page frame: a settings group's own distance collapses into this one. */
+.page {
+  min-inline-size: 0;
+}
+
+.page > * + * {
+  margin-block-start: var(--sara-density-section-gap);
+}
+
+.stack,
+.stackTight,
+.stackLoose {
+  display: grid;
+  gap: var(--sara-space-3);
+  min-inline-size: 0;
+}
+
+.stackTight {
+  gap: var(--sara-space-1);
+}
+
+.stackLoose {
+  gap: var(--sara-space-6);
+}
+
+.row,
+.rowBetween {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-2);
+  min-inline-size: 0;
+}
+
+.rowBetween {
+  justify-content: space-between;
+  gap: var(--sara-space-3);
+}
+
+.grow {
+  flex: 1 1 var(--sara-measure-popover-2xs);
+  min-inline-size: 0;
+}
+
+.grid {
+  display: grid;
+  gap: var(--sara-space-3);
+  min-inline-size: 0;
+}
+
+.list {
+  display: grid;
+  gap: var(--sara-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bullets {
+  margin: 0;
+  padding-inline-start: var(--sara-space-5);
+  list-style: disc;
+}
+
+.text,
+.secondary,
+.strong,
+.meta {
+  margin: 0;
+  min-inline-size: 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-family: var(--sara-text-body-family);
+  font-size: var(--sara-text-body-size);
+  font-weight: var(--sara-text-body-weight);
+  line-height: var(--sara-text-body-line-height);
+  overflow-wrap: break-word;
+}
+
+.secondary {
+  color: hsl(var(--sara-color-text-secondary));
+}
+
+.strong {
+  font-weight: var(--sara-text-body-strong-weight);
+}
+
+.meta {
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.number {
+  font-variant-numeric: tabular-nums;
+}
+
+.link {
+  color: hsl(var(--sara-color-text-link));
+  font-family: var(--sara-text-label-strong-family);
+  font-size: var(--sara-text-label-strong-size);
+  font-weight: var(--sara-text-label-strong-weight);
+  line-height: var(--sara-text-label-strong-line-height);
+  text-underline-offset: var(--sara-space-1);
+}
+
+.link:hover {
+  text-decoration: underline;
+}
+
+.link:focus-visible,
+.subjectLink:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: var(--sara-space-0-5);
+  border-radius: var(--sara-radius-2xs);
+}
+
+.subjectLink {
+  color: hsl(var(--sara-color-text-primary));
+  font-weight: var(--sara-text-label-weight);
+  text-underline-offset: var(--sara-space-1);
+}
+
+.subjectLink:hover {
+  text-decoration: underline;
+}
+
+.code {
+  color: hsl(var(--sara-color-text-secondary));
+  font-family: var(--sara-text-code-family);
+  font-size: var(--sara-text-code-size);
+  line-height: var(--sara-text-code-line-height);
+  overflow-wrap: anywhere;
+}
+
+/* A name and its value on one line; the value sits at the end edge. */
+.pair {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sara-space-1) var(--sara-space-4);
+  min-inline-size: 0;
+}
+
+/* A fact of a message: the name above its value on the phone, beside it from tablet width on. */
+.facts {
+  display: grid;
+  gap: var(--sara-space-2);
+  margin: 0;
+}
+
+.fact {
+  display: grid;
+  gap: var(--sara-space-0-5) var(--sara-space-4);
+  min-inline-size: 0;
+}
+
+.fact dd,
+.pair dd {
+  margin: 0;
+}
+
+@media (min-width: 640px) {
+  .fact {
+    grid-template-columns: var(--sara-measure-popover-2xs) minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 768px) {
+  .gridTwo {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(6 * var(--sara-space-5))), 1fr));
+  gap: var(--sara-space-2);
+}
+
+/* Readable minimum widths: the table scrolls sideways inside its card before a column breaks into single words. */
+/* Eight columns share the card: names of columns stay on one line, a long address breaks instead of pushing the rest out. */
+.headRow {
+  white-space: nowrap;
+}
+
+.senderCell {
+  min-inline-size: calc(var(--sara-space-24) + var(--sara-space-8));
+  overflow-wrap: anywhere;
+}
+
+.subjectCell {
+  min-inline-size: calc(2 * var(--sara-space-20));
+  overflow-wrap: anywhere;
+}
+
+.skeletonTitle {
+  max-inline-size: var(--sara-measure-popover-2xs);
+}
+
+.skeletonBlock {
+  block-size: var(--sara-space-24);
+}
+
+.inlineNote {
+  margin-inline-start: var(--sara-space-2);
+}
+
+.dividedList {
+  display: grid;
+  min-inline-size: 0;
+}
+
+/* One setting: its text at the start, its control at the end edge. */
+.settingRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--sara-space-4);
+  min-inline-size: 0;
+  padding-block: var(--sara-space-3);
+}
+
+.settingRow + .settingRow {
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-divider));
+}
+
+.sectionTitle {
+  margin: 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-large-size);
+  font-weight: var(--sara-text-body-strong-weight);
+  line-height: var(--sara-text-body-strong-line-height);
+}
+
+.codeLine {
+  display: block;
+}
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sara-space-2) var(--sara-space-5);
+}
+
+.cell {
+  display: grid;
+  min-inline-size: 0;
+}
+
+.fill {
+  block-size: 100%;
+}
+
+/* One expert value: text and control on top, the stored value on a line at the foot of the card. */
+.fieldCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-3);
+}
+
+.fieldHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sara-space-3);
+  min-inline-size: 0;
+}
+
+.fieldText {
+  flex: 1 1 0;
+}
+
+.fieldControl {
+  flex: 0 0 var(--sara-space-24);
+}
+
+.fieldControl[data-kind='text'],
+.fieldControl[data-kind='mailbox'],
+.fieldControl[data-kind='select'] {
+  flex-basis: calc(2 * var(--sara-space-20));
+}
+
+.fieldFoot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sara-space-1) var(--sara-space-4);
+  margin: auto 0 0;
+  padding-block-start: var(--sara-space-3);
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-divider));
+}
+
+.fieldValue {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sara-space-2);
+  color: hsl(var(--sara-color-text-secondary));
+  font-family: var(--sara-text-body-small-family);
+  font-size: var(--sara-text-body-small-size);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.fieldValue dd {
+  margin: 0;
+  color: hsl(var(--sara-color-text-primary));
+  overflow-wrap: anywhere;
+}
+
+.fieldValue[data-changed='true'],
+.fieldValue[data-changed='true'] dd {
+  color: hsl(var(--sara-color-text-change));
+  font-weight: var(--sara-text-label-strong-weight);
+}
+
+.editRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-2);
+  min-inline-size: 0;
+  padding-block: var(--sara-space-3);
+}
+
+.editRow + .editRow {
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-divider));
+}
+
+/* One sentence per position of a named scale; the selected one is marked and in the primary text colour. */
+.consequence {
+  display: grid;
+  grid-template-columns: var(--sara-space-4) minmax(0, 1fr);
+  gap: var(--sara-space-2);
+  color: hsl(var(--sara-color-text-muted));
+  font-family: var(--sara-text-body-family);
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+}
+
+.consequence[data-selected] {
+  color: hsl(var(--sara-color-text-primary));
+}
+
+.consequenceMark {
+  display: inline-flex;
+  align-items: center;
+  block-size: var(--sara-text-body-line-height);
+}
+
+.consequenceName {
+  margin-inline-end: var(--sara-space-1);
+  font-weight: var(--sara-text-body-strong-weight);
+}
+
+/* ---- Expert preview: the resizable drawer, its result list and the details beside it ---- */
+
+/* The grip lies over the free top edge of the drawer's own header. */
+.drawerHandle {
+  position: absolute;
+  inset-block-start: calc(-1 * var(--sara-space-3));
+  inset-inline: 0;
+}
+
+.drawer {
+  display: flex;
+  flex-direction: column;
+  block-size: 100%;
+  min-block-size: 0;
+}
+
+.drawerBar {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-2);
+  padding: var(--sara-space-3) var(--sara-space-5);
+  border-block-end: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-divider));
+}
+
+.fixed {
+  flex: none;
+}
+
+.drawerNotice {
+  flex: none;
+  padding: var(--sara-space-3) var(--sara-space-5) 0;
+}
+
+.drawerEmpty {
+  text-align: center;
+  display: grid;
+  flex: 1 1 auto;
+  place-items: center;
+  padding: var(--sara-space-6);
+}
+
+.drawerHint {
+  display: grid;
+  justify-items: center;
+  gap: var(--sara-space-3);
+  color: hsl(var(--sara-color-text-muted));
+}
+
+.drawerSplit {
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+  min-block-size: 0;
+}
+
+.drawerList,
+.drawerDetails {
+  min-block-size: 0;
+  min-inline-size: 0;
+  overflow: auto;
+}
+
+.drawerDetails {
+  padding: var(--sara-space-5);
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-divider));
+}
+
+.drawerMore {
+  display: flex;
+  justify-content: center;
+  padding: var(--sara-space-4);
+}
+
+.previewTable {
+  min-inline-size: calc(2 * var(--sara-measure-peek));
+}
+
+.previewBody {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.previewRow {
+  display: grid;
+  grid-template-columns: 2fr 2fr 4fr 1fr 1fr 3fr;
+  align-items: center;
+  gap: var(--sara-space-3);
+  padding: var(--sara-space-2) var(--sara-space-5);
+  color: hsl(var(--sara-color-text-primary));
+  font-family: var(--sara-text-body-family);
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+}
+
+.previewBody .previewRow {
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+}
+
+.previewHead {
+  position: sticky;
+  z-index: var(--sara-z-sticky);
+  inset-block-start: 0;
+  background: hsl(var(--sara-color-bg-surface-raised));
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-label-strong-size);
+  font-weight: var(--sara-text-label-strong-weight);
+}
+
+.previewRow[data-changed] {
+  background: hsl(var(--sara-color-bg-accent-subtle));
+}
+
+.previewRow[data-muted] {
+  color: hsl(var(--sara-color-text-secondary));
+}
+
+.previewRow[data-selected] {
+  background: hsl(var(--sara-color-selection-bg));
+}
+
+.previewDate,
+.previewNumber {
+  font-variant-numeric: tabular-nums;
+}
+
+.previewNumber {
+  text-align: end;
+}
+
+.previewCut {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.comparison {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: var(--sara-space-3);
+  color: hsl(var(--sara-color-text-secondary));
+}
+
+.metricGrid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(7 * var(--sara-space-5))), 1fr));
+}
+
+/* The phone drawer scrolls vertically as one page. Only the wide table scrolls sideways. */
+@media (width < 768px) {
+  .drawer {
+    block-size: auto;
+  }
+
+  .drawerBar,
+  .drawerNotice,
+  .drawerDetails {
+    padding-inline: var(--sara-space-2);
+  }
+
+  .drawerSplit {
+    grid-template-rows: auto auto;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .drawerDetails {
+    overflow: visible;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (min-width: 1024px) {
+  .drawerSplit {
+    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+
+  .drawerDetails {
+    border-block-start: 0;
+    border-inline-start: var(--sara-border-width-hairline) solid
+      hsl(var(--sara-color-border-divider));
+  }
+}
+
+/* ---- Frame: the two lines under the title ---- */
+
+.frameLine {
+  display: block;
+}

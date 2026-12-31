@@ -1,0 +1,34 @@
+.banner {
+  margin-block-end: var(--sara-space-2);
+}
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sara-space-1);
+  min-width: 0;
+}
+.title {
+  font-size: var(--sara-text-subsection-title-size);
+  font-weight: var(--sara-text-body-strong-weight);
+  overflow-wrap: anywhere;
+}
+.body p {
+  overflow-wrap: anywhere;
+}
+.muted {
+  color: hsl(var(--sara-color-text-secondary));
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sara-space-2);
+  margin-top: var(--sara-space-2);
+}
+.actions > [role='group'] {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sara-space-2);
+}
+.error {
+  color: hsl(var(--sara-color-status-danger-text));
+}

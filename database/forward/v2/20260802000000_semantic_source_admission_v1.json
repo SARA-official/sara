@@ -1,0 +1,41 @@
+{
+  "schema": "sara.db-forward-manifest-chain.v1",
+  "baseline_manifest_sha256": "1ea9b3446f0834a7ed619593f81ef9d221fa31c649b7671725e1cb973a4e6934",
+  "parent": {
+    "path": "database/forward/v2/20260801010000_object_wiki_revision_v1.json",
+    "sha256": "50e937b27857edcce034ad785e4e9de276a086cbd4f3fd816017e2db4aa9812a"
+  },
+  "migration": {
+    "id": "20260802000000_semantic_source_admission_v1",
+    "path": "database/forward/migrations/20260802000000_semantic_source_admission_v1.sql",
+    "sha256": "6888f2144eb7c1451a9e7904a5cef1ec2098526c854a5cd54300e74ad34210b4",
+    "baseline_manifest_sha256": "1ea9b3446f0834a7ed619593f81ef9d221fa31c649b7671725e1cb973a4e6934",
+    "transaction_policy": "transactional",
+    "requires": ["20260801010000_object_wiki_revision_v1"],
+    "purpose": "Add inactive tenant-wide Semantic Memory source-admission rule revisions and tenant-bound exact-source selectors",
+    "isolated_test_fixture": false
+  },
+  "schema_head": {
+    "schema": "sara.db-v2-schema-head.v1",
+    "public_security_inventory": {
+      "schema_acl": {
+        "count": 1,
+        "sha256": "d750ceed0f98f1b07d91ff2b77eda4eed5f1383299b4d62bcf9288afb6d8e62f"
+      },
+      "relations": {
+        "count": 474,
+        "sha256": "269a67aa8b4f1a50d38e0d2b2da1ed87a98491d8882c1ad634c28a1c907772bf"
+      },
+      "policies": {
+        "count": 730,
+        "sha256": "72c751ed87692bf7223c2d3e24e088664ac19227f8e88ebb0ca20c77b409296f"
+      },
+      "function_acls": {
+        "count": 290,
+        "sha256": "8ef4f2e7b898b45b5b37166fd2e227462c2d4f4d8e4f7e0a3a36c4fc9b208ce4"
+      }
+    },
+    "expected_public_fk_constraints": 1139
+  },
+  "sha256": "830811c05692a2819d43f025aa5acb27768c59a3069dbbf65b9a754316c87841"
+}

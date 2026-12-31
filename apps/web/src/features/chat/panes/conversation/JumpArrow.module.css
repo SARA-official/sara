@@ -1,0 +1,152 @@
+/* 44px to touch, 40px to see, and a ring of 2.5px on its edge: turning while SARA works, closed when an
+   answer waits that was not seen, none otherwise. */
+.jump {
+  position: relative;
+  display: grid;
+  inline-size: 44px;
+  block-size: 44px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--sara-radius-pill);
+  background: transparent;
+  color: hsl(var(--sara-color-text-secondary));
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(10px) scale(0.9);
+  transition:
+    opacity 200ms ease,
+    transform 260ms cubic-bezier(0.3, 0, 0.15, 1);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.jump[data-offered] {
+  opacity: 1;
+  pointer-events: auto;
+  transform: none;
+}
+
+.disc {
+  position: absolute;
+  inset: 2px;
+  border-radius: var(--sara-radius-pill);
+  background: hsl(var(--sara-color-bg-surface) / 92%);
+  box-shadow:
+    0 4px 14px hsl(var(--sara-color-bg-inverse) / 12%),
+    inset 0 0 0 var(--sara-border-width-hairline) hsl(var(--sara-color-border-default));
+}
+
+.jump:hover {
+  color: hsl(var(--sara-color-text-primary));
+}
+
+.jump:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: var(--sara-space-0-5);
+}
+
+.arrow {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.ring {
+  position: absolute;
+  inset: 0;
+  inline-size: 44px;
+  block-size: 44px;
+  fill: none;
+  rotate: -90deg;
+  stroke-linecap: round;
+  stroke-width: 2.5;
+}
+
+.track,
+.way {
+  opacity: 0;
+  transition:
+    stroke-dasharray 420ms ease,
+    opacity 200ms ease;
+}
+
+.track {
+  stroke: hsl(var(--sara-color-action-primary) / 16%);
+}
+
+.way {
+  stroke: hsl(var(--sara-color-action-primary));
+  stroke-dasharray: 0 100;
+  transform-origin: center;
+}
+
+.jump[data-chat-jump='works'] .track,
+.jump[data-chat-jump='works'] .way,
+.jump[data-chat-jump='done'] .way {
+  opacity: 1;
+}
+
+.jump[data-chat-jump='works'] .way {
+  stroke-dasharray: 28 100;
+  animation: chat-jump-turn 1.15s linear infinite;
+}
+
+.jump[data-chat-jump='done'] .way {
+  stroke-dasharray: 100 100;
+}
+
+.jump[data-chat-jump='done'] {
+  color: hsl(var(--sara-color-action-primary));
+}
+
+/* A question of SARA waits: the same place, wider, with its words. */
+.question {
+  display: inline-flex;
+  inline-size: max-content;
+  align-items: center;
+  gap: var(--sara-space-2);
+  padding-inline: var(--sara-space-3);
+}
+
+.label {
+  position: relative;
+  font-size: max(12px, var(--sara-text-metadata-size));
+  line-height: var(--sara-text-metadata-line-height);
+  white-space: nowrap;
+}
+
+@keyframes chat-jump-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .jump,
+  .track,
+  .way {
+    transition: none;
+  }
+
+  .jump[data-chat-jump='works'] .way {
+    animation-duration: 2.4s;
+  }
+}
+
+:global([data-reduced-motion='always']) .jump,
+:global([data-reduced-motion='always']) .track,
+:global([data-reduced-motion='always']) .way {
+  transition: none;
+}
+
+:global([data-reduced-motion='always']) .jump[data-chat-jump='works'] .way {
+  animation-duration: 2.4s;
+}
+
+/* On the phone the disc stands without frame and shadow (decided 2026-12-30). */
+@media (width < 768px) {
+  .disc {
+    box-shadow: none;
+  }
+}

@@ -1,0 +1,90 @@
+/* The step strip of SPEC chat-media-tools 2026-10-09 §4(b): four equal columns 6px apart, a 3px
+   bar over an 11px name. Every colour is a Layer-2 token; the "current" bar is the accent at 40%
+   over the card, which is the dummy's #9FE3DA to within two colour steps and needs no new token. */
+
+.root {
+  display: grid;
+  grid-template-columns: repeat(var(--sara-stepper-columns, 4), minmax(0, 1fr));
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-family: var(--sara-text-body-family);
+}
+
+/* Focusable, so it carries the dense-inline target the primitive contract asks for (24px) rather
+   than the bare 18px of bar + gap + name; the bar's own height stays the reference 3px. */
+.step {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  min-width: 0;
+  min-height: 24px;
+  border-radius: var(--sara-radius-2xs);
+}
+
+.step:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: 2px;
+}
+
+.bar {
+  height: 3px;
+  border-radius: 2px;
+  background: hsl(var(--sara-color-border-default));
+}
+
+.step[data-state='done'] .bar {
+  background: hsl(var(--sara-color-agent-accent));
+}
+
+.step[data-state='current'] .bar {
+  background: hsl(var(--sara-color-agent-accent) / 40%);
+}
+
+/* No reference value: the dummy never draws a failed step (§4(e)). The danger border token is the
+   palette's own red, and the state is also in the name and in `data-state`, never colour alone. */
+.step[data-state='failed'] .bar {
+  background: hsl(var(--sara-color-status-danger-border));
+}
+
+.label {
+  display: block;
+  font-size: max(11px, var(--sara-text-floor));
+  line-height: 15px;
+  color: hsl(var(--sara-color-text-muted));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.step[data-state='done'] .label,
+.step[data-state='current'] .label,
+.step[data-state='failed'] .label {
+  color: hsl(var(--sara-color-text-primary));
+}
+
+.step[data-state='current'] .label {
+  font-weight: var(--sara-text-label-strong-weight);
+}
+
+/* A phone's pane is too narrow for four German names on one line each; they wrap instead of being
+   cut to "Vorbereit…". The bar keeps its 3px, so the strip only grows in height. */
+@media (max-width: 480px) {
+  .label {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* The state in words, for a reader who cannot see the bar (the primitive contract's "never colour
+   alone"): the same hiding as `primitives/Command/Command.module.css`. */
+.stateWord {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}

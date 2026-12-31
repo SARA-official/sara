@@ -1,0 +1,13 @@
+{
+  "schema": "sara.db-baseline.component.v1",
+  "id": "application-schema",
+  "kind": "application-schema",
+  "order": 10,
+  "data_policy": "ddl-only",
+  "requires": ["platform-prerequisites"],
+  "provenance": [
+    "schema-source-revision:1fcf6fee074ff4a728548ef03a1bca1bc85cdae2",
+    "schema-source-sha256:f6690be43db789ace4f578b87a9d57b51f5abe29b18009539cdc834a04cea82d"
+  ],
+  "files": ["scripts/test-db/schema/public-schema.sql"]
+}

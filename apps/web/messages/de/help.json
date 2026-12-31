@@ -1,0 +1,48 @@
+{
+  "shell": {
+    "title": "Hilfe"
+  },
+  "scrollLabel": "SARA-Hilfe",
+  "landing": {
+    "eyebrow": "SARA Hilfe",
+    "title": "Womit kann ich helfen?",
+    "description": "Finde verlässliche Antworten zur Einrichtung und täglichen Arbeit mit SARA.",
+    "allTopics": "Alle Themen"
+  },
+  "search": {
+    "label": "Hilfe durchsuchen",
+    "placeholder": "Wonach suchst du?",
+    "resultsTitle": "Suchergebnisse",
+    "count": "{count, plural, one {# Artikel} other {# Artikel}}",
+    "emptyTitle": "Keine passenden Artikel",
+    "emptyDescription": "Versuche einen anderen Begriff oder zeige wieder alle Themen.",
+    "clear": "Suche löschen"
+  },
+  "article": {
+    "breadcrumbLabel": "Pfad in der Hilfe",
+    "helpHome": "SARA Help",
+    "actionsLabel": "Passende Aktionen",
+    "related": "Das könnte auch helfen"
+  },
+  "askSara": {
+    "eyebrow": "SARA fragen",
+    "title": "Frag mich einfach",
+    "description": "Ich bin SARA. Frag mich, wie etwas funktioniert oder was du als Nächstes tun kannst.",
+    "label": "Deine Frage an SARA",
+    "placeholder": "Wobei möchtest du Hilfe?",
+    "hint": "Ich öffne den Chat und beginne sofort mit deiner Frage.",
+    "submit": "SARA fragen",
+    "opening": "Chat wird geöffnet…"
+  },
+  "context": {
+    "openFor": "Hilfe zu {title}",
+    "panelLabel": "Kontextuelle Hilfe",
+    "eyebrow": "Hilfe zu dieser Seite",
+    "readArticle": "Artikel lesen",
+    "openHelp": "Hilfe öffnen",
+    "fallbackTitle": "Hilfe",
+    "fallbackSummary": "Für diese Seite gibt es noch keinen eigenen Artikel. In der Hilfe findest du alle Themen.",
+    "close": "Hilfe schließen",
+    "grabber": "Hilfe nach oben oder unten ziehen"
+  }
+}

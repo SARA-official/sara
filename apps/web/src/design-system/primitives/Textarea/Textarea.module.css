@@ -1,0 +1,243 @@
+.textarea {
+  display: block;
+  inline-size: 100%;
+  min-inline-size: 0;
+  resize: vertical;
+  border-width: var(--sara-border-width-default);
+  border-style: solid;
+  border-color: hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-sm);
+  color: hsl(var(--sara-color-text-primary));
+  background-color: hsl(var(--sara-color-bg-surface));
+  font-family: var(--sara-text-body-family);
+  font-size: var(--sara-text-body-size);
+  font-weight: var(--sara-text-body-weight);
+  line-height: var(--sara-text-body-line-height);
+  letter-spacing: var(--sara-reading-letter-spacing);
+  word-spacing: var(--sara-reading-word-spacing);
+  transition:
+    border-color var(--sara-motion-fast) var(--sara-ease-standard),
+    background-color var(--sara-motion-fast) var(--sara-ease-standard);
+}
+
+.textarea::placeholder {
+  color: hsl(var(--sara-color-text-muted));
+}
+
+.textarea:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: var(--sara-space-1);
+}
+
+.textarea:disabled {
+  color: hsl(var(--sara-color-text-muted));
+  background-color: hsl(var(--sara-color-bg-surface-subtle));
+  border-style: dashed;
+  cursor: not-allowed;
+}
+
+.textarea[data-invalid='true'] {
+  border-color: hsl(var(--sara-color-status-danger-border));
+  border-style: double;
+}
+
+.sizeXs {
+  min-block-size: var(--sara-control-height-xs);
+  padding: calc(var(--sara-space-2) * var(--sara-density-factor));
+}
+
+.sizeSm {
+  min-block-size: var(--sara-control-height-sm);
+  padding: calc(var(--sara-space-2) * var(--sara-density-factor))
+    calc(var(--sara-space-3) * var(--sara-density-factor));
+}
+
+.sizeMd {
+  min-block-size: max(var(--sara-control-height-lg), var(--sara-density-hit-target));
+  min-inline-size: var(--sara-density-hit-target);
+  padding: calc(var(--sara-space-3) * var(--sara-density-factor));
+}
+
+.sizeLg {
+  min-block-size: max(var(--sara-space-16), var(--sara-control-height-lg));
+  min-inline-size: var(--sara-control-height-lg);
+  padding: calc(var(--sara-space-4) * var(--sara-density-factor));
+}
+
+/*
+ * Touch screens: a boxed field's text is at least 16px. Mobile Safari zooms the page when a smaller
+ * text field takes focus and does not undo it; forbidding zoom in the viewport meta is a WCAG 1.4.4
+ * failure, so the field itself carries the platform threshold. 16px is the platform's number, not a
+ * rung of the type ladder. Bare fields inherit the host's typography and are left alone.
+ */
+@media (pointer: coarse) {
+  .textarea:not(.bare) {
+    font-size: max(16px, var(--sara-text-body-size));
+  }
+}
+
+/*
+ * appearance="bare": no border, background, padding or focus paint; typography is inherited from
+ * the host. Declared last so these equal-specificity state rules win over the boxed ones.
+ */
+.textarea.bare,
+.textarea.bare:disabled,
+.textarea.bare[data-invalid='true'] {
+  inline-size: 100%;
+  min-block-size: 0;
+  min-inline-size: 0;
+  padding: 0;
+  resize: none;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  word-spacing: inherit;
+}
+
+.textarea.bare:focus,
+.textarea.bare:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+
+.textarea.bare:disabled {
+  color: hsl(var(--sara-color-text-muted));
+}
+
+.textarea.bare[data-invalid='true'] {
+  color: hsl(var(--sara-color-status-danger-text));
+}
+
+.textarea.bare::placeholder {
+  color: hsl(var(--sara-color-text-muted));
+}
+
+/* Same mobile text-entry floor as SearchField; retain larger reading preferences. */
+@media (max-width: 1023px) {
+  .textarea {
+    font-size: max(16px, var(--sara-text-body-size));
+  }
+}
+
+/* maxRows: caps the block size at N body lines (consumer autosizes through the ref). */
+.capped {
+  max-block-size: calc(var(--sara-text-body-line-height) * var(--textarea-max-rows));
+  overflow-y: auto;
+}
+
+/*
+ * Framed field, only when leadingIcon or trailingAction is passed: the frame carries the boxed look
+ * and the inner textarea is rendered bare. Without those props none of these rules apply.
+ */
+.frame {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--sara-space-3);
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-block-size: var(--sara-control-height-lg);
+  padding-inline: var(--sara-space-4) var(--sara-space-2);
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-lg);
+  background-color: hsl(var(--sara-color-bg-surface));
+  color: hsl(var(--sara-color-text-primary));
+  font-family: var(--sara-text-body-family);
+  font-size: var(--sara-text-body-size);
+  font-weight: var(--sara-text-body-weight);
+  line-height: var(--sara-text-body-line-height);
+  letter-spacing: var(--sara-reading-letter-spacing);
+  word-spacing: var(--sara-reading-word-spacing);
+  transition: border-color var(--sara-motion-fast) var(--sara-ease-standard);
+}
+
+.frame:has(.framedControl:focus-visible) {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: var(--sara-space-1);
+}
+
+.frame[data-invalid='true'] {
+  border-color: hsl(var(--sara-color-status-danger-border));
+  border-style: double;
+}
+
+.frame[data-disabled='true'] {
+  background-color: hsl(var(--sara-color-bg-surface-subtle));
+  border-style: dashed;
+  cursor: not-allowed;
+}
+
+.framedControl {
+  flex: 1;
+  min-inline-size: 0;
+  padding-block: calc((var(--sara-control-height-lg) - var(--sara-text-body-line-height)) / 2 - var(--sara-border-width-default));
+}
+
+/* Explicit opt-in: the bare reset otherwise wins over framedControl's first-line padding. */
+.textarea.bare.framedControl[data-centered-frame] {
+  --textarea-frame-inset: calc((var(--sara-control-height-lg) - var(--sara-text-body-line-height)) / 2 - var(--sara-border-width-default));
+  box-sizing: border-box;
+  padding-block: var(--textarea-frame-inset);
+}
+
+.textarea.bare.framedControl.capped[data-centered-frame] {
+  max-block-size: calc(var(--sara-text-body-line-height) * var(--textarea-max-rows) + 2 * var(--textarea-frame-inset));
+}
+
+.leading,
+.trailing {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  min-block-size: calc(var(--sara-control-height-lg) - 2 * var(--sara-border-width-default));
+}
+
+.leading {
+  color: hsl(var(--sara-color-text-secondary));
+}
+
+@media (max-width: 1023px) {
+  .frame {
+    font-size: max(16px, var(--sara-text-body-size));
+  }
+}
+
+@media (pointer: coarse) {
+  .frame {
+    font-size: max(16px, var(--sara-text-body-size));
+  }
+}
+
+/* autoGrow: the height follows the text; `rows` stays the minimum. */
+.textarea.autoGrow {
+  field-sizing: content;
+  min-block-size: calc(var(--textarea-rows) * var(--sara-text-body-line-height) + 2 * var(--sara-space-3));
+  resize: none;
+}
+
+/* Bare has no padding and the type of its host: a title edited in place stays as high as the title. */
+.textarea.bare.autoGrow {
+  min-block-size: calc(var(--textarea-rows) * 1lh);
+}
+
+.textarea.autoGrow:not(.capped) {
+  overflow-y: hidden;
+}
+
+/* typography="code": JSON, keys, commands. */
+.textarea.code {
+  font-family: var(--sara-text-code-family);
+  font-size: var(--sara-text-code-size);
+  line-height: var(--sara-text-code-line-height);
+}
+
+/* Same floor as every text field: Safari zooms into smaller text. */
+@media (pointer: coarse) {
+  .textarea.code {
+    font-size: max(16px, var(--sara-text-code-size));
+  }
+}

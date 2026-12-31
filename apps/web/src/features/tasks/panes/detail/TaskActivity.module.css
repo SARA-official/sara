@@ -1,0 +1,32 @@
+/* The Activity block: heading and filter on one line, entries below. The filter and the comment
+   rows are canonical / existing; this file only lays out the block. */
+.section {
+  padding-block-start: var(--sara-space-5);
+}
+
+.header {
+  display: flex;
+  min-block-size: var(--sara-space-8);
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sara-space-3);
+  padding-block-end: var(--sara-space-2);
+}
+
+.title {
+  margin: 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-family: var(--sara-text-label-strong-family);
+  font-size: var(--tasks-detail-section-label-size);
+  font-weight: var(--sara-text-label-strong-weight);
+  line-height: var(--tasks-detail-section-label-line-height);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

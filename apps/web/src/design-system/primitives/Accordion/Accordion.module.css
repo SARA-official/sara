@@ -1,0 +1,226 @@
+.root {
+  width: 100%;
+  border-block-start: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default));
+  color: hsl(var(--sara-color-text-primary));
+  font-family: var(--sara-text-body-family);
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+}
+
+.item {
+  border-block-end: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default));
+}
+
+.item[data-disabled] {
+  border-block-end-style: dashed;
+}
+
+.header {
+  margin: var(--sara-space-0);
+}
+
+.trigger {
+  display: flex;
+  width: 100%;
+  min-inline-size: var(--sara-control-height-lg);
+  min-block-size: var(--sara-control-height-lg);
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sara-space-3);
+  border: var(--sara-space-0);
+  border-radius: var(--sara-radius-xs);
+  padding: calc(var(--sara-density-row-gap) / 2) var(--sara-space-2);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: var(--sara-text-label-strong-weight);
+  letter-spacing: var(--sara-reading-letter-spacing);
+  text-align: start;
+  word-spacing: var(--sara-reading-word-spacing);
+  cursor: pointer;
+  transition:
+    background-color var(--sara-motion-fast) var(--sara-ease-standard),
+    color var(--sara-motion-fast) var(--sara-ease-standard);
+}
+
+.trigger:hover:not(:disabled) {
+  background: hsl(var(--sara-color-bg-surface-subtle));
+}
+
+.trigger:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: calc(-1 * var(--sara-border-width-focus));
+}
+
+.trigger:disabled {
+  color: hsl(var(--sara-color-text-muted));
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.triggerLabel {
+  min-inline-size: var(--sara-space-0);
+  flex: 1;
+}
+
+.triggerIcon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  transition: transform var(--sara-motion-fast) var(--sara-ease-standard);
+}
+
+.trigger[data-state='open'] .triggerIcon {
+  transform: rotate(180deg);
+}
+
+.content {
+  overflow: hidden;
+  color: hsl(var(--sara-color-text-secondary));
+}
+
+.content[data-state='open'] {
+  animation: sara-accordion-open var(--sara-motion-enter) var(--sara-ease-standard);
+}
+
+.content[data-state='closed'] {
+  animation: sara-accordion-close var(--sara-motion-fast) var(--sara-ease-standard);
+}
+
+.contentInner {
+  padding: var(--sara-space-1) var(--sara-space-2) var(--sara-density-section-gap);
+  letter-spacing: var(--sara-reading-letter-spacing);
+  word-spacing: var(--sara-reading-word-spacing);
+}
+
+.triggerDescription {
+  grid-area: description;
+  min-inline-size: 0;
+  color: hsl(var(--sara-color-text-muted));
+  font-family: var(--sara-text-body-small-family);
+  font-size: var(--sara-text-body-small-size);
+  font-weight: var(--sara-text-body-small-weight);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.triggerAside {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--sara-space-2);
+}
+
+/* variant="card": every item is one surface like Card; the open item divides head and content with a hairline. */
+.root[data-variant='card'] {
+  display: grid;
+  gap: var(--sara-space-3);
+  border-block-start: 0;
+}
+
+.root[data-variant='card'] > .item {
+  min-inline-size: 0;
+  overflow: hidden;
+  border: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-lg);
+  background: hsl(var(--sara-color-bg-surface));
+}
+
+.root[data-variant='card'] > .item > .header > .trigger {
+  border-radius: var(--sara-radius-lg);
+  padding: var(--sara-space-3) var(--sara-space-4);
+}
+
+.root[data-variant='card'] > .item > .header > .trigger[data-state='open'] {
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+}
+
+.root[data-variant='card'] > .item > .content > .contentInner {
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-divider));
+  padding: var(--sara-space-4);
+}
+
+.root[data-variant='plain'],
+.root[data-variant='plain'] > .item {
+  border: 0;
+}
+
+/* The text sits on the edge of the surrounding text; the hover fill and the focus ring reach outside it. */
+.root[data-variant='plain'] > .item > .header > .trigger {
+  inline-size: calc(100% + 2 * var(--sara-space-2));
+  max-inline-size: none;
+  margin-inline: calc(-1 * var(--sara-space-2));
+}
+
+@media (pointer: fine) {
+  .root[data-variant='plain'] > .item > .header > .trigger {
+    min-block-size: var(--sara-control-height-sm);
+  }
+}
+
+.root[data-variant='plain'] > .item > .content > .contentInner {
+  padding: var(--sara-space-1) 0 var(--sara-space-3);
+}
+
+.root > .item > .content > .contentInner[data-flush] {
+  padding: 0;
+}
+
+.previewGrid {
+  display: grid;
+  gap: var(--sara-density-section-gap);
+}
+
+@keyframes sara-accordion-open {
+  from {
+    height: var(--sara-space-0);
+  }
+
+  to {
+    height: var(--radix-accordion-content-height);
+  }
+}
+
+@keyframes sara-accordion-close {
+  from {
+    height: var(--radix-accordion-content-height);
+  }
+
+  to {
+    height: var(--sara-space-0);
+  }
+}
+
+/* keepMounted: a closed item only stops being shown. */
+.content[data-keep-mounted][data-state='closed'] {
+  display: none;
+}
+
+/* With a second line: badge and chevron stand beside both lines; on the phone the line gets the full width. */
+.trigger[data-described] {
+  display: grid;
+  grid-template:
+    'label aside icon' auto
+    'description aside icon' auto / minmax(0, 1fr) auto auto;
+  align-items: center;
+  row-gap: var(--sara-space-1);
+}
+
+.trigger[data-described] > .triggerLabel {
+  grid-area: label;
+}
+
+.trigger[data-described] > .triggerAside {
+  grid-area: aside;
+}
+
+.trigger[data-described] > .triggerIcon {
+  grid-area: icon;
+}
+
+@media (width < 768px) {
+  .trigger[data-described] {
+    grid-template:
+      'label aside icon' auto
+      'description description description' auto / minmax(0, 1fr) auto auto;
+  }
+}

@@ -1,0 +1,53 @@
+.root {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sara-space-2);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+  white-space: nowrap;
+}
+
+.dot {
+  inline-size: var(--sara-space-2);
+  block-size: var(--sara-space-2);
+  border-radius: var(--sara-radius-pill);
+  background: hsl(var(--sara-color-status-warning-text));
+}
+
+.count {
+  font-weight: var(--sara-text-label-strong-weight);
+  font-variant-numeric: tabular-nums;
+}
+
+.label {
+  color: hsl(var(--sara-color-text-muted));
+}
+
+/* Phone: one sideways row that sticks under the top bar. The grid row gives every chip the same height. */
+@media (max-width: 767px) {
+  .root {
+    --sara-hit-neighbour-gap: var(--sara-space-2);
+    position: sticky;
+    inset-block-start: 0;
+    z-index: var(--sara-z-content);
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: max-content;
+    grid-auto-rows: calc(var(--sara-control-height-sm) + var(--sara-space-1));
+    justify-content: start;
+    align-items: stretch;
+    margin-inline: calc(var(--sara-space-4) * -1);
+    padding: var(--sara-space-4);
+    overflow-x: auto;
+    scrollbar-width: none;
+    background: hsl(var(--sara-color-bg-canvas));
+  }
+
+  .root::-webkit-scrollbar {
+    display: none;
+  }
+}

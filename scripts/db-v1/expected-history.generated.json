@@ -1,0 +1,8 @@
+{
+  "flyway_history_sha256": "96952e945c249c6d20852f771f0af31cf105f75011bb1beb0f2b330b8668c355",
+  "generated_by": "scripts/db-v1/generate-expected-history.mjs",
+  "migration_set_sha256": "905d19f7bd10d7ae09b22fa1eba17718e3ff940711f73107c906edc0302d61fc",
+  "row_count": 587,
+  "schema": "sara.flyway-derived-history.v1",
+  "sha256": "158193a8c6c45ea1643dc5b2a99c781ea9891c23df3ec35eb64c6e5bb81cc153"
+}

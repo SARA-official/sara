@@ -1,0 +1,15 @@
+{
+  "loading": "Verknüpfte Datensätze werden geladen…",
+  "none": "Keine verknüpften Datensätze",
+  "linkedTarget": "{type}-Datensatz",
+  "unlink": "Verknüpfung lösen",
+  "searchPlaceholder": "Datensätze suchen",
+  "searchLabel": "Ziele für {field} suchen",
+  "search": "Suchen",
+  "searching": "Suche läuft…",
+  "results": "Ergebnisse für Relationsziele",
+  "searchError": "Relationsziele konnten nicht gesucht werden.",
+  "writeError": "Die Relation konnte nicht aktualisiert werden.",
+  "targetRefused": "Dieser Datensatz fehlt oder Sie haben keinen Zugriff mehr darauf.",
+  "conflict": "Diese Relation wurde anderweitig geändert. Die aktuellen Verknüpfungen wurden neu geladen."
+}

@@ -1,0 +1,504 @@
+.scrollContainer {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+}
+
+.scrollContainer:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: calc(-1 * var(--sara-border-width-focus));
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  color: hsl(var(--sara-color-text-primary));
+  font-family: var(--sara-text-body-family);
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+}
+
+/*
+ * The separator lives on the header cells, not on <thead>: in the collapsed border model a
+ * section-level border is the least reliable place to put a hairline.
+ */
+.header .head {
+  background: hsl(var(--sara-color-bg-surface-subtle));
+  border-block-end: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-strong));
+}
+
+.body .row {
+  border-block-end: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+}
+
+.footer {
+  background: hsl(var(--sara-color-bg-surface-subtle));
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-strong));
+  font-weight: var(--sara-text-body-strong-weight);
+}
+
+.footer .row {
+  border-block-end: 0;
+}
+
+.row:last-child {
+  border-block-end: 0;
+}
+
+.head,
+.cell {
+  padding: var(--sara-density-row-gap) var(--sara-space-4);
+  text-align: start;
+  vertical-align: top;
+}
+
+.cell:where([data-variant='groupLabel']) {
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-metadata-size);
+  font-weight: var(--sara-text-label-strong-weight);
+}
+
+@media (max-width: 600px) {
+  .row:has(> .cell[data-variant='groupLabel']) {
+    padding-block: var(--sara-space-2);
+    background: hsl(var(--sara-color-bg-surface-subtle));
+  }
+}
+
+.head {
+  color: hsl(var(--sara-color-text-secondary));
+  font-family: var(--sara-text-label-strong-family);
+  font-size: var(--sara-text-label-strong-size);
+  font-weight: var(--sara-text-label-strong-weight);
+  line-height: var(--sara-text-label-strong-line-height);
+}
+
+.head[aria-sort]:not([aria-sort='none']) {
+  color: hsl(var(--sara-color-text-primary));
+}
+
+/*
+ * A sortable header stays a plain text cell. Without a class it would inherit the surrounding
+ * page's generic button styling and render as a bordered, input-like box.
+ */
+.headSort {
+  display: flex;
+  inline-size: 100%;
+  align-items: center;
+  gap: var(--sara-space-1);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+@media (width < 768px), (pointer: coarse) {
+  /* The text stays small, the reach is the touch target. */
+  .headSort {
+    position: relative;
+  }
+
+  .headSort::after {
+    content: '';
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 50%;
+    inline-size: max(100%, var(--sara-density-hit-target));
+    block-size: var(--sara-density-hit-target);
+    translate: -50% -50%;
+  }
+}
+
+.headSort:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: var(--sara-space-1);
+}
+
+.headSortMark {
+  display: inline-flex;
+  flex: none;
+}
+
+.headSortMark[data-direction='none'] {
+  color: hsl(var(--sara-color-text-muted));
+  opacity: 0;
+}
+
+/* An unsorted column offers its order only to the mouse over it and to the keyboard; the place is always kept. */
+.headSort:focus-visible .headSortMark {
+  opacity: 1;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .headSort:hover .headSortMark {
+    opacity: 1;
+  }
+}
+
+.headSortMark:not([data-direction='none']) {
+  color: hsl(var(--sara-color-text-link));
+}
+
+/* The glyph is a downward chevron: ascending turns it up. */
+.headSortMark[data-direction='ascending'] {
+  rotate: 180deg;
+}
+
+.head[data-numeric],
+.cell[data-numeric] {
+  text-align: end;
+}
+
+.cell[data-numeric] {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.head[data-numeric] .headSort,
+.headSort[data-align='end'] {
+  justify-content: flex-end;
+  text-align: end;
+}
+
+/* End aligned: the mark, seen or not, takes its room before the text, so the text ends on the values. */
+.head[data-numeric] .headSortMark,
+.headSort[data-align='end'] .headSortMark {
+  order: -1;
+}
+
+.emptyCell {
+  padding: var(--sara-space-4);
+}
+
+.caption {
+  padding-block-end: var(--sara-space-3);
+  color: hsl(var(--sara-color-text-secondary));
+  text-align: start;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: var(--sara-border-width-hairline);
+  height: var(--sara-border-width-hairline);
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/*
+ * `3C` §110-113 fixes the mobile strategy: "horizontal scroll within its own container ... the page
+ * body must never scroll horizontally", and §229 requires page-level horizontal overflow to be
+ * NONE. `.scrollContainer` above already implements exactly that, and it works -- measured on the
+ * running preview at 390px, the presets table reports clientWidth 316 / scrollWidth 704.
+ *
+ * What `3C` does NOT specify is any visible cue that the region scrolls, and the Amber design
+ * package does not specify one either. Without a cue the table hard-clips at the edge and reads as
+ * broken rather than scrollable, which is what a reviewer saw. This block is therefore an addition
+ * on top of the specification, not a rule read out of it. A scrollbar rather than an edge fade,
+ * because the design canon forbids protection gradients outright; a thin one at mobile widths only,
+ * so desktop is untouched; every value a token. It renders only when the table actually overflows.
+ */
+@media (width < 768px) {
+  .scrollContainer {
+    padding-block-end: var(--sara-space-1);
+    scrollbar-width: thin;
+  }
+
+  .scrollContainer::-webkit-scrollbar {
+    block-size: var(--sara-space-1);
+  }
+
+  .scrollContainer::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .scrollContainer::-webkit-scrollbar-thumb {
+    border-radius: var(--sara-radius-pill);
+    background: hsl(var(--sara-color-border-strong));
+  }
+}
+
+/* ---- Boards v7 options (2026-12-03). Every rule is scoped to an opt-in attribute; the default table is unchanged. ---- */
+
+/* appearance="quiet": 11.5 px / 600 muted labels on the page background, one hairline rule. */
+.table[data-appearance='quiet'] .header .head {
+  background: hsl(var(--sara-color-bg-canvas));
+  border-block-end: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+  color: hsl(var(--sara-color-text-muted));
+  font-family: var(--sara-text-body-small-family);
+  font-size: var(--sara-text-body-small-size);
+  font-weight: var(--sara-text-label-strong-weight);
+  line-height: var(--sara-text-body-small-line-height);
+  white-space: nowrap;
+}
+
+.table[data-appearance='quiet'] .header .head[aria-sort]:not([aria-sort='none']) {
+  color: hsl(var(--sara-color-text-primary));
+}
+
+/* density="compact": 34 px header, 42 px rows, centred cells, 12 px column gap, 14 / 12 px row insets. */
+.table[data-row-density='compact'] .head,
+.table[data-row-density='compact'] .cell {
+  padding-block: 0;
+  padding-inline: calc(var(--sara-measure-table-column-gap) / 2);
+  vertical-align: middle;
+}
+
+/* Several lines in a cell keep off the row's rule; one line still gives the 42 px (dense 32 px) row. A cell with a
+   field or a check box stays at 0, that control brings its own height; beside a button there is room for 4 px. */
+.table[data-row-density='compact'] .row:not(.groupLine) > .cell:not(:has(input, select, textarea, [role='checkbox'], [role='combobox'])) {
+  padding-block: var(--sara-space-1);
+}
+
+.table[data-row-density='compact']:not([data-row-step='dense']) .row:not(.groupLine) > .cell:not(:has(button, input, select, textarea, [role='checkbox'], [role='combobox'])) {
+  padding-block: calc(var(--sara-space-1) + var(--sara-space-0-5));
+}
+
+.table[data-row-density='compact'] .head:first-child,
+.table[data-row-density='compact'] .cell:first-child {
+  padding-inline-start: var(--sara-measure-table-inset-start);
+}
+
+.table[data-row-density='compact'] .head:last-child,
+.table[data-row-density='compact'] .cell:last-child {
+  padding-inline-end: var(--sara-measure-table-inset-end);
+}
+
+.table[data-row-density='compact'] .header .row {
+  block-size: var(--sara-measure-table-head-compact);
+}
+
+.table[data-row-density='compact'] .row {
+  block-size: var(--sara-measure-table-row-compact);
+}
+
+/* stickyHeader: the container scrolls both ways inside its parent's height; the header cells stay on top. */
+.scrollContainer[data-sticky-header] {
+  max-block-size: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.table[data-sticky-header] .header .head {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: var(--sara-z-sticky);
+}
+
+.table[data-sticky-header]:not([data-appearance='quiet']) .header .head {
+  background: hsl(var(--sara-color-bg-surface-subtle));
+}
+
+/* Row hover and selection. */
+.row[data-interactive] {
+  cursor: pointer;
+}
+
+.row[data-interactive]:hover > * {
+  background: hsl(var(--sara-color-bg-surface-inset));
+}
+
+.row[data-selected] > *,
+.row[data-selected]:hover > * {
+  background: hsl(var(--sara-color-bg-row-selected));
+}
+
+.body .row[data-tone='danger'] {
+  border-block-end-color: hsl(var(--sara-color-status-danger-border));
+}
+
+.body .row[data-tone='danger'] > * {
+  background: hsl(var(--sara-color-status-danger-bg));
+  color: hsl(var(--sara-color-status-danger-text));
+}
+
+/* grouped: each TableGroup is a group line on the page background and a separate white card of rows. */
+.table[data-grouped] {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.table[data-grouped] .group .row {
+  border-block-end: 0;
+}
+
+.table[data-grouped] .group .row > * {
+  background: hsl(var(--sara-color-bg-surface));
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+}
+
+.table[data-grouped] .group .row[data-interactive]:hover > * {
+  background: hsl(var(--sara-color-bg-surface-inset));
+}
+
+.table[data-grouped] .group .row[data-selected] > * {
+  background: hsl(var(--sara-color-bg-row-selected));
+}
+
+.table[data-grouped] .group .groupLine + .row > * {
+  border-block-start-color: hsl(var(--sara-color-border-default));
+}
+
+.table[data-grouped] .group .row > :first-child {
+  border-inline-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+}
+
+.table[data-grouped] .group .row > :last-child {
+  border-inline-end: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+}
+
+.table[data-grouped] .group .row:last-child > * {
+  border-block-end: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+}
+
+.table[data-grouped] .group .groupLine + .row > :first-child {
+  border-start-start-radius: var(--sara-radius-lg);
+}
+
+.table[data-grouped] .group .groupLine + .row > :last-child {
+  border-start-end-radius: var(--sara-radius-lg);
+}
+
+.table[data-grouped] .group .row:last-child > :first-child {
+  border-end-start-radius: var(--sara-radius-lg);
+}
+
+.table[data-grouped] .group .row:last-child > :last-child {
+  border-end-end-radius: var(--sara-radius-lg);
+}
+
+.groupLineCell {
+  padding: var(--sara-measure-table-group-gap-before) 0 var(--sara-measure-table-group-gap-after);
+  background: transparent;
+  text-align: start;
+  font-weight: inherit;
+}
+
+.groupToggle {
+  display: inline-flex;
+  block-size: var(--sara-measure-table-group-line);
+  align-items: center;
+  gap: var(--sara-space-2);
+  padding: 0 var(--sara-measure-dense-row-padding-inline) 0 var(--sara-measure-table-group-line-padding-start);
+  border: 0;
+  border-radius: var(--sara-measure-segment-compact-radius);
+  background: transparent;
+  color: hsl(var(--sara-color-text-primary));
+  font: inherit;
+  cursor: pointer;
+}
+
+.groupToggle:hover {
+  background: hsl(var(--sara-color-bg-hover));
+}
+
+.groupToggle:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: var(--sara-space-0-5);
+}
+
+.groupChevron {
+  display: inline-flex;
+  color: hsl(var(--sara-color-text-meta));
+  transition: transform var(--sara-motion-fast) var(--sara-ease-standard);
+}
+
+.groupChevron[data-open] {
+  transform: rotate(90deg);
+}
+
+.groupLabel {
+  font-family: var(--sara-text-body-strong-family);
+  font-size: var(--sara-text-window-title-size);
+  font-weight: var(--sara-text-window-title-weight);
+  line-height: var(--sara-text-body-line-height);
+}
+
+.groupCount {
+  color: hsl(var(--sara-color-text-meta));
+  font-size: var(--sara-text-body-small-size);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Touch keeps a 44 px row and group line. */
+@media (pointer: coarse) {
+  .table[data-row-density='compact'] .body .row,
+  .table[data-row-density='compact'] .group .row {
+    block-size: var(--sara-density-hit-target);
+  }
+
+  .groupToggle {
+    min-block-size: var(--sara-density-hit-target);
+  }
+}
+
+.previewBounded {
+  block-size: calc(10 * var(--sara-space-8));
+  padding: var(--sara-space-2);
+  background: hsl(var(--sara-color-bg-canvas));
+}
+
+.previewDot {
+  inline-size: var(--sara-space-2);
+  block-size: var(--sara-space-2);
+  border-radius: var(--sara-radius-pill);
+  background: hsl(var(--sara-color-text-muted));
+}
+
+/* pinned: opaque ground of its own row, so nothing shows through while the other columns slide under it. The row
+   states above paint `.row > *` and win over this resting ground. */
+.head[data-pinned],
+.cell[data-pinned] {
+  position: sticky;
+  z-index: var(--sara-z-content);
+}
+
+.table[data-sticky-header] .header .head[data-pinned] {
+  z-index: calc(var(--sara-z-sticky) + 1);
+}
+
+.row:not([data-selected], [data-tone='danger']) > .cell[data-pinned] {
+  background: hsl(var(--sara-color-bg-surface));
+}
+
+.row[data-interactive]:not([data-selected], [data-tone='danger']):hover > .cell[data-pinned] {
+  background: hsl(var(--sara-color-bg-surface-inset));
+}
+
+/* Collapsed borders do not travel with a sticky cell: the edge is drawn as a shadow. */
+.head[data-pinned='start'],
+.cell[data-pinned='start'] {
+  box-shadow: inset calc(-1 * var(--sara-border-width-hairline)) 0 0 hsl(var(--sara-color-border-default));
+}
+
+.head[data-pinned='end'],
+.cell[data-pinned='end'] {
+  box-shadow: inset var(--sara-border-width-hairline) 0 0 hsl(var(--sara-color-border-default));
+}
+
+/* density="dense": 32 px rows. Declared after the touch rule of `compact`, which only holds for rows that open. */
+.table[data-row-step='dense'] .header .row,
+.table[data-row-step='dense'] .body .row:not([data-interactive]),
+.table[data-row-step='dense'] .group .row:not([data-interactive]) {
+  block-size: var(--sara-control-height-sm);
+}
+
+@media (pointer: fine) {
+  .table[data-row-step='dense'] .row[data-interactive] {
+    block-size: var(--sara-control-height-sm);
+  }
+}
+
+/* rowAlign="top": entries of running text start on one line, whatever the density centres. */
+.table.table[data-row-align='top'] .body .row > .cell.cell.cell {
+  padding-block: var(--sara-space-2);
+  vertical-align: top;
+}

@@ -1,0 +1,23 @@
+.host {
+  position: relative;
+}
+
+/* One constant pixel at the end of the list: the observer target. */
+.sentinel {
+  block-size: 1px;
+}
+
+/* Transparent at the top, the canvas at the bottom, spinner centred. Absolute, so the scroll height
+   never changes while rows load. */
+.fade {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  block-size: calc(var(--sara-space-12) + var(--sara-space-6));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(to bottom, transparent, hsl(var(--sara-color-bg-canvas)));
+  color: hsl(var(--sara-color-text-muted));
+  pointer-events: none;
+}

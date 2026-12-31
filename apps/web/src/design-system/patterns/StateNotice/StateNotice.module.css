@@ -1,0 +1,128 @@
+/* The eight-states canon, guidelines/states.html: "A 12–13px loader-circle at 900ms linear beside a
+   sentence naming what is loading. No skeletons, no progress bars, no lone spinner." and "One line
+   of 11.5–12px where the content would be, written as a fact. Errors add one action. Never an
+   illustration, never an apology."
+
+   The board's column skeletons and the table's row skeletons live in those panes. This notice is
+   the one-line surface, and it never grows a second shape for the same state.
+
+   Kind is expressed by glyph and colour, never by weight or size: every line is the same body-small
+   so no state shouts louder than the content it stands in for. */
+
+.notice {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-2);
+  align-items: flex-start;
+}
+
+.line {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sara-space-2);
+  margin: 0;
+  color: hsl(var(--sara-color-text-secondary));
+  font-family: var(--sara-text-body-small-family);
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+  text-wrap: pretty;
+}
+
+.sentence {
+  min-width: 0;
+}
+
+.glyph,
+.loader {
+  align-self: center;
+  flex-shrink: 0;
+  color: currentcolor;
+}
+
+.loader {
+  animation: sara-state-notice-spin var(--sara-motion-spinner) linear infinite;
+}
+
+@keyframes sara-state-notice-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
+/* Reduced motion turns the circle into a static glyph — the canon behaviour, and what
+   `--sara-motion-spinner` already does when it collapses to 0ms. Restated so the intent is readable
+   at the rule. The sentence carries the meaning either way. */
+@media (prefers-reduced-motion: reduce) {
+  .loader {
+    animation: none;
+  }
+}
+
+:global([data-reduced-motion='always']) .loader {
+  animation: none;
+}
+
+/* One colour per meaning. Loading reads as waiting; forbidden and error read as stopped; partial
+   and filteredEmpty read as a gap between what was asked for and what came back. */
+.loading .glyph,
+.loading .loader {
+  color: hsl(var(--sara-color-text-muted));
+}
+
+/* Truly empty is the quietest line on the screen: no glyph, no colour, no apology. */
+.empty .line {
+  color: hsl(var(--sara-color-text-muted));
+}
+
+.filteredEmpty .line {
+  color: hsl(var(--sara-color-text-secondary));
+}
+
+.partial .line {
+  color: hsl(var(--sara-color-status-warning-text));
+}
+
+/* A denial is stated in the primary ink, because it is a fact about the reader's access rather than
+   a degraded rendering of the content. */
+.forbidden .line {
+  color: hsl(var(--sara-color-text-primary));
+}
+
+.error .line {
+  color: hsl(var(--sara-color-status-danger-text));
+}
+
+.action {
+  display: flex;
+}
+
+/* Quiet by construction: a collapsed disclosure, not a support code under the sentence. */
+.support {
+  color: hsl(var(--sara-color-text-muted));
+  font-family: var(--sara-text-metadata-family);
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+}
+
+.supportSummary {
+  display: inline-flex;
+  min-width: var(--sara-control-height-xs);
+  min-height: var(--sara-control-height-xs);
+  align-items: center;
+  border-radius: var(--sara-radius-xs);
+  cursor: pointer;
+}
+
+.supportSummary:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: var(--sara-border-width-focus);
+}
+
+.traceId {
+  display: inline-block;
+  padding-block-start: var(--sara-space-1);
+  font-family: var(--sara-text-code-family);
+  font-size: var(--sara-text-code-size);
+  line-height: var(--sara-text-code-line-height);
+  overflow-wrap: anywhere;
+}

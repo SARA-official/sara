@@ -1,0 +1,160 @@
+.root {
+  position: relative;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+.viewport {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.viewport::-webkit-scrollbar {
+  display: none;
+}
+
+.viewport.nativeFallback {
+  scrollbar-width: thin;
+  scrollbar-color: hsl(var(--sara-color-border-strong)) transparent;
+}
+
+.viewport.nativeFallback::-webkit-scrollbar {
+  display: block;
+  width: var(--sara-space-3);
+  height: var(--sara-space-3);
+}
+
+.viewport.nativeFallback::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.viewport.nativeFallback::-webkit-scrollbar-thumb {
+  border-radius: var(--sara-radius-pill);
+  background: hsl(var(--sara-color-border-strong));
+}
+
+.viewport:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: calc(-1 * var(--sara-border-width-focus));
+}
+
+.scrollbar {
+  display: flex;
+  padding: var(--sara-space-1);
+  background: hsl(var(--sara-color-bg-surface-subtle));
+  touch-action: none;
+  user-select: none;
+  transition: background-color var(--sara-motion-fast) var(--sara-ease-standard);
+}
+
+.scrollbar:hover {
+  background: hsl(var(--sara-color-selection-bg));
+}
+
+.vertical {
+  width: var(--sara-space-3);
+}
+
+.horizontal {
+  height: var(--sara-space-3);
+  flex-direction: column;
+}
+
+.thumb {
+  position: relative;
+  flex: 1;
+  border-radius: var(--sara-radius-pill);
+  background: hsl(var(--sara-color-border-strong));
+}
+
+.thumb::before {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100%;
+  min-width: var(--sara-space-5);
+  height: 100%;
+  min-height: var(--sara-space-5);
+  content: '';
+  transform: translate(-50%, -50%);
+}
+
+/* Radix sizes the content wrapper as a table so it can grow sideways. A vertical list must take the
+   viewport's width instead, or clamped text widens every row past the column. */
+.viewport.fitWidth > div {
+  display: block !important;
+}
+
+/* Quiet: an overlay thumb with no track. Radix mounts the bar only while scrolling (`type="scroll"`)
+   and keeps it mounted for the length of the exit animation, so it fades instead of popping. */
+.scrollbar.quiet,
+.scrollbar.quiet:hover {
+  background: transparent;
+}
+
+.quiet[data-state='visible'] {
+  animation: sara-scroll-area-quiet-in var(--sara-motion-fast) var(--sara-ease-standard);
+}
+
+.quiet[data-state='hidden'] {
+  animation: sara-scroll-area-quiet-out var(--sara-motion-enter) var(--sara-ease-standard) forwards;
+}
+
+@keyframes sara-scroll-area-quiet-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes sara-scroll-area-quiet-out {
+  to {
+    opacity: 0;
+  }
+}
+
+.corner {
+  background: hsl(var(--sara-color-bg-surface-subtle));
+}
+
+.previewGrid {
+  display: grid;
+  gap: var(--sara-density-section-gap);
+}
+
+.previewFrame {
+  height: calc(var(--sara-space-20) * 2);
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-md);
+  background: hsl(var(--sara-color-bg-surface));
+}
+
+.previewList {
+  display: grid;
+  gap: var(--sara-density-row-gap);
+  margin: var(--sara-space-0);
+  padding: var(--sara-space-4);
+  list-style: none;
+}
+
+.previewHorizontalContent {
+  display: flex;
+  width: max-content;
+  gap: var(--sara-space-3);
+  padding: var(--sara-space-4);
+}
+
+.previewItem {
+  min-width: var(--sara-measure-peek);
+  padding: var(--sara-space-3);
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-quiet));
+  border-radius: var(--sara-radius-sm);
+  color: hsl(var(--sara-color-text-primary));
+  font-family: var(--sara-text-body-family);
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  letter-spacing: var(--sara-reading-letter-spacing);
+  word-spacing: var(--sara-reading-word-spacing);
+}

@@ -1,0 +1,2629 @@
+{
+  "schema": "sara.dev-block-fixture.reduced.v1",
+  "source": "sanitized metadata from chat-647737a3 analyse 2026-12-19; no unit value text",
+  "target_cards": [
+    "21.83",
+    "21.84",
+    "21.42",
+    "1.88",
+    "1.82"
+  ],
+  "display_limit": 30,
+  "counts": {
+    "dev_units_total": 49,
+    "dev_units_active": 48,
+    "dev_units_historical": 1,
+    "dev_labels": {
+      "dev.card_state": 3,
+      "dev.decision": 11,
+      "dev.finding": 25,
+      "dev.rule": 10
+    },
+    "chat_units_total": 47,
+    "chat_units_active": 42,
+    "chat_units_historical": 5,
+    "chat_labels": {
+      "chat.commitment": 1,
+      "chat.confirmed_decision": 2,
+      "chat.current_goal": 3,
+      "chat.open_question": 8,
+      "chat.pending_action": 6,
+      "chat.source_fact": 16,
+      "chat.stable_constraint": 10,
+      "user.scheduling_preference": 1
+    }
+  },
+  "dev_units": [
+    {
+      "id": "2bb97944-b4ba-5a14-af64-a00813db27e2",
+      "label_key": "dev.finding",
+      "unit_type": "observation",
+      "section": "Befund",
+      "kind": "stoerung",
+      "card": "10.57",
+      "cards": [
+        "10.57"
+      ],
+      "topics": [
+        "Wissen"
+      ],
+      "subject_type": "dev_card",
+      "subject_key": "10.57",
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "system_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-12-18T14:48:20.200Z",
+      "age_days": 0,
+      "origin": "deterministic",
+      "source_section": "current",
+      "provenance": {
+        "run": "bdc14aa4",
+        "step": "S10 page=next Wissen",
+        "evidence": "atomic-units.md#2.1"
+      }
+    },
+    {
+      "id": "3417e683-85b9-560f-a8db-e2e1e40a1e2b",
+      "label_key": "dev.finding",
+      "unit_type": "observation",
+      "section": "Befund",
+      "kind": "stoerung",
+      "card": "10.57",
+      "cards": [
+        "10.57"
+      ],
+      "topics": [
+        "Wissen"
+      ],
+      "subject_type": "dev_card",
+      "subject_key": "10.57",
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "system_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-12-18T14:48:19.924Z",
+      "age_days": 0,
+      "origin": "deterministic",
+      "source_section": "current",
+      "provenance": {
+        "run": "bdc14aa4",
+        "step": "S10 page=next Wissen",
+        "evidence": "atomic-units.md#2.1"
+      }
+    },
+    {
+      "id": "62afb1ca-8ac7-51e6-ab73-6e291c1d5eff",
+      "label_key": "dev.finding",
+      "unit_type": "observation",
+      "section": "Befund",
+      "kind": "research",
+      "card": "5.47",
+      "cards": [
+        "5.47"
+      ],
+      "topics": [
+        "Agent"
+      ],
+      "subject_type": "dev_card",
+      "subject_key": "5.47",
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "system_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-12-18T13:44:07.731Z",
+      "age_days": 0,
+      "origin": "deterministic",
+      "source_section": "current",
+      "provenance": {
+        "run": "bdc14aa4",
+        "step": "S11 page=next Agent",
+        "evidence": "atomic-units.md#2.1"
+      }
+    },
+    {
+      "id": "abb5992e-9d26-5475-ace9-84a5b30eb0ea",
+      "label_key": "dev.decision",
+      "unit_type": "decision",
+      "section": "Entscheid",
+      "kind": "decision",
+      "card": "5.47",
+      "cards": [
+        "5.47"
+      ],
+      "topics": [
+        "Agent"
+      ],
+      "subject_type": "dev_card",
+      "subject_key": "5.47",
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "system_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-12-18T12:40:50.915Z",
+      "age_days": 0,
+      "origin": "deterministic",
+      "source_section": "decisions",
+      "provenance": {
+        "run": "bdc14aa4",
+        "step": "S11 page=next Agent",
+        "evidence": "atomic-units.md#2.1"
+      }
+    },
+    {
+      "id": "e90b9ecf-f1cb-5be9-ad1a-951fea7bcc0e",
+      "label_key": "dev.decision",
+      "unit_type": "decision",
+      "section": "Entscheid",
+      "kind": "decision",
+      "card": "5.47",
+      "cards": [
+        "5.47"
+      ],
+      "topics": [
+        "Agent"
+      ],
+      "subject_type": "dev_card",
+      "subject_key": "5.47",
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "system_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-12-18T12:40:49.562Z",
+      "age_days": 0,
+      "origin": "deterministic",
+      "source_section": "decisions",
+      "provenance": {
+        "run": "bdc14aa4",
+        "step": "S11 page=next Agent",
+        "evidence": "atomic-units.md#2.1"
+      }
+    },
+    {
+      "id": "ca3458e2-65b8-5f12-a665-db1e4da418ac",
+      "label_key": "dev.decision",
+      "unit_type": "decision",
+      "section": "Entscheid",
+      "kind": "decision",
+      "card": "5.47",
+      "cards": [
+        "5.47"
+      ],
+      "topics": [
+        "Agent"
+      ],
+      "subject_type": "dev_card",
+      "subject_key": "5.47",
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "system_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-12-18T12:40:49.531Z",
+      "age_days": 0,
+      "origin": "deterministic",
+      "source_section": "decisions",
+      "provenance": {
+        "run": "bdc14aa4",
+        "step": "S11 page=next Agent",
+        "evidence": "atomic-units.md#2.1"
+      }
+    },
+    {
+      "id": "6bff3967-5b0b-546e-a07c-cbdc29cdefe9",
+      "label_key": "dev.finding",
+      "unit_type": "observation",
+      "section": "Befund",
+      "kind": "stoerung",
+      "card": "10.57",
+      "cards": [
+        "10.57"
+      ],
+      "topics": [
+        "Wissen"
+      ],
+      "subject_type": "dev_card",
+      "subject_key": "10.57",
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "system_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-12-18T12:18:31.437Z",
+      "age_days": 0,
+      "origin": "deterministic",
+      "source_section": "current",
+      "provenance": {
+        "run": "bdc14aa4",
+        "step": "S10 page=next Wissen",
+        "evidence": "atomic-units.md#2.1"
+      }
+    },
+    {
+      "id": "38a50dde-d64f-5fb0-aa66-17330327c069",
+      "label_key": "dev.decision",
+      "unit_type": "decision",
+      "section": "Entscheid",
+      "kind": "decision",
+      "card": "5.47",
+      "cards": [
+        "5.47"
+      ],
+      "topics": [
+        "Agent"
+      ],
+      "subject_type": "dev_card",
+      "subject_key": "5.47",
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "system_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-12-18T11:52:50.906Z",
+      "age_days": 0,
+      "origin": "deterministic",
+      "source_section": "decisions",
+      "provenance": {
+        "run": "bdc14aa4",
+        "step": "S11 page=next Agent",
+        "evidence": "atomic-units.md#2.1"
+      }
+    },
+    {
+      "id": "5dc41ed5-5752-5f6f-a671-dfc9d6c8a193",
+      "label_key": "dev.decision",
+      "unit_type": "decision",
+      "section": "Entscheid",
+      "kind": "decision",
+      "card": "5.47",
+      "cards": [
+        "5.47"
+      ],
+      "topics": [
+        "Agent"
+      ],
+      "subject_type": "dev_card",
+      "subject_key": "5.47",
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "system_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-12-18T11:06:22.910Z",
+      "age_days": 0,
+      "origin": "deterministic",
+      "source_section": "decisions",
+      "provenance": {
+        "run": "bdc14aa4",
+        "step": "S11 page=next Agent",
+        "evidence": "atomic-units.md#2.1"
+      }
+    },
+    {
+      "id": "e3013e08-06b2-59df-a2ac-4636c4d053ce",
+      "label_key": "dev.finding",
+      "unit_type": "observation",
+      "section": "Befund",
+      "kind": "stoerung",
+      "card": "10.57",
+      "cards": [
+        "10.57"
+      ],
+      "topics": [
+        "Wissen"
+      ],
+      "subject_type": "dev_card",
+      "subject_key": "10.57",
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "system_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-12-18T10:48:22.980Z",
+      "age_days": 0,
+      "origin": "deterministic",
+      "source_section": "current",
+      "provenance": {
+        "run": "bdc14aa4",
+        "step": "S10 page=next Wissen",
+        "evidence": "atomic-units.md#2.1"
+      }
+    },
+    {
+      "id": "11a84983-62da-5fa7-a153-3a04ac05c9f7",
+      "label_key": "dev.finding",
+      "unit_type": "observation",
+      "section": "Befund",
+      "kind": "stoerung",
+      "card": "2.72",
+      "cards": [
+        "2.72"
+      ],
+      "topics": [
+        "Agent"
+      ],
+      "subject_type": "dev_card",
+      "subject_key": "2.72",
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "system_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-12-18T09:28:25.976Z",
+      "age_days": 0,
+      "origin": "deterministic",
+      "source_section": "current",
+      "provenance": {
+        "run": "bdc14aa4",
+        "step": "S11 page=next Agent",
+        "evidence": "atomic-units.md#2.1"
+      }
+    },
+    {
+      "id": "2f7a442b-d5d4-5dd5-a62e-e231a462a6e2",
+      "label_key": "dev.finding",
+      "unit_type": "observation",
+      "section": "Befund",
+      "kind": "stoerung",
+      "card": "2.72",
+      "cards": [
+        "2.72"
+      ],
+      "topics": [
+        "Agent"
+      ],
+      "subject_type": "dev_card",
+      "subject_key": "2.72",
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "system_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-12-18T09:28:25.871Z",
+      "age_days": 0,
+      "origin": "deterministic",
+      "source_section": "current",
+      "provenance": {
+        "run": "bdc14aa4",
+        "step": "S11 page=next Agent",
+        "evidence": "atomic-units.md#2.1"
+      }
+    },
+    {
+      "id": "2b66946d-9be5-583d-a38d-fff81ab52bbf",
+      "label_key": "dev.finding",
+      "unit_type": "observation",
+      "section": "Befund",
+      "kind": "stoerung",
+      "card": "2.72",
+      "cards": [
+        "2.72"
+      ],
+      "topics": [
+        "Agent"
+      ],
+      "subject_type": "dev_card",
+      "subject_key": "2.72",
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "system_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-12-18T09:28:25.807Z",
+      "age_days": 0,
+      "origin": "deterministic",
+      "source_section": "current",
+      "provenance": {
+        "run": "bdc14aa4",
+        "step": "S11 page=next Agent",
+        "evidence": "atomic-units.md#2.1"
+      }
+    },
+    {
+      "id": "9ee7fd5f-1da9-56a5-af88-a7e2187763a0",
+      "label_key": "dev.finding",
+      "unit_type": "observation",
+      "section": "Befund",
+      "kind": "stoerung",
+      "card": "2.72",
+      "cards": [
+        "2.72"
+      ],
+      "topics": [
+        "Agent"
+      ],
+      "subject_type": "dev_card",
+      "subject_key": "2.72",
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "system_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-12-18T09:28:25.784Z",
+      "age_days": 0,
+      "origin": "deterministic",
+      "source_section": "current",
+      "provenance": {
+        "run": "bdc14aa4",
+        "step": "S11 page=next Agent",
+        "evidence": "atomic-units.md#2.1"
+      }
+    },
+    {
+      "id": "502dab8b-78e8-5bd0-ae5f-c173d7463d60",
+      "label_key": "dev.finding",
+      "unit_type": "observation",
+      "section": "Befund",
+      "kind": "stoerung",
+      "card": "2.72",
+      "cards": [
+        "2.72"
+      ],
+      "topics": [
+        "Agent"
+      ],
+      "subject_type": "dev_card",
+      "subject_key": "2.72",
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "system_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-12-18T08:58:21.352Z",
+      "age_days": 0,
+      "origin": "deterministic",
+      "source_section": "current",
+      "provenance": {
+        "run": "bdc14aa4",
+        "step": "S11 page=next Agent",
+        "evidence": "atomic-units.md#2.1"
+      }
+    },
+    {
+      "id": "c71d1de8-bf6c-5b51-a28f-4bd4d242a94f",
+      "label_key": "dev.card_state",
+      "unit_type": "state",
+      "section": "Kartenstand",
+      "kind": "acceptance",
+      "card": "1.69",
+      "cards": [
+        "1.69"
+      ],
+      "topics": [
+        "Wissen"
+      ],
+      "subject_type": "dev_card",
+      "subject_key": "1.69",
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "system_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-12-17T00:56:36.005Z",
+      "age_days": 1,
+      "origin": "deterministic",
+      "source_section": "current",
+      "provenance": {
+        "run": "bdc14aa4",
+        "step": "S10 page=next Wissen",
+        "evidence": "atomic-units.md#2.1"
+      }
+    },
+    {
+      "id": "93fddd8c-b6bb-506a-aafa-9a30e1ea3036",
+      "label_key": "dev.finding",
+      "unit_type": "observation",
+      "section": "Befund",
+      "kind": "research",
+      "card": "1.69",
+      "cards": [
+        "1.69"
+      ],
+      "topics": [
+        "Wissen"
+      ],
+      "subject_type": "dev_card",
+      "subject_key": "1.69",
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "system_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-12-17T00:50:49.668Z",
+      "age_days": 1,
+      "origin": "deterministic",
+      "source_section": "current",
+      "provenance": {
+        "run": "bdc14aa4",
+        "step": "S10 page=next Wissen",
+        "evidence": "atomic-units.md#2.1"
+      }
+    },
+    {
+      "id": "c983545d-221e-57b0-af17-6ff4da335f0e",
+      "label_key": "dev.rule",
+      "unit_type": "constraint",
+      "section": "Regel",
+      "kind": "rolenote",
+      "card": "1.8",
+      "cards": [
+        "1.8"
+      ],
+      "topics": [
+        "Wissen"
+      ],
+      "subject_type": "dev_card",
+      "subject_key": "1.8",
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "system_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-12-16T22:08:34.000Z",
+      "age_days": 1,
+      "origin": "deterministic",
+      "source_section": "current",
+      "provenance": {
+        "run": "bdc14aa4",
+        "step": "S10 page=next Wissen",
+        "evidence": "atomic-units.md#2.1"
+      }
+    },
+    {
+      "id": "71808132-f4d7-5873-a207-a19aca903203",
+      "label_key": "dev.finding",
+      "unit_type": "observation",
+      "section": "Befund",
+      "kind": "research",
+      "card": "1.8",
+      "cards": [
+        "1.8"
+      ],
+      "topics": [
+        "Wissen"
+      ],
+      "subject_type": "dev_card",
+      "subject_key": "1.8",
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "system_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-12-16T11:43:49.024Z",
+      "age_days": 2,
+      "origin": "deterministic",
+      "source_section": "current",
+      "provenance": {
+        "run": "bdc14aa4",
+        "step": "S10 page=next Wissen",
+        "evidence": "atomic-units.md#2.1"
+      }
+    },
+    {
+      "id": "c9b8df13-ea34-5ecf-a013-f69b31151536",
+      "label_key": "dev.finding",
+      "unit_type": "observation",
+      "section": "Befund",
+      "kind": "stoerung",
+      "card": "10.57",
+      "cards": [
+        "10.57"
+      ],
+      "topics": [
+        "Wissen"
+      ],
+      "subject_type": "dev_card",
+      "subject_key": "10.57",
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "system_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-12-16T11:09:22.922Z",
+      "age_days": 2,
+      "origin": "deterministic",
+      "source_section": "current",
+      "provenance": {
+        "run": "bdc14aa4",
+        "step": "S10 page=next Wissen",
+        "evidence": "atomic-units.md#2.1"
+      }
+    },
+    {
+      "id": "99055ee6-f66a-5a9f-a9bf-dac27c5544f7",
+      "label_key": "dev.finding",
+      "unit_type": "observation",
+      "section": "Befund",
+      "kind": "stoerung",
+      "card": "10.57",
+      "cards": [
+        "10.57"
+      ],
+      "topics": [
+        "Wissen"
+      ],
+      "subject_type": "dev_card",
+      "subject_key": "10.57",
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "system_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-12-16T11:09:22.817Z",
+      "age_days": 2,
+      "origin": "deterministic",
+      "source_section": "current",
+      "provenance": {
+        "run": "bdc14aa4",
+        "step": "S10 page=next Wissen",
+        "evidence": "atomic-units.md#2.1"
+      }
+    },
+    {
+      "id": "37a9e413-0df9-5455-a0da-7b5334817e95",
+      "label_key": "dev.rule",
+      "unit_type": "constraint",
+      "section": "Regel",
+      "kind": "rolenote",
+      "card": "21.102",
+      "cards": [
+        "21.102"
+      ],
+      "topics": [],
+      "subject_type": "dev_card",
+      "subject_key": "21.102",
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "system_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-12-16T03:43:07.000Z",
+      "age_days": 2,
+      "origin": "deterministic",
+      "source_section": "current",
+      "provenance": {
+        "run": "bdc14aa4",
+        "step": "S9 page=next Harness",
+        "evidence": "atomic-units.md#2.1"
+      }
+    },
+    {
+      "id": "9cb05283-654c-5ef3-a0a7-6feffe6eb539",
+      "label_key": "dev.rule",
+      "unit_type": "constraint",
+      "section": "Regel",
+      "kind": "rolenote",
+      "card": null,
+      "cards": [],
+      "topics": [
+        "Allgemein"
+      ],
+      "subject_type": "dev_topic",
+      "subject_key": "Allgemein",
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "system_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-12-15T07:44:50.114Z",
+      "age_days": 3,
+      "origin": "deterministic",
+      "source_section": "current",
+      "provenance": {
+        "run": "bdc14aa4",
+        "step": "S9 page=next Harness",
+        "evidence": "atomic-units.md#2.1"
+      }
+    },
+    {
+      "id": "ce15c026-b63c-5cdf-a376-d459c17310cc",
+      "label_key": "dev.rule",
+      "unit_type": "constraint",
+      "section": "Regel",
+      "kind": "rolenote",
+      "card": null,
+      "cards": [],
+      "topics": [
+        "Allgemein"
+      ],
+      "subject_type": "dev_topic",
+      "subject_key": "Allgemein",
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "system_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-12-14T17:45:43.556Z",
+      "age_days": 4,
+      "origin": "deterministic",
+      "source_section": "current",
+      "provenance": {
+        "run": "bdc14aa4",
+        "step": "S9 page=next Harness",
+        "evidence": "atomic-units.md#2.1"
+      }
+    },
+    {
+      "id": "d287bba1-74f2-55ae-a4f0-c64b459e2a89",
+      "label_key": "dev.finding",
+      "unit_type": "observation",
+      "section": "Befund",
+      "kind": "research",
+      "card": "21.83",
+      "cards": [
+        "21.83"
+      ],
+      "topics": [],
+      "subject_type": "dev_card",
+      "subject_key": "21.83",
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "system_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-12-13T00:15:29.275Z",
+      "age_days": 5,
+      "origin": "deterministic",
+      "source_section": "current",
+      "provenance": {
+        "run": "1551a3b8",
+        "step": "T3 S2 search Wissensblock",
+        "evidence": "atomic-units.md#2.1"
+      }
+    },
+    {
+      "id": "9e9710af-0b25-5762-aa19-cd6fce21517b",
+      "label_key": "dev.rule",
+      "unit_type": "constraint",
+      "section": "Regel",
+      "kind": "rolenote",
+      "card": null,
+      "cards": [],
+      "topics": [
+        "Allgemein"
+      ],
+      "subject_type": "dev_topic",
+      "subject_key": "Allgemein",
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "system_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-12-12T22:51:17.121Z",
+      "age_days": 5,
+      "origin": "deterministic",
+      "source_section": "current",
+      "provenance": {
+        "run": "1551a3b8",
+        "step": "T3 S1 search Entwicklungswissen",
+        "evidence": "atomic-units.md#2.1"
+      }
+    },
+    {
+      "id": "34afae7b-8af7-5857-a997-25e167c9860c",
+      "label_key": "dev.rule",
+      "unit_type": "constraint",
+      "section": "Regel",
+      "kind": "rolenote",
+      "card": null,
+      "cards": [],
+      "topics": [
+        "Allgemein"
+      ],
+      "subject_type": "dev_topic",
+      "subject_key": "Allgemein",
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "system_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-12-12T22:44:45.123Z",
+      "age_days": 5,
+      "origin": "deterministic",
+      "source_section": "current",
+      "provenance": {
+        "run": "1551a3b8",
+        "step": "T3 S1 search Entwicklungswissen",
+        "evidence": "atomic-units.md#2.1"
+      }
+    },
+    {
+      "id": "ec3121bb-3050-51a7-aeae-edf8d84f387c",
+      "label_key": "dev.finding",
+      "unit_type": "observation",
+      "section": "Befund",
+      "kind": "research",
+      "card": "21.84",
+      "cards": [
+        "21.84"
+      ],
+      "topics": [],
+      "subject_type": "dev_card",
+      "subject_key": "21.84",
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "system_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-12-12T10:15:43.477Z",
+      "age_days": 6,
+      "origin": "deterministic",
+      "source_section": "current",
+      "provenance": {
+        "run": "1551a3b8",
+        "step": "T3 S2 search Wissensblock",
+        "evidence": "atomic-units.md#2.1"
+      }
+    },
+    {
+      "id": "68432373-0182-5a6f-a726-81964e8ab2b2",
+      "label_key": "dev.finding",
+      "unit_type": "observation",
+      "section": "Befund",
+      "kind": "research",
+      "card": "4.3",
+      "cards": [
+        "4.3"
+      ],
+      "topics": [],
+      "subject_type": "dev_card",
+      "subject_key": "4.3",
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "system_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-12-12T10:15:17.608Z",
+      "age_days": 6,
+      "origin": "deterministic",
+      "source_section": "current",
+      "provenance": {
+        "run": "1551a3b8",
+        "step": "T3 S2 search Wissensblock",
+        "evidence": "atomic-units.md#2.1"
+      }
+    },
+    {
+      "id": "dc458e19-bdc1-5581-a956-d09b3dd2866b",
+      "label_key": "dev.finding",
+      "unit_type": "observation",
+      "section": "Befund",
+      "kind": "research",
+      "card": "21.84",
+      "cards": [
+        "21.84"
+      ],
+      "topics": [],
+      "subject_type": "dev_card",
+      "subject_key": "21.84",
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "system_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-12-12T10:11:01.293Z",
+      "age_days": 6,
+      "origin": "deterministic",
+      "source_section": "current",
+      "provenance": {
+        "run": "1551a3b8",
+        "step": "T3 S2 search Wissensblock",
+        "evidence": "atomic-units.md#2.1"
+      }
+    },
+    {
+      "id": "962e244c-64e4-52ba-ad63-23ee210998a9",
+      "label_key": "dev.card_state",
+      "unit_type": "state",
+      "section": "Kartenstand",
+      "kind": "acceptance",
+      "card": "5.76",
+      "cards": [
+        "5.76"
+      ],
+      "topics": [],
+      "subject_type": "dev_card",
+      "subject_key": "5.76",
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "system_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-12-12T00:20:46.434Z",
+      "age_days": 6,
+      "origin": "deterministic",
+      "source_section": "current",
+      "provenance": {
+        "run": "1551a3b8",
+        "step": "T3 S2 search Wissensblock",
+        "evidence": "atomic-units.md#2.1"
+      }
+    },
+    {
+      "id": "bb5196f3-58e8-5a1d-ac1f-6ff0ae0e27eb",
+      "label_key": "dev.finding",
+      "unit_type": "observation",
+      "section": "Befund",
+      "kind": "research",
+      "card": "5.76",
+      "cards": [
+        "5.76"
+      ],
+      "topics": [],
+      "subject_type": "dev_card",
+      "subject_key": "5.76",
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "system_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-12-12T00:11:52.759Z",
+      "age_days": 6,
+      "origin": "deterministic",
+      "source_section": "current",
+      "provenance": {
+        "run": "1551a3b8",
+        "step": "T3 S2 search Wissensblock",
+        "evidence": "atomic-units.md#2.1"
+      }
+    },
+    {
+      "id": "3511822c-0943-58a2-a679-76950a79f05a",
+      "label_key": "dev.finding",
+      "unit_type": "observation",
+      "section": "Befund",
+      "kind": "research",
+      "card": "1.82",
+      "cards": [
+        "1.82"
+      ],
+      "topics": [],
+      "subject_type": "dev_card",
+      "subject_key": "1.82",
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "system_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-12-11T04:20:54.533Z",
+      "age_days": 7,
+      "origin": "deterministic",
+      "source_section": "current",
+      "provenance": {
+        "run": "1551a3b8",
+        "step": "T3 S1 search Entwicklungswissen",
+        "evidence": "atomic-units.md#2.1"
+      }
+    },
+    {
+      "id": "846ad962-c8c1-50f5-a838-c6fa51154e35",
+      "label_key": "dev.finding",
+      "unit_type": "observation",
+      "section": "Befund",
+      "kind": "research",
+      "card": "1.82",
+      "cards": [
+        "1.82"
+      ],
+      "topics": [],
+      "subject_type": "dev_card",
+      "subject_key": "1.82",
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "system_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-12-09T20:41:36.054Z",
+      "age_days": 9,
+      "origin": "deterministic",
+      "source_section": "current",
+      "provenance": {
+        "run": "1551a3b8",
+        "step": "T3 S1 search Entwicklungswissen",
+        "evidence": "atomic-units.md#2.1"
+      }
+    },
+    {
+      "id": "fdb2e34d-4e74-57af-a903-ce10af9d7938",
+      "label_key": "dev.finding",
+      "unit_type": "observation",
+      "section": "Befund",
+      "kind": "research",
+      "card": "5.76",
+      "cards": [
+        "5.76"
+      ],
+      "topics": [],
+      "subject_type": "dev_card",
+      "subject_key": "5.76",
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "system_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-12-09T11:10:13.774Z",
+      "age_days": 9,
+      "origin": "deterministic",
+      "source_section": "current",
+      "provenance": {
+        "run": "1551a3b8",
+        "step": "T3 S2 search Wissensblock",
+        "evidence": "atomic-units.md#2.1"
+      }
+    },
+    {
+      "id": "77199aa6-efc4-5ed1-ac18-eb9ef0b80033",
+      "label_key": "dev.card_state",
+      "unit_type": "state",
+      "section": "Kartenstand",
+      "kind": "acceptance",
+      "card": "5.76",
+      "cards": [
+        "5.76"
+      ],
+      "topics": [],
+      "subject_type": "dev_card",
+      "subject_key": "5.76",
+      "lifecycle_state": "superseded",
+      "historical": true,
+      "superseded_by": "962e244c-64e4-52ba-ad63-23ee210998a9",
+      "confirmation_state": "system_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-12-09T05:20:48.145Z",
+      "age_days": 9,
+      "origin": "deterministic",
+      "source_section": "history",
+      "provenance": {
+        "run": "1551a3b8",
+        "step": "T3 S2 search Wissensblock",
+        "evidence": "atomic-units.md#2.1"
+      }
+    },
+    {
+      "id": "e4bc8f50-632e-58c8-a110-92f4e0f8d2b0",
+      "label_key": "dev.finding",
+      "unit_type": "observation",
+      "section": "Befund",
+      "kind": "research",
+      "card": "5.76",
+      "cards": [
+        "5.76"
+      ],
+      "topics": [],
+      "subject_type": "dev_card",
+      "subject_key": "5.76",
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "system_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-12-09T05:14:49.740Z",
+      "age_days": 9,
+      "origin": "deterministic",
+      "source_section": "current",
+      "provenance": {
+        "run": "1551a3b8",
+        "step": "T3 S2 search Wissensblock",
+        "evidence": "atomic-units.md#2.1"
+      }
+    },
+    {
+      "id": "b5683e4e-d9f0-5de5-aa49-53922fdb9c45",
+      "label_key": "dev.rule",
+      "unit_type": "constraint",
+      "section": "Regel",
+      "kind": "rolenote",
+      "card": null,
+      "cards": [],
+      "topics": [
+        "Allgemein"
+      ],
+      "subject_type": "dev_topic",
+      "subject_key": "Allgemein",
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "system_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-12-08T22:07:41.069Z",
+      "age_days": 9,
+      "origin": "deterministic",
+      "source_section": "current",
+      "provenance": {
+        "run": "1551a3b8",
+        "step": "T3 S1 search Entwicklungswissen",
+        "evidence": "atomic-units.md#2.1"
+      }
+    },
+    {
+      "id": "52798a02-5b51-588b-a821-3dc8959a17e6",
+      "label_key": "dev.finding",
+      "unit_type": "observation",
+      "section": "Befund",
+      "kind": "research",
+      "card": "5.76",
+      "cards": [
+        "5.76"
+      ],
+      "topics": [],
+      "subject_type": "dev_card",
+      "subject_key": "5.76",
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "system_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-12-08T03:04:23.778Z",
+      "age_days": 10,
+      "origin": "deterministic",
+      "source_section": "current",
+      "provenance": {
+        "run": "1551a3b8",
+        "step": "T3 S2 search Wissensblock",
+        "evidence": "atomic-units.md#2.1"
+      }
+    },
+    {
+      "id": "aa969f14-84ab-5e2c-ad2d-03d0ad50e0be",
+      "label_key": "dev.decision",
+      "unit_type": "decision",
+      "section": "Entscheid",
+      "kind": "decision",
+      "card": "21.56",
+      "cards": [
+        "21.56"
+      ],
+      "topics": [],
+      "subject_type": "dev_card",
+      "subject_key": "21.56",
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "system_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-12-07T23:51:28.887Z",
+      "age_days": 10,
+      "origin": "deterministic",
+      "source_section": "decisions",
+      "provenance": {
+        "run": "1551a3b8",
+        "step": "T3 S1 search Entwicklungswissen",
+        "evidence": "atomic-units.md#2.1"
+      }
+    },
+    {
+      "id": "7ded3bb2-0b6a-5773-ae3a-05dfc07e7e56",
+      "label_key": "dev.finding",
+      "unit_type": "observation",
+      "section": "Befund",
+      "kind": "note",
+      "card": null,
+      "cards": [],
+      "topics": [
+        "Allgemein"
+      ],
+      "subject_type": "dev_topic",
+      "subject_key": "Allgemein",
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "system_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-12-07T16:59:02.960Z",
+      "age_days": 11,
+      "origin": "deterministic",
+      "source_section": "current",
+      "provenance": {
+        "run": "1551a3b8",
+        "step": "T3 S2 search Wissensblock",
+        "evidence": "atomic-units.md#2.1"
+      }
+    },
+    {
+      "id": "771e0ccd-bd56-573b-a200-53aeaaeca1bd",
+      "label_key": "dev.decision",
+      "unit_type": "decision",
+      "section": "Entscheid",
+      "kind": "decision",
+      "card": "1.88",
+      "cards": [
+        "1.88"
+      ],
+      "topics": [],
+      "subject_type": "dev_card",
+      "subject_key": "1.88",
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "system_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-12-02T23:00:47.652Z",
+      "age_days": 15,
+      "origin": "deterministic",
+      "source_section": "decisions",
+      "provenance": {
+        "run": "1551a3b8",
+        "step": "T3 S1 search Entwicklungswissen",
+        "evidence": "atomic-units.md#2.1"
+      }
+    },
+    {
+      "id": "87f6f8e1-aa21-5ea7-a482-24e1fd12ff8f",
+      "label_key": "dev.decision",
+      "unit_type": "decision",
+      "section": "Entscheid",
+      "kind": "decision",
+      "card": "21.42",
+      "cards": [
+        "21.42"
+      ],
+      "topics": [],
+      "subject_type": "dev_card",
+      "subject_key": "21.42",
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "system_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-12-02T22:12:18.396Z",
+      "age_days": 15,
+      "origin": "deterministic",
+      "source_section": "decisions",
+      "provenance": {
+        "run": "1551a3b8",
+        "step": "T3 S1 search Entwicklungswissen",
+        "evidence": "atomic-units.md#2.1"
+      }
+    },
+    {
+      "id": "d90c4f26-4b80-5e9e-a337-b48d92a13cf6",
+      "label_key": "dev.decision",
+      "unit_type": "decision",
+      "section": "Entscheid",
+      "kind": "decision",
+      "card": "21.42",
+      "cards": [
+        "21.42"
+      ],
+      "topics": [],
+      "subject_type": "dev_card",
+      "subject_key": "21.42",
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "system_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-12-02T22:12:17.763Z",
+      "age_days": 15,
+      "origin": "deterministic",
+      "source_section": "decisions",
+      "provenance": {
+        "run": "1551a3b8",
+        "step": "T3 S1 search Entwicklungswissen",
+        "evidence": "atomic-units.md#2.1"
+      }
+    },
+    {
+      "id": "61d3fc8b-a24c-5a98-ac43-c0ad16be71cc",
+      "label_key": "dev.decision",
+      "unit_type": "decision",
+      "section": "Entscheid",
+      "kind": "decision",
+      "card": "1.88",
+      "cards": [
+        "1.88"
+      ],
+      "topics": [],
+      "subject_type": "dev_card",
+      "subject_key": "1.88",
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "system_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-12-02T12:59:12.587Z",
+      "age_days": 16,
+      "origin": "deterministic",
+      "source_section": "decisions",
+      "provenance": {
+        "run": "1551a3b8",
+        "step": "T3 S1 search Entwicklungswissen",
+        "evidence": "atomic-units.md#2.1"
+      }
+    },
+    {
+      "id": "71d6bacb-0b97-54c3-ab09-0030d6c7ae01",
+      "label_key": "dev.rule",
+      "unit_type": "constraint",
+      "section": "Regel",
+      "kind": "rolenote",
+      "card": null,
+      "cards": [],
+      "topics": [
+        "Allgemein"
+      ],
+      "subject_type": "dev_topic",
+      "subject_key": "Allgemein",
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "system_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-12-02T12:46:19.921Z",
+      "age_days": 16,
+      "origin": "deterministic",
+      "source_section": "current",
+      "provenance": {
+        "run": "bdc14aa4",
+        "step": "S9 page=next Harness",
+        "evidence": "atomic-units.md#2.1"
+      }
+    },
+    {
+      "id": "b0c69bc9-f218-52ed-a457-be3f59034c31",
+      "label_key": "dev.decision",
+      "unit_type": "decision",
+      "section": "Entscheid",
+      "kind": "decision",
+      "card": "1.98",
+      "cards": [
+        "1.98"
+      ],
+      "topics": [],
+      "subject_type": "dev_card",
+      "subject_key": "1.98",
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "system_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-12-01T08:16:38.767Z",
+      "age_days": 17,
+      "origin": "deterministic",
+      "source_section": "decisions",
+      "provenance": {
+        "run": "1551a3b8",
+        "step": "T3 S1 search Entwicklungswissen",
+        "evidence": "atomic-units.md#2.1"
+      }
+    },
+    {
+      "id": "92637ae3-e9ca-5067-ad62-8964a97edd58",
+      "label_key": "dev.rule",
+      "unit_type": "constraint",
+      "section": "Regel",
+      "kind": "rolenote",
+      "card": null,
+      "cards": [],
+      "topics": [
+        "Allgemein"
+      ],
+      "subject_type": "dev_topic",
+      "subject_key": "Allgemein",
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "system_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-11-30T17:33:42.832Z",
+      "age_days": 18,
+      "origin": "deterministic",
+      "source_section": "current",
+      "provenance": {
+        "run": "1551a3b8",
+        "step": "T3 S2 search Wissensblock",
+        "evidence": "atomic-units.md#2.1"
+      }
+    },
+    {
+      "id": "45cf3ba4-c809-5f07-ab58-b073ddd506b9",
+      "label_key": "dev.rule",
+      "unit_type": "constraint",
+      "section": "Regel",
+      "kind": "rolenote",
+      "card": "9.28",
+      "cards": [
+        "9.28"
+      ],
+      "topics": [],
+      "subject_type": "dev_card",
+      "subject_key": "9.28",
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "system_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-11-23T20:50:46.000Z",
+      "age_days": 25,
+      "origin": "deterministic",
+      "source_section": "current",
+      "provenance": {
+        "run": "bdc14aa4",
+        "step": "S9 page=next Harness",
+        "evidence": "atomic-units.md#2.1"
+      }
+    }
+  ],
+  "chat_units": [
+    {
+      "id": "e798b9cd-f36b-5e5f-a7ca-3ac727591848",
+      "label_key": "chat.source_fact",
+      "unit_type": "observation",
+      "section": "Knowledge",
+      "kind": null,
+      "card": null,
+      "cards": [],
+      "topics": [],
+      "subject_type": "chat_thread",
+      "subject_key": null,
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "user_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-12-14T16:56:54.056Z",
+      "age_days": 4,
+      "origin": "model",
+      "source_section": "Knowledge",
+      "provenance": {
+        "evidence_row": 47,
+        "evidence": "atomic-units.md#1.2"
+      }
+    },
+    {
+      "id": "a634b7a1-4935-5a0d-ad97-2b086fc09d40",
+      "label_key": "chat.source_fact",
+      "unit_type": "observation",
+      "section": "Knowledge",
+      "kind": null,
+      "card": null,
+      "cards": [],
+      "topics": [],
+      "subject_type": "chat_thread",
+      "subject_key": null,
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "user_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-12-13T22:37:16.425Z",
+      "age_days": 4,
+      "origin": "model",
+      "source_section": "Knowledge",
+      "provenance": {
+        "evidence_row": 46,
+        "evidence": "atomic-units.md#1.2"
+      }
+    },
+    {
+      "id": "6d0143d1-295e-5f39-a1a7-3d254487a45c",
+      "label_key": "chat.source_fact",
+      "unit_type": "observation",
+      "section": "Knowledge",
+      "kind": null,
+      "card": null,
+      "cards": [],
+      "topics": [],
+      "subject_type": "chat_thread",
+      "subject_key": null,
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "user_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-12-13T22:37:16.425Z",
+      "age_days": 4,
+      "origin": "model",
+      "source_section": "Knowledge",
+      "provenance": {
+        "evidence_row": 45,
+        "evidence": "atomic-units.md#1.2"
+      }
+    },
+    {
+      "id": "4d7c0acc-b00a-53fa-a85a-9fcf8c090650",
+      "label_key": "chat.source_fact",
+      "unit_type": "observation",
+      "section": "Knowledge",
+      "kind": null,
+      "card": null,
+      "cards": [],
+      "topics": [],
+      "subject_type": "chat_thread",
+      "subject_key": null,
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "user_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-12-13T10:59:48.165Z",
+      "age_days": 5,
+      "origin": "model",
+      "source_section": "Knowledge",
+      "provenance": {
+        "evidence_row": 44,
+        "evidence": "atomic-units.md#1.2"
+      }
+    },
+    {
+      "id": "76ca896c-bb39-5745-aec0-6cd099ad6f12",
+      "label_key": "chat.source_fact",
+      "unit_type": "observation",
+      "section": "Knowledge",
+      "kind": null,
+      "card": null,
+      "cards": [],
+      "topics": [],
+      "subject_type": "chat_thread",
+      "subject_key": null,
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "user_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-12-11T19:12:37.161Z",
+      "age_days": 7,
+      "origin": "model",
+      "source_section": "Knowledge",
+      "provenance": {
+        "evidence_row": 43,
+        "evidence": "atomic-units.md#1.2"
+      }
+    },
+    {
+      "id": "d3e9365d-0529-5bac-a6e2-db876aca3ff1",
+      "label_key": "chat.source_fact",
+      "unit_type": "observation",
+      "section": "Knowledge",
+      "kind": null,
+      "card": null,
+      "cards": [],
+      "topics": [],
+      "subject_type": "chat_thread",
+      "subject_key": null,
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "user_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-12-11T14:17:31.463Z",
+      "age_days": 7,
+      "origin": "model",
+      "source_section": "Knowledge",
+      "provenance": {
+        "evidence_row": 42,
+        "evidence": "atomic-units.md#1.2"
+      }
+    },
+    {
+      "id": "b3b9c81a-22e9-50a3-aa7e-b0ab668c86b1",
+      "label_key": "chat.source_fact",
+      "unit_type": "observation",
+      "section": "Knowledge",
+      "kind": null,
+      "card": null,
+      "cards": [],
+      "topics": [],
+      "subject_type": "chat_thread",
+      "subject_key": null,
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "user_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-12-11T10:46:33.007Z",
+      "age_days": 7,
+      "origin": "model",
+      "source_section": "Knowledge",
+      "provenance": {
+        "evidence_row": 41,
+        "evidence": "atomic-units.md#1.2"
+      }
+    },
+    {
+      "id": "4fe208a4-a938-5316-ad08-dd12dd361f3d",
+      "label_key": "chat.source_fact",
+      "unit_type": "observation",
+      "section": "Knowledge",
+      "kind": null,
+      "card": null,
+      "cards": [],
+      "topics": [],
+      "subject_type": "chat_thread",
+      "subject_key": null,
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "user_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-12-11T05:39:09.543Z",
+      "age_days": 7,
+      "origin": "model",
+      "source_section": "Knowledge",
+      "provenance": {
+        "evidence_row": 40,
+        "evidence": "atomic-units.md#1.2"
+      }
+    },
+    {
+      "id": "ac8539cb-f832-5084-a57d-9d62e7d95233",
+      "label_key": "chat.confirmed_decision",
+      "unit_type": "decision",
+      "section": "Knowledge",
+      "kind": null,
+      "card": null,
+      "cards": [],
+      "topics": [],
+      "subject_type": "chat_thread",
+      "subject_key": null,
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "user_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-12-10T21:34:45.883Z",
+      "age_days": 7,
+      "origin": "deterministic",
+      "source_section": "Knowledge",
+      "provenance": {
+        "evidence_row": 39,
+        "evidence": "atomic-units.md#1.2"
+      }
+    },
+    {
+      "id": "28b1805c-994f-5829-ae8d-fb5984fba9ff",
+      "label_key": "chat.confirmed_decision",
+      "unit_type": "decision",
+      "section": "Knowledge",
+      "kind": null,
+      "card": null,
+      "cards": [],
+      "topics": [],
+      "subject_type": "chat_thread",
+      "subject_key": null,
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "user_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-12-08T23:01:03.332Z",
+      "age_days": 9,
+      "origin": "deterministic",
+      "source_section": "Knowledge",
+      "provenance": {
+        "evidence_row": 38,
+        "evidence": "atomic-units.md#1.2"
+      }
+    },
+    {
+      "id": "65c52b8e-29b2-501b-ab84-e9a4039df2d3",
+      "label_key": "chat.stable_constraint",
+      "unit_type": "constraint",
+      "section": "Knowledge",
+      "kind": null,
+      "card": null,
+      "cards": [],
+      "topics": [],
+      "subject_type": "chat_thread",
+      "subject_key": null,
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "user_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-12-04T16:16:36.299Z",
+      "age_days": 14,
+      "origin": "model",
+      "source_section": "Knowledge",
+      "provenance": {
+        "evidence_row": 37,
+        "evidence": "atomic-units.md#1.2"
+      }
+    },
+    {
+      "id": "161e47f3-8ba8-5ed1-a018-49dfe1858ab6",
+      "label_key": "chat.source_fact",
+      "unit_type": "observation",
+      "section": "Knowledge",
+      "kind": null,
+      "card": null,
+      "cards": [],
+      "topics": [],
+      "subject_type": "chat_thread",
+      "subject_key": null,
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "user_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-12-03T18:56:38.497Z",
+      "age_days": 15,
+      "origin": "model",
+      "source_section": "Knowledge",
+      "provenance": {
+        "evidence_row": 36,
+        "evidence": "atomic-units.md#1.2"
+      }
+    },
+    {
+      "id": "91082060-8eda-5f36-ae1e-5ff2197c4749",
+      "label_key": "user.scheduling_preference",
+      "unit_type": "preference",
+      "section": "Knowledge",
+      "kind": null,
+      "card": null,
+      "cards": [],
+      "topics": [],
+      "subject_type": "user",
+      "subject_key": null,
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "user_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-12-02T22:55:28.566Z",
+      "age_days": 15,
+      "origin": "deterministic",
+      "source_section": "Knowledge",
+      "provenance": {
+        "evidence_row": 35,
+        "evidence": "atomic-units.md#1.2"
+      }
+    },
+    {
+      "id": "15fad78c-261f-5659-ad7d-85aa1741afd2",
+      "label_key": "chat.source_fact",
+      "unit_type": "observation",
+      "section": "Knowledge",
+      "kind": null,
+      "card": null,
+      "cards": [],
+      "topics": [],
+      "subject_type": "chat_thread",
+      "subject_key": null,
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "user_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-12-02T22:55:28.566Z",
+      "age_days": 15,
+      "origin": "model",
+      "source_section": "Knowledge",
+      "provenance": {
+        "evidence_row": 34,
+        "evidence": "atomic-units.md#1.2"
+      }
+    },
+    {
+      "id": "bc240a73-f7bb-58ef-ad1a-7eedbc80390c",
+      "label_key": "chat.source_fact",
+      "unit_type": "observation",
+      "section": "Knowledge",
+      "kind": null,
+      "card": null,
+      "cards": [],
+      "topics": [],
+      "subject_type": "chat_thread",
+      "subject_key": null,
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "user_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-12-02T22:38:52.882Z",
+      "age_days": 15,
+      "origin": "model",
+      "source_section": "Knowledge",
+      "provenance": {
+        "evidence_row": 33,
+        "evidence": "atomic-units.md#1.2"
+      }
+    },
+    {
+      "id": "ab1852b4-0cff-5f41-a8df-64427f91c512",
+      "label_key": "chat.source_fact",
+      "unit_type": "observation",
+      "section": "Knowledge",
+      "kind": null,
+      "card": null,
+      "cards": [],
+      "topics": [],
+      "subject_type": "chat_thread",
+      "subject_key": null,
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "user_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-12-01T08:00:32.815Z",
+      "age_days": 17,
+      "origin": "model",
+      "source_section": "Knowledge",
+      "provenance": {
+        "evidence_row": 32,
+        "evidence": "atomic-units.md#1.2"
+      }
+    },
+    {
+      "id": "f8961302-78dc-5831-ae85-73ec45fc5002",
+      "label_key": "chat.source_fact",
+      "unit_type": "observation",
+      "section": "Knowledge",
+      "kind": null,
+      "card": null,
+      "cards": [],
+      "topics": [],
+      "subject_type": "chat_thread",
+      "subject_key": null,
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "user_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-12-01T07:57:21.220Z",
+      "age_days": 17,
+      "origin": "model",
+      "source_section": "Knowledge",
+      "provenance": {
+        "evidence_row": 31,
+        "evidence": "atomic-units.md#1.2"
+      }
+    },
+    {
+      "id": "9d4234dd-2cf8-58f3-a4bf-0a8668822c38",
+      "label_key": "chat.source_fact",
+      "unit_type": "observation",
+      "section": "Knowledge",
+      "kind": null,
+      "card": null,
+      "cards": [],
+      "topics": [],
+      "subject_type": "user",
+      "subject_key": null,
+      "lifecycle_state": "contradicted",
+      "historical": true,
+      "superseded_by": null,
+      "confirmation_state": "user_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-11-05T19:40:05.795Z",
+      "age_days": 43,
+      "origin": "model",
+      "source_section": "Knowledge",
+      "provenance": {
+        "evidence_row": 30,
+        "evidence": "atomic-units.md#1.2"
+      }
+    },
+    {
+      "id": "17b5208c-7c91-5adb-a840-b01f647dd5a1",
+      "label_key": "chat.source_fact",
+      "unit_type": "observation",
+      "section": "Knowledge",
+      "kind": null,
+      "card": null,
+      "cards": [],
+      "topics": [],
+      "subject_type": "chat_thread",
+      "subject_key": null,
+      "lifecycle_state": "inactive",
+      "historical": true,
+      "superseded_by": null,
+      "confirmation_state": "user_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-11-02T15:19:34.061Z",
+      "age_days": 46,
+      "origin": "model",
+      "source_section": "Knowledge",
+      "provenance": {
+        "evidence_row": 29,
+        "evidence": "atomic-units.md#1.2"
+      }
+    },
+    {
+      "id": "d05188bc-e93a-552b-a2f4-e04f97bb6a03",
+      "label_key": "chat.current_goal",
+      "unit_type": "state",
+      "section": "Open requests",
+      "kind": null,
+      "card": null,
+      "cards": [],
+      "topics": [],
+      "subject_type": "chat_thread",
+      "subject_key": null,
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "user_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-10-29T15:40:09.540Z",
+      "age_days": 50,
+      "origin": "model",
+      "source_section": "Open requests",
+      "provenance": {
+        "evidence_row": 28,
+        "evidence": "atomic-units.md#1.2"
+      }
+    },
+    {
+      "id": "d978a9c5-785c-5aaa-a5b2-6a0b505293f6",
+      "label_key": "chat.open_question",
+      "unit_type": "open_question",
+      "section": "Open requests",
+      "kind": null,
+      "card": null,
+      "cards": [],
+      "topics": [],
+      "subject_type": "chat_thread",
+      "subject_key": null,
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "user_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-10-29T10:26:32.322Z",
+      "age_days": 50,
+      "origin": "model",
+      "source_section": "Open requests",
+      "provenance": {
+        "evidence_row": 27,
+        "evidence": "atomic-units.md#1.2"
+      }
+    },
+    {
+      "id": "cbefd86d-7688-5c2e-a644-ac3029a41819",
+      "label_key": "chat.open_question",
+      "unit_type": "open_question",
+      "section": "Open requests",
+      "kind": null,
+      "card": null,
+      "cards": [],
+      "topics": [],
+      "subject_type": "chat_thread",
+      "subject_key": null,
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "user_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-10-29T10:16:27.909Z",
+      "age_days": 50,
+      "origin": "model",
+      "source_section": "Open requests",
+      "provenance": {
+        "evidence_row": 26,
+        "evidence": "atomic-units.md#1.2"
+      }
+    },
+    {
+      "id": "477a56e3-95be-5c72-a7a2-02134322b059",
+      "label_key": "chat.source_fact",
+      "unit_type": "observation",
+      "section": "Knowledge",
+      "kind": null,
+      "card": null,
+      "cards": [],
+      "topics": [],
+      "subject_type": "chat_thread",
+      "subject_key": null,
+      "lifecycle_state": "inactive",
+      "historical": true,
+      "superseded_by": null,
+      "confirmation_state": "user_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-10-29T10:16:27.909Z",
+      "age_days": 50,
+      "origin": "model",
+      "source_section": "Knowledge",
+      "provenance": {
+        "evidence_row": 25,
+        "evidence": "atomic-units.md#1.2"
+      }
+    },
+    {
+      "id": "a6ee1511-2ac3-5094-a05d-547dd7dd952b",
+      "label_key": "chat.commitment",
+      "unit_type": "commitment",
+      "section": "Knowledge",
+      "kind": null,
+      "card": null,
+      "cards": [],
+      "topics": [],
+      "subject_type": "chat_thread",
+      "subject_key": null,
+      "lifecycle_state": "inactive",
+      "historical": true,
+      "superseded_by": null,
+      "confirmation_state": "user_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-10-27T17:40:31.630Z",
+      "age_days": 52,
+      "origin": "model",
+      "source_section": "Knowledge",
+      "provenance": {
+        "evidence_row": 24,
+        "evidence": "atomic-units.md#1.2"
+      }
+    },
+    {
+      "id": "d0c73220-fade-5650-a5b1-20d2f86b20a5",
+      "label_key": "chat.open_question",
+      "unit_type": "open_question",
+      "section": "Open requests",
+      "kind": null,
+      "card": null,
+      "cards": [],
+      "topics": [],
+      "subject_type": "chat_thread",
+      "subject_key": null,
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "user_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-10-27T16:05:56.337Z",
+      "age_days": 52,
+      "origin": "model",
+      "source_section": "Open requests",
+      "provenance": {
+        "evidence_row": 23,
+        "evidence": "atomic-units.md#1.2"
+      }
+    },
+    {
+      "id": "a718c902-76fa-57b7-abb8-538ca0618c07",
+      "label_key": "chat.open_question",
+      "unit_type": "open_question",
+      "section": "Open requests",
+      "kind": null,
+      "card": null,
+      "cards": [],
+      "topics": [],
+      "subject_type": "chat_thread",
+      "subject_key": null,
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "user_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-10-25T05:45:43.315Z",
+      "age_days": 54,
+      "origin": "model",
+      "source_section": "Open requests",
+      "provenance": {
+        "evidence_row": 22,
+        "evidence": "atomic-units.md#1.2"
+      }
+    },
+    {
+      "id": "25155f44-5964-5a0a-a9b3-4659a6785021",
+      "label_key": "chat.open_question",
+      "unit_type": "open_question",
+      "section": "Open requests",
+      "kind": null,
+      "card": null,
+      "cards": [],
+      "topics": [],
+      "subject_type": "chat_thread",
+      "subject_key": null,
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "user_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-10-23T03:00:25.258Z",
+      "age_days": 56,
+      "origin": "model",
+      "source_section": "Open requests",
+      "provenance": {
+        "evidence_row": 21,
+        "evidence": "atomic-units.md#1.2"
+      }
+    },
+    {
+      "id": "02be89c8-c9cc-5aab-a46f-ed854ce84cd2",
+      "label_key": "chat.open_question",
+      "unit_type": "open_question",
+      "section": "Open requests",
+      "kind": null,
+      "card": null,
+      "cards": [],
+      "topics": [],
+      "subject_type": "chat_thread",
+      "subject_key": null,
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "user_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-10-18T11:07:53.341Z",
+      "age_days": 61,
+      "origin": "model",
+      "source_section": "Open requests",
+      "provenance": {
+        "evidence_row": 20,
+        "evidence": "atomic-units.md#1.2"
+      }
+    },
+    {
+      "id": "6c3fe753-7356-5591-a4c5-1a0f1f37fd2f",
+      "label_key": "chat.stable_constraint",
+      "unit_type": "constraint",
+      "section": "Knowledge",
+      "kind": null,
+      "card": null,
+      "cards": [],
+      "topics": [],
+      "subject_type": "chat_thread",
+      "subject_key": null,
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "user_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-10-08T15:18:51.080Z",
+      "age_days": 71,
+      "origin": "model",
+      "source_section": "Knowledge",
+      "provenance": {
+        "evidence_row": 19,
+        "evidence": "atomic-units.md#1.2"
+      }
+    },
+    {
+      "id": "a851368d-f7c0-5c9d-a179-b9a2ec3ca09a",
+      "label_key": "chat.open_question",
+      "unit_type": "open_question",
+      "section": "Open requests",
+      "kind": null,
+      "card": null,
+      "cards": [],
+      "topics": [],
+      "subject_type": "chat_thread",
+      "subject_key": null,
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "user_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-10-07T14:19:12.540Z",
+      "age_days": 72,
+      "origin": "model",
+      "source_section": "Open requests",
+      "provenance": {
+        "evidence_row": 18,
+        "evidence": "atomic-units.md#1.2"
+      }
+    },
+    {
+      "id": "d8fa5de1-3917-59c3-a2a5-bec78fb2aa5c",
+      "label_key": "chat.stable_constraint",
+      "unit_type": "constraint",
+      "section": "Knowledge",
+      "kind": null,
+      "card": null,
+      "cards": [],
+      "topics": [],
+      "subject_type": "chat_thread",
+      "subject_key": null,
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "user_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-10-07T12:29:19.794Z",
+      "age_days": 72,
+      "origin": "model",
+      "source_section": "Knowledge",
+      "provenance": {
+        "evidence_row": 17,
+        "evidence": "atomic-units.md#1.2"
+      }
+    },
+    {
+      "id": "c9771c2b-8164-5565-a3f6-ba7b3cc9f908",
+      "label_key": "chat.stable_constraint",
+      "unit_type": "constraint",
+      "section": "Knowledge",
+      "kind": null,
+      "card": null,
+      "cards": [],
+      "topics": [],
+      "subject_type": "chat_thread",
+      "subject_key": null,
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "user_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-10-07T00:23:58.902Z",
+      "age_days": 72,
+      "origin": "model",
+      "source_section": "Knowledge",
+      "provenance": {
+        "evidence_row": 16,
+        "evidence": "atomic-units.md#1.2"
+      }
+    },
+    {
+      "id": "da8a3457-01d8-597f-a2c5-dcb0b0bf51a9",
+      "label_key": "chat.stable_constraint",
+      "unit_type": "constraint",
+      "section": "Knowledge",
+      "kind": null,
+      "card": null,
+      "cards": [],
+      "topics": [],
+      "subject_type": "chat_thread",
+      "subject_key": null,
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "user_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-10-06T17:51:53.628Z",
+      "age_days": 73,
+      "origin": "model",
+      "source_section": "Knowledge",
+      "provenance": {
+        "evidence_row": 15,
+        "evidence": "atomic-units.md#1.2"
+      }
+    },
+    {
+      "id": "282de267-b56b-5a20-a448-0c216ecea4ca",
+      "label_key": "chat.stable_constraint",
+      "unit_type": "constraint",
+      "section": "Knowledge",
+      "kind": null,
+      "card": null,
+      "cards": [],
+      "topics": [],
+      "subject_type": "chat_thread",
+      "subject_key": null,
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "user_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-10-05T19:03:59.554Z",
+      "age_days": 74,
+      "origin": "model",
+      "source_section": "Knowledge",
+      "provenance": {
+        "evidence_row": 14,
+        "evidence": "atomic-units.md#1.2"
+      }
+    },
+    {
+      "id": "3a50c9c5-7f02-5d1d-a262-a01e4786e226",
+      "label_key": "chat.stable_constraint",
+      "unit_type": "constraint",
+      "section": "Knowledge",
+      "kind": null,
+      "card": null,
+      "cards": [],
+      "topics": [],
+      "subject_type": "chat_thread",
+      "subject_key": null,
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "user_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-10-05T10:45:40.835Z",
+      "age_days": 74,
+      "origin": "model",
+      "source_section": "Knowledge",
+      "provenance": {
+        "evidence_row": 13,
+        "evidence": "atomic-units.md#1.2"
+      }
+    },
+    {
+      "id": "11c82562-6710-5285-a2db-f874bd20f2ff",
+      "label_key": "chat.stable_constraint",
+      "unit_type": "constraint",
+      "section": "Knowledge",
+      "kind": null,
+      "card": null,
+      "cards": [],
+      "topics": [],
+      "subject_type": "chat_thread",
+      "subject_key": null,
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "user_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-10-05T10:45:40.835Z",
+      "age_days": 74,
+      "origin": "model",
+      "source_section": "Knowledge",
+      "provenance": {
+        "evidence_row": 12,
+        "evidence": "atomic-units.md#1.2"
+      }
+    },
+    {
+      "id": "8a3a4c0d-5411-551c-a217-ca65fb9623af",
+      "label_key": "chat.pending_action",
+      "unit_type": "next_action",
+      "section": "Open requests",
+      "kind": null,
+      "card": null,
+      "cards": [],
+      "topics": [],
+      "subject_type": "chat_thread",
+      "subject_key": null,
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "user_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-10-04T02:41:52.845Z",
+      "age_days": 75,
+      "origin": "model",
+      "source_section": "Open requests",
+      "provenance": {
+        "evidence_row": 11,
+        "evidence": "atomic-units.md#1.2"
+      }
+    },
+    {
+      "id": "4065e9d2-e718-519e-a326-a78f481747a5",
+      "label_key": "chat.pending_action",
+      "unit_type": "next_action",
+      "section": "Open requests",
+      "kind": null,
+      "card": null,
+      "cards": [],
+      "topics": [],
+      "subject_type": "chat_thread",
+      "subject_key": null,
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "user_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-10-04T01:09:26.170Z",
+      "age_days": 75,
+      "origin": "model",
+      "source_section": "Open requests",
+      "provenance": {
+        "evidence_row": 10,
+        "evidence": "atomic-units.md#1.2"
+      }
+    },
+    {
+      "id": "077003bf-f9a8-5e49-a824-1e013cb77b54",
+      "label_key": "chat.pending_action",
+      "unit_type": "next_action",
+      "section": "Open requests",
+      "kind": null,
+      "card": null,
+      "cards": [],
+      "topics": [],
+      "subject_type": "chat_thread",
+      "subject_key": null,
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "user_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-10-04T00:15:37.029Z",
+      "age_days": 75,
+      "origin": "model",
+      "source_section": "Open requests",
+      "provenance": {
+        "evidence_row": 9,
+        "evidence": "atomic-units.md#1.2"
+      }
+    },
+    {
+      "id": "fb2f4390-c4f6-50e6-a5a8-9cd6b1417c03",
+      "label_key": "chat.pending_action",
+      "unit_type": "next_action",
+      "section": "Open requests",
+      "kind": null,
+      "card": null,
+      "cards": [],
+      "topics": [],
+      "subject_type": "chat_thread",
+      "subject_key": null,
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "user_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-10-03T14:21:30.735Z",
+      "age_days": 76,
+      "origin": "model",
+      "source_section": "Open requests",
+      "provenance": {
+        "evidence_row": 8,
+        "evidence": "atomic-units.md#1.2"
+      }
+    },
+    {
+      "id": "4c6cf2f9-3134-59f2-aaf0-77d9e55f1167",
+      "label_key": "chat.pending_action",
+      "unit_type": "next_action",
+      "section": "Open requests",
+      "kind": null,
+      "card": null,
+      "cards": [],
+      "topics": [],
+      "subject_type": "chat_thread",
+      "subject_key": null,
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "user_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-10-02T04:57:57.472Z",
+      "age_days": 77,
+      "origin": "model",
+      "source_section": "Open requests",
+      "provenance": {
+        "evidence_row": 7,
+        "evidence": "atomic-units.md#1.2"
+      }
+    },
+    {
+      "id": "c451f0c3-7367-5374-ad16-039163f73717",
+      "label_key": "chat.pending_action",
+      "unit_type": "next_action",
+      "section": "Open requests",
+      "kind": null,
+      "card": null,
+      "cards": [],
+      "topics": [],
+      "subject_type": "chat_thread",
+      "subject_key": null,
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "user_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-10-02T04:57:15.799Z",
+      "age_days": 77,
+      "origin": "model",
+      "source_section": "Open requests",
+      "provenance": {
+        "evidence_row": 6,
+        "evidence": "atomic-units.md#1.2"
+      }
+    },
+    {
+      "id": "fda13872-f20e-52bf-a88d-32cee477f265",
+      "label_key": "chat.stable_constraint",
+      "unit_type": "constraint",
+      "section": "Knowledge",
+      "kind": null,
+      "card": null,
+      "cards": [],
+      "topics": [],
+      "subject_type": "chat_thread",
+      "subject_key": null,
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "user_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-10-02T04:47:12.164Z",
+      "age_days": 77,
+      "origin": "model",
+      "source_section": "Knowledge",
+      "provenance": {
+        "evidence_row": 5,
+        "evidence": "atomic-units.md#1.2"
+      }
+    },
+    {
+      "id": "9870a875-29a3-541f-aa13-b9c752c52cec",
+      "label_key": "chat.current_goal",
+      "unit_type": "state",
+      "section": "Open requests",
+      "kind": null,
+      "card": null,
+      "cards": [],
+      "topics": [],
+      "subject_type": "chat_thread",
+      "subject_key": null,
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "user_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-09-29T10:52:17.243Z",
+      "age_days": 80,
+      "origin": "model",
+      "source_section": "Open requests",
+      "provenance": {
+        "evidence_row": 4,
+        "evidence": "atomic-units.md#1.2"
+      }
+    },
+    {
+      "id": "72da00cf-b7be-5524-aad7-49a6f9cf8bde",
+      "label_key": "chat.open_question",
+      "unit_type": "open_question",
+      "section": "Open requests",
+      "kind": null,
+      "card": null,
+      "cards": [],
+      "topics": [],
+      "subject_type": "chat_thread",
+      "subject_key": null,
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "user_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-09-26T20:44:11.226Z",
+      "age_days": 83,
+      "origin": "model",
+      "source_section": "Open requests",
+      "provenance": {
+        "evidence_row": 3,
+        "evidence": "atomic-units.md#1.2"
+      }
+    },
+    {
+      "id": "fb5adaad-bcb1-532f-a23f-cbe9ad354197",
+      "label_key": "chat.current_goal",
+      "unit_type": "state",
+      "section": "Open requests",
+      "kind": null,
+      "card": null,
+      "cards": [],
+      "topics": [],
+      "subject_type": "chat_thread",
+      "subject_key": null,
+      "lifecycle_state": "contradicted",
+      "historical": true,
+      "superseded_by": null,
+      "confirmation_state": "user_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-08-31T02:32:08.322Z",
+      "age_days": 109,
+      "origin": "model",
+      "source_section": "Open requests",
+      "provenance": {
+        "evidence_row": 2,
+        "evidence": "atomic-units.md#1.2"
+      }
+    },
+    {
+      "id": "698ba75b-a0f2-5954-a79f-76b655bd4543",
+      "label_key": "chat.stable_constraint",
+      "unit_type": "constraint",
+      "section": "Knowledge",
+      "kind": null,
+      "card": null,
+      "cards": [],
+      "topics": [],
+      "subject_type": "chat_thread",
+      "subject_key": null,
+      "lifecycle_state": "active",
+      "historical": false,
+      "superseded_by": null,
+      "confirmation_state": "user_confirmed",
+      "support_state": "supported",
+      "observed_at": "2026-08-31T02:32:08.322Z",
+      "age_days": 109,
+      "origin": "model",
+      "source_section": "Knowledge",
+      "provenance": {
+        "evidence_row": 1,
+        "evidence": "atomic-units.md#1.2"
+      }
+    }
+  ]
+}

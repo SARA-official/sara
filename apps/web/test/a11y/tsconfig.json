@@ -1,0 +1,9 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "types": ["vitest/globals"]
+  },
+  "include": ["../setup-a11y.ts", "../../vitest.a11y.config.ts", "./**/*.ts", "./**/*.tsx"],
+  "exclude": []
+}

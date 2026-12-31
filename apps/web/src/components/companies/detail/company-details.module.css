@@ -1,0 +1,267 @@
+.detailsRoot {
+  min-inline-size: 0;
+}
+
+/* The logo is the button that opens the company data; it paints nothing of its own. */
+.logoButton {
+  display: inline-flex;
+  padding: 0;
+  border: 0;
+  border-radius: var(--sara-radius-xs);
+  background: transparent;
+  cursor: pointer;
+}
+
+.logoButton:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: var(--sara-space-0-5);
+}
+
+.menuCopy {
+  display: grid;
+}
+
+.menuCopy small {
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+}
+
+.primaryGrid,
+.lowerCards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--sara-space-4);
+}
+
+.lowerCards {
+  align-items: stretch;
+}
+
+.rightColumn {
+  display: grid;
+  min-inline-size: 0;
+  align-content: start;
+  gap: var(--sara-space-4);
+}
+
+.facts {
+  display: grid;
+  margin: 0;
+}
+
+.facts > div {
+  display: grid;
+  grid-template-columns: minmax(calc(var(--sara-space-24) + var(--sara-space-4)), 1fr) minmax(
+      0,
+      2.4fr
+    );
+  align-items: baseline;
+  gap: var(--sara-space-3);
+  padding-block: var(--sara-space-2);
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+}
+
+.facts dt,
+.definitionFacts dt {
+  min-inline-size: 0;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+  overflow-wrap: anywhere;
+}
+
+.facts dd,
+.definitionFacts dd {
+  min-inline-size: 0;
+  margin: 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  overflow-wrap: anywhere;
+}
+
+.facts a {
+  color: hsl(var(--sara-color-text-link));
+  text-decoration: none;
+}
+
+.facts a:hover {
+  text-decoration: underline;
+}
+
+/* The value itself opens the company data. */
+.editableFact {
+  display: block;
+  color: hsl(var(--sara-color-text-link));
+}
+
+.unknown {
+  color: hsl(var(--sara-color-text-muted));
+}
+
+.personRow,
+.mailRow,
+.goalRow {
+  display: grid;
+  min-block-size: var(--sara-density-hit-target);
+  align-items: center;
+  gap: var(--sara-space-3);
+  padding: var(--sara-space-2) var(--sara-space-4);
+  border-block-end: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+}
+
+.personRow,
+.mailRow {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+}
+
+.mailRow > svg {
+  color: hsl(var(--sara-color-text-muted));
+}
+
+.goalRow {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.mailCopy {
+  min-inline-size: 0;
+}
+
+.mailCopy p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* One line only where the subject opens the mail; without a link the whole subject stands there. */
+.mailCopy p:not([data-whole]) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mailSheet {
+  display: grid;
+  gap: var(--sara-space-3);
+}
+
+/* The rows run past their container by space-4 on each side (made for a card); the sheet gives that room back. */
+.mailList {
+  min-inline-size: 0;
+  padding-inline: var(--sara-space-4);
+}
+
+.mailFooter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sara-space-3);
+}
+
+.definitionSection {
+  display: grid;
+  gap: var(--sara-space-4);
+  margin-block-start: var(--sara-space-6);
+}
+
+/* The company's name stands in this title, so it is not set in capitals like a canonical SectionHeading. */
+.definitionHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sara-space-1) var(--sara-space-3);
+}
+
+.definitionHeader h2 {
+  min-inline-size: 0;
+  margin: 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-subsection-title-size);
+  font-weight: var(--sara-text-subsection-title-weight);
+  line-height: var(--sara-text-subsection-title-line-height);
+  overflow-wrap: anywhere;
+}
+
+.definitionHeader p {
+  margin: 0;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-text-label-line-height);
+}
+
+.definitionText {
+  margin: 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-family: var(--sara-text-artifact-body-family);
+  font-size: var(--sara-text-artifact-body-size);
+  line-height: var(--sara-text-artifact-body-line-height);
+}
+
+.definitionFacts {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(calc(var(--sara-space-20) + var(--sara-space-16)), 1fr)
+  );
+  gap: var(--sara-space-4);
+  margin: 0;
+  padding-block-start: var(--sara-space-3);
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+}
+
+.definitionFacts > div {
+  display: grid;
+  min-inline-size: 0;
+  align-content: start;
+  gap: var(--sara-space-1);
+}
+
+.definitionFacts dd {
+  display: grid;
+  justify-items: start;
+  gap: var(--sara-space-2);
+}
+
+.definitionFacts dd > * {
+  max-inline-size: 100%;
+}
+
+.historyRows {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.historyRows li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sara-space-2);
+  padding-block: var(--sara-space-2);
+  border-block-end: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+}
+
+.historyRows li > div,
+.historyRows li > div > span {
+  display: grid;
+  min-inline-size: 0;
+}
+
+.historyRows small {
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+}
+
+@media (width < 1024px) {
+  .primaryGrid,
+  .lowerCards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

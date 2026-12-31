@@ -1,0 +1,25 @@
+/* Read-only board values: they inherit the type of the cell or row that holds them. */
+.empty,
+.marker {
+  color: hsl(var(--sara-color-text-muted));
+}
+
+.options {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--sara-space-1);
+  min-inline-size: 0;
+}
+
+.text {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.link {
+  min-inline-size: 0;
+  color: hsl(var(--sara-color-text-link));
+  overflow-wrap: anywhere;
+  text-decoration: underline;
+  text-underline-offset: var(--sara-space-0-5);
+}

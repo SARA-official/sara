@@ -1,0 +1,62 @@
+{
+  "loading": "Objekttypen werden geladen…",
+  "loadFailed": "Objekttypen konnten nicht geladen werden.",
+  "unavailable": "Das Datenmodell ist derzeit nicht verfügbar.",
+  "retry": "Erneut versuchen",
+  "cancel": "Abbrechen",
+  "save": "Speichern",
+  "saveFailed": "Der Objekttyp konnte nicht gespeichert werden. Lade die aktuelle Definition neu und versuche es erneut.",
+  "archiveFailed": "Der Objekttyp konnte nicht archiviert werden. Lade die aktuelle Definition neu und versuche es erneut.",
+  "directory": {
+    "title": "Datenmodell",
+    "description": "Objekttypen definieren und ihre Attribute und Datensätze öffnen.",
+    "create": "Neuer Objekttyp",
+    "archivedTypes": "Archivierte Typen (nur Anzeige)",
+    "system": "Systemtyp",
+    "systemLocked": "Die Struktur dieses Systemtyps ist gesperrt",
+    "nativeSystemDescription": "Systemobjekt, schreibgeschützt aus public.{table} abgebildet.",
+    "rename": "Umbenennen",
+    "renameHelp": "Der stabile Schlüssel bleibt gleich.",
+    "archive": "Archivieren",
+    "archiveHelp": "Der Typ wird ausgeblendet. Vorhandene Datensätze bleiben gespeichert.",
+    "singular": "Name im Singular",
+    "plural": "Name im Plural"
+  },
+  "type": {
+    "back": "Datenmodell",
+    "attributes": "Attribute",
+    "addAttribute": "Attribut hinzufügen",
+    "locked": "Eingebaute Attribute sind gesperrt. Eigene Attribute können hinzugefügt werden.",
+    "records": "Datensätze",
+    "recordsComing": "Datensätze werden mit der Objekttyp-API verbunden.",
+    "notFound": "Dieser Objekttyp wurde nicht gefunden.",
+    "createRecord": "Neuer Datensatz",
+    "openTasks": "Aufgaben öffnen"
+  },
+  "table": {
+    "caption": "Objektdatensätze",
+    "noRecords": "Noch keine Datensätze",
+    "noRecordsHelp": "Erstelle den ersten Datensatz dieses Objekttyps.",
+    "noProjectableFields": "Für die Tabelle sind keine lesbaren Attribute verfügbar.",
+    "failed": "Datensätze konnten nicht geladen werden. Versuche es erneut.",
+    "omitted": "{count} weitere Attribute stehen oben und werden auf dieser Tabellenseite nicht gezeigt.",
+    "emptyValue": "—",
+    "unavailable": "Nicht verfügbar",
+    "checked": "Ja",
+    "unchecked": "Nein",
+    "open": "Öffnen",
+    "openNamed": "{title} öffnen"
+  },
+  "record": {
+    "conflict": "Dieser Eintrag wurde an anderer Stelle geändert. Vor dem Wiederherstellen neu laden.",
+    "addToBoard": "Zu Board hinzufügen",
+    "chooseBoard": "Passendes Board wählen",
+    "boardsLoading": "Passende Boards werden geladen…",
+    "noMatchingBoards": "Kein passendes Board verfügbar.",
+    "boardAdded": "Eintrag zum Board hinzugefügt.",
+    "boardAddFailed": "Der Eintrag konnte nicht hinzugefügt werden. Board prüfen und erneut versuchen.",
+    "archived": "Dieser Datensatz ist archiviert.",
+    "restore": "Datensatz wiederherstellen",
+    "failed": "Der Datensatz konnte nicht geändert werden. Lade ihn neu und versuche es erneut."
+  }
+}

@@ -1,0 +1,359 @@
+.bar {
+  display: flex;
+  box-sizing: border-box;
+  block-size: calc(var(--sara-measure-mobile-bar) + env(safe-area-inset-top, 0px));
+  padding-block-start: env(safe-area-inset-top, 0px);
+  min-inline-size: 0;
+  align-items: center;
+  gap: var(--sara-space-2);
+  justify-content: space-between;
+  padding-inline: var(--sara-space-4);
+  background: hsl(var(--sara-color-bg-surface));
+  color: hsl(var(--sara-color-text-primary));
+  font-family: var(--sara-font-interface);
+}
+
+/*
+ * The bar's leading slot: route-owned chrome that belongs at the top-left corner.
+ *
+ * It is deliberately not a second `actions` list. The trailing group is where the shell's global
+ * controls live; this one is where the current surface puts the one control that opens what came
+ * before it — today, the chat history drawer. Same hit target, same frameless treatment.
+ */
+.leading {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+
+/* Keep collection titles aligned with the bar edge until a route actually claims the slot. */
+.leading:empty {
+  display: none;
+}
+
+/* A title that is being edited has the bar to itself. */
+.edit {
+  display: flex;
+  min-inline-size: 0;
+  flex: 1;
+  align-items: center;
+}
+
+.edit:empty,
+.edit:not(:empty) ~ * {
+  display: none;
+}
+
+.titleGroup {
+  display: flex;
+  flex: 1;
+  min-inline-size: 0;
+  align-items: baseline;
+  gap: var(--sara-space-2);
+}
+
+/* The route's own second title: "Chat · name of the conversation". */
+.subtitle {
+  min-inline-size: 0;
+  flex: 1 1 0;
+  overflow: hidden;
+  font-size: calc(15px * var(--sara-text-scale-factor));
+  font-weight: 400;
+  line-height: calc(20px * var(--sara-text-scale-factor));
+  color: hsl(var(--sara-color-text-secondary));
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.subtitle:empty {
+  display: none;
+}
+
+.subtitle:not(:empty)::before {
+  content: '\00b7';
+  margin-inline-end: var(--sara-space-2);
+}
+
+.title {
+  display: flex;
+  min-inline-size: 0;
+  flex: 0 1 auto;
+  align-items: baseline;
+  gap: var(--sara-space-2);
+  margin: 0;
+  font-family: var(--sara-font-interface);
+  font-size: calc(15px * var(--sara-text-scale-factor));
+  font-weight: 600;
+  line-height: calc(20px * var(--sara-text-scale-factor));
+}
+
+/* A list page's title switcher: while the slot has content it replaces the static title and its subtitle. */
+.switcherSlot {
+  display: flex;
+  min-inline-size: 0;
+  align-items: center;
+  gap: calc(var(--sara-space-1) + var(--sara-space-0-5));
+}
+
+/* The switcher is the page's one heading and its main control: a step larger than a static title. */
+.switcherSlot .title {
+  font-size: calc(17px * var(--sara-text-scale-factor));
+  font-weight: 700;
+  line-height: calc(22px * var(--sara-text-scale-factor));
+}
+
+.switcherSlot .titleCount {
+  font-size: calc(14px * var(--sara-text-scale-factor));
+}
+
+.switcherSlot:empty,
+.switcherSlot:not(:empty) ~ * {
+  display: none;
+}
+
+.switcher {
+  position: relative;
+  display: inline-flex;
+  min-inline-size: 0;
+  align-items: center;
+  gap: calc(var(--sara-space-1) + var(--sara-space-0-5));
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* The invisible touch target: the full hit floor over the 20 px line. */
+.switcher::after {
+  position: absolute;
+  inset-inline: 0;
+  inset-block: calc((100% - var(--sara-density-hit-target)) / 2);
+  content: '';
+}
+
+.titleText {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The quiet count of a list, as beside the title of the window bar; it is never cut. */
+.titleCount {
+  flex: none;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--sara-text-body-weight);
+}
+
+.titleCount:empty {
+  display: none;
+}
+
+.spoken {
+  position: absolute;
+  inline-size: var(--sara-border-width-hairline);
+  block-size: var(--sara-border-width-hairline);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.trailingControls,
+.actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+
+/*
+ * Chrome actions, leading and trailing: the same icon-button box the desktop command bar draws.
+ *
+ * A 28px square with an 8px radius, a 15px glyph and no frame — the bar's own edge is the only
+ * frame here. Hover, pressed and open fill that square and nothing more; they used to fill the
+ * whole 44px touch target, which in a 52px bar read as a slab. The touch target itself is
+ * unchanged: the `::after` restores the full 44px around the square, and the inline margin reserves
+ * exactly the room it covers, so every control sits where it sat and no two targets overlap.
+ *
+ * Two class names deep so it wins over `Button.module.css` and the Popover primitive's trigger
+ * chrome (`.sara-popover__trigger`) whatever order the stylesheets land in.
+ */
+.bar .leading > *,
+.bar .actions > * {
+  --mobile-bar-button-size: var(--sara-control-height-xs);
+  --mobile-bar-button-inset: calc(
+    (var(--sara-density-hit-target) - var(--mobile-bar-button-size)) / 2
+  );
+  /* The glyph inside is a `SaraIcon` at `md`; in the bar that step is the reference's 15px. */
+  --sara-icon-size-md: 15px;
+
+  position: relative;
+  box-sizing: border-box;
+  flex: none;
+  inline-size: var(--mobile-bar-button-size);
+  min-inline-size: 0;
+  block-size: var(--mobile-bar-button-size);
+  min-block-size: 0;
+  margin-block: 0;
+  margin-inline: var(--mobile-bar-button-inset);
+  border: 0;
+  border-radius: var(--sara-radius-xs);
+  padding: 0;
+  background: transparent;
+  color: hsl(var(--sara-color-text-secondary));
+}
+
+/* The invisible touch target: the full hit floor around the 28px box. */
+.bar .leading > *::after,
+.bar .actions > *::after {
+  position: absolute;
+  inset: calc(-1 * var(--mobile-bar-button-inset));
+  /* A canonical Button brings its own centred `::after` on touch (44 px, moved by half its size). Without
+     this reset both add up and the reach lies 22 px too far to the top left, over the neighbour. */
+  inline-size: auto;
+  block-size: auto;
+  transform: none;
+  content: '';
+}
+
+.bar .leading > *:hover,
+.bar .leading > *:active,
+.bar .leading > *[aria-expanded='true'],
+.bar .actions > *:hover,
+.bar .actions > *:active,
+.bar .actions > *[aria-expanded='true'] {
+  background: hsl(var(--sara-color-selection-bg));
+  color: hsl(var(--sara-color-text-primary));
+}
+
+/* A set pin is amber. On the glyph: the button keeps its own look. */
+.bar .actions > [data-sara-bar-kind='pin'][data-pinned] * {
+  color: hsl(var(--sara-color-human-attention));
+}
+
+.tabs {
+  display: grid;
+  box-sizing: border-box;
+  block-size: calc(var(--sara-measure-mobile-tab-bar) + env(safe-area-inset-bottom));
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  align-items: stretch;
+  padding-block-end: env(safe-area-inset-bottom);
+  /* Paint the divider inside the reserved band; a wrapper border added 1px. */
+  box-shadow: inset 0 var(--sara-border-width-hairline) 0 hsl(var(--sara-color-border-quiet));
+  background: hsl(var(--sara-color-bg-surface));
+  color: hsl(var(--sara-color-text-primary));
+  font-family: var(--sara-font-interface);
+}
+
+.tab {
+  position: relative;
+  display: flex;
+  min-inline-size: var(--sara-density-hit-target);
+  min-block-size: var(--sara-density-hit-target);
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: var(--sara-space-1);
+  padding-block: var(--sara-measure-mobile-tab-padding-start) var(--sara-measure-mobile-tab-padding-end);
+  --sara-icon-size-lg: var(--sara-measure-mobile-tab-icon);
+  color: hsl(var(--sara-color-text-secondary));
+  text-decoration: none;
+}
+
+/*
+ * The menu tab is a button, not a link, because it opens a sheet instead of going somewhere. It
+ * has to look like the other four, so the button's own chrome is removed rather than the tab's
+ * geometry being duplicated.
+ */
+button.tab {
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+  appearance: none;
+}
+
+.tab:hover {
+  color: hsl(var(--sara-color-text-primary));
+  background: hsl(var(--sara-color-selection-bg));
+}
+
+/*
+ * Touch: nothing is hover-revealed, because there is no hover.
+ *
+ * iOS Safari applies :hover to whatever a tap landed on and does not clear it on the
+ * client-side navigation that follows. This bar is shell chrome and never remounts between
+ * routes, so the tab that was just tapped keeps this fill long after the tap — and that tab is
+ * exactly the one now marked `[data-active]`, so the leftover background reads as a permanent
+ * selection block rather than the transient desktop hover it is meant to be. The active state
+ * does not need it: `[data-active]` below carries it in colour and weight on its own, and wins
+ * that colour over `:hover` regardless, since it is later in the cascade.
+ */
+@media (pointer: coarse) {
+  .tab:hover {
+    background: none;
+  }
+}
+
+.tab[data-active] {
+  color: hsl(var(--sara-color-text-link));
+  font-weight: var(--sara-text-label-strong-weight);
+}
+
+.tabLabel {
+  max-inline-size: 100%;
+  overflow: hidden;
+  padding-inline: var(--sara-space-1);
+  font-size: var(--sara-text-eyebrow-size);
+  line-height: normal;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tab:focus-visible,
+.actions > *:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: calc(-1 * var(--sara-border-width-focus));
+}
+
+.previewFrame {
+  display: grid;
+  inline-size: 390px;
+  grid-template-rows:
+    calc(var(--sara-measure-mobile-bar) + env(safe-area-inset-top)) var(--sara-space-20)
+    calc(var(--sara-measure-mobile-tab-bar) + env(safe-area-inset-bottom));
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default));
+  background: hsl(var(--sara-color-bg-canvas));
+}
+
+.previewFrame > .bar {
+  grid-row: 1;
+}
+
+.previewFrame > .tabs {
+  grid-row: 3;
+}
+
+/* Elsewhere a route's own pin and "..." stand before the shell's controls. */
+.bar:not([data-arrangement]) .actions > [data-sara-bar-kind='pin'] {
+  order: -2;
+}
+.bar:not([data-arrangement]) .actions > [data-sara-bar-kind='menu'] {
+  order: -1;
+}
+
+/* Chat: the trailing group reads menu, help, bell (the bell last). */
+.bar[data-arrangement='chat'] .actions > [data-sara-bar-kind='menu'] {
+  order: 1;
+}
+.bar[data-arrangement='chat'] .actions > [data-sara-bar-kind='help'] {
+  order: 2;
+}
+.bar[data-arrangement='chat'] .actions > [data-sara-bar-kind='notifications'] {
+  order: 3;
+}

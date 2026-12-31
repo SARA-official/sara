@@ -1,0 +1,61 @@
+/* Recipient lines under the sender row. Same type as the sender address line; aligned with the sender text
+   (avatar box plus the sender row gap). */
+.root {
+  display: grid;
+  /* One label column for all lines, so the addresses start at the same edge. */
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: var(--sara-space-2);
+  align-items: center;
+  min-width: 0;
+  padding-inline-start: calc(var(--sara-space-10) + var(--sara-space-3));
+}
+
+.line {
+  display: contents;
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  color: hsl(var(--sara-color-text-muted));
+}
+
+.label {
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  color: hsl(var(--sara-color-text-muted));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.addresses {
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  color: hsl(var(--sara-color-text-muted));
+  display: flex;
+  align-items: center;
+  column-gap: var(--sara-space-2);
+  min-width: 0;
+  /* Folded: one line, each address truncates. Expanded: the whole list wraps. */
+  flex-wrap: nowrap;
+}
+
+.line[data-expanded] .addresses {
+  flex-wrap: wrap;
+}
+
+.address {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.line[data-expanded] .address {
+  overflow: visible;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+:global([data-phone]) .label,
+:global([data-phone]) .addresses {
+  font-size: var(--sara-text-body-large-size);
+}

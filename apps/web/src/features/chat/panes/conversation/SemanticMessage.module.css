@@ -1,0 +1,85 @@
+.prose {
+  min-width: 0;
+}
+
+/* Notices and planner questions use the standard sentence rhythm with the reader's preferences. */
+.sentence {
+  margin: 0;
+  color: hsl(var(--sara-color-text-secondary));
+  font-family: var(--sara-text-body-family);
+  font-size: var(--sara-text-markdown-size);
+  line-height: var(--sara-text-markdown-line-height);
+  text-wrap: pretty;
+}
+
+/* User turns display verbatim text with the primary text colour. */
+.userText {
+  margin: 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-family: var(--sara-text-body-family);
+  font-size: var(--sara-text-chat-reply-size);
+  line-height: calc(25px * var(--sara-text-scale-factor) * var(--sara-reading-line-height-factor));
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+  white-space: pre-wrap;
+}
+
+.plannerText {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+/* Author-kind hooks identify the wrapper. MarkdownBody owns assistant prose typography. */
+.assistantText,
+.systemText {
+  min-width: 0;
+}
+
+.notice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sara-space-2);
+  padding: var(--sara-space-3);
+  border: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+  border-radius: var(--sara-radius-xs);
+  background: hsl(var(--sara-color-bg-surface-subtle));
+}
+
+.notice[data-tone='attention'] {
+  border-color: hsl(var(--sara-color-status-warning-border));
+  background: hsl(var(--sara-color-status-warning-bg));
+}
+
+.notice[data-tone='danger'] {
+  border-color: hsl(var(--sara-color-status-danger-border));
+  background: hsl(var(--sara-color-status-danger-bg));
+}
+
+.noticeIcon {
+  display: inline-flex;
+  flex-shrink: 0;
+  padding-block-start: var(--sara-space-0-5);
+  color: hsl(var(--sara-color-text-muted));
+}
+
+.notice[data-tone='attention'] .noticeIcon {
+  color: hsl(var(--sara-color-status-warning-text));
+}
+
+.notice[data-tone='danger'] .noticeIcon {
+  color: hsl(var(--sara-color-status-danger-text));
+}
+
+.noticeBody {
+  min-width: 0;
+  flex: 1 1 auto;
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.noticeActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sara-space-2);
+  margin-block-start: var(--sara-space-2);
+}

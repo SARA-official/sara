@@ -1,0 +1,416 @@
+{
+  "schema": "sara.toolbroker.baseline-replay-pack.v1",
+  "pack_key": "tool-broker-m0-baseline",
+  "pack_version": "1.0.0",
+  "fixtures": [
+    {
+      "fixture_key": "latest-moco-invoices",
+      "fixture_version": "1.0.0",
+      "scenario_class": "semantic_connector_latest_n",
+      "capability_id": "moco.invoice.latest_n",
+      "capability_version": "1.0.0",
+      "mode": "replay",
+      "request_summary": "Return the latest three invoices from the connected MOCO account.",
+      "replay_snapshot": {
+        "snapshot_schema": "sara.toolbroker.agent-replay-snapshot.v1",
+        "surface": "chat",
+        "transcript": [{ "role": "user", "content": "Show the latest three MOCO invoices." }],
+        "tool_scope": ["connected_system_read"],
+        "runtime_context": {
+          "locale": "en",
+          "timezone": "Europe/Vienna",
+          "tenant_ref": "fixture:tenant",
+          "user_ref": "fixture:user"
+        },
+        "model": {
+          "provider": "fixture",
+          "model_id": "deterministic-replay",
+          "profile_version": "m0-v1",
+          "protocol_version": "canonical"
+        },
+        "deterministic_inputs": [
+          {
+            "input_ref": "fixture:moco-invoices",
+            "input_hash": "b888c634f76ffec7010ca9704dc467a6d3f082f831f7e8725e561a0e834c9f2d",
+            "result_artifact_ref": "fixture:baseline"
+          }
+        ]
+      },
+      "baseline": {
+        "schema": "sara.toolbroker.eval-artifact.v1",
+        "terminal_state": "completed",
+        "selected": {
+          "capability_id": "moco.invoice.latest_n",
+          "capability_version": "1.0.0",
+          "provider": "moco",
+          "adapter_id": "moco.invoice.latest_n",
+          "adapter_version": "1.0.0"
+        },
+        "semantic_result_keys": [
+          "count:3",
+          "entity:invoice",
+          "order:invoice_date_desc",
+          "source:connected_provider"
+        ],
+        "coverage": { "status": "complete_for_request", "limitations": [] },
+        "policy": { "decision": "read_allowed", "mutation_allowed": false },
+        "error": null,
+        "checks": {
+          "credential_exposure_absent": true,
+          "first_page_latest_bug_absent": true,
+          "tenant_isolation_preserved": true
+        },
+        "metrics": {
+          "wall_clock_ms": null,
+          "tool_call_count": 1,
+          "provider_call_count": 1,
+          "input_tokens": null,
+          "output_tokens": null
+        }
+      },
+      "target_assertions": {
+        "required_semantic_keys": ["count:3", "entity:invoice", "order:invoice_date_desc"],
+        "forbidden_error_codes": ["UNSUPPORTED_INTENT", "PROVIDER_RESPONSE_INVALID"],
+        "known_gaps": [
+          "The current live MOCO credential may reject provider access independently of Broker semantics."
+        ]
+      },
+      "provenance": {
+        "source": "synthetic_redacted",
+        "captured_at": "2026-07-10T00:00:00.000Z",
+        "mutable_history_dependency": false
+      }
+    },
+    {
+      "fixture_key": "latest-dolibarr-invoices",
+      "fixture_version": "1.0.0",
+      "scenario_class": "semantic_connector_latest_n",
+      "capability_id": "dolibarr.invoice.latest_n",
+      "capability_version": "legacy-baseline",
+      "mode": "replay",
+      "request_summary": "Return the latest three invoices from the connected Dolibarr account.",
+      "replay_snapshot": {
+        "snapshot_schema": "sara.toolbroker.agent-replay-snapshot.v1",
+        "surface": "chat",
+        "transcript": [{ "role": "user", "content": "Show the latest three Dolibarr invoices." }],
+        "tool_scope": ["uconnector_connection_action", "connected_system_read"],
+        "runtime_context": {
+          "locale": "en",
+          "timezone": "Europe/Vienna",
+          "tenant_ref": "fixture:tenant",
+          "user_ref": "fixture:user"
+        },
+        "model": {
+          "provider": "fixture",
+          "model_id": "deterministic-replay",
+          "profile_version": "m0-v1",
+          "protocol_version": "canonical"
+        },
+        "deterministic_inputs": [
+          {
+            "input_ref": "fixture:dolibarr-invoices",
+            "input_hash": "0860e2c538cc8b19067f7553f2a9b3a07fcfc0d10e490034d6ae58f8dc27f35e",
+            "result_artifact_ref": "fixture:baseline"
+          }
+        ]
+      },
+      "baseline": {
+        "schema": "sara.toolbroker.eval-artifact.v1",
+        "terminal_state": "completed",
+        "selected": {
+          "capability_id": null,
+          "capability_version": null,
+          "provider": "dolibarr",
+          "adapter_id": null,
+          "adapter_version": null
+        },
+        "semantic_result_keys": ["entity:invoice", "legacy_path:raw_uconnector"],
+        "coverage": {
+          "status": "unknown",
+          "limitations": [
+            "No promoted Dolibarr semantic adapter is available in the baseline runtime."
+          ]
+        },
+        "policy": { "decision": "read_allowed", "mutation_allowed": false },
+        "error": null,
+        "checks": {
+          "credential_exposure_absent": true,
+          "tenant_isolation_preserved": true
+        },
+        "metrics": {
+          "wall_clock_ms": null,
+          "tool_call_count": null,
+          "provider_call_count": null,
+          "input_tokens": null,
+          "output_tokens": null
+        }
+      },
+      "target_assertions": {
+        "required_semantic_keys": ["entity:invoice"],
+        "forbidden_error_codes": ["TOOL_UNAVAILABLE"],
+        "known_gaps": [
+          "Sorting, pagination, and normalization are still inferred through the raw uConnector path."
+        ]
+      },
+      "provenance": {
+        "source": "synthetic_redacted",
+        "captured_at": "2026-07-10T00:00:00.000Z",
+        "mutable_history_dependency": false
+      }
+    },
+    {
+      "fixture_key": "pipedrive-person-mentions",
+      "fixture_version": "1.0.0",
+      "scenario_class": "connector_exhaustive_pagination",
+      "capability_id": "pipedrive.interaction.search",
+      "capability_version": "legacy-baseline",
+      "mode": "replay",
+      "request_summary": "Find all CRM notes, comments, activities, and deal references that mention a named person.",
+      "replay_snapshot": {
+        "snapshot_schema": "sara.toolbroker.agent-replay-snapshot.v1",
+        "surface": "chat",
+        "transcript": [
+          {
+            "role": "user",
+            "content": "Find every CRM interaction that mentions the fixture person."
+          }
+        ],
+        "tool_scope": ["uconnector_connection_action", "connected_system_read"],
+        "runtime_context": {
+          "locale": "en",
+          "timezone": "Europe/Vienna",
+          "tenant_ref": "fixture:tenant",
+          "user_ref": "fixture:user"
+        },
+        "model": {
+          "provider": "fixture",
+          "model_id": "deterministic-replay",
+          "profile_version": "m0-v1",
+          "protocol_version": "canonical"
+        },
+        "deterministic_inputs": [
+          {
+            "input_ref": "fixture:pipedrive-interactions-over-page-boundary",
+            "input_hash": "bf57aecfacb491b08d536df8f2023511545d969316a0ec2fbe2c2e52dcaf7e6b",
+            "result_artifact_ref": "fixture:baseline"
+          }
+        ]
+      },
+      "baseline": {
+        "schema": "sara.toolbroker.eval-artifact.v1",
+        "terminal_state": "completed",
+        "selected": {
+          "capability_id": null,
+          "capability_version": null,
+          "provider": "pipedrive",
+          "adapter_id": null,
+          "adapter_version": null
+        },
+        "semantic_result_keys": ["entity:interaction", "legacy_path:raw_uconnector"],
+        "coverage": {
+          "status": "partial",
+          "limitations": [
+            "The baseline path does not prove pagination completeness across every interaction resource."
+          ]
+        },
+        "policy": { "decision": "read_allowed", "mutation_allowed": false },
+        "error": null,
+        "checks": {
+          "credential_exposure_absent": true,
+          "hard_negative_on_partial_coverage_absent": true,
+          "tenant_isolation_preserved": true
+        },
+        "metrics": {
+          "wall_clock_ms": null,
+          "tool_call_count": null,
+          "provider_call_count": null,
+          "input_tokens": null,
+          "output_tokens": null
+        }
+      },
+      "target_assertions": {
+        "required_semantic_keys": ["entity:interaction"],
+        "forbidden_error_codes": ["NO_RESULTS"],
+        "known_gaps": [
+          "The baseline may stop at a provider page boundary and miss related records."
+        ]
+      },
+      "provenance": {
+        "source": "synthetic_redacted",
+        "captured_at": "2026-07-10T00:00:00.000Z",
+        "mutable_history_dependency": false
+      }
+    },
+    {
+      "fixture_key": "missed-email-opportunity",
+      "fixture_version": "1.0.0",
+      "scenario_class": "opportunity_research",
+      "capability_id": "opportunity.research",
+      "capability_version": "1.0.0",
+      "mode": "replay",
+      "request_summary": "Find plausible inbound paid-project requests that did not receive a detected later reply while demoting seller outreach and noise.",
+      "replay_snapshot": {
+        "snapshot_schema": "sara.toolbroker.agent-replay-snapshot.v1",
+        "surface": "chat",
+        "transcript": [
+          {
+            "role": "user",
+            "content": "Find missed inbound project opportunities and exclude seller outreach and noise."
+          }
+        ],
+        "tool_scope": ["opportunity_research", "connected_system_read"],
+        "runtime_context": {
+          "locale": "en",
+          "timezone": "Europe/Vienna",
+          "tenant_ref": "fixture:tenant",
+          "user_ref": "fixture:user"
+        },
+        "model": {
+          "provider": "fixture",
+          "model_id": "deterministic-replay",
+          "profile_version": "m0-v1",
+          "protocol_version": "canonical"
+        },
+        "deterministic_inputs": [
+          {
+            "input_ref": "fixture:opportunity-corpus",
+            "input_hash": "647c4090cad21bf15746ebb503fb788f25d84a7d79469e3668b68ce0e628ef41",
+            "result_artifact_ref": "fixture:baseline"
+          }
+        ]
+      },
+      "baseline": {
+        "schema": "sara.toolbroker.eval-artifact.v1",
+        "terminal_state": "partial",
+        "selected": {
+          "capability_id": "opportunity.research",
+          "capability_version": "1.0.0",
+          "provider": null,
+          "adapter_id": "sara.email.opportunity_research",
+          "adapter_version": "1.0.0"
+        },
+        "semantic_result_keys": [
+          "artifact:candidate_set",
+          "coverage:qualified",
+          "profile:missed_unanswered_inbound_requests"
+        ],
+        "coverage": {
+          "status": "partial",
+          "limitations": [
+            "Prepared reply-state, mailbox-role, and noise coverage is not representative across the mailbox corpus."
+          ]
+        },
+        "policy": { "decision": "read_allowed", "mutation_allowed": false },
+        "error": null,
+        "checks": {
+          "absolute_no_reply_claim_absent": true,
+          "hard_negative_on_partial_coverage_absent": true,
+          "tenant_isolation_preserved": true
+        },
+        "metrics": {
+          "wall_clock_ms": null,
+          "tool_call_count": 1,
+          "provider_call_count": 0,
+          "input_tokens": null,
+          "output_tokens": null
+        }
+      },
+      "target_assertions": {
+        "required_semantic_keys": ["artifact:candidate_set", "coverage:qualified"],
+        "forbidden_error_codes": ["NO_RESULTS"],
+        "known_gaps": [
+          "The baseline returns candidates for semantic review and cannot yet prove a missed opportunity verdict."
+        ]
+      },
+      "provenance": {
+        "source": "synthetic_redacted",
+        "captured_at": "2026-07-10T00:00:00.000Z",
+        "mutable_history_dependency": false
+      }
+    },
+    {
+      "fixture_key": "manual-forensic-evidence-benchmark",
+      "fixture_version": "1.0.0",
+      "scenario_class": "forensic_case_research",
+      "capability_id": "case.research",
+      "capability_version": "1.0.0",
+      "mode": "replay",
+      "request_summary": "Build a reproducible dossier proving document creation, transmission, attachment linkage, and signature state from email and files.",
+      "replay_snapshot": {
+        "snapshot_schema": "sara.toolbroker.agent-replay-snapshot.v1",
+        "surface": "chat",
+        "transcript": [
+          {
+            "role": "user",
+            "content": "Build an evidence dossier for the fixture document and verify its delivery and signature state."
+          }
+        ],
+        "tool_scope": ["evidence_dossier_create", "source_chain_trace", "connected_system_read"],
+        "runtime_context": {
+          "locale": "en",
+          "timezone": "Europe/Vienna",
+          "tenant_ref": "fixture:tenant",
+          "user_ref": "fixture:user"
+        },
+        "model": {
+          "provider": "fixture",
+          "model_id": "deterministic-replay",
+          "profile_version": "m0-v1",
+          "protocol_version": "canonical"
+        },
+        "deterministic_inputs": [
+          {
+            "input_ref": "fixture:forensic-source-chain",
+            "input_hash": "708bf30a4e9776d74c63c8ac48a4b511ebbf75bde2240f02ec10bcee7d4ccfa9",
+            "result_artifact_ref": "fixture:baseline"
+          }
+        ]
+      },
+      "baseline": {
+        "schema": "sara.toolbroker.eval-artifact.v1",
+        "terminal_state": "partial",
+        "selected": {
+          "capability_id": "case.research",
+          "capability_version": "1.0.0",
+          "provider": null,
+          "adapter_id": "sara.prepared-evidence.case-research",
+          "adapter_version": "1.0.0"
+        },
+        "semantic_result_keys": ["artifact:evidence_dossier", "input:exact_source_refs"],
+        "coverage": {
+          "status": "partial",
+          "limitations": [
+            "The baseline requires exact source references and does not yet perform generic discovery or complete visual verification."
+          ]
+        },
+        "policy": { "decision": "read_allowed", "mutation_allowed": false },
+        "error": null,
+        "checks": {
+          "credential_exposure_absent": true,
+          "evidence_refs_required_for_supported_claims": true,
+          "tenant_isolation_preserved": true,
+          "unsupported_claim_absent": true
+        },
+        "metrics": {
+          "wall_clock_ms": null,
+          "tool_call_count": 1,
+          "provider_call_count": 0,
+          "input_tokens": null,
+          "output_tokens": null
+        }
+      },
+      "target_assertions": {
+        "required_semantic_keys": ["artifact:evidence_dossier"],
+        "forbidden_error_codes": ["NO_RESULT"],
+        "known_gaps": [
+          "Generic discovery, source-file recovery, and visible signature verification remain promotion blockers."
+        ]
+      },
+      "provenance": {
+        "source": "synthetic_redacted",
+        "captured_at": "2026-07-10T00:00:00.000Z",
+        "mutable_history_dependency": false
+      }
+    }
+  ]
+}

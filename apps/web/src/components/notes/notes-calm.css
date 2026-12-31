@@ -1,0 +1,1007 @@
+/* Layout of the Notes workspace. Every control in it is a design system component with its own look;
+   this file places them and owns only what no component owns: the panes, the bars and the type of the
+   note text itself (what the reader wrote keeps its look). Tokens only. */
+
+.notes-calm {
+  position: relative;
+  inline-size: 100%;
+  block-size: 100%;
+  min-block-size: 0;
+  overflow: hidden;
+  background: hsl(var(--sara-color-bg-canvas));
+  color: hsl(var(--sara-color-text-primary));
+  font-family: var(--sara-text-body-family);
+}
+
+/* ---- panes ---- */
+.nc-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  block-size: 100%;
+  min-block-size: 0;
+}
+
+/* From the tablet on the list stands beside the note; the side column needs a desktop width. */
+@media (min-width: 768px) {
+  .nc-columns {
+    --nc-catalog: 18.125rem;
+    --nc-inspector: 16.25rem;
+  }
+
+  .nc-columns[data-catalog] {
+    grid-template-columns: var(--nc-catalog) minmax(0, 1fr);
+  }
+}
+
+@media (min-width: 1024px) {
+  .nc-columns[data-inspector='open'] {
+    grid-template-columns: minmax(0, 1fr) var(--nc-inspector);
+  }
+
+  .nc-columns[data-inspector='closed'] {
+    grid-template-columns: minmax(0, 1fr) 0;
+  }
+
+  .nc-columns[data-catalog][data-inspector='open'] {
+    grid-template-columns: var(--nc-catalog) minmax(0, 1fr) var(--nc-inspector);
+  }
+
+  .nc-columns[data-catalog][data-inspector='closed'] {
+    grid-template-columns: var(--nc-catalog) minmax(0, 1fr) 0;
+  }
+}
+
+.nc-list {
+  min-block-size: 0;
+  overflow: hidden;
+  background: hsl(var(--sara-color-bg-recessed));
+  transition: opacity var(--sara-motion-fast) var(--sara-ease-standard);
+}
+
+/* Phone: the list and the open note are two pages of one route. */
+.nc-columns[data-list-page] > :not(.nc-list) {
+  display: none;
+}
+
+/* The phone list stands on the paper of Today and Chat; the app bar above it stays white. */
+.nc-list[data-phone] {
+  background: hsl(var(--sara-color-bg-canvas));
+}
+
+.nc-list[data-dimmed],
+.nc-inspector[data-dimmed] {
+  opacity: 0.96;
+}
+
+.nc-phone-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: var(--sara-z-sticky);
+  border: 0;
+  background: transparent;
+}
+
+.nc-inspector {
+  position: relative;
+  display: none;
+  min-block-size: 0;
+}
+
+@media (min-width: 1024px) {
+  .nc-inspector:not([data-phone]) {
+    display: block;
+  }
+}
+
+/* ---- list ---- */
+.nc-left {
+  position: relative;
+  display: flex;
+  block-size: 100%;
+  min-block-size: 0;
+  flex-direction: column;
+}
+
+.nc-catalog-header {
+  flex: none;
+}
+
+.nc-catalog-titlebar,
+.nc-catalog-tools {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-1);
+  padding-inline: var(--sara-space-2) var(--sara-space-3);
+}
+
+.nc-catalog-titlebar {
+  min-block-size: var(--sara-measure-command-bar);
+  justify-content: space-between;
+}
+
+.nc-catalog-title {
+  display: flex;
+  min-inline-size: 0;
+  align-items: center;
+  gap: var(--sara-space-1);
+}
+
+.nc-catalog-tools {
+  padding-block: var(--sara-space-1) var(--sara-space-2);
+  padding-inline-start: var(--sara-space-3);
+}
+
+.nc-catalog-scroll {
+  min-block-size: 0;
+  flex: 1 1 auto;
+}
+
+/* The scroll viewport lays its content out as a table; the rows must not grow past the column. */
+.nc-catalog-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  inline-size: 100%;
+}
+
+@media (min-width: 768px) {
+  .nc-catalog-list {
+    max-inline-size: 18.125rem;
+  }
+}
+
+.nc-catalog-notice {
+  padding: var(--sara-space-3) var(--sara-space-4);
+}
+
+.nc-catalog-empty {
+  margin-block-start: var(--sara-space-16);
+}
+
+.nc-catalog-skeleton,
+.nc-skeleton-row,
+.nc-editor-skeleton {
+  display: grid;
+  gap: var(--sara-space-2);
+}
+
+.nc-catalog-skeleton {
+  gap: var(--sara-space-6);
+  padding: var(--sara-space-3) var(--sara-space-4);
+}
+
+.nc-skeleton-short {
+  max-inline-size: 60%;
+}
+
+/* ---- folders: a panel under the title of the list. It stays open while a note is dragged onto a folder. ---- */
+.nc-folder-menu {
+  position: absolute;
+  inset-block-start: var(--sara-measure-command-bar);
+  inset-inline: var(--sara-space-2);
+  z-index: var(--sara-z-dropdown);
+  display: grid;
+  gap: var(--sara-space-0-5);
+  padding: var(--sara-measure-overlay-inset-compact);
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-lg);
+  background: hsl(var(--sara-color-bg-surface-raised));
+  box-shadow: var(--sara-shadow-popover);
+}
+
+.nc-folder-menu > .nc-eyebrow {
+  padding: var(--sara-space-1) var(--sara-space-2);
+}
+
+.nc-folder-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  border-radius: var(--sara-radius-sm);
+}
+
+.nc-folder-row[data-dragover] {
+  background: hsl(var(--sara-color-bg-drop-target));
+  outline: var(--sara-border-width-default) solid hsl(var(--sara-color-border-focus));
+}
+
+.nc-folder-actions {
+  display: inline-flex;
+  flex: none;
+}
+
+/* With a mouse the two row actions appear on hover and focus; on touch they are always there. */
+@media (hover: hover) and (pointer: fine) {
+  .nc-folder-actions {
+    position: absolute;
+    inset-inline-end: 0;
+    border-radius: var(--sara-radius-sm);
+    background: hsl(var(--sara-color-bg-surface-raised));
+    opacity: 0;
+  }
+
+  .nc-folder-row:hover .nc-folder-actions,
+  .nc-folder-row:focus-within .nc-folder-actions {
+    opacity: 1;
+  }
+}
+
+.nc-folder-count {
+  color: hsl(var(--sara-color-text-muted));
+  font-weight: var(--sara-text-body-weight);
+  font-variant-numeric: tabular-nums;
+}
+
+.nc-pointer-anchor {
+  position: fixed;
+  inline-size: 0;
+  block-size: 0;
+}
+
+/* Phone folder sheet and search drawer. */
+.nc-phone-sheet {
+  padding: var(--sara-space-1) var(--sara-space-2) var(--sara-space-4);
+}
+
+.nc-sheet-folder {
+  display: flex;
+  align-items: center;
+}
+
+.nc-sheet-folder > :first-child,
+.nc-sheet-folder > .nc-sheet-folder-name {
+  min-inline-size: 0;
+  flex: 1 1 auto;
+}
+
+/* Room of the two row actions, so that every count stands in one column. */
+.nc-sheet-folder-spacer {
+  flex: none;
+  inline-size: calc(2 * var(--sara-density-hit-target));
+}
+
+.nc-sheet-trailing {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sara-space-3);
+  font-variant-numeric: tabular-nums;
+}
+
+.nc-search-results {
+  min-block-size: 0;
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.nc-search-count {
+  margin: 0;
+  padding: var(--sara-space-2) var(--sara-space-4) 0;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-metadata-size);
+}
+
+.nc-search-foot {
+  display: grid;
+  padding: var(--sara-space-2) var(--sara-space-4) calc(var(--sara-space-3) + env(safe-area-inset-bottom, 0px));
+}
+
+/* Label at the start, mark or number at the end of a menu row. Also used in portalled menus. */
+.nc-menu-row {
+  display: flex;
+  min-inline-size: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sara-space-2);
+}
+
+.nc-menu-row > .nc-truncate {
+  flex: 1 1 auto;
+}
+
+.nc-check-slot {
+  display: inline-flex;
+  inline-size: var(--sara-icon-size-sm);
+  flex: none;
+}
+
+.nc-truncate {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---- text roles ---- */
+.nc-eyebrow {
+  margin: 0;
+  color: hsl(var(--sara-color-text-muted));
+  font-family: var(--sara-text-eyebrow-family);
+  font-size: var(--sara-text-eyebrow-size);
+  font-weight: var(--sara-text-eyebrow-weight);
+  letter-spacing: var(--sara-text-eyebrow-letter-spacing);
+  line-height: var(--sara-text-eyebrow-line-height);
+  text-transform: uppercase;
+}
+
+.nc-strong {
+  margin: 0;
+  font-size: var(--sara-text-body-strong-size);
+  font-weight: var(--sara-text-body-strong-weight);
+  line-height: var(--sara-text-body-strong-line-height);
+  overflow-wrap: anywhere;
+}
+
+.nc-hint,
+.nc-facts {
+  margin: 0;
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.nc-facts {
+  display: grid;
+  gap: var(--sara-space-1);
+}
+
+.nc-facts p {
+  margin: 0;
+}
+
+.nc-bar-title {
+  min-inline-size: 0;
+  flex: 1 1 auto;
+  margin: 0;
+  overflow: hidden;
+  font-size: var(--sara-text-body-large-size);
+  font-weight: var(--sara-text-body-strong-weight);
+  line-height: var(--sara-text-body-large-line-height);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ---- editor ---- */
+.nc-editor {
+  position: relative;
+  display: flex;
+  block-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 0;
+  flex-direction: column;
+  overflow: hidden;
+  background: hsl(var(--sara-color-bg-canvas));
+  overscroll-behavior: none;
+}
+
+.nc-editor-frame {
+  position: relative;
+  display: flex;
+  min-block-size: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+
+.nc-editor-state {
+  display: grid;
+  flex: 1 1 auto;
+  place-items: center;
+  padding: var(--sara-space-4);
+}
+
+.nc-editor-skeleton {
+  gap: var(--sara-space-4);
+  inline-size: 100%;
+  max-inline-size: var(--sara-measure-wide-content);
+  padding: calc(var(--sara-measure-command-bar) + var(--sara-space-6)) var(--sara-space-10)
+    var(--sara-space-6);
+}
+
+.nc-editor-header {
+  display: flex;
+  box-sizing: border-box;
+  block-size: var(--sara-measure-command-bar);
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sara-space-3);
+  padding-inline: var(--sara-space-4);
+  border-block-end: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+  background: hsl(var(--sara-color-bg-panel));
+  container-type: inline-size;
+}
+
+.nc-editor-header-left,
+.nc-editor-mode-controls-position {
+  display: flex;
+  min-inline-size: 0;
+  flex: 1 1 0;
+  align-items: center;
+  gap: var(--sara-space-2);
+}
+
+.nc-editor-mode-controls-position {
+  min-inline-size: max-content;
+  justify-content: flex-end;
+}
+
+.nc-editor-mode-controls {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+}
+
+.nc-editor-toolbar-slot {
+  min-inline-size: 0;
+  flex: none;
+}
+
+.nc-toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-0-5);
+  padding: var(--sara-space-0-5);
+  border: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-sm);
+  background: hsl(var(--sara-color-bg-surface));
+}
+
+.nc-toolbar-line {
+  inline-size: var(--sara-border-width-hairline);
+  block-size: var(--sara-icon-size-md);
+  flex: none;
+  margin-inline: var(--sara-space-0-5);
+  background: hsl(var(--sara-color-border-default));
+}
+
+.nc-toolbar-all,
+.nc-toolbar-more {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sara-space-0-5);
+}
+
+.nc-toolbar-more {
+  display: none;
+}
+
+@container (max-width: 39rem) {
+  .nc-toolbar-all {
+    display: none;
+  }
+
+  .nc-toolbar-more {
+    display: inline-flex;
+  }
+}
+
+.nc-document {
+  display: flex;
+  inline-size: 100%;
+  min-block-size: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  /* 28 px: the measure of the text column before the canonical pass; it decides where the lines break. */
+  padding-inline: calc(1.75rem * var(--sara-density-factor));
+}
+
+/* The old free strip under the text. */
+.nc-editor-frame:not([data-phone]) {
+  padding-block-end: var(--sara-space-2);
+}
+
+/* Phone: title and text scroll together, so no height changes while the reader scrolls. */
+.nc-editor-frame[data-phone] .nc-document {
+  display: block;
+  padding-inline: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.nc-document-chrome {
+  position: relative;
+  display: flex;
+  min-block-size: calc(var(--sara-control-height-md) * var(--sara-density-factor));
+  flex: none;
+  align-items: center;
+  gap: var(--sara-space-2);
+  margin-block-start: calc(var(--sara-space-4) * var(--sara-density-factor));
+  padding-inline: var(--sara-space-3);
+}
+
+/* Drawn over the row, so that the line takes no height from the title. */
+.nc-document-chrome:not([data-phone])::after {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline: 0;
+  block-size: var(--sara-border-width-hairline);
+  background: hsl(var(--sara-color-border-default));
+  content: '';
+  pointer-events: none;
+}
+
+/* Phone: title and date line stand on the paper, without rules or a second ground. */
+.nc-document-chrome[data-phone] {
+  display: block;
+  margin-block-start: var(--sara-space-2);
+  margin-block-end: var(--sara-space-1);
+  padding-inline: var(--sara-space-4);
+}
+
+.nc-document-chrome[data-phone] .nc-document-title {
+  font-size: calc(24px * var(--sara-text-scale-factor));
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: normal;
+}
+
+.nc-document-meta {
+  margin: var(--sara-space-0-5) 0 0;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: calc(13px * var(--sara-text-scale-factor));
+  line-height: 1.5;
+}
+
+.nc-document-title {
+  display: flex;
+  align-self: stretch;
+  align-items: center;
+  cursor: text;
+  min-inline-size: 0;
+  flex: 1 1 auto;
+  font-family: var(--sara-font-interface);
+  font-size: 1.2rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.nc-document-chrome:not([data-phone]) .nc-document-title {
+  padding-inline-end: var(--sara-space-4);
+}
+
+.nc-document-title-icon {
+  display: inline-flex;
+  inline-size: 1.1875rem;
+  justify-content: center;
+  flex: none;
+  color: hsl(var(--sara-color-text-link));
+}
+
+.nc-save-status {
+  position: absolute;
+  inset-block-end: var(--sara-space-3);
+  inset-inline-end: var(--sara-space-3);
+  z-index: var(--sara-z-sticky);
+  padding: var(--sara-space-1) var(--sara-space-2);
+  border-radius: var(--sara-radius-2xs);
+  background: hsl(var(--sara-color-bg-canvas));
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+  pointer-events: none;
+}
+
+/* ---- the note text. Sizes are those of the document, not of the interface: 16 px, 17 px on the phone. ---- */
+.nc-markdown-canvas,
+.nc-visual-canvas {
+  box-sizing: border-box;
+  inline-size: 100%;
+  min-block-size: 0;
+  flex: 1 1 auto;
+  padding: calc(var(--sara-space-3) * var(--sara-density-factor))
+    calc(var(--sara-space-3) * var(--sara-density-factor))
+    calc(var(--sara-space-12) * var(--sara-density-factor));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.nc-markdown-canvas[data-phone],
+.nc-visual-canvas[data-phone] {
+  min-block-size: 60dvh;
+  padding: var(--sara-space-4);
+  overflow: visible;
+}
+
+.nc-markdown-canvas {
+  display: flex;
+  flex-direction: column;
+  padding: 0;
+  overflow: visible;
+  font-family: var(--sara-font-mono);
+  font-size: 1rem;
+  line-height: 1.5rem;
+}
+
+.nc-markdown-canvas[data-phone] {
+  padding: 0;
+  font-size: 1.0625rem;
+  line-height: 1.55;
+}
+
+.nc-markdown-field {
+  min-block-size: 0;
+  flex: 1 1 auto;
+  overscroll-behavior: contain;
+}
+
+.nc-markdown-canvas[data-phone] .nc-markdown-field {
+  flex: 1 0 auto;
+  overflow: hidden;
+}
+
+.nc-visual-canvas {
+  font-family: var(--sara-text-body-family);
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  outline: none;
+}
+
+.nc-visual-canvas :is(h1, h2, h3, h4, p) {
+  margin: 0;
+}
+
+.nc-visual-canvas :is(h1, h2, h3, h4) {
+  font-family: var(--sara-text-subsection-title-family);
+  font-size: var(--sara-text-subsection-title-size);
+  font-weight: var(--sara-text-subsection-title-weight);
+  line-height: var(--sara-text-subsection-title-line-height);
+}
+
+.nc-visual-canvas h1 {
+  font-size: var(--sara-text-section-title-size);
+  line-height: var(--sara-text-section-title-line-height);
+}
+
+.nc-visual-canvas p {
+  font-size: 1rem;
+  line-height: 1.75rem;
+}
+
+.nc-visual-canvas[data-phone] :is(p, li) {
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+
+.nc-visual-canvas p:has(> br:only-child) {
+  min-height: 1.5em;
+}
+
+.nc-visual-canvas :is(ul, ol) {
+  margin: 0 0 var(--sara-space-2);
+  padding-inline-start: var(--sara-space-5);
+}
+
+.nc-visual-canvas ul {
+  list-style: disc;
+}
+
+.nc-visual-canvas ol {
+  list-style: decimal;
+}
+
+.nc-visual-canvas li {
+  margin-block-end: var(--sara-space-1);
+  font-size: 1rem;
+  line-height: 1.75rem;
+}
+
+.nc-visual-canvas blockquote {
+  margin-block: var(--sara-space-2);
+  padding-inline-start: var(--sara-space-3);
+  border-inline-start: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-strong));
+  color: hsl(var(--sara-color-text-secondary));
+}
+
+.nc-visual-canvas pre {
+  margin-block: var(--sara-space-3);
+  padding: var(--sara-space-2) var(--sara-space-3);
+  overflow-x: auto;
+  border: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+  border-radius: calc(var(--sara-radius-xs) - var(--sara-space-0-5));
+  background: hsl(var(--sara-color-bg-surface-subtle));
+}
+
+.nc-visual-canvas pre code {
+  display: block;
+  font-size: 0.9em;
+  white-space: pre-wrap;
+}
+
+.nc-visual-canvas a {
+  color: hsl(var(--sara-color-text-link));
+  text-decoration: underline;
+  text-underline-offset: var(--sara-space-0-5);
+}
+
+/* Phone: the headings of a note are never smaller than its text. */
+.nc-visual-canvas[data-phone] :is(h2, h3, h4) {
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  margin-block-end: var(--sara-space-2);
+}
+
+.nc-visual-canvas[data-phone] h1 {
+  font-size: 1.25rem;
+  line-height: 1.4;
+  margin-block-end: var(--sara-space-2);
+}
+
+.nc-visual-canvas[data-phone] li {
+  margin-block-end: 0;
+}
+
+/* The read-only preview of a note, in a dialog or as a phone page (portalled, so outside .notes-calm). */
+.nc-preview-article {
+  max-inline-size: 86ch;
+  margin-inline: auto;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: 1rem;
+  line-height: 1.75rem;
+  overflow-wrap: anywhere;
+}
+
+.nc-preview-article > div > * + * {
+  margin-block-start: var(--sara-space-2);
+}
+
+/* The text takes the height that is left, so the foot stands at the bottom also under a short note. */
+.nc-dialog-page {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100%;
+}
+
+.nc-dialog-text {
+  flex: 1 0 auto;
+  padding: var(--sara-space-4) var(--sara-space-5);
+}
+
+/* The decision stays in reach while a long note scrolls behind it. */
+.nc-dialog-foot {
+  position: sticky;
+  inset-block-end: 0;
+  padding: var(--sara-space-3) var(--sara-space-5);
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+  border-end-start-radius: var(--sara-radius-lg);
+  border-end-end-radius: var(--sara-radius-lg);
+  background: hsl(var(--sara-color-bg-surface-raised));
+}
+
+/* ---- side column ---- */
+.nc-right {
+  box-sizing: border-box;
+  block-size: 100%;
+  min-block-size: 0;
+  overflow-y: auto;
+  border-inline-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+  background: hsl(var(--sara-color-bg-panel));
+}
+
+.nc-right[data-hidden] {
+  visibility: hidden;
+}
+
+.nc-tabbar {
+  display: flex;
+  box-sizing: border-box;
+  block-size: var(--sara-measure-command-bar);
+  align-items: center;
+  padding-inline: var(--sara-space-2);
+  border-block-end: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+}
+
+.nc-inspector-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sara-space-4);
+  padding: var(--sara-space-4) var(--sara-space-3);
+}
+
+.nc-inspector-collapse {
+  position: absolute;
+  inset-block-start: calc(
+    (var(--sara-measure-command-bar) - var(--sara-measure-toolbar-button)) / 2
+  );
+  inset-inline-end: var(--sara-space-2);
+  z-index: var(--sara-z-content);
+}
+
+.nc-stack,
+.nc-rows {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sara-space-3);
+}
+
+.nc-rows {
+  gap: var(--sara-space-1);
+}
+
+.nc-version-head,
+.nc-button-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sara-space-2);
+}
+
+.nc-button-row {
+  justify-content: flex-start;
+}
+
+.nc-sara-intro {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sara-space-2);
+}
+
+.nc-sara-icon {
+  display: inline-flex;
+  flex: none;
+  padding: var(--sara-space-2);
+  border-radius: var(--sara-radius-pill);
+  background: hsl(var(--sara-color-bg-accent-subtle));
+  color: hsl(var(--sara-color-text-link));
+}
+
+.nc-version,
+.nc-entity {
+  display: flex;
+  min-inline-size: 0;
+  align-items: center;
+  gap: var(--sara-space-1);
+}
+
+.nc-entity > .nc-truncate {
+  flex: 1 1 auto;
+}
+
+/* The row button reaches to the edges of the column, so its icon stands on the text edge. */
+.nc-link-toggle {
+  margin-inline: calc(-1 * var(--sara-space-3));
+}
+
+.nc-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sara-space-2);
+}
+
+.nc-link-selects {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sara-space-2);
+}
+
+/* The side column is too narrow for two of them next to each other. */
+.nc-right .nc-link-selects {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sara-space-3);
+}
+
+.nc-link-search {
+  position: relative;
+}
+
+.nc-link-results,
+.nc-sheet-results {
+  max-block-size: 13rem;
+  overflow-y: auto;
+  border: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-sm);
+  background: hsl(var(--sara-color-bg-surface-raised));
+}
+
+.nc-link-results {
+  position: absolute;
+  inset-block-start: calc(100% + var(--sara-space-1));
+  inset-inline: 0;
+  z-index: var(--sara-z-sticky);
+  box-shadow: var(--sara-shadow-popover);
+}
+
+.nc-link-note {
+  padding: var(--sara-space-2) var(--sara-space-3);
+}
+
+/* ---- phone ---- */
+.nc-phone-bar {
+  display: flex;
+  min-block-size: var(--sara-space-12);
+  flex: none;
+  align-items: center;
+  gap: var(--sara-space-2);
+  padding-inline: var(--sara-space-1);
+  border-block-end: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+  background: hsl(var(--sara-color-bg-surface));
+}
+
+.nc-phone-preview {
+  position: fixed;
+  inset: 0;
+  z-index: var(--sara-z-overlay);
+  display: flex;
+  min-block-size: 0;
+  flex-direction: column;
+  padding-block: env(safe-area-inset-top, 0) env(safe-area-inset-bottom, 0);
+  background: hsl(var(--sara-color-bg-surface));
+}
+
+.nc-phone-preview-text {
+  min-block-size: 0;
+  flex: 1 1 auto;
+  padding: var(--sara-space-3) var(--sara-space-4);
+  overflow-y: auto;
+}
+
+.nc-sheet-body {
+  display: flex;
+  min-block-size: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--sara-space-3);
+  padding: var(--sara-space-2);
+  padding-block-end: calc(var(--sara-space-4) + env(safe-area-inset-bottom, 0px));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.nc-sheet-body > * {
+  flex: none;
+}
+
+.nc-sheet-line {
+  margin: var(--sara-space-1) var(--sara-space-2);
+}
+
+/* The formatting bar of the phone floats above the footer while the text has the focus. */
+.nc-phone-tools {
+  position: fixed;
+  inset-inline: var(--sara-space-3);
+  inset-block-end: calc(
+    var(--sara-measure-mobile-tab-bar) + env(safe-area-inset-bottom, 0) + var(--sara-space-2)
+  );
+  z-index: var(--sara-z-sticky);
+  display: grid;
+  gap: var(--sara-space-2);
+  padding: var(--sara-space-2);
+  border: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-lg);
+  background: hsl(var(--sara-color-bg-surface));
+  box-shadow: var(--sara-shadow-popover);
+}
+
+.nc-phone-tool-row {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  justify-items: center;
+}
+
+/* Phone with a floating footer (`--sara-footer-underlap`, AppFrame): list and note scroll on behind it and
+   their padding brings the last line above it. */
+@media (width < 768px) {
+  .notes-calm {
+    margin-block-end: calc(-1 * var(--sara-footer-underlap, 0px));
+  }
+
+  .nc-list[data-phone] .nc-phone-list {
+    padding-block-end: var(--sara-footer-underlap, 0px);
+  }
+
+  .nc-editor-frame[data-phone] .nc-document {
+    padding-block-end: var(--sara-footer-underlap, 0px);
+    scroll-padding-block-end: var(--sara-footer-underlap, 0px);
+  }
+
+  .nc-editor-state {
+    padding-block-end: calc(var(--sara-space-4) + var(--sara-footer-underlap, 0px));
+  }
+
+  .nc-phone-backdrop {
+    inset-block-end: var(--sara-footer-underlap, 0px);
+  }
+
+  .nc-save-status {
+    inset-block-end: calc(var(--sara-space-3) + var(--sara-footer-underlap, 0px));
+  }
+}

@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Object wiki responsive fixture</title>
+    <script>
+      // The fixture mounts the real boundary, whose default API client imports the Supabase browser
+      // client; that module throws at import time when the public env vars are missing. The fixture
+      // injects its own loaders and never reaches the network, so placeholders are enough to get
+      // past the module-scope guard.
+      window.process = window.process || {
+        env: {
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: 'object-wiki-fixture-anon-key',
+          NEXT_PUBLIC_SUPABASE_URL: 'http://127.0.0.1:54321',
+        },
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/fixture.tsx"></script>
+  </body>
+</html>

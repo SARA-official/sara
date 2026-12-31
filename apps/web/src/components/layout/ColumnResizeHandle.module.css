@@ -1,0 +1,43 @@
+/* The 7px column resize handle shared by the chat rail and the companion panel. */
+
+.handle {
+  position: absolute;
+  z-index: var(--sara-z-overlay);
+  inset-block: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 7px;
+  cursor: col-resize;
+  touch-action: none;
+  user-select: none;
+}
+
+.edgeEnd {
+  inset-inline-end: calc(-1 * var(--sara-space-1));
+}
+
+.edgeStart {
+  inset-inline-start: 0;
+}
+
+.handle:hover {
+  background: color-mix(in srgb, hsl(var(--sara-color-agent-accent)) 18%, transparent);
+}
+
+.grab {
+  inline-size: 3px;
+  block-size: 0;
+  border-radius: var(--sara-radius-pill);
+  background: hsl(var(--sara-color-border-focus));
+  opacity: 0;
+  transition:
+    block-size var(--sara-motion-fast) var(--sara-ease-standard),
+    opacity var(--sara-motion-fast) var(--sara-ease-standard);
+}
+
+.grabActive,
+.handle:hover .grab {
+  block-size: 48px;
+  opacity: 1;
+}

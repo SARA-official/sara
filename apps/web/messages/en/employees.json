@@ -1,0 +1,27 @@
+{
+  "discovery": {
+    "stage": {
+      "preparingAnalysis": "Preparing analysis",
+      "checkingConnectedMailboxAccounts": "Checking connected mailbox accounts",
+      "loadingImportedMessages": "Loading imported messages for this analysis",
+      "groupingEmails": "Grouping emails into conversations",
+      "scoringConversations": "Scoring conversations for business relevance",
+      "reviewingBorderlineConversations": "Reviewing borderline conversations",
+      "savingConversationBundles": "Saving retained conversation bundles",
+      "findingCommunicationCommunities": "Finding communication communities",
+      "refiningHatNamesAndOwnership": "Refining hat names and ownership",
+      "savingHatSuggestions": "Saving hat suggestions",
+      "other": "{stage}"
+    },
+    "substage": {
+      "loadingRunContext": "Loading run context",
+      "reviewingBorderlineConversations": "Reviewing borderline conversations",
+      "checkingToolAndSystemNoise": "Checking possible tool and system noise",
+      "keepingRealWorkConversations": "Keeping real work conversations",
+      "refiningSuggestedHatNames": "Refining suggested hat names",
+      "checkingOrganizationalOwnership": "Checking organizational ownership",
+      "improvingAmbiguousCandidates": "Improving ambiguous candidates",
+      "other": "{substage}"
+    }
+  }
+}

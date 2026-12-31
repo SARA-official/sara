@@ -1,0 +1,36 @@
+{
+  "source": { "z": 1, "a": { "b": 2 } },
+  "canonical": "{\"a\":{\"b\":2},\"z\":1}",
+  "sha256": "13bf451a28599eb77ebb813c6b754a9cb470a7dc848ccf246254095682b78894",
+  "host_request_variants": ["heartbeat", "event_batch", "reconciliation_request", "command_result"],
+  "command_result_variants": ["accepted", "running", "succeeded", "failed", "rejected", "expired"],
+  "command_variants": [
+    "inventory.refresh",
+    "adapter.probe",
+    "session.start",
+    "session.message",
+    "session.pause",
+    "session.resume",
+    "session.stop",
+    "session.snapshot",
+    "artifact.collect",
+    "handoff.request"
+  ],
+  "limits": { "inline_payload_bytes": 131072, "event_batch_bytes": 1048576 },
+  "valid_timestamps": [
+    "2026-08-14T12:00Z",
+    "2026-08-14T12:00:00Z",
+    "2026-08-14T12:00:00.000000Z",
+    "2026-08-14T14:00+02:00",
+    "2026-08-14T09:00:00-03:00"
+  ],
+  "invalid_timestamps": [
+    "2026-02-29T12:00:00.000Z",
+    "2026-13-01T00:00:00Z",
+    "2026-08-14T12:00",
+    "2026-08-14T12:00+0200",
+    "2026-08-14T24:00Z",
+    "2026-08-14T12:00:60Z",
+    "2026-08-14T12:00:00.Z"
+  ]
+}

@@ -1,0 +1,182 @@
+{
+  "schema_version": "1",
+  "plugin": {
+    "slug": "dev-control",
+    "name": "SARA Dev Control",
+    "version": "0.7.0",
+    "api_version": "1",
+    "publisher": "SARA",
+    "description": "Development-control plugin: projector status, durable work items and decisions that are recorded, asked and answered through the generic plugin path, and website reports from inbound email checked against the configured sites."
+  },
+  "backend": {
+    "entrypoint": "backend/index.generated.mjs",
+    "node_range": ">=22 <23"
+  },
+  "runtime": {
+    "timeout_ms": 30000,
+    "max_concurrency": 1,
+    "max_attempts": 1,
+    "result_limit_bytes": 65536
+  },
+  "handlers": [
+    {
+      "key": "projector.status",
+      "export": "projectorStatus",
+      "invocation_types": ["test", "ui_request"],
+      "idempotency": "recommended",
+      "timeout_ms": 30000,
+      "concurrency_key": "dev-control"
+    },
+    {
+      "key": "workitems.upsert",
+      "export": "workItemsUpsert",
+      "invocation_types": ["test"],
+      "idempotency": "recommended",
+      "timeout_ms": 30000,
+      "concurrency_key": "dev-control"
+    },
+    {
+      "key": "workitems.merge",
+      "export": "workItemsMerge",
+      "invocation_types": ["test"],
+      "idempotency": "recommended",
+      "timeout_ms": 30000,
+      "concurrency_key": "dev-control"
+    },
+    {
+      "key": "workitems.list",
+      "export": "workItemsList",
+      "invocation_types": ["test"],
+      "idempotency": "recommended",
+      "timeout_ms": 30000,
+      "concurrency_key": "dev-control"
+    },
+    {
+      "key": "decisions.upsert",
+      "export": "decisionsUpsert",
+      "invocation_types": ["test"],
+      "idempotency": "recommended",
+      "timeout_ms": 30000,
+      "concurrency_key": "dev-control"
+    },
+    {
+      "key": "decisions.list",
+      "export": "decisionsList",
+      "invocation_types": ["test"],
+      "idempotency": "recommended",
+      "timeout_ms": 30000,
+      "concurrency_key": "dev-control"
+    },
+    {
+      "key": "decisions.ask",
+      "export": "decisionsAsk",
+      "invocation_types": ["test"],
+      "idempotency": "recommended",
+      "timeout_ms": 30000,
+      "concurrency_key": "dev-control"
+    },
+    {
+      "key": "decisions.answer",
+      "export": "decisionsAnswer",
+      "invocation_types": ["test"],
+      "idempotency": "recommended",
+      "timeout_ms": 30000,
+      "concurrency_key": "dev-control"
+    },
+    {
+      "key": "site.check",
+      "export": "siteCheck",
+      "invocation_types": ["core_event"],
+      "idempotency": "recommended",
+      "timeout_ms": 30000,
+      "concurrency_key": "dev-control"
+    }
+  ],
+  "permissions": [
+    {
+      "key": "devcontrol.sessions.read",
+      "required": false,
+      "reason_i18n_key": "plugins.devControl.permissions.sessionsRead"
+    },
+    {
+      "key": "storage.query",
+      "required": false,
+      "reason_i18n_key": "plugins.devControl.permissions.storageQuery"
+    },
+    {
+      "key": "storage.transaction",
+      "required": false,
+      "reason_i18n_key": "plugins.devControl.permissions.storageTransaction"
+    },
+    {
+      "key": "network.fetch",
+      "required": false,
+      "reason_i18n_key": "plugins.devControl.permissions.networkFetch"
+    }
+  ],
+  "hooks": [],
+  "gateway_routes": [],
+  "ui": {
+    "surfaces": [
+      {
+        "key": "sessions",
+        "kind": "page",
+        "route": "/dev-control/sessions",
+        "entrypoint": "ui/sessions.mjs",
+        "label_i18n_key": "plugins.devControl.surfaces.sessions",
+        "required_scope": "devcontrol.sessions.read",
+        "sort_order": 10,
+        "handlers": ["projector.status"]
+      }
+    ],
+    "translations": {}
+  },
+  "settings": {
+    "schema": {
+      "type": "object",
+      "properties": {
+        "sites": {
+          "type": "array",
+          "maxItems": 50,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "maxLength": 253,
+            "pattern": "^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "defaults": { "sites": [] }
+  },
+  "secrets": [],
+  "storage": {
+    "migrations": [
+      {
+        "key": "0002_dev_control_tenant_bound_state",
+        "path": "sql/0002_dev_control_tenant_bound_state.sql",
+        "sha256": "f1d995d3c6d7669c723f1e1e9a44f6a880cb24a8bbb691f02261c02255c31acd",
+        "destructive": false
+      },
+      {
+        "key": "0003_dev_control_work_items",
+        "path": "sql/0003_dev_control_work_items.sql",
+        "sha256": "0e3d81309233b69551ab35b93f010e12c4294263e67b42558b25260a3a0a0247",
+        "destructive": false
+      },
+      {
+        "key": "0004_dev_control_decisions",
+        "path": "sql/0004_dev_control_decisions.sql",
+        "sha256": "246f286894e4deee51a6cbaee9cb00e34c0cc7697b90585f7e10c1ab0458f456",
+        "destructive": false
+      },
+      {
+        "key": "0005_dev_control_decision_answers",
+        "path": "sql/0005_dev_control_decision_answers.sql",
+        "sha256": "4a753bf5873534f23a0d807f7c6550ad8ad2bee0d1bee5b99f80e5bec0cade9a",
+        "destructive": false
+      }
+    ]
+  }
+}

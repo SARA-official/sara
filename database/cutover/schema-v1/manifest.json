@@ -1,0 +1,387 @@
+{
+  "schema": "sara.schema-v1-cutover-manifest.v2",
+  "generated_by": {
+    "path": "scripts/schema-v1/build-cutover-delta.mjs",
+    "sha256": "41adc83ab907f14a193ae4bfab491e786ac4d0d07c55096497a9081b8705e59b"
+  },
+  "toolchain": {
+    "postgres": {
+      "image": "public.ecr.aws/supabase/postgres@sha256:f6dd23c95fbc45779ad135b9d18a1e74ad1d70fa3212380e49bce91abea20bee",
+      "image_tag_evidence": "public.ecr.aws/supabase/postgres:17.6.1.074",
+      "server_version": "17.6",
+      "server_version_num": "170006",
+      "client_major": 17,
+      "execution": "psql inside the digest-pinned image",
+      "registry_path": "database/compatibility/postgres-images.json",
+      "registry_sha256": "181f696aeb22e5ee0d8b905a13fd52ea653ef197153eaa73232eceb5835e2854"
+    }
+  },
+  "execution_contract": {
+    "transaction_groups": 1,
+    "direct_caller": "supabase_admin",
+    "direct_caller_superuser_required": true,
+    "target_identity_required": [
+      "container_id_or_governed_target_id",
+      "database_name",
+      "database_oid",
+      "system_identifier",
+      "network_or_socket_path"
+    ],
+    "forbidden_target_hints": ["host-port:54322", "container:supabase_db_web"],
+    "before_apply": [
+      "apply_candidate",
+      "writer_pause_proof",
+      "backup_restore_proof",
+      "pre_data_evidence"
+    ],
+    "after_commit_before_registration": [
+      "verification_candidate",
+      "verification_candidate_finalization",
+      "post_data_evidence_exact_match",
+      "independent_verification"
+    ],
+    "restart_routes": {
+      "apply_candidate": "run_apply_sequence_once",
+      "verification_candidate": "run_finalizer_then_verify_and_register_without_reapplying_upgrade",
+      "marker_present_requires_validation": "validate_marker_and_package_without_reapplying",
+      "inconsistent": "stop"
+    },
+    "verification_candidate_finalization": {
+      "artifact": "database/cutover/schema-v1/finalize-verification-candidate.sql",
+      "allowed_state": "verification_candidate",
+      "marker_must_be_absent": true,
+      "direct_caller": "supabase_admin",
+      "writer_pause_proof_required": true,
+      "replay_upgrade": false,
+      "row_data_changes": true,
+      "preserved_projection_evidence_required": true,
+      "exact_mutations": [
+        "VALIDATE CONSTRAINT public.agent_session_run.agent_session_run_tool_scope_snapshot_object",
+        "backfill public.agent_session_step.status, started_at, completed_at by the reviewed rule",
+        "revoke PUBLIC access on schema public",
+        "remove direct supabase_admin self-membership from governed SARA roles",
+        "revoke pageinspect EXECUTE from PUBLIC, anon, authenticated, service_role, and sara_app while retaining explicit migration/admin access",
+        "revoke PUBLIC, anon, and authenticated relation privileges on the seven measured Core-only relations and force RLS on their five tenant tables"
+      ]
+    },
+    "registration_contract": {
+      "relation": "public.sara_v1_epoch",
+      "exactly_one_row": true,
+      "epoch": "schema-v1",
+      "baseline_package_sha256": "64-character lowercase hexadecimal SHA-256",
+      "origin": ["fresh", "adopted"],
+      "registered_at": "timestamptz NOT NULL DEFAULT clock_timestamp()",
+      "registered_by": "name NOT NULL DEFAULT current_user",
+      "relation_owner": "sara_migration_admin",
+      "denied_roles": ["PUBLIC", "anon", "authenticated", "service_role", "sara_app"],
+      "only_after": [
+        "verification_candidate_finalization",
+        "independent_verification",
+        "post_data_evidence_exact_match"
+      ]
+    }
+  },
+  "operational_files": [
+    {
+      "path": "database/cutover/schema-v1/inspect-adoption-state.sql",
+      "purpose": "restart_state_classifier",
+      "sha256": "13187e308ab4d2d9fc646691a3adad6d0449d7342e533dcd8d9dd1258149a897"
+    },
+    {
+      "path": "database/cutover/schema-v1/preflight.sql",
+      "purpose": "apply_preflight",
+      "sha256": "2b93f6c91a0db735c34dc729b95a939fec5f70f0ccce005090dbc97a85bf5875"
+    },
+    {
+      "path": "database/cutover/schema-v1/capture-data-evidence.sql",
+      "purpose": "pre_post_data_evidence",
+      "sha256": "21879b399c471712966a4a99ac1d315f6d3d8472b711f985a61b524bc3a43f99"
+    },
+    {
+      "path": "scripts/schema-v1/compare-data-evidence.mjs",
+      "purpose": "data_evidence_comparator",
+      "sha256": "c5884cf86417e6d4cbc716e47f3dbe60b9356a255a2efbe048abb251c0bdc4a0"
+    },
+    {
+      "path": "database/cutover/schema-v1/upgrade.sql",
+      "purpose": "cutover_delta",
+      "sha256": "3d39b6d430dc550dec18f170d46e55d5cc759f964c63ca4a50aefc4c81352690"
+    },
+    {
+      "path": "database/cutover/schema-v1/finalize-verification-candidate.sql",
+      "purpose": "verification_candidate_finalizer",
+      "sha256": "f5f765c5483dde7f7c4fb2219aa63dde1d3b81c35e1e0787d9d0bc151a4a0139"
+    },
+    {
+      "path": "database/cutover/schema-v1/verify-data.sql",
+      "purpose": "independent_verification",
+      "sha256": "8e478dea198ea7b684e362da9c2e8498c152a837b0ffaa5c67f53bca7d5cecb7"
+    }
+  ],
+  "build_inputs": [
+    {
+      "path": "scripts/schema-v1/build-cutover-delta.mjs",
+      "purpose": "generator",
+      "sha256": "41adc83ab907f14a193ae4bfab491e786ac4d0d07c55096497a9081b8705e59b"
+    },
+    {
+      "path": "scripts/db-forward-shared/atomic-owner-transition.mjs",
+      "purpose": "owner_transition_generator",
+      "sha256": "e2c68806d4dfa6d13e6bc571be229c4e7425db15084ab0dd05b013494ac9cc93"
+    },
+    {
+      "path": "scripts/db-forward-shared/reviewed-migrations.mjs",
+      "purpose": "reviewed_postconditions_and_authority",
+      "sha256": "7d92ee2e3c916a7f6f8676e8c78a74c3d0dbb133a983ae8f141afe0da84e74e2"
+    },
+    {
+      "path": "database/compatibility/postgres-images.json",
+      "purpose": "postgres_toolchain_pin",
+      "sha256": "181f696aeb22e5ee0d8b905a13fd52ea653ef197153eaa73232eceb5835e2854"
+    }
+  ],
+  "upgrade_sql_sha256": "3d39b6d430dc550dec18f170d46e55d5cc759f964c63ca4a50aefc4c81352690",
+  "steps": [
+    {
+      "id": "20260815000000_heartbeat_enrich_claim_failed_retry_v1",
+      "source_path": "database/forward/migrations/20260815000000_heartbeat_enrich_claim_failed_retry_v1.sql",
+      "source_sha256": "5d58ecff446c91dbd9d124ea4097c6d8ca9121c3552ea1a9ada9f4fdf196961b",
+      "origin": "database/forward/migrations/20260815000000_heartbeat_enrich_claim_failed_retry_v1.sql @ reviewed digest",
+      "execution_authority": "role:sara_migration_admin",
+      "postcondition_authority": "role:sara_migration_admin",
+      "lock_timeout": "2s",
+      "statement_timeout": "60s",
+      "owner_transition": "exact-nontrigger-function-acl-tightening-batch-v2",
+      "owner_transition_sql_sha256": null,
+      "pre_convergence_path": "database/cutover/schema-v1/sources/20260815000000_heartbeat_enrich_claim_failed_retry_v1.pre.sql",
+      "pre_convergence_sha256": "3cc9bbe6294d137bca99de7347bde3f13723a158153ec51daeab8b9ef9a7789a",
+      "postcondition_origin": "scripts/db-forward-shared/reviewed-migrations.mjs",
+      "postcondition_sha256": "b3acb27dd961576311135aedaa6c26850b0ed512e4d3e27cb89506ab7485dbfd"
+    },
+    {
+      "id": "20260824000000_runtime_environment_demo_v1",
+      "source_path": "database/forward/migrations/20260824000000_runtime_environment_demo_v1.sql",
+      "source_sha256": "08b50db78b34fd38bd1b74acd1600b875473d40721998dce825bd72907f5b6d6",
+      "origin": "database/forward/migrations/20260824000000_runtime_environment_demo_v1.sql @ reviewed digest",
+      "execution_authority": "role:sara_migration_admin",
+      "postcondition_authority": "role:sara_migration_admin",
+      "lock_timeout": "5s",
+      "statement_timeout": "5min",
+      "owner_transition": "exact-relations-owner-transition-v1",
+      "owner_transition_sql_sha256": "e63294db751f57a9cca2e2157d30d4a021bbd1e2c7ac0ada526c927e8af5a0b4",
+      "pre_convergence_path": null,
+      "pre_convergence_sha256": null,
+      "postcondition_origin": "scripts/db-forward-shared/reviewed-migrations.mjs",
+      "postcondition_sha256": "98957389cf2f8efe82312fca0054670209d7c002d13f0bcea4c79faff7392a25"
+    },
+    {
+      "id": "validate-agent-session-run-tool-scope-v1",
+      "source_path": "database/cutover/schema-v1/sources/validate-agent-session-run-tool-scope-v1.sql",
+      "source_sha256": "fdb953e3ae1710117cc23f0fbeb79e4152a5a493e1c48f52f34ce6f1a80ebce7",
+      "origin": "database/cutover/schema-v1/sources (close the reviewed historical NOT VALID exception)",
+      "execution_authority": "role:sara_migration_admin",
+      "postcondition_authority": null,
+      "lock_timeout": "5s",
+      "statement_timeout": "15min",
+      "owner_transition": null,
+      "owner_transition_sql_sha256": null,
+      "pre_convergence_path": null,
+      "pre_convergence_sha256": null,
+      "postcondition_origin": "inline-in-source",
+      "postcondition_sha256": "fdb953e3ae1710117cc23f0fbeb79e4152a5a493e1c48f52f34ce6f1a80ebce7"
+    },
+    {
+      "id": "20260906000000_email_qualification_autovacuum_insert_v1",
+      "source_path": "database/forward/migrations/20260906000000_email_qualification_autovacuum_insert_v1.sql",
+      "source_sha256": "67118bff09ee9f34c196e87efb122ca3fe1558621bf9b540aa9565fd5834288b",
+      "origin": "database/forward/migrations/20260906000000_email_qualification_autovacuum_insert_v1.sql @ reviewed digest",
+      "execution_authority": "role:sara_migration_admin",
+      "postcondition_authority": "role:sara_migration_admin",
+      "lock_timeout": "2s",
+      "statement_timeout": "60s",
+      "owner_transition": "exact-relations-owner-transition-v1",
+      "owner_transition_sql_sha256": "be70c91799fcf09b268a5063ef68c74a554c2879271352d1dc5d28470fdb31bf",
+      "pre_convergence_path": null,
+      "pre_convergence_sha256": null,
+      "postcondition_origin": "scripts/db-forward-shared/reviewed-migrations.mjs",
+      "postcondition_sha256": "c12f963a0329ef7e79e972918b35daf22e0cd18bcf9dff748b75ce562a0a641d"
+    },
+    {
+      "id": "20260911000000_task_due_scan_index_v1",
+      "source_path": "database/forward/migrations/20260911000000_task_due_scan_index_v1.sql",
+      "source_sha256": "c57e9ec56e7b427138d1f2fd7a9363fa5c4e0bc26713653195e3e76515ab7680",
+      "origin": "database/forward/migrations/20260911000000_task_due_scan_index_v1.sql @ reviewed digest",
+      "execution_authority": "role:sara_migration_admin",
+      "postcondition_authority": "role:sara_migration_admin",
+      "lock_timeout": "2s",
+      "statement_timeout": "60s",
+      "owner_transition": "exact-relations-owner-transition-v1",
+      "owner_transition_sql_sha256": "b6bf89e0dd8278c728fed2648fbc22d635291c61fb5e61188757ea43d250d95c",
+      "pre_convergence_path": null,
+      "pre_convergence_sha256": null,
+      "postcondition_origin": "scripts/db-forward-shared/reviewed-migrations.mjs",
+      "postcondition_sha256": "f743c7eef13923b10ba27484963b5fe243c7bb866765add35261e9c6f74cdf7f"
+    },
+    {
+      "id": "20260912000000_brd3_01_entity_registry_v1",
+      "source_path": "database/forward/migrations/20260912000000_brd3_01_entity_registry_v1.sql",
+      "source_sha256": "19c20e9110cbec8460dd05c984e267627ef89c0ec0a9c07847a72af1b9bd3cde",
+      "origin": "database/forward/migrations/20260912000000_brd3_01_entity_registry_v1.sql @ reviewed digest",
+      "execution_authority": "role:sara_migration_admin",
+      "postcondition_authority": "role:sara_migration_admin",
+      "lock_timeout": "5s",
+      "statement_timeout": "5min",
+      "owner_transition": "exact-relations-owner-transition-v1",
+      "owner_transition_sql_sha256": "8da035cdfe9c54e31d40d58588a513cc336042d2bd982cc0577be50c16ebbbfe",
+      "pre_convergence_path": null,
+      "pre_convergence_sha256": null,
+      "postcondition_origin": "scripts/db-forward-shared/reviewed-migrations.mjs",
+      "postcondition_sha256": "cf28e9dace2afd6855d9c74db96c2f50ac3dd16adb962b31ef2e889a303e3c81"
+    },
+    {
+      "id": "20260912030000_atomic_unit_representation_ownership_v1",
+      "source_path": "database/forward/migrations/20260912030000_atomic_unit_representation_ownership_v1.sql",
+      "source_sha256": "9218aeeebaee12318298a52f7fe4b16975413efd5037faa42dddce7de4c1c34f",
+      "origin": "database/forward/migrations/20260912030000_atomic_unit_representation_ownership_v1.sql @ reviewed digest",
+      "execution_authority": "role:sara_migration_admin",
+      "postcondition_authority": "role:sara_migration_admin",
+      "lock_timeout": "2s",
+      "statement_timeout": "30s",
+      "owner_transition": "exact-relations-owner-transition-v1",
+      "owner_transition_sql_sha256": "40146c4d3bd7a9a0f86b420959d90e2ad0c454f75dc06d427e63ae8e66b9fcad",
+      "pre_convergence_path": null,
+      "pre_convergence_sha256": null,
+      "postcondition_origin": "scripts/db-forward-shared/reviewed-migrations.mjs",
+      "postcondition_sha256": "6099cf72302ed746abbfff0b9c975199f7c3d5bd817ce2629935a7b40974042d"
+    },
+    {
+      "id": "20260912040000_agent_session_step_durability_v1",
+      "source_path": "database/forward/migrations/20260912040000_agent_session_step_durability_v1.sql",
+      "source_sha256": "54bf9b8cd4e1a0e8af807d22b1e621b6f00e498a3192e8ccbfce634b814e0622",
+      "origin": "database/forward/migrations/20260912040000_agent_session_step_durability_v1.sql @ reviewed digest",
+      "execution_authority": "role:sara_migration_admin",
+      "postcondition_authority": "role:sara_migration_admin",
+      "lock_timeout": "2s",
+      "statement_timeout": "30s",
+      "owner_transition": "exact-relations-owner-transition-v1",
+      "owner_transition_sql_sha256": "ce5a1dc162e6691cf01bbfe743d1915e615d354fbfec11997c58e610da1f545a",
+      "pre_convergence_path": null,
+      "pre_convergence_sha256": null,
+      "postcondition_origin": "scripts/db-forward-shared/reviewed-migrations.mjs",
+      "postcondition_sha256": "073524c9ecd1beb38a5eae60f88395092e39c701c6a67496601bce886fe99f3a"
+    },
+    {
+      "id": "finalize-agent-session-step-backfill-v1",
+      "source_path": "database/cutover/schema-v1/sources/finalize-agent-session-step-backfill-v1.sql",
+      "source_sha256": "fd97d423b30301008b5486f77971d826ac7756b582bffb7c3a7f0218bbd39089",
+      "origin": "database/cutover/schema-v1/sources (repeat the reviewed backfill above forced RLS)",
+      "execution_authority": "direct:supabase_admin",
+      "postcondition_authority": null,
+      "lock_timeout": "5s",
+      "statement_timeout": "15min",
+      "owner_transition": null,
+      "owner_transition_sql_sha256": null,
+      "pre_convergence_path": null,
+      "pre_convergence_sha256": null,
+      "postcondition_origin": "inline-in-source",
+      "postcondition_sha256": "fd97d423b30301008b5486f77971d826ac7756b582bffb7c3a7f0218bbd39089"
+    },
+    {
+      "id": "20260912050000_agent_session_wait_v1",
+      "source_path": "database/forward/migrations/20260912050000_agent_session_wait_v1.sql",
+      "source_sha256": "2d43ce78548a2ff59e555466bd2e475e49af00435875cf6278ec5c2b67a9eac1",
+      "origin": "database/forward/migrations/20260912050000_agent_session_wait_v1.sql @ reviewed digest",
+      "execution_authority": "role:sara_migration_admin",
+      "postcondition_authority": "role:sara_migration_admin",
+      "lock_timeout": "2s",
+      "statement_timeout": "30s",
+      "owner_transition": "exact-relations-owner-transition-v1",
+      "owner_transition_sql_sha256": "12810c36ba963d7b566bdcbfbcbb15297b077758eb4c9aaa559223d851a81b62",
+      "pre_convergence_path": null,
+      "pre_convergence_sha256": null,
+      "postcondition_origin": "scripts/db-forward-shared/reviewed-migrations.mjs",
+      "postcondition_sha256": "0f5bff95e0e74575bcebdad98ef44ef3120b6ec4436297e86c304f6fd4cd21b9"
+    },
+    {
+      "id": "20260912060000_agent_subprocess_dispatch_v1",
+      "source_path": "database/forward/migrations/20260912060000_agent_subprocess_dispatch_v1.sql",
+      "source_sha256": "51cf48fc55e8abf9d75a22fb2eb3bfceef06e505fdd82e24a31e798b22aee9c7",
+      "origin": "database/forward/migrations/20260912060000_agent_subprocess_dispatch_v1.sql @ reviewed digest",
+      "execution_authority": "role:sara_migration_admin",
+      "postcondition_authority": "role:sara_migration_admin",
+      "lock_timeout": "2s",
+      "statement_timeout": "30s",
+      "owner_transition": "exact-relations-owner-transition-v1",
+      "owner_transition_sql_sha256": "35043b4923152a20d54c67498dada0df5579e8abc540eedd3de86b5e6a670a0a",
+      "pre_convergence_path": null,
+      "pre_convergence_sha256": null,
+      "postcondition_origin": "scripts/db-forward-shared/reviewed-migrations.mjs",
+      "postcondition_sha256": "a48e175402fe8a6410f1ec9a294054aceca2a578291f5e0f91bcec27437020ef"
+    },
+    {
+      "id": "20260912070000_agent_subprocess_result_v1",
+      "source_path": "database/forward/migrations/20260912070000_agent_subprocess_result_v1.sql",
+      "source_sha256": "d781afc2594c63bc3a4fa530b1e5b611db8bc7a8931b56696499e8303962fd49",
+      "origin": "database/forward/migrations/20260912070000_agent_subprocess_result_v1.sql @ reviewed digest",
+      "execution_authority": "role:sara_migration_admin",
+      "postcondition_authority": "role:sara_migration_admin",
+      "lock_timeout": "2s",
+      "statement_timeout": "30s",
+      "owner_transition": null,
+      "owner_transition_sql_sha256": null,
+      "pre_convergence_path": null,
+      "pre_convergence_sha256": null,
+      "postcondition_origin": "scripts/db-forward-shared/reviewed-migrations.mjs",
+      "postcondition_sha256": "c41cf3597dbc73f761aba10d8ccea6850bc7633179cd93c742d53880f759e415"
+    },
+    {
+      "id": "20260912080000_logging_partition_tenant_rls_v1",
+      "source_path": "database/cutover/schema-v1/sources/20260912080000_logging_partition_tenant_rls_v1.sql",
+      "source_sha256": "14db130da3049590d0c1274d5e6b790ae33f5adbfe2d7134fd96cae34a77322f",
+      "origin": "archived branch feat/logging-partition-tenant-rls (PR #1039), digest-pinned copy",
+      "execution_authority": "direct:supabase_admin",
+      "postcondition_authority": "role:sara_migration_admin",
+      "lock_timeout": "5s",
+      "statement_timeout": "5min",
+      "owner_transition": null,
+      "owner_transition_sql_sha256": null,
+      "pre_convergence_path": null,
+      "pre_convergence_sha256": null,
+      "postcondition_origin": "database/cutover/schema-v1/sources/20260912080000_logging_partition_tenant_rls_v1.postcondition.sql",
+      "postcondition_sha256": "67f5f6e3355fd8c39b8b69df65b7b3a39f9fe5e31c36978b47c44099f6851518"
+    },
+    {
+      "id": "security-boards-acl-v1",
+      "source_path": "database/cutover/schema-v1/sources/security-boards-acl-v1.sql",
+      "source_sha256": "91282dfe7c03093d494c33e38a0f433cde613765f877814ac038c4c24899c5fe",
+      "origin": "database/cutover/schema-v1/sources (explicit section 6 security delta)",
+      "execution_authority": "direct:supabase_admin",
+      "postcondition_authority": null,
+      "lock_timeout": "5s",
+      "statement_timeout": "60s",
+      "owner_transition": null,
+      "owner_transition_sql_sha256": null,
+      "pre_convergence_path": null,
+      "pre_convergence_sha256": null,
+      "postcondition_origin": "inline-in-source",
+      "postcondition_sha256": "91282dfe7c03093d494c33e38a0f433cde613765f877814ac038c4c24899c5fe"
+    },
+    {
+      "id": "security-runtime-boundary-v1",
+      "source_path": "database/cutover/schema-v1/sources/security-runtime-boundary-v1.sql",
+      "source_sha256": "f99b878f823bd49ba65186532d298b7f7fec3970b1171b9e6814d3cb03c87c75",
+      "origin": "database/cutover/schema-v1/sources (measured Core-only runtime security convergence)",
+      "execution_authority": "direct:supabase_admin",
+      "postcondition_authority": null,
+      "lock_timeout": "5s",
+      "statement_timeout": "5min",
+      "owner_transition": null,
+      "owner_transition_sql_sha256": null,
+      "pre_convergence_path": null,
+      "pre_convergence_sha256": null,
+      "postcondition_origin": "inline-in-source",
+      "postcondition_sha256": "f99b878f823bd49ba65186532d298b7f7fec3970b1171b9e6814d3cb03c87c75"
+    }
+  ],
+  "sha256": "2c54195d7b0c6adf1eb741abce73db3cdbd269e89c48ad255366a2834c8a9e80"
+}

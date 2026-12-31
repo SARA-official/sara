@@ -1,0 +1,13 @@
+{
+  "schema": "sara.toolbroker.replay-execution-lock.v1",
+  "pack_key": "tool-broker-m0-baseline-execution",
+  "pack_version": "1.0.0",
+  "content_hash": "a35196870504fb79bcbde416ed41cb07bc9d72f006b20a81a4fd12f755b8fc62",
+  "fixture_hashes": {
+    "latest-moco-invoices@1.0.0": "3daed1d9b2c54ee810b17fe77efd9a1e321b7cfd222743c35a6670f25b4b5771",
+    "latest-dolibarr-invoices@1.0.0": "d2b089033f30149e4dd6162be869058bb3af842a779ef6cd61eb4727f631037b",
+    "pipedrive-person-mentions@1.0.0": "c3a7739817b02be58f81ecd7a3d8b2c75573c3f9750c867228c7a988029bb186",
+    "missed-email-opportunity@1.0.0": "411f5649fe9063c7cc335deeac526883496439b09c77573647f466f84dcde73d",
+    "manual-forensic-evidence-benchmark@1.0.0": "b33d1f31aeb3ef5771aa30a2b490d5041c341e1a4753ad6ae6eba8c7f85c520b"
+  }
+}

@@ -1,0 +1,135 @@
+/* Prototype v7 rail header: trigger padding 6, gap 10, radius 9; tile 30 x 30 radius 8 on the dark
+   ground; name 13.5/18 600; sub line 11.5/16 muted; chevrons 13 faint. Popover 300 wide. */
+
+.trigger {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: var(--sara-space-2);
+  min-inline-size: 0;
+  /* Starts on the edge the rail's entries start on. */
+  padding: var(--sara-space-1) var(--sara-space-2) var(--sara-space-1) var(--sara-space-1);
+  border: 0;
+  border-radius: var(--sara-radius-sm);
+  background: transparent;
+  color: hsl(var(--sara-color-text-task-title));
+  text-align: start;
+  cursor: pointer;
+}
+
+.trigger:hover,
+.trigger[data-open] {
+  background: hsl(var(--sara-color-bg-panel));
+}
+
+.trigger:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: var(--sara-border-width-hairline);
+}
+
+.compact {
+  flex: 0 1 auto;
+  gap: var(--sara-space-2);
+  max-inline-size: 100%;
+  padding: var(--sara-space-1) var(--sara-space-2) var(--sara-space-1) var(--sara-space-1);
+  margin-inline-start: calc(-1 * var(--sara-space-1));
+}
+
+.tile {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--sara-measure-toolbar-button);
+  block-size: var(--sara-measure-toolbar-button);
+  border-radius: var(--sara-radius-xs);
+  background: hsl(var(--sara-color-bg-inverse));
+  color: hsl(var(--sara-color-text-meta));
+}
+
+.tileCompact {
+  inline-size: var(--sara-icon-size-toolbar);
+  block-size: var(--sara-icon-size-toolbar);
+  border-radius: var(--sara-radius-2xs);
+}
+
+.text {
+  display: block;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+.name {
+  display: block;
+  overflow: hidden;
+  font-size: var(--sara-text-window-title-size);
+  font-weight: var(--sara-text-window-title-weight);
+  line-height: var(--sara-text-body-line-height);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nameCompact {
+  font-size: var(--sara-text-body-size);
+  font-weight: var(--sara-text-label-weight);
+}
+
+.sub {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-1);
+  overflow: hidden;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+  white-space: nowrap;
+}
+
+.chevrons {
+  display: flex;
+  flex-shrink: 0;
+  color: hsl(var(--sara-color-text-meta));
+}
+
+.panel {
+  /* Round 3, item 13: the switcher uses the height it has (viewport minus its top offset minus 16px).
+     The search row stays fixed and only the list scrolls: the list's canonical cap is the
+     --sara-measure-peek token, re-set here for this one panel to the room left under the search. */
+  --sara-measure-peek: calc(var(--radix-popover-content-available-height, 70vh) - var(--sara-space-4) - var(--sara-space-12) - var(--sara-space-1));
+  display: flex;
+  flex-direction: column;
+  max-block-size: calc(var(--radix-popover-content-available-height, 70vh) - var(--sara-space-4));
+}
+
+.optionRow {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: var(--sara-space-2);
+  min-inline-size: 0;
+}
+
+.optionLabel {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.optionCount {
+  color: hsl(var(--sara-color-text-meta));
+  font-size: var(--sara-text-metadata-size);
+  font-variant-numeric: tabular-nums;
+}
+
+.optionCheck {
+  display: flex;
+  color: hsl(var(--sara-color-text-link));
+}
+
+.footerAction {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+}

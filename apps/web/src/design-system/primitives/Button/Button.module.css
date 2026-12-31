@@ -1,0 +1,897 @@
+.button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-inline-size: 100%;
+  border-width: var(--sara-border-width-default);
+  border-style: solid;
+  border-radius: var(--sara-radius-sm);
+  font-family: var(--sara-text-label-strong-family);
+  font-size: var(--sara-text-label-strong-size);
+  font-weight: var(--sara-text-label-strong-weight);
+  line-height: var(--sara-text-label-strong-line-height);
+  letter-spacing: var(--sara-reading-letter-spacing);
+  word-spacing: var(--sara-reading-word-spacing);
+  cursor: pointer;
+  transition:
+    color var(--sara-motion-fast) var(--sara-ease-standard),
+    background-color var(--sara-motion-fast) var(--sara-ease-standard),
+    border-color var(--sara-motion-fast) var(--sara-ease-standard);
+}
+
+.button:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: var(--sara-space-1);
+}
+
+.content {
+  display: inline-flex;
+  min-inline-size: 0;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sara-density-row-gap);
+}
+
+.content[data-loading='true'] {
+  opacity: 0;
+}
+
+.label {
+  min-inline-size: 0;
+  white-space: normal;
+  /* `break-word`, not `anywhere`: with `anywhere` the narrowest width is one letter, so a button beside a long text was
+     squeezed into a column of letters. Now it keeps its longest word and breaks only a word that fits nowhere. */
+  overflow-wrap: break-word;
+}
+
+.spinner {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  display: inline-flex;
+  color: currentColor;
+  translate: -50% -50%;
+  animation: sara-button-spin var(--sara-motion-spinner) var(--sara-ease-spinner) infinite;
+}
+
+.variantPrimary {
+  color: hsl(var(--sara-color-action-primary-text));
+  background-color: hsl(var(--sara-color-action-primary));
+  border-color: hsl(var(--sara-color-action-primary));
+}
+
+.variantPrimary:focus-visible {
+  outline-color: hsl(var(--sara-color-bg-inverse));
+}
+
+.variantPrimary:hover {
+  background-color: hsl(var(--sara-color-action-primary-hover));
+  border-color: hsl(var(--sara-color-action-primary-hover));
+}
+
+.variantPrimary:active {
+  background-color: hsl(var(--sara-color-action-primary-active));
+  border-color: hsl(var(--sara-color-action-primary-active));
+}
+
+.variantSecondary {
+  color: hsl(var(--sara-color-text-link));
+  background-color: hsl(var(--sara-color-bg-surface));
+  border-color: hsl(var(--sara-color-border-focus));
+}
+
+.variantSecondary:hover {
+  background-color: hsl(var(--sara-color-bg-surface-subtle));
+}
+
+.variantSecondary:active {
+  background-color: hsl(var(--sara-color-selection-bg));
+}
+
+/* Neutral: white, quiet border, primary text, regular label weight. For chips and secondary actions
+   that must not read as the teal call to action. */
+.variantNeutral {
+  color: hsl(var(--sara-color-text-primary));
+  font-weight: var(--sara-text-label-weight);
+  background-color: hsl(var(--sara-color-bg-surface));
+  border-color: hsl(var(--sara-color-border-default));
+}
+
+.variantNeutral:hover {
+  background-color: hsl(var(--sara-color-bg-surface-subtle));
+  border-color: hsl(var(--sara-color-border-strong));
+}
+
+.variantNeutral:active {
+  background-color: hsl(var(--sara-color-bg-panel));
+}
+
+/* Ghost draws no frame, at rest, on hover or when pressed: hover and press only change the fill.
+   The transparent border keeps the box the same size as the framed variants. */
+.variantGhost {
+  color: hsl(var(--sara-color-text-primary));
+  border-color: transparent;
+}
+
+.variantGhost:hover {
+  background-color: hsl(var(--sara-color-bg-surface-subtle));
+}
+
+.variantGhost:active {
+  background-color: hsl(var(--sara-color-selection-bg));
+}
+
+/* Soft (2026-12-30): a resting ground without a frame. The transparent border keeps the box of the framed variants. */
+.variantSoft {
+  color: hsl(var(--sara-color-text-primary));
+  border-color: transparent;
+  background-color: hsl(var(--sara-color-bg-surface-subtle));
+}
+
+.variantSoft:hover,
+.variantSoft:active {
+  background-color: hsl(var(--sara-color-selection-bg));
+}
+
+.variantDanger {
+  color: hsl(var(--sara-color-status-danger-text));
+  background-color: hsl(var(--sara-color-status-danger-bg));
+  border-color: hsl(var(--sara-color-status-danger-border));
+}
+
+.variantDanger:hover,
+.variantDanger:active {
+  color: hsl(var(--sara-color-status-danger-on-solid));
+  background-color: hsl(var(--sara-color-status-danger-solid));
+}
+
+/* 3xs (2026-12-03, Boards v7): the 20 px inline micro button of a dense row (Stop / Resume, chip remove),
+   7 px side padding, 6 px radius, 10.5 px text. On a coarse pointer it grows to the 26 px 2xs box (below);
+   the invisible 44 px target applies as for every small button. */
+.sizeXxxs {
+  min-block-size: var(--sara-control-height-3xs);
+  min-inline-size: var(--sara-control-height-3xs);
+  padding-inline: var(--sara-measure-micro-button-padding);
+  border-radius: var(--sara-measure-micro-button-radius);
+  font-size: var(--sara-text-eyebrow-size);
+  line-height: var(--sara-text-eyebrow-line-height);
+}
+
+.sizeXxxs .content {
+  gap: var(--sara-space-1);
+}
+
+@media (pointer: coarse) {
+  .sizeXxxs {
+    min-block-size: var(--sara-control-height-2xs);
+    min-inline-size: var(--sara-control-height-2xs);
+  }
+}
+
+/* 2xs: the 26 px chip of a dense docked bar (control-height-2xs), 10 px side padding. */
+.sizeXxs {
+  min-block-size: var(--sara-control-height-2xs);
+  min-inline-size: var(--sara-control-height-2xs);
+  padding-inline: calc(var(--sara-space-2) + var(--sara-space-0-5));
+}
+
+.sizeXs {
+  min-block-size: var(--sara-control-height-xs);
+  min-inline-size: var(--sara-control-height-xs);
+  padding-inline: var(--sara-space-2);
+}
+
+/* compact: 30 px, the round send control of a dense docked bar (xs + 2 px), 8 px side padding. */
+.sizeCompact {
+  min-block-size: calc(var(--sara-control-height-xs) + var(--sara-space-0-5));
+  min-inline-size: calc(var(--sara-control-height-xs) + var(--sara-space-0-5));
+  padding-inline: var(--sara-space-2);
+}
+
+.sizeSm {
+  min-block-size: var(--sara-control-height-sm);
+  min-inline-size: var(--sara-control-height-sm);
+  padding-inline: var(--sara-space-3);
+}
+
+.sizeMd {
+  min-block-size: max(var(--sara-control-height-md), var(--sara-density-hit-target));
+  min-inline-size: var(--sara-density-hit-target);
+  padding-inline: var(--sara-space-4);
+}
+
+.sizeLg {
+  min-block-size: max(var(--sara-control-height-lg), var(--sara-density-hit-target));
+  min-inline-size: var(--sara-control-height-lg);
+  padding-inline: var(--sara-space-5);
+}
+
+.button[data-compact-padding='true'] {
+  padding-inline: var(--sara-space-3);
+}
+
+.button[data-align='start'] {
+  display: flex;
+  inline-size: 100%;
+  justify-content: flex-start;
+  text-align: start;
+}
+
+.button[data-align='start'] .content {
+  flex: 1 1 auto;
+  justify-content: flex-start;
+}
+
+.button[data-align='start'] .label {
+  flex: 1 1 auto;
+}
+
+.iconOnly {
+  aspect-ratio: 1;
+  padding-inline: var(--sara-space-0);
+}
+
+/* Invisible touch target (same mechanism as InfoButton): on a touch device or a phone-width viewport a button
+   whose painted box is under the 44px floor gets a centred ::after of at least 44x44. Nothing is painted and
+   no layout changes. Mouse users on wide viewports keep the plain box.
+   Neighbours: in a row the reach to the left and right is capped at half of the gap to an adjacent interactive
+   sibling, so two hit areas never overlap. The gap is read from --sara-hit-neighbour-gap, which a container with a
+   wider gap sets; when it is unset the smallest layout gap, --sara-space-1, is assumed (2px per side). CSS cannot
+   see whether the sibling stands beside or below. So above and below a button with a sibling reaches at most
+   --sara-space-2 (8px): 28px and more become 44px, and with the usual 8px gap a wrapped line or a column never covers
+   the painted box of the next button. Where the gap is smaller, or the areas must not meet at all, the column sets
+   --sara-hit-neighbour-gap-block to its gap. align="start" (full-width lists) keeps the 2px by itself. */
+@media (width < 768px), (pointer: coarse) {
+  .button {
+    --sara-hit-reach: var(--sara-density-hit-target);
+  }
+
+  .button:has(+ :is(button, a[href], [role='button'], [role='tab'], input, select, textarea, [tabindex])),
+  :is(button, a[href], [role='button'], [role='tab'], input, select, textarea, [tabindex]) + .button {
+    --sara-hit-cap: calc(var(--sara-hit-neighbour-gap, var(--sara-space-1)) / 2);
+    --sara-hit-cap-block: calc(var(--sara-hit-neighbour-gap-block, 2 * var(--sara-space-2)) / 2);
+  }
+
+  .button[data-align='start']:has(+ :is(button, a[href], [role='button'])),
+  :is(button, a[href], [role='button']) + .button[data-align='start'] {
+    --sara-hit-cap-block: calc(var(--sara-hit-neighbour-gap-block, var(--sara-space-1)) / 2);
+  }
+
+  .button::after {
+    content: '';
+    position: absolute;
+    inset-inline-start: 50%;
+    inset-block-start: 50%;
+    inline-size: max(100%, min(var(--sara-hit-reach), 100% + 2 * var(--sara-hit-cap, var(--sara-hit-reach))));
+    block-size: max(100%, min(var(--sara-hit-reach), 100% + 2 * var(--sara-hit-cap-block, var(--sara-hit-reach))));
+    transform: translate(-50%, -50%);
+    pointer-events: auto;
+  }
+
+  .button[data-state='disabled']::after,
+  .button[data-state='loading']::after {
+    pointer-events: none;
+  }
+}
+
+.button[data-state='disabled'] {
+  color: hsl(var(--sara-color-text-muted));
+  background-color: hsl(var(--sara-color-bg-surface-subtle));
+  border-color: hsl(var(--sara-color-border-strong));
+  border-style: dashed;
+  cursor: not-allowed;
+}
+
+.button[data-state='loading'] {
+  color: hsl(var(--sara-color-text-secondary));
+  background-color: hsl(var(--sara-color-bg-surface));
+  border-color: hsl(var(--sara-color-border-focus));
+  border-style: solid;
+  cursor: wait;
+}
+
+@keyframes sara-button-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
+/* Tone: success / amber / alert, from the status tokens only. Filled = primary, outline = secondary, frameless = ghost. */
+.toneSuccess.variantPrimary {
+  color: hsl(var(--sara-color-text-inverse));
+  background-color: hsl(var(--sara-color-status-success-text));
+  border-color: hsl(var(--sara-color-status-success-text));
+}
+
+.toneSuccess.variantPrimary:hover,
+.toneSuccess.variantPrimary:active {
+  background-color: color-mix(in srgb, hsl(var(--sara-color-status-success-text)) 86%, black);
+  border-color: color-mix(in srgb, hsl(var(--sara-color-status-success-text)) 86%, black);
+}
+
+.toneSuccess.variantSecondary {
+  color: hsl(var(--sara-color-status-success-text));
+  background-color: hsl(var(--sara-color-bg-surface));
+  border-color: hsl(var(--sara-color-status-success-border));
+}
+
+.toneSuccess.variantSecondary:hover,
+.toneSuccess.variantSecondary:active {
+  background-color: hsl(var(--sara-color-status-success-bg));
+}
+
+.toneSuccess.variantGhost {
+  color: hsl(var(--sara-color-status-success-text));
+  border-color: transparent;
+}
+
+.toneSuccess.variantGhost:hover,
+.toneSuccess.variantGhost:active {
+  background-color: hsl(var(--sara-color-status-success-bg));
+}
+.toneAmber.variantPrimary {
+  color: hsl(var(--sara-color-text-inverse));
+  background-color: hsl(var(--sara-color-status-warning-text));
+  border-color: hsl(var(--sara-color-status-warning-text));
+}
+
+.toneAmber.variantPrimary:hover,
+.toneAmber.variantPrimary:active {
+  background-color: color-mix(in srgb, hsl(var(--sara-color-status-warning-text)) 86%, black);
+  border-color: color-mix(in srgb, hsl(var(--sara-color-status-warning-text)) 86%, black);
+}
+
+.toneAmber.variantSecondary {
+  color: hsl(var(--sara-color-status-warning-text));
+  background-color: hsl(var(--sara-color-bg-surface));
+  border-color: hsl(var(--sara-color-status-warning-border));
+}
+
+.toneAmber.variantSecondary:hover,
+.toneAmber.variantSecondary:active {
+  background-color: hsl(var(--sara-color-status-warning-bg));
+}
+
+.toneAmber.variantGhost {
+  color: hsl(var(--sara-color-status-warning-text));
+  border-color: transparent;
+}
+
+.toneAmber.variantGhost:hover,
+.toneAmber.variantGhost:active {
+  background-color: hsl(var(--sara-color-status-warning-bg));
+}
+.toneAlert.variantPrimary {
+  color: hsl(var(--sara-color-text-inverse));
+  background-color: hsl(var(--sara-color-status-danger-text));
+  border-color: hsl(var(--sara-color-status-danger-text));
+}
+
+.toneAlert.variantPrimary:hover,
+.toneAlert.variantPrimary:active {
+  background-color: color-mix(in srgb, hsl(var(--sara-color-status-danger-text)) 86%, black);
+  border-color: color-mix(in srgb, hsl(var(--sara-color-status-danger-text)) 86%, black);
+}
+
+.toneAlert.variantSecondary {
+  color: hsl(var(--sara-color-status-danger-text));
+  background-color: hsl(var(--sara-color-bg-surface));
+  border-color: hsl(var(--sara-color-status-danger-border));
+}
+
+.toneAlert.variantSecondary:hover,
+.toneAlert.variantSecondary:active {
+  background-color: hsl(var(--sara-color-status-danger-bg));
+}
+
+.toneAlert.variantGhost {
+  color: hsl(var(--sara-color-status-danger-text));
+  border-color: transparent;
+}
+
+.toneAlert.variantGhost:hover,
+.toneAlert.variantGhost:active {
+  background-color: hsl(var(--sara-color-status-danger-bg));
+}
+
+/* tone="ink" (primary only): the dark neutral call to action. Ink is the primary text colour, so it inverts in dark mode. */
+.toneInk.variantPrimary {
+  color: hsl(var(--sara-color-text-inverse));
+  background-color: hsl(var(--sara-color-text-primary));
+  border-color: hsl(var(--sara-color-text-primary));
+}
+
+.toneInk.variantPrimary:hover,
+.toneInk.variantPrimary:active {
+  background-color: hsl(var(--sara-color-text-secondary));
+  border-color: hsl(var(--sara-color-text-secondary));
+}
+
+/* appearance="link" (ghost only): a quiet inline link. Declared last so it wins over size and variant. */
+.button[data-appearance='link'] {
+  color: hsl(var(--sara-color-text-muted));
+  font-family: var(--sara-text-body-small-family);
+  font-size: var(--sara-text-body-small-size);
+  font-weight: var(--sara-text-body-small-weight);
+  line-height: var(--sara-text-body-small-line-height);
+  white-space: nowrap;
+}
+
+/* The transparent frame is also an inline inset; remove it only for flush links. */
+.button[data-appearance='link'][data-flush='true'] {
+  min-inline-size: 0;
+  padding-inline: 0;
+  border-inline-width: 0;
+}
+
+/* A flush link sits on the text edge, so a fill would start exactly at the first glyph and read as a
+   grey box under the text (decided 2026-12-04, "Mehr anzeigen"). It paints no fill in any state;
+   feedback is the colour step to primary text and the focus ring. */
+.button[data-appearance='link'][data-flush='true']:is(:hover, :active, [aria-expanded='true']) {
+  background-color: transparent;
+}
+
+.button[data-appearance='link'] .label {
+  white-space: nowrap;
+}
+
+.button[data-appearance='link']:hover:not([data-state='disabled']) {
+  color: hsl(var(--sara-color-text-primary));
+}
+
+/* appearance="quiet" (ghost only): the link look without any fill. Hover only raises the label weight; the
+   stronger weight's width is reserved by a hidden copy of the text, so the button never changes width. */
+.button[data-appearance='quiet'] {
+  color: hsl(var(--sara-color-text-muted));
+  font-family: var(--sara-text-body-small-family);
+  font-size: var(--sara-text-body-small-size);
+  font-weight: var(--sara-text-body-small-weight);
+  line-height: var(--sara-text-body-small-line-height);
+  white-space: nowrap;
+}
+
+.button[data-appearance='quiet'],
+.button[data-appearance='quiet']:hover,
+.button[data-appearance='quiet']:active {
+  background-color: transparent;
+}
+
+.button[data-appearance='quiet'] .label {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  white-space: nowrap;
+}
+
+.button[data-appearance='quiet'] .label[data-text]::after {
+  content: attr(data-text);
+  block-size: 0;
+  overflow: hidden;
+  visibility: hidden;
+  font-weight: var(--sara-text-label-strong-weight);
+  pointer-events: none;
+}
+
+.button[data-appearance='quiet']:hover:not([data-state='disabled']) {
+  color: hsl(var(--sara-color-text-primary));
+  font-weight: var(--sara-text-label-strong-weight);
+}
+
+/* shape="pill": fully rounded. */
+.button[data-shape='pill'] {
+  border-radius: var(--sara-radius-pill);
+}
+
+/* Toggle chip: variant="neutral" with aria-pressed. Pressed = tint + border + text colour only; border width and
+   font weight stay those of the resting neutral button, so the chip never changes width. tone="amber" uses the warning tokens. */
+.variantNeutral[aria-pressed='true'] {
+  color: hsl(var(--sara-color-text-link));
+  background-color: hsl(var(--sara-color-selection-bg));
+  border-color: hsl(var(--sara-color-border-focus));
+}
+
+.toneAmber.variantNeutral[aria-pressed='true'] {
+  color: hsl(var(--sara-color-status-warning-text));
+  background-color: hsl(var(--sara-color-status-warning-bg));
+  border-color: hsl(var(--sara-color-status-warning-border));
+}
+
+.toneAmber.variantNeutral[aria-pressed='false'] {
+  color: hsl(var(--sara-color-text-primary));
+}
+
+/* disabledLook="dimmed": the variant's own look at half strength, solid border. Declared last. */
+.button[data-state='disabled'][data-disabled-look='dimmed'] {
+  opacity: 0.5;
+  border-style: solid;
+}
+
+.variantGhost[data-state='disabled'][data-disabled-look='dimmed'] {
+  color: hsl(var(--sara-color-text-primary));
+  background-color: transparent;
+  border-color: transparent;
+}
+
+.variantPrimary[data-state='disabled'][data-disabled-look='dimmed'] {
+  color: hsl(var(--sara-color-action-primary-text));
+  background-color: hsl(var(--sara-color-action-primary));
+  border-color: hsl(var(--sara-color-action-primary));
+}
+
+.variantSecondary[data-state='disabled'][data-disabled-look='dimmed'] {
+  color: hsl(var(--sara-color-text-link));
+  background-color: hsl(var(--sara-color-bg-surface));
+  border-color: hsl(var(--sara-color-border-focus));
+}
+
+.variantNeutral[data-state='disabled'][data-disabled-look='dimmed'] {
+  color: hsl(var(--sara-color-text-primary));
+  background-color: hsl(var(--sara-color-bg-surface));
+  border-color: hsl(var(--sara-color-border-default));
+}
+
+.toneInk.variantPrimary[data-state='disabled'][data-disabled-look='dimmed'] {
+  color: hsl(var(--sara-color-text-inverse));
+  background-color: hsl(var(--sara-color-text-primary));
+  border-color: hsl(var(--sara-color-text-primary));
+}
+
+/* appearance="toolbar" (ghost only, 2026-12-03, Boards v7 toolbar line 436): the quiet button of a dense desktop
+   bar. 30 px box, 9 px side padding, 6 px gap, 8 px radius, 12.5 px regular text in the secondary text colour;
+   hover / pressed / open paint the hover fill and the primary text colour. Overrides size, declared last. */
+.button[data-appearance='toolbar'] {
+  min-block-size: var(--sara-measure-toolbar-button);
+  min-inline-size: var(--sara-measure-toolbar-button);
+  padding-inline: var(--sara-measure-toolbar-button-padding);
+  border-radius: var(--sara-radius-xs);
+  color: hsl(var(--sara-color-text-secondary));
+  font-family: var(--sara-text-label-family);
+  font-size: var(--sara-text-label-size);
+  font-weight: var(--sara-text-body-weight);
+  line-height: var(--sara-measure-dense-row-line);
+  white-space: nowrap;
+}
+
+.button[data-appearance='toolbar'].iconOnly {
+  padding-inline: var(--sara-space-0);
+}
+
+.button[data-appearance='toolbar'] .content {
+  gap: var(--sara-measure-toolbar-button-gap);
+}
+
+.button[data-appearance='toolbar'] .label {
+  white-space: nowrap;
+}
+
+.button[data-appearance='toolbar']:hover:not([data-state='disabled']) {
+  color: hsl(var(--sara-color-text-primary));
+  background-color: hsl(var(--sara-color-bg-hover));
+}
+
+/* Pressed / open is a resting state: it raises the text colour only, never a fill (decided 2026-12-04). */
+.button[data-appearance='toolbar'][aria-pressed='true'],
+.button[data-appearance='toolbar'][aria-expanded='true'] {
+  color: hsl(var(--sara-color-text-primary));
+}
+
+.button[data-appearance='toolbar']:active:not([data-state='disabled']) {
+  background-color: hsl(var(--sara-color-bg-hover));
+}
+
+/* variant="neutral" appearance="toolbar" (Boards v7 "Views" line 355, "Today" line 1256): the bordered toolbar
+   button. White, hairline default border, 12.5 px / 500 secondary text, 9 px start / 7 px end padding; hover
+   and open strengthen the border only (no fill, no teal). */
+.variantNeutral[data-appearance='toolbar'] {
+  padding-inline: var(--sara-measure-toolbar-button-padding) var(--sara-measure-toolbar-button-padding-end);
+  border-color: hsl(var(--sara-color-border-default));
+  background-color: hsl(var(--sara-color-bg-surface));
+  color: hsl(var(--sara-color-text-secondary));
+  font-weight: var(--sara-text-label-weight);
+}
+
+.variantNeutral[data-appearance='toolbar']:hover:not([data-state='disabled']),
+.variantNeutral[data-appearance='toolbar'][aria-expanded='true'],
+.variantNeutral[data-appearance='toolbar'][aria-pressed='true'],
+.variantNeutral[data-appearance='toolbar']:active:not([data-state='disabled']) {
+  border-color: hsl(var(--sara-color-border-strong));
+  background-color: hsl(var(--sara-color-bg-surface));
+  color: hsl(var(--sara-color-text-secondary));
+}
+
+.variantNeutral[data-appearance='toolbar'].iconOnly {
+  padding-inline: var(--sara-space-0);
+}
+
+/* layout="tile": icon above a one line label on a quiet ground, for the frequent actions at the top of a menu. */
+.button.variantGhost[data-layout='tile'] {
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: var(--sara-space-16);
+  padding: var(--sara-space-1);
+  background-color: hsl(var(--sara-color-bg-surface-subtle));
+  font-family: var(--sara-text-label-family);
+  font-size: var(--sara-text-label-size);
+  font-weight: var(--sara-text-body-weight);
+  line-height: var(--sara-text-metadata-line-height);
+}
+
+@media (hover: hover) {
+  .button.variantGhost[data-layout='tile'][data-state='idle']:hover {
+    background-color: hsl(var(--sara-color-bg-hover));
+  }
+}
+
+.button.variantGhost[data-layout='tile'][data-state='idle']:active {
+  background-color: hsl(var(--sara-color-selection-bg));
+}
+
+.button[data-layout='tile'] .content {
+  flex-direction: column;
+  gap: var(--sara-space-1);
+}
+
+.button[data-layout='tile'] .content > svg {
+  color: hsl(var(--sara-color-text-muted));
+}
+
+/* One line: the label may use the padding of its tile before it is cut. */
+.button[data-layout='tile'] .label {
+  max-inline-size: calc(100% + 2 * var(--sara-space-1));
+  margin-inline: calc(-1 * var(--sara-space-1));
+  overflow: hidden;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (width < 768px), (pointer: coarse) {
+  .button.variantGhost[data-layout='tile'] {
+    min-block-size: calc(var(--sara-space-16) + var(--sara-space-1));
+  }
+}
+
+/* Decided 2026-12-04: "Ghost buttons for chevrons never have a background." A ghost icon-only button
+   (chevron, collapse, more, close) paints no fill in any state, for every appearance including toolbar:
+   rest, hover, active, aria-pressed, aria-expanded, data-state=open, disabled and loading. Feedback comes from
+   the glyph colour (secondary at rest, primary on hover, press and open; a tone keeps its own colour) and the
+   focus-visible ring, which is untouched. Declared last and one class stronger than every ghost / toolbar /
+   tone / state rule above, so nothing re-adds a fill. */
+.button.variantGhost.iconOnly,
+.button.variantGhost.iconOnly:is(
+    :hover,
+    :active,
+    :focus-visible,
+    [aria-pressed='true'],
+    [aria-expanded='true'],
+    [data-state]
+  ) {
+  background-color: transparent;
+}
+
+.button.variantGhost.iconOnly:not([data-tone]):not([data-state='disabled']):not([data-state='loading']) {
+  color: hsl(var(--sara-color-text-secondary));
+}
+
+.button.variantGhost.iconOnly:not([data-tone]):not([data-state='disabled']):not([data-state='loading']):is(
+    :hover,
+    :active,
+    [aria-pressed='true'],
+    [aria-expanded='true'],
+    [data-state='open']
+  ) {
+  color: hsl(var(--sara-color-text-primary));
+}
+
+/* Quiet icon toggles keep the ghost background and use feedback colours for the glyph. */
+.button.variantGhost.iconOnly[data-appearance='quiet'][aria-pressed][data-state='idle'] {
+  color: hsl(var(--sara-color-text-primary));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .button.variantGhost.iconOnly[data-appearance='quiet'][aria-pressed]:not([aria-pressed='true'])[data-state='idle']:hover {
+    color: hsl(var(--sara-color-agent-accent));
+  }
+}
+
+.button.variantGhost.iconOnly[data-appearance='quiet'][aria-pressed='true'][data-state='idle']:enabled {
+  color: hsl(var(--sara-color-human-attention));
+}
+
+/* A frameless ghost button stays frameless when disabled or loading (decided 2026-12-04: the dashed disabled
+   outline drew a box around the favourite star while the board loaded). The muted glyph colour and
+   not-allowed cursor of the disabled state stay; only the border is dropped. */
+.button.variantGhost:is([data-state='disabled'], [data-state='loading']) {
+  border-color: transparent;
+}
+
+/* Without a frame the glyph alone has to say that nothing happens here: one step paler than any active icon. */
+.button.variantGhost.iconOnly[data-state='disabled']:not([data-disabled-look]) {
+  color: hsl(var(--sara-color-text-meta));
+}
+
+/* tone="accent" on a link: the teal text action. Weight and size of a label, underline on hover. */
+.toneAccent[data-appearance='link']:not([data-state='disabled']),
+.toneAccent[data-appearance='link']:hover:not([data-state='disabled']) {
+  color: hsl(var(--sara-color-text-link));
+}
+
+.toneAccent[data-appearance='link'] {
+  font-family: var(--sara-text-label-strong-family);
+  font-size: var(--sara-text-label-strong-size);
+  font-weight: var(--sara-text-label-strong-weight);
+  line-height: var(--sara-text-label-strong-line-height);
+}
+
+.toneAccent[data-appearance='link']:hover:not([data-state='disabled']) .label {
+  text-decoration: underline;
+  text-underline-offset: var(--sara-space-0-5);
+}
+
+/* A neutral button that is the current place (chapter chip, bar of links) looks like a pressed chip. */
+.variantNeutral[aria-current]:not([aria-current='false']) {
+  color: hsl(var(--sara-color-text-link));
+  background-color: hsl(var(--sara-color-selection-bg));
+  border-color: hsl(var(--sara-color-border-focus));
+}
+
+/* layout="stacked": icon above a small label, for equal actions of a phone bar. */
+.button[data-layout='stacked'] {
+  min-block-size: var(--sara-density-hit-target);
+  padding: var(--sara-space-1);
+  font-family: var(--sara-text-metadata-family);
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+}
+
+.button[data-layout='stacked'] .content {
+  flex-direction: column;
+  gap: var(--sara-space-1);
+}
+
+.button[data-layout='stacked'] .label {
+  text-align: center;
+}
+
+/* foldLabel: only the icon is left where the bar is narrow. */
+@container sara-window-bar (width < 580px) {
+  .button[data-fold-label] {
+    aspect-ratio: 1;
+    padding-inline: 0;
+  }
+
+  .button[data-fold-label] .label {
+    position: absolute;
+    overflow: hidden;
+    inline-size: var(--sara-border-width-hairline);
+    block-size: var(--sara-border-width-hairline);
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@media (width < 768px) {
+  .button[data-fold-label] {
+    aspect-ratio: 1;
+    padding-inline: 0;
+  }
+
+  .button[data-fold-label] .label {
+    position: absolute;
+    overflow: hidden;
+    inline-size: var(--sara-border-width-hairline);
+    block-size: var(--sara-border-width-hairline);
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* A label of two or more lines keeps its distance to the border; one line is unchanged (min-block-size is larger). */
+.sizeMd:not(.iconOnly):not([data-appearance]):not([data-layout]),
+.sizeLg:not(.iconOnly):not([data-appearance]):not([data-layout]) {
+  padding-block: var(--sara-space-2);
+}
+
+.sizeMd[data-compact-padding='block']:not(.iconOnly):not([data-appearance]):not([data-layout]) {
+  padding-block: 0;
+}
+
+/* A pill is round for one line; with more lines it keeps that radius instead of growing half circles. */
+.sizeMd[data-shape='pill']:not(.iconOnly) {
+  border-radius: calc(max(var(--sara-control-height-md), var(--sara-density-hit-target)) / 2);
+}
+
+.sizeLg[data-shape='pill']:not(.iconOnly) {
+  border-radius: calc(max(var(--sara-control-height-lg), var(--sara-density-hit-target)) / 2);
+}
+
+.button[data-shape='pill'] .label {
+  text-align: start;
+}
+
+/* appearance="title" (ghost only): the name of a row that opens it. Only text: no box, no inset, any number of lines. */
+.button[data-appearance='title'] {
+  min-inline-size: 0;
+  min-block-size: 0;
+  justify-content: flex-start;
+  border: 0;
+  border-radius: var(--sara-radius-2xs);
+  padding: 0;
+  background: transparent;
+  color: hsl(var(--sara-color-text-primary));
+  font-family: var(--sara-text-body-family);
+  font-size: var(--sara-text-body-size);
+  font-weight: var(--sara-text-label-weight);
+  line-height: var(--sara-text-body-line-height);
+  text-align: start;
+}
+
+.button[data-appearance='title'] .content {
+  justify-content: flex-start;
+}
+
+.button[data-appearance='title']:hover:not([data-state='disabled']) {
+  background: transparent;
+  color: hsl(var(--sara-color-text-link));
+}
+
+/* A glyph keeps its size beside a label of several lines. */
+.content > :global(.sara-icon) {
+  flex: none;
+}
+
+/* hitArea="always": the 44 px reach also for a mouse, not capped by a neighbour. */
+.button[data-hit-area='always']::after {
+  content: '';
+  position: absolute;
+  inset-inline-start: 50%;
+  inset-block-start: 50%;
+  inline-size: max(100%, var(--sara-density-hit-target));
+  block-size: max(100%, var(--sara-density-hit-target));
+  transform: translate(-50%, -50%);
+}
+
+.button[data-hit-area='always']:is([data-state='disabled'], [data-state='loading'])::after {
+  pointer-events: none;
+}
+
+/* A tone says what an action does; a disabled button does nothing, so it is muted like every other one. */
+.button[data-tone][data-state='disabled']:not([data-disabled-look]) {
+  color: hsl(var(--sara-color-text-muted));
+}
+
+/* besideField: as tall as the `sm` field next to it, also under a finger. */
+@media (pointer: coarse) {
+  .button[data-beside-field] {
+    min-block-size: var(--sara-density-hit-target);
+  }
+}
+
+/* floating: the 56 px box of FloatingAction. */
+.sizeFloating {
+  min-block-size: calc(var(--sara-space-12) + var(--sara-space-2));
+  min-inline-size: calc(var(--sara-space-12) + var(--sara-space-2));
+}
+
+/* icon="action.drag": the handle of a row that can be dragged says so with a mouse. */
+@media (hover: hover) and (pointer: fine) {
+  .button[data-drag-handle]:not([data-state='disabled'], [data-state='loading']) {
+    cursor: grab;
+  }
+
+  .button[data-drag-handle]:not([data-state='disabled'], [data-state='loading']):active {
+    cursor: grabbing;
+  }
+}
+
+/* tone="muted": quieter at rest only. */
+.button.toneMuted:is(.variantNeutral, .variantGhost)[data-state='idle']:not(
+    :hover,
+    :active,
+    [aria-pressed='true'],
+    [aria-expanded='true'],
+    [aria-current]
+  ) {
+  color: hsl(var(--sara-color-text-muted));
+}

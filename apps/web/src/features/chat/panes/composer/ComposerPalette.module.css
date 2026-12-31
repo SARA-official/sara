@@ -1,0 +1,904 @@
+/*
+ * The palette panel.
+ *
+ * Wide viewports (U5, 2026-10-10): one anchored surface above the composer's right part. The dummy
+ * (`SARA Chat Media Tools v1.dc.html:488`) is the authority for that geometry: 460px wide,
+ * `bottom: calc(100% + 8px)` off the composer box, `max-height: min(560px, calc(100vh - 140px))`.
+ *
+ * Below 768px (owner reference, 2026-11-08, iPhone 440 css px wide, three screenshots of the
+ * bottom sheet plus one of the typed search) the same content is a bottom sheet: a 44 x 4 grabber,
+ * the rows scrolling, the search field and the engine footer pinned under them. Every number in the
+ * `@media (width < 768px)` block was measured on those screenshots (3 device px per css px) and is
+ * named once here, because no token rung carries it:
+ *
+ * - 20px row / heading inset, 16px inset of the search field, the segmented control and the card;
+ * - 38px icon tile and 59px row pitch, 16px between tile and text;
+ * - 11px grabber offset, 30px grabber zone (the first icon tile starts 78px under the sheet's top edge);
+ * - 44px search field, 12px above and 14px below it; 42px segmented control around 36px segments
+ *   with 3px of padding; 44px summary line; 53px card rows, 196px select.
+ *
+ * Text sizes are the text-scale tokens, never a literal: the reference reads 17/14/14.4 on a device
+ * whose scale factor is 1.25, which is the body / body-small / label rungs times that factor.
+ * Colours are tokens. The two-layer desktop shadow is the dummy's own.
+ */
+
+/* The composer wraps door, slash list and panel in this box so both can hang off the door's top
+   edge. */
+.anchor {
+  position: relative;
+  display: flex;
+  min-inline-size: 0;
+  flex-direction: column;
+  inline-size: 100%;
+}
+
+.scrim {
+  display: none;
+}
+
+/* Wide viewports: the frame adds no box, the panel stays anchored to the composer. */
+.frame {
+  display: contents;
+}
+
+.grabber {
+  display: none;
+}
+
+.panel:focus {
+  outline: none;
+}
+
+.panel {
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block-end: calc(100% + 8px);
+  z-index: var(--sara-z-dropdown);
+  display: flex;
+  flex-direction: column;
+  /* border-box, so the dummy's 460px is the panel's outer edge, border included. */
+  box-sizing: border-box;
+  inline-size: 460px;
+  max-inline-size: 100%;
+  --palette-max-block-size: min(560px, calc(100dvh - 140px));
+  max-block-size: var(--palette-max-block-size);
+  overflow: hidden;
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-xl);
+  background: hsl(var(--sara-color-bg-surface));
+  box-shadow:
+    0 22px 48px rgb(26 29 33 / 0.16),
+    0 2px 6px rgb(26 29 33 / 0.05);
+  animation: palette-rise var(--sara-motion-enter) var(--sara-ease-standard) both;
+}
+
+/* The dummy's enter motion (riseIn, translateY(6px)) on the product's own tokens. The token
+   collapses to 0ms under prefers-reduced-motion, so the panel simply appears there. */
+@keyframes palette-rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes palette-sheet-rise {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+/* The search field sits first on wide viewports (the dummy) and under the rows on the sheet. */
+.searchBlock {
+  order: -1;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--sara-space-2);
+  block-size: 46px;
+  border-block-end: var(--sara-border-width-default) solid hsl(var(--sara-color-border-quiet));
+  padding: 0 var(--sara-space-3) 0 14px;
+  color: hsl(var(--sara-color-text-muted));
+}
+
+.searchBox {
+  display: flex;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  align-items: center;
+  gap: var(--sara-space-2);
+}
+
+.searchField {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  block-size: var(--sara-measure-toolbar-button);
+  border: 0;
+  outline: none;
+  background: transparent;
+  font-family: var(--sara-font-interface);
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  color: hsl(var(--sara-color-text-primary));
+}
+
+.searchField::placeholder {
+  color: hsl(var(--sara-color-text-muted));
+}
+
+.searchField:focus-visible {
+  outline: none;
+}
+
+.searchClear {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--sara-density-hit-target);
+  block-size: var(--sara-density-hit-target);
+  margin-inline: calc(-1 * var(--sara-space-2));
+  border: 0;
+  background: transparent;
+  color: hsl(var(--sara-color-text-muted));
+  cursor: pointer;
+}
+
+.searchClear:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: calc(-1 * var(--sara-border-width-focus));
+}
+
+.escHint {
+  flex-shrink: 0;
+  block-size: 18px;
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-2xs);
+  padding: 0 5px;
+  font-family: var(--sara-font-interface);
+  font-size: var(--sara-text-body-small-size);
+  line-height: 16px;
+  color: hsl(var(--sara-color-text-muted));
+}
+
+.backButton {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--sara-space-1);
+  block-size: var(--sara-control-height-2xs);
+  border: 0;
+  border-radius: var(--sara-radius-xs);
+  background: hsl(var(--sara-color-bg-surface-subtle));
+  padding: 0 var(--sara-space-2) 0 var(--sara-space-1);
+  font-family: var(--sara-font-interface);
+  font-size: var(--sara-text-label-size);
+  font-weight: var(--sara-text-label-strong-weight);
+  color: hsl(var(--sara-color-text-secondary));
+  cursor: pointer;
+}
+
+.backButton::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  inline-size: 100%;
+  block-size: var(--sara-density-hit-target);
+  transform: translate(-50%, -50%);
+}
+
+.backButton:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: calc(-1 * var(--sara-border-width-focus));
+}
+
+.srOnly {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  border: 0;
+  clip-path: inset(50%);
+}
+
+.notice {
+  margin: 0;
+  padding: var(--sara-space-2) 10px 0;
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+  color: hsl(var(--sara-color-text-muted));
+}
+
+/* The rows are the part of the panel that shrinks and scrolls. Search and footer stay reachable
+   even when the visual viewport is only 480px high. */
+.list {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 6px;
+}
+
+.head {
+  margin: 0;
+  padding: 10px 10px 4px;
+  font-size: var(--sara-text-body-small-size);
+  font-weight: var(--sara-text-body-strong-weight);
+  line-height: var(--sara-text-body-small-line-height);
+  color: hsl(var(--sara-color-text-muted));
+}
+
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-3);
+  min-block-size: 46px;
+  border: 0;
+  border-radius: var(--sara-radius-md);
+  background: transparent;
+  padding: 6px 10px;
+  inline-size: 100%;
+  text-align: start;
+  font-family: var(--sara-font-interface);
+  cursor: pointer;
+}
+
+.row[data-active='true'] {
+  background: hsl(var(--sara-color-bg-surface-subtle));
+}
+
+.row:hover {
+  background: hsl(var(--sara-color-bg-surface-subtle));
+}
+
+.row::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  inline-size: 100%;
+  block-size: var(--sara-density-hit-target);
+  transform: translate(-50%, -50%);
+}
+
+.row:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: calc(-1 * var(--sara-border-width-focus));
+}
+
+.iconTile {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  inline-size: 28px;
+  block-size: 28px;
+  border-radius: var(--sara-radius-xs);
+  background: hsl(var(--sara-color-bg-surface-subtle));
+  color: hsl(var(--sara-color-text-muted));
+}
+
+.row[data-active='true'] .iconTile,
+.row:hover .iconTile {
+  background: hsl(var(--sara-color-bg-surface));
+}
+
+.rowText {
+  display: flex;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  flex-direction: column;
+}
+
+.rowTitle {
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  color: hsl(var(--sara-color-text-primary));
+  overflow-wrap: anywhere;
+}
+
+.rowDescription {
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+  color: hsl(var(--sara-color-text-muted));
+  /* A row whose description names a limit wraps instead of clipping: the whole sentence stays
+     readable at 390, where an ellipsis would hide the number. */
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+/* The chosen model: a check that never shrinks, whatever the row's text does. */
+.rowCheck {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: hsl(var(--sara-color-action-primary));
+}
+
+.rowChevron {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: hsl(var(--sara-color-text-muted));
+}
+
+/* Nothing configured yet. One quiet sentence, so the panel says why it has no rows. */
+.unconfigured {
+  margin: 0;
+  padding: var(--sara-space-2) 10px 10px;
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+  color: hsl(var(--sara-color-text-muted));
+  text-wrap: pretty;
+}
+
+/* ------------------------------------------------------------------------------------------------
+ * The footer: which engine answers. Auto / Fast / Max / Custom, one summary line, and, behind
+ * "Custom", the three conversation settings.
+ * ---------------------------------------------------------------------------------------------- */
+.footer {
+  display: flex;
+  flex-shrink: 0;
+  min-block-size: 0;
+  flex-direction: column;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-block-start: var(--sara-border-width-default) solid hsl(var(--sara-color-border-quiet));
+  background: hsl(var(--sara-color-bg-surface-subtle));
+  padding: 10px 12px 10px;
+  /* The footer never takes more than a share of the panel: on a short viewport it scrolls. */
+  max-block-size: calc(var(--palette-max-block-size) * 0.62);
+}
+
+.segments {
+  display: grid;
+  flex-shrink: 0;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--sara-space-0-5);
+  border-radius: var(--sara-radius-sm);
+  background: hsl(var(--sara-color-border-quiet));
+  padding: var(--sara-space-0-5);
+}
+
+.segment {
+  position: relative;
+  block-size: var(--sara-control-height-xs);
+  min-inline-size: 0;
+  border: 0;
+  border-radius: var(--sara-radius-xs);
+  background: transparent;
+  padding: 0 var(--sara-space-2);
+  font-family: var(--sara-font-interface);
+  font-size: var(--sara-text-label-strong-size);
+  font-weight: var(--sara-text-label-strong-weight);
+  color: hsl(var(--sara-color-text-muted));
+  cursor: pointer;
+}
+
+.segment[aria-pressed='true'] {
+  background: hsl(var(--sara-color-bg-surface));
+  box-shadow: 0 1px 2px rgb(26 29 33 / 0.08);
+  color: hsl(var(--sara-color-text-primary));
+}
+
+.segment:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.segment::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  inline-size: 100%;
+  block-size: var(--sara-density-hit-target);
+  transform: translate(-50%, -50%);
+}
+
+.segment:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: calc(-1 * var(--sara-border-width-focus));
+}
+
+.summary {
+  position: relative;
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sara-space-3);
+  min-block-size: var(--sara-control-height-sm);
+  margin-block-start: var(--sara-space-0-5);
+  border: 0;
+  background: transparent;
+  padding: 0 var(--sara-space-1);
+  text-align: start;
+  font-family: var(--sara-font-interface);
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+  color: hsl(var(--sara-color-text-secondary));
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.summary:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: calc(-1 * var(--sara-border-width-focus));
+}
+
+.summaryText {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.summaryChevron {
+  display: inline-flex;
+  flex-shrink: 0;
+  transition: transform var(--sara-motion-fast) var(--sara-ease-standard);
+}
+
+/* Chevron rule (decided 2026-12-09): the glyph shows the state after the tap. The component draws a
+   down chevron while the card is folded and an up chevron while it is open; nothing rotates here. */
+
+.card {
+  display: flex;
+  flex-shrink: 0;
+  flex-direction: column;
+  margin-block-start: 6px;
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-lg);
+  background: hsl(var(--sara-color-bg-surface-inset));
+}
+
+.cardRow {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sara-space-3);
+  min-block-size: var(--sara-control-height-lg);
+  border: 0;
+  border-block-start: var(--sara-border-width-default) solid hsl(var(--sara-color-border-quiet));
+  background: transparent;
+  padding: 4px 14px;
+  text-align: start;
+  font-family: var(--sara-font-interface);
+  color: hsl(var(--sara-color-text-primary));
+}
+
+.cardRow:first-child {
+  border-block-start: 0;
+}
+
+button.cardRow {
+  inline-size: 100%;
+  cursor: pointer;
+}
+
+button.cardRow:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: calc(-1 * var(--sara-border-width-focus));
+}
+
+.cardLabel {
+  flex-shrink: 0;
+  font-size: var(--sara-text-body-size);
+  font-weight: var(--sara-text-body-strong-weight);
+  line-height: var(--sara-text-body-line-height);
+  color: hsl(var(--sara-color-text-primary));
+}
+
+.cardValue {
+  display: inline-flex;
+  min-inline-size: 0;
+  align-items: center;
+  gap: var(--sara-space-2);
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  color: hsl(var(--sara-color-text-primary));
+  overflow-wrap: anywhere;
+  text-align: end;
+}
+
+.cardSelect {
+  flex: 0 1 196px;
+  min-inline-size: 0;
+  margin-inline-start: auto;
+}
+
+.cardTrigger {
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.cardHint {
+  margin: 0;
+  padding: var(--sara-space-2) var(--sara-space-1) 0;
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+  color: hsl(var(--sara-color-text-muted));
+  overflow-wrap: anywhere;
+}
+
+.scope {
+  margin: 0;
+  padding: var(--sara-space-2) 0 0;
+  text-align: center;
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+  color: hsl(var(--sara-color-text-muted));
+}
+
+/* Every part of the panel except the scrolling list keeps its size (decided 2026-12-09). */
+.panel > * {
+  flex: 0 0 auto;
+}
+
+.panel > .list,
+.panel > .engineView {
+  flex: 1 1 auto;
+  min-block-size: 0;
+}
+
+.row[data-selected='true'] {
+  background: hsl(var(--sara-color-bg-surface-inset));
+}
+
+/* U1: one hairline between adding and doing, no section headings. */
+.divider {
+  block-size: var(--sara-border-width-default);
+  margin: var(--sara-space-2) var(--sara-space-3);
+  background: hsl(var(--sara-color-border-default));
+}
+
+/* S2: Kamera, Fotos, Datei. */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sara-space-2);
+  padding: var(--sara-space-1) var(--sara-space-1) var(--sara-space-2);
+}
+
+.tile {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  border: 0;
+  border-radius: 14px;
+  background: hsl(var(--sara-color-bg-surface-subtle));
+  padding: 14px 4px;
+  font-family: var(--sara-font-interface);
+  font-size: 13px;
+  line-height: 18px;
+  color: hsl(var(--sara-color-text-primary));
+  cursor: pointer;
+}
+
+.tile:hover {
+  background: hsl(var(--sara-color-bg-hover));
+}
+
+.tile:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: calc(-1 * var(--sara-border-width-focus));
+}
+
+/* G1: the engine view. One surface, no band: segments, summary line, card, scope line. */
+.engineView {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.engine {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: hsl(var(--sara-color-bg-surface));
+  padding: var(--sara-space-3) var(--sara-space-3) 0;
+}
+
+.engine > * {
+  flex: 0 0 auto;
+}
+
+.engine .summary,
+.engine .card,
+.engine .scope {
+  margin-block-start: 0;
+}
+
+.engineBack {
+  display: flex;
+  padding: var(--sara-space-3);
+}
+
+/* K1: filter chips above the search field. */
+.filters {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: var(--sara-space-2) var(--sara-space-3) 0;
+}
+
+.filters::-webkit-scrollbar {
+  display: none;
+}
+
+.filter {
+  flex: 0 0 auto;
+  block-size: var(--sara-control-height-sm);
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-pill);
+  background: hsl(var(--sara-color-bg-surface-inset));
+  padding: 0 var(--sara-space-3);
+  font-family: var(--sara-font-interface);
+  font-size: 13px;
+  font-weight: var(--sara-text-label-weight);
+  line-height: 18px;
+  color: hsl(var(--sara-color-text-secondary));
+  cursor: pointer;
+}
+
+.filter[aria-pressed='true'] {
+  border-color: transparent;
+  background: hsl(var(--sara-color-text-primary));
+  color: hsl(var(--sara-color-bg-surface));
+}
+
+.filter:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: var(--sara-space-0-5);
+}
+
+/* More records exist: the next page, never a silent cut. */
+.moreButton {
+  display: block;
+  inline-size: 100%;
+  min-block-size: var(--sara-density-hit-target);
+  border: 0;
+  border-radius: var(--sara-radius-md);
+  background: transparent;
+  font-family: var(--sara-font-interface);
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+  color: hsl(var(--sara-color-text-link));
+  cursor: pointer;
+}
+
+.moreButton:disabled {
+  color: hsl(var(--sara-color-text-muted));
+  cursor: default;
+}
+
+.moreButton:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: calc(-1 * var(--sara-border-width-focus));
+}
+
+/* Wide viewports keep the search on top; the filters sit right under it. */
+@media (width >= 768px) {
+  .filters {
+    order: -1;
+    padding-block-end: var(--sara-space-1);
+  }
+
+  .searchBlock {
+    order: -2;
+  }
+}
+
+/* ------------------------------------------------------------------------------------------------
+ * Below 768px: the bottom sheet.
+ * ---------------------------------------------------------------------------------------------- */
+@media (width < 768px) {
+  .scrim {
+    position: fixed;
+    inset: 0;
+    z-index: var(--sara-z-dropdown);
+    display: block;
+    background: var(--sara-sheet-scrim);
+  }
+
+  /* The frame is a zero-height line at the bottom edge of the visual viewport (see the effect in the
+     component); the sheet hangs upward from it. Without a visual viewport it is the screen's bottom. */
+  .frame {
+    position: fixed;
+    inset-inline: 0;
+    inset-block-start: calc(var(--palette-vv-top, 0px) + var(--palette-vv-height, 100dvh));
+    z-index: var(--sara-z-dropdown);
+    display: block;
+    block-size: 0;
+  }
+
+  .panel {
+    --palette-max-block-size: min(
+      calc(var(--palette-vv-height, 100dvh) - var(--sara-measure-mobile-bar) - env(safe-area-inset-top)),
+      86dvh
+    );
+    position: absolute;
+    inset-block: auto 0;
+    inset-inline: 0;
+    inline-size: auto;
+    max-inline-size: none;
+    border: 0;
+    border-start-start-radius: var(--sara-radius-sheet);
+    border-start-end-radius: var(--sara-radius-sheet);
+    border-end-start-radius: 0;
+    border-end-end-radius: 0;
+    box-shadow: none;
+    animation: palette-sheet-rise var(--sara-motion-panel) var(--sara-ease-standard) both;
+  }
+
+  .grabber {
+    position: relative;
+    z-index: 1;
+    display: block;
+    flex-shrink: 0;
+    block-size: 30px;
+    /* A drag handle takes the vertical gesture itself. */
+    touch-action: none;
+    cursor: grab;
+  }
+
+  .grabber::before {
+    content: '';
+    position: absolute;
+    inset-block-start: 11px;
+    inset-inline: 0;
+    inline-size: var(--sara-control-height-lg);
+    block-size: 4px;
+    margin-inline: auto;
+    border-radius: var(--sara-radius-pill);
+    background: hsl(var(--sara-color-border-default));
+  }
+
+  .list {
+    padding: 0 10px;
+  }
+
+  .head {
+    padding: 20px 10px 3px;
+  }
+
+  .head:first-child {
+    padding-block-start: 18px;
+  }
+
+  .row {
+    gap: var(--sara-space-4);
+    min-block-size: 59px;
+    border-radius: var(--sara-radius-lg);
+    padding: 0 10px;
+  }
+
+  .iconTile {
+    inline-size: 38px;
+    block-size: 38px;
+    border-radius: var(--sara-radius-lg);
+  }
+
+  .searchBlock {
+    order: 0;
+    block-size: auto;
+    border-block-start: var(--sara-border-width-default) solid hsl(var(--sara-color-border-quiet));
+    padding: 12px 16px 14px;
+    background: hsl(var(--sara-color-bg-surface));
+  }
+
+  .searchBox {
+    block-size: var(--sara-control-height-lg);
+    gap: var(--sara-space-5);
+    border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default));
+    border-radius: var(--sara-radius-pill);
+    padding-inline: 18px 14px;
+    box-sizing: border-box;
+    background: hsl(var(--sara-color-bg-surface));
+  }
+
+  .searchBox:focus-within {
+    border-color: hsl(var(--sara-color-border-strong));
+  }
+
+  /* iOS zooms the page whenever a field under 16px takes focus. The reference reads 17px. */
+  .searchField.searchField {
+    font-size: 17px;
+  }
+
+  .escHint {
+    display: none;
+  }
+
+  .footer {
+    padding: 14px 16px max(12px, env(safe-area-inset-bottom));
+  }
+
+  .engine {
+    padding: var(--sara-space-3) var(--sara-space-4) 0;
+  }
+
+  .engineBack {
+    padding: var(--sara-space-2) var(--sara-space-4) max(var(--sara-space-4), env(safe-area-inset-bottom));
+  }
+
+  .frame[data-keyboard='true'] .engineBack {
+    padding-block-end: var(--sara-space-3);
+  }
+
+  /* The model chooser opened on its own has no way back below it: the scope line gets the same
+     bottom inset the back row would have had, so it never sits on the screen's lower edge. */
+  .engineView:last-child .engine {
+    padding-block-end: max(16px, env(safe-area-inset-bottom));
+  }
+
+  .frame[data-keyboard='true'] .engineView:last-child .engine {
+    padding-block-end: var(--sara-space-3);
+  }
+
+  .filters {
+    padding-inline: var(--sara-space-4);
+  }
+
+  /* The prototype's back control: 36px, tile ground, 14/20 strong. */
+  .backButton {
+    block-size: 36px;
+    border-radius: var(--sara-radius-md);
+    padding: 0 10px;
+    font-size: 14px;
+    line-height: 20px;
+    color: hsl(var(--sara-color-text-primary));
+  }
+
+  .frame[data-keyboard='true'] .footer {
+    padding-block-end: var(--sara-space-3);
+  }
+
+  .segments {
+    gap: 3px;
+    border-radius: var(--sara-radius-pill);
+    padding: 3px 5px;
+  }
+
+  .segment {
+    block-size: 36px;
+    border-radius: var(--sara-radius-pill);
+  }
+
+  .summary {
+    min-block-size: var(--sara-control-height-lg);
+    margin-block-start: var(--sara-space-1);
+    padding-inline: var(--sara-space-4) var(--sara-space-3);
+  }
+
+  .card {
+    margin-block-start: 6px;
+    border-radius: var(--sara-radius-sheet);
+  }
+
+  .cardRow {
+    min-block-size: 53px;
+    padding: var(--sara-space-1) var(--sara-space-4);
+  }
+
+  .scope {
+    padding-block-start: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel {
+    animation: none;
+  }
+}

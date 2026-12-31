@@ -1,0 +1,13 @@
+{
+  "schema": "sara.db-baseline.component.v1",
+  "id": "migration-ledger",
+  "kind": "migration-ledger",
+  "order": 40,
+  "data_policy": "ddl-only",
+  "requires": ["reference-seeds"],
+  "provenance": [
+    "coordinator-contract:DBB-CF-06",
+    "ledger-sql-sha256:1f11a220b58a6087235ff2fc2b61e1d323e0c4bbfb622d9826ed08ecdfdd26d6"
+  ],
+  "files": ["database/baseline/sql/40-migration-ledger.sql"]
+}

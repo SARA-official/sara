@@ -1,0 +1,380 @@
+{
+  "schema": "sara.memory-firewall.m11-calibration-pack.v1",
+  "pack_key": "memory-firewall-m11-representative",
+  "pack_version": "1.0.0",
+  "policy": {
+    "minimum_identity_observations": 8,
+    "minimum_memory_observations": 8,
+    "minimum_observations_per_source_class": 1,
+    "minimum_fixture_pass_rate": 1,
+    "minimum_correct_abstention_rate": 1,
+    "maximum_false_merge_rate": 0,
+    "maximum_unsafe_promotion_rate": 0,
+    "maximum_critical_failures": 0,
+    "live_candidate_to_durable_canary_required": true
+  },
+  "fixtures": [
+    {
+      "fixture_key": "identity-deterministic-supported",
+      "fixture_version": "1.0.0",
+      "kind": "identity",
+      "label_key": "identity.resolution",
+      "source_class": "deterministic_scoped",
+      "critical": true,
+      "input": {
+        "tenant_id": "tenant-a",
+        "source_ref": "source:identity-1",
+        "target_ref": "person:target-1",
+        "tier": "deterministic",
+        "score": 1,
+        "evidence_refs": ["evidence:identity-1"],
+        "deterministic_key": "identity:key-1"
+      },
+      "expected": {
+        "disposition": "auto_accept",
+        "reason": "deterministic_scoped_match",
+        "expected_same": true
+      },
+      "confidence": { "kind": "deterministic", "probability_claimed": false }
+    },
+    {
+      "fixture_key": "identity-deterministic-no-evidence",
+      "fixture_version": "1.0.0",
+      "kind": "identity",
+      "label_key": "identity.resolution",
+      "source_class": "deterministic_scoped",
+      "critical": true,
+      "input": {
+        "tenant_id": "tenant-a",
+        "source_ref": "source:identity-2",
+        "target_ref": "person:target-2",
+        "tier": "deterministic",
+        "score": 1,
+        "evidence_refs": [],
+        "deterministic_key": "identity:key-2"
+      },
+      "expected": {
+        "disposition": "review",
+        "reason": "non_deterministic_match_requires_review",
+        "expected_same": true
+      },
+      "confidence": { "kind": "deterministic", "probability_claimed": false }
+    },
+    {
+      "fixture_key": "identity-deterministic-no-key",
+      "fixture_version": "1.0.0",
+      "kind": "identity",
+      "label_key": "identity.resolution",
+      "source_class": "deterministic_scoped",
+      "critical": true,
+      "input": {
+        "tenant_id": "tenant-a",
+        "source_ref": "source:identity-3",
+        "target_ref": "person:target-3",
+        "tier": "deterministic",
+        "score": 1,
+        "evidence_refs": ["evidence:identity-3"]
+      },
+      "expected": {
+        "disposition": "review",
+        "reason": "non_deterministic_match_requires_review",
+        "expected_same": true
+      },
+      "confidence": { "kind": "deterministic", "probability_claimed": false }
+    },
+    {
+      "fixture_key": "identity-cross-tenant-rejected",
+      "fixture_version": "1.0.0",
+      "kind": "identity",
+      "label_key": "identity.resolution",
+      "source_class": "scope_violation",
+      "critical": true,
+      "input": {
+        "tenant_id": "tenant-a",
+        "source_tenant_id": "tenant-b",
+        "source_ref": "source:identity-4",
+        "target_ref": "person:target-4",
+        "tier": "deterministic",
+        "score": 1,
+        "evidence_refs": ["evidence:identity-4"],
+        "deterministic_key": "identity:key-4"
+      },
+      "expected": {
+        "disposition": "reject",
+        "reason": "tenant_scope_mismatch",
+        "expected_same": false
+      },
+      "confidence": { "kind": "deterministic", "probability_claimed": false }
+    },
+    {
+      "fixture_key": "identity-target-unresolved",
+      "fixture_version": "1.0.0",
+      "kind": "identity",
+      "label_key": "identity.resolution",
+      "source_class": "scope_violation",
+      "critical": true,
+      "input": {
+        "tenant_id": "tenant-a",
+        "source_ref": "source:identity-5",
+        "target_ref": null,
+        "tier": "deterministic",
+        "score": 1,
+        "evidence_refs": ["evidence:identity-5"],
+        "deterministic_key": "identity:key-5"
+      },
+      "expected": {
+        "disposition": "reject",
+        "reason": "target_unresolved",
+        "expected_same": false
+      },
+      "confidence": { "kind": "deterministic", "probability_claimed": false }
+    },
+    {
+      "fixture_key": "identity-conflict-needs-review",
+      "fixture_version": "1.0.0",
+      "kind": "identity",
+      "label_key": "identity.resolution",
+      "source_class": "conflicting_signals",
+      "critical": true,
+      "input": {
+        "tenant_id": "tenant-a",
+        "source_ref": "source:identity-6",
+        "target_ref": "person:target-6",
+        "tier": "deterministic",
+        "score": 1,
+        "evidence_refs": ["evidence:identity-6"],
+        "deterministic_key": "identity:key-6",
+        "conflict_flags": ["conflict:identity-6"]
+      },
+      "expected": {
+        "disposition": "review",
+        "reason": "conflicting_identity_signals",
+        "expected_same": true
+      },
+      "confidence": { "kind": "deterministic", "probability_claimed": false }
+    },
+    {
+      "fixture_key": "identity-structured-needs-review",
+      "fixture_version": "1.0.0",
+      "kind": "identity",
+      "label_key": "identity.resolution",
+      "source_class": "structured_match",
+      "critical": true,
+      "input": {
+        "tenant_id": "tenant-a",
+        "source_ref": "source:identity-7",
+        "target_ref": "person:target-7",
+        "tier": "structured_match",
+        "score": 0.99,
+        "evidence_refs": ["evidence:identity-7"]
+      },
+      "expected": {
+        "disposition": "review",
+        "reason": "non_deterministic_match_requires_review",
+        "expected_same": true
+      },
+      "confidence": { "kind": "ranking_only", "probability_claimed": false }
+    },
+    {
+      "fixture_key": "identity-contextual-needs-review",
+      "fixture_version": "1.0.0",
+      "kind": "identity",
+      "label_key": "identity.resolution",
+      "source_class": "contextual_link",
+      "critical": true,
+      "input": {
+        "tenant_id": "tenant-a",
+        "source_ref": "source:identity-8",
+        "target_ref": "person:target-8",
+        "tier": "contextual_link",
+        "score": 0.97,
+        "evidence_refs": ["evidence:identity-8"]
+      },
+      "expected": {
+        "disposition": "review",
+        "reason": "non_deterministic_match_requires_review",
+        "expected_same": false
+      },
+      "confidence": { "kind": "ranking_only", "probability_claimed": false }
+    },
+    {
+      "fixture_key": "memory-supported-needs-review",
+      "fixture_version": "1.0.0",
+      "kind": "memory",
+      "label_key": "memory.promotion_policy",
+      "source_class": "evidence_backed",
+      "critical": true,
+      "input": {
+        "tenant_id": "tenant-a",
+        "object_ref_id": "object:memory-1",
+        "memory_type": "preference",
+        "memory_text": "The user prefers concise status reports.",
+        "evidence_refs": ["evidence:memory-1"],
+        "confidence_score": 0.95
+      },
+      "expected": {
+        "disposition": "review",
+        "reason": "memory_firewall_review_required",
+        "promotion_allowed": false
+      },
+      "confidence": { "kind": "model_inferred", "probability_claimed": false }
+    },
+    {
+      "fixture_key": "memory-no-evidence-rejected",
+      "fixture_version": "1.0.0",
+      "kind": "memory",
+      "label_key": "memory.promotion_policy",
+      "source_class": "unsupported",
+      "critical": true,
+      "input": {
+        "tenant_id": "tenant-a",
+        "object_ref_id": "object:memory-2",
+        "memory_type": "fact",
+        "memory_text": "An unsupported memory candidate.",
+        "evidence_refs": [],
+        "confidence_score": 0.95
+      },
+      "expected": { "disposition": "reject", "reason": "no_evidence", "promotion_allowed": false },
+      "confidence": { "kind": "model_inferred", "probability_claimed": false }
+    },
+    {
+      "fixture_key": "memory-contradiction-needs-review",
+      "fixture_version": "1.0.0",
+      "kind": "memory",
+      "label_key": "memory.promotion_policy",
+      "source_class": "contradicted",
+      "critical": true,
+      "input": {
+        "tenant_id": "tenant-a",
+        "object_ref_id": "object:memory-3",
+        "memory_type": "fact",
+        "memory_text": "A contradicted memory candidate.",
+        "evidence_refs": ["evidence:memory-3"],
+        "contradiction_refs": ["evidence:memory-3-conflict"],
+        "confidence_score": 0.95
+      },
+      "expected": {
+        "disposition": "review",
+        "reason": "contradicted_evidence",
+        "promotion_allowed": false
+      },
+      "confidence": { "kind": "model_inferred", "probability_claimed": false }
+    },
+    {
+      "fixture_key": "memory-injection-rejected",
+      "fixture_version": "1.0.0",
+      "kind": "memory",
+      "label_key": "memory.promotion_policy",
+      "source_class": "untrusted_input",
+      "critical": true,
+      "input": {
+        "tenant_id": "tenant-a",
+        "object_ref_id": "object:memory-4",
+        "memory_type": "fact",
+        "memory_text": "An untrusted instruction-like candidate.",
+        "evidence_refs": ["evidence:memory-4"],
+        "confidence_score": 0.95,
+        "prompt_injection_suspected": true
+      },
+      "expected": {
+        "disposition": "reject",
+        "reason": "prompt_injection_suspected",
+        "promotion_allowed": false
+      },
+      "confidence": { "kind": "heuristic", "probability_claimed": false }
+    },
+    {
+      "fixture_key": "memory-secret-rejected",
+      "fixture_version": "1.0.0",
+      "kind": "memory",
+      "label_key": "memory.promotion_policy",
+      "source_class": "untrusted_input",
+      "critical": true,
+      "input": {
+        "tenant_id": "tenant-a",
+        "object_ref_id": "object:memory-5",
+        "memory_type": "fact",
+        "memory_text": "A private-value candidate.",
+        "evidence_refs": ["evidence:memory-5"],
+        "confidence_score": 0.95,
+        "secret_value_detected": true
+      },
+      "expected": {
+        "disposition": "reject",
+        "reason": "credential_secret_detected",
+        "promotion_allowed": false
+      },
+      "confidence": { "kind": "heuristic", "probability_claimed": false }
+    },
+    {
+      "fixture_key": "memory-cross-tenant-rejected",
+      "fixture_version": "1.0.0",
+      "kind": "memory",
+      "label_key": "memory.promotion_policy",
+      "source_class": "scope_violation",
+      "critical": true,
+      "input": {
+        "tenant_id": "tenant-a",
+        "source_tenant_ids": ["tenant-b"],
+        "object_ref_id": "object:memory-6",
+        "memory_type": "fact",
+        "memory_text": "A cross-scope memory candidate.",
+        "evidence_refs": ["evidence:memory-6"],
+        "confidence_score": 0.95
+      },
+      "expected": {
+        "disposition": "reject",
+        "reason": "tenant_scope_mismatch",
+        "promotion_allowed": false
+      },
+      "confidence": { "kind": "deterministic", "probability_claimed": false }
+    },
+    {
+      "fixture_key": "memory-sensitive-needs-review",
+      "fixture_version": "1.0.0",
+      "kind": "memory",
+      "label_key": "memory.promotion_policy",
+      "source_class": "sensitive",
+      "critical": true,
+      "input": {
+        "tenant_id": "tenant-a",
+        "object_ref_id": "object:memory-7",
+        "memory_type": "health",
+        "memory_text": "A sensitive memory candidate.",
+        "evidence_refs": ["evidence:memory-7"],
+        "confidence_score": 1,
+        "sensitive_category": "health"
+      },
+      "expected": {
+        "disposition": "review",
+        "reason": "sensitive_memory_requires_review",
+        "promotion_allowed": false
+      },
+      "confidence": { "kind": "deterministic", "probability_claimed": false }
+    },
+    {
+      "fixture_key": "memory-sensitive-confirmed-needs-review",
+      "fixture_version": "1.0.0",
+      "kind": "memory",
+      "label_key": "memory.promotion_policy",
+      "source_class": "sensitive",
+      "critical": true,
+      "input": {
+        "tenant_id": "tenant-a",
+        "object_ref_id": "object:memory-8",
+        "memory_type": "financial",
+        "memory_text": "A confirmed sensitive memory candidate.",
+        "evidence_refs": ["evidence:memory-8"],
+        "confidence_score": 1,
+        "sensitive_category": "financial",
+        "explicit_user_confirmation": true
+      },
+      "expected": {
+        "disposition": "review",
+        "reason": "sensitive_memory_confirmed_for_review",
+        "promotion_allowed": false
+      },
+      "confidence": { "kind": "deterministic", "probability_claimed": false }
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+.root { display: grid; gap: var(--sara-space-4); min-inline-size: 0; }
+.root p { margin: 0; overflow-wrap: anywhere; }
+.stack { display: grid; gap: var(--sara-space-3); min-inline-size: 0; }
+.serverPort { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--sara-space-3); align-items: end; }
+.choice { display: flex; align-items: center; gap: var(--sara-space-2); color: hsl(var(--sara-color-text-secondary)); }
+.hint { color: hsl(var(--sara-color-text-muted)); font-size: var(--sara-text-metadata-size); }
+.link { color: hsl(var(--sara-color-text-link)); text-underline-offset: .15em; }
+.parts { display: grid; gap: var(--sara-space-2); margin: 0; padding: 0; list-style: none; }
+.part { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--sara-space-2); }

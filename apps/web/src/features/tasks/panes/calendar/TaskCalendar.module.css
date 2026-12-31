@@ -1,0 +1,320 @@
+/*
+ * Calendar (v7 prototype lines 1248-1311). Numbers: bar padding 0 0 10 gap 8, month title 15/600,
+ * nav 26 with a 6px lead and a 2px gap, hint 11.5 meta on the right; body gap 12; grid card radius
+ * 12 border #E7E3DD; weekday head 11.5/600 muted, padding 8x10; cell min-height 112 padding 6 gap 3,
+ * dividers #EDE9E3, outside-month and weekend cells #FBFAF8; day number pill 22 (11.5/500, today teal
+ * 700); task chip 22 high radius 6 border #E7E3DD, 6px status dot, title 11.5/500; "no date" tray
+ * 230 wide padding 12 radius 12, head 12.5/600 with an 11.5 meta count, rows min 28 radius 7 title
+ * 12/400 wrapping. Every colour is a token. Below 768px the grid is replaced by an agenda list.
+ */
+
+.root {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  font-family: var(--sara-font-interface);
+  color: hsl(var(--sara-color-text-task-title));
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-2);
+  padding: 0 0 var(--sara-space-2);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--sara-text-body-large-size);
+  font-weight: var(--sara-text-body-strong-weight);
+  line-height: var(--sara-text-body-large-line-height);
+  font-variant-numeric: tabular-nums;
+}
+
+.nav {
+  display: flex;
+  gap: var(--sara-space-0-5);
+  margin-inline-start: var(--sara-space-2);
+}
+
+.hint {
+  margin-inline-start: auto;
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+  color: hsl(var(--sara-color-text-meta));
+}
+
+.body {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sara-space-3);
+  min-inline-size: 0;
+}
+
+.grid {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  border: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-lg);
+  background: hsl(var(--sara-color-bg-surface));
+}
+
+.dows,
+.cells {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+.dows {
+  border-block-end: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+}
+
+.dow {
+  padding: var(--sara-space-2);
+  font-size: var(--sara-text-body-small-size);
+  font-weight: var(--sara-text-body-strong-weight);
+  line-height: var(--sara-text-body-small-line-height);
+  color: hsl(var(--sara-color-text-muted));
+}
+
+.cell {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--sara-space-1);
+  min-block-size: calc(var(--sara-space-24) + var(--sara-space-4));
+  min-inline-size: 0;
+  padding: var(--sara-tasks-control-gap);
+  box-sizing: border-box;
+  border-inline-end: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-divider));
+  border-block-end: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-divider));
+  background: hsl(var(--sara-color-bg-surface));
+}
+
+.cell:nth-child(7n) {
+  border-inline-end: 0;
+}
+
+.cell:nth-last-child(-n + 7) {
+  border-block-end: 0;
+}
+
+.cell[data-outside],
+.cell[data-weekend] {
+  background: hsl(var(--sara-color-bg-surface-inset));
+}
+
+.num {
+  align-self: flex-start;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: var(--sara-icon-size-toolbar);
+  block-size: var(--sara-icon-size-toolbar);
+  padding: 0 var(--sara-space-1);
+  box-sizing: border-box;
+  border-radius: var(--sara-radius-pill);
+  font-size: var(--sara-text-body-small-size);
+  font-weight: var(--sara-text-label-weight);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: hsl(var(--sara-color-text-secondary));
+}
+
+.cell[data-outside] .num {
+  color: hsl(var(--sara-color-text-meta));
+}
+
+.num[data-today] {
+  background: hsl(var(--sara-color-action-primary));
+  color: hsl(var(--sara-color-action-primary-text));
+  font-weight: var(--sara-text-body-strong-weight);
+}
+
+.chip {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-1);
+  inline-size: 100%;
+  min-inline-size: 0;
+  block-size: var(--sara-control-height-3xs);
+  margin: 0;
+  padding: 0 var(--sara-space-1);
+  box-sizing: border-box;
+  border: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-tasks-head-action-radius);
+  background: hsl(var(--sara-color-bg-surface));
+  font: inherit;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.chip:hover {
+  border-color: hsl(var(--sara-color-border-strong));
+}
+
+.chip:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: var(--sara-border-width-hairline);
+}
+
+.chipTitle {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--sara-text-body-small-size);
+  font-weight: var(--sara-text-label-weight);
+  line-height: var(--sara-text-body-small-line-height);
+  color: hsl(var(--sara-color-text-task-title));
+}
+
+.chipTitle[data-closed],
+.listTitle[data-closed] {
+  color: hsl(var(--sara-color-text-meta));
+  text-decoration: line-through;
+}
+
+/* v7 status dots: backlog #C4BEB4, to do #6B6459, in progress #0FB9A8, review #F4C430, done
+   #0A7D74, cancelled #A3A099. */
+.dot {
+  flex-shrink: 0;
+  inline-size: var(--sara-tasks-control-gap);
+  block-size: var(--sara-tasks-control-gap);
+  border-radius: var(--sara-radius-pill);
+  background: hsl(var(--sara-color-text-muted));
+}
+
+.dot[data-status='backlog'] {
+  background: hsl(var(--sara-color-border-strong));
+}
+.dot[data-status='in_progress'] {
+  background: hsl(var(--sara-color-agent-accent));
+}
+.dot[data-status='review'] {
+  background: hsl(var(--sara-color-workflow-review));
+}
+.dot[data-status='done'] {
+  background: hsl(var(--sara-color-action-primary));
+}
+.dot[data-status='cancelled'] {
+  background: hsl(var(--sara-color-text-meta));
+}
+
+.popoverTitle {
+  margin: 0 0 var(--sara-space-2);
+  font-size: var(--sara-text-label-size);
+  font-weight: var(--sara-text-body-strong-weight);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-0-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.listTitle {
+  min-inline-size: 0;
+  color: hsl(var(--sara-color-text-task-title));
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-text-label-line-height);
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+.agenda {
+  display: none;
+  flex-direction: column;
+  gap: var(--sara-space-3);
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+/* On the phone the rows sit on the page ground: one surface per day carries them. */
+.agendaDay .list {
+  padding: var(--sara-space-1);
+  border: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-lg);
+  background: hsl(var(--sara-color-bg-surface));
+}
+
+.agendaHead {
+  margin: 0 0 var(--sara-space-2);
+  font-size: var(--sara-text-label-size);
+  font-weight: var(--sara-text-body-strong-weight);
+}
+
+.agendaHead[data-today] {
+  color: hsl(var(--sara-color-text-link));
+}
+
+.noDate {
+  flex: 0 0 var(--sara-measure-sidebar);
+  inline-size: var(--sara-measure-sidebar);
+  padding: var(--sara-space-3);
+  box-sizing: border-box;
+  border: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-lg);
+  background: hsl(var(--sara-color-bg-surface));
+}
+
+/* The rows' own inset hangs outside, so their dots start on the heading's edge. */
+.noDate .list {
+  margin-inline: calc(-1 * var(--sara-space-2));
+}
+
+.noDateHead {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sara-space-2);
+  margin: 0;
+  padding-block-end: var(--sara-space-2);
+  font-size: var(--sara-text-label-size);
+  font-weight: var(--sara-text-body-strong-weight);
+  line-height: var(--sara-text-label-line-height);
+}
+
+.count {
+  font-size: var(--sara-text-body-small-size);
+  font-weight: var(--sara-text-body-small-weight);
+  font-variant-numeric: tabular-nums;
+  color: hsl(var(--sara-color-text-meta));
+}
+
+.closedToggle {
+  display: flex;
+  margin-block: var(--sara-space-2) var(--sara-space-1);
+}
+
+.empty {
+  margin: 0;
+  font-size: var(--sara-text-label-size);
+  color: hsl(var(--sara-color-text-meta));
+}
+
+@media (width < 768px) {
+  .body {
+    flex-direction: column;
+  }
+  .grid {
+    display: none;
+  }
+  .agenda {
+    display: flex;
+  }
+  .noDate {
+    flex-basis: auto;
+    inline-size: 100%;
+  }
+  .hint {
+    flex-basis: 100%;
+    margin-inline-start: 0;
+  }
+}

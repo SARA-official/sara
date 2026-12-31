@@ -1,0 +1,46 @@
+{
+  "description": "Entirely synthetic Outlook structure; invented authors, text and .invalid domains. No actual mail content.",
+  "input": {
+    "bodyHtml": "<html><body><div>Hello Alice.</div><div>My fictional replies are below.</div><div>Liebe Gr\u00fc\u00dfe</div><div>Ben Example</div><div><a href=\"https://outlook.invalid/bookwithme/user/fictional@reply.invalid\">Book a fictional meeting</a></div><div dir=\"ltr\" id=\"replyfwdmessage\"><p style=\"margin:0\"><span style=\"font-family:Tahoma\">------------------- Urspr\u00fcngliche Nachricht -------------------</span><br><span><b>Von:</b> Alice Example &lt;alice@work.invalid&gt;;&nbsp;</span><br><span><b>Empfangen:</b> Mon Nov 02 2026 15:48:47 GMT+0100 (Central European Standard Time)</span><br><span><b>An:</b> Ben Example &lt;ben@reply.invalid&gt;;&nbsp;</span><br><span><b>Betreff:</b> Fictional workshop</span></p><div><div>Hello Ben,</div><div>Our proposed workshop topic number 1 covers invented planning detail 1 for the fictional project. <span style=\"background-color:#ffff00\">My invented response number 1 confirms the fictional detail 1 and adds reply context.</span></div><div>Our proposed workshop topic number 2 covers invented planning detail 2 for the fictional project. <span style=\"background-color:#ffff00\">My invented response number 2 confirms the fictional detail 2 and adds reply context.</span></div><div>Our proposed workshop topic number 3 covers invented planning detail 3 for the fictional project. <span style=\"background-color:#ffff00\">My invented response number 3 confirms the fictional detail 3 and adds reply context.</span></div><div>Our proposed workshop topic number 4 covers invented planning detail 4 for the fictional project. <span style=\"background-color:#ffff00\">My invented response number 4 confirms the fictional detail 4 and adds reply context.</span></div><div>Our proposed workshop topic number 5 covers invented planning detail 5 for the fictional project. <span style=\"background-color:#ffff00\">My invented response number 5 confirms the fictional detail 5 and adds reply context.</span></div><div>Our proposed workshop topic number 6 covers invented planning detail 6 for the fictional project. <span style=\"background-color:#ffff00\">My invented response number 6 confirms the fictional detail 6 and adds reply context.</span></div><div>Our proposed workshop topic number 7 covers invented planning detail 7 for the fictional project. <span style=\"background-color:#ffff00\">My invented response number 7 confirms the fictional detail 7 and adds reply context.</span></div><div>Our proposed workshop topic number 8 covers invented planning detail 8 for the fictional project. <span style=\"background-color:#ffff00\">My invented response number 8 confirms the fictional detail 8 and adds reply context.</span></div><div>Liebe Gr\u00fc\u00dfe,</div><div>Alice Example</div><div>--</div><div><a href=\"https://work.invalid\">Our fictional website</a></div></div></div></body></html>",
+    "from": {
+      "email": "ben@reply.invalid",
+      "name": "Ben Example"
+    },
+    "sentAt": "2026-11-03T08:24:34.000Z",
+    "originals": [
+      {
+        "id": "synthetic-own-original",
+        "author": {
+          "email": "alice@work.invalid",
+          "name": "Alice Example"
+        },
+        "sentAt": "2026-11-02T14:48:37.000Z",
+        "bodyHtml": "<html><body><div>Hello Ben,</div><div>Our proposed workshop topic number 1 covers invented planning detail 1 for the fictional project.</div><div>Our proposed workshop topic number 2 covers invented planning detail 2 for the fictional project.</div><div>Our proposed workshop topic number 3 covers invented planning detail 3 for the fictional project.</div><div>Our proposed workshop topic number 4 covers invented planning detail 4 for the fictional project.</div><div>Our proposed workshop topic number 5 covers invented planning detail 5 for the fictional project.</div><div>Our proposed workshop topic number 6 covers invented planning detail 6 for the fictional project.</div><div>Our proposed workshop topic number 7 covers invented planning detail 7 for the fictional project.</div><div>Our proposed workshop topic number 8 covers invented planning detail 8 for the fictional project.</div><div>Liebe Gr\u00fc\u00dfe,</div><div>Alice Example</div><div>--</div><div><a href=\"https://work.invalid\">Our fictional website</a></div></body></html>"
+      }
+    ]
+  },
+  "expectedInlineReplies": [
+    "My invented response number 1 confirms the fictional detail 1 and adds reply context.",
+    "My invented response number 2 confirms the fictional detail 2 and adds reply context.",
+    "My invented response number 3 confirms the fictional detail 3 and adds reply context.",
+    "My invented response number 4 confirms the fictional detail 4 and adds reply context.",
+    "My invented response number 5 confirms the fictional detail 5 and adds reply context.",
+    "My invented response number 6 confirms the fictional detail 6 and adds reply context.",
+    "My invented response number 7 confirms the fictional detail 7 and adds reply context.",
+    "My invented response number 8 confirms the fictional detail 8 and adds reply context."
+  ],
+  "expectedQuotedText": [
+    "Our proposed workshop topic number 1 covers invented planning detail 1 for the fictional project.",
+    "Our proposed workshop topic number 2 covers invented planning detail 2 for the fictional project.",
+    "Our proposed workshop topic number 3 covers invented planning detail 3 for the fictional project.",
+    "Our proposed workshop topic number 4 covers invented planning detail 4 for the fictional project.",
+    "Our proposed workshop topic number 5 covers invented planning detail 5 for the fictional project.",
+    "Our proposed workshop topic number 6 covers invented planning detail 6 for the fictional project.",
+    "Our proposed workshop topic number 7 covers invented planning detail 7 for the fictional project.",
+    "Our proposed workshop topic number 8 covers invented planning detail 8 for the fictional project."
+  ],
+  "expectedBookingOwner": {
+    "email": "ben@reply.invalid",
+    "name": "Ben Example"
+  }
+}

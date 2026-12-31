@@ -1,0 +1,212 @@
+{
+  "bell": {
+    "panelLabel": "Notifications",
+    "heading": "Notifications",
+    "activeIssues": "Active issues: {count}",
+    "nothingElse": "No other unread notifications.",
+    "empty": "No unread notifications.",
+    "loading": "Loading notifications…",
+    "error": "The notifications could not be loaded.",
+    "retry": "Try again",
+    "more": "{count, plural, one {And # more unread notification.} other {And # more unread notifications.}}",
+    "moreUnknown": "There are more unread notifications.",
+    "showMore": "Show more",
+    "showLess": "Show less",
+    "viewAll": "All notifications",
+    "issuesHeading": "Active issues ({count})",
+    "issuesNone": "Everything is running. No active issues.",
+    "issuesMore": "And {count} more active issues.",
+    "newHeading": "New ({count})",
+    "newHeadingUnknown": "New",
+    "testsHeading": "Test runs ({count})",
+    "testsMore": "More test runs"
+  },
+  "page": {
+    "title": "Notifications",
+    "refresh": "Refresh",
+    "markAllRead": "Mark all as read",
+    "tabsLabel": "Filter notifications",
+    "tabs": {
+      "unread": "Unread",
+      "all": "All",
+      "issues": "Issues",
+      "test": "Test runs"
+    },
+    "loading": "Loading notifications…",
+    "empty": {
+      "unread": "No unread notifications.",
+      "all": "No notifications.",
+      "issues": "No open issues.",
+      "test": "No test runs."
+    },
+    "loadError": "The notifications could not be loaded.",
+    "actionError": "The change could not be saved. Try again.",
+    "loadMore": "Load more",
+    "unread": "Unread",
+    "actions": {
+      "open": "Open",
+      "markRead": "Mark as read",
+      "markUnread": "Mark as unread",
+      "dismiss": "Dismiss"
+    }
+  },
+  "toast": {
+    "sinceLastVisit": "{count, plural, one {1 new notification since your last visit} other {# new notifications since your last visit}}",
+    "receiptFailed": "Display could not be confirmed yet. The notices remain in notifications.",
+    "openGroupAlt": "Open notifications",
+    "groups": {
+      "info": "{count} notices in notifications",
+      "success": "{count} success notices in notifications",
+      "warning": "{count} warnings in notifications",
+      "error": "{count} errors in notifications"
+    },
+    "open": "Open",
+    "openAlt": "Open notification",
+    "showMore": "Show more",
+    "showLess": "Show less"
+  },
+  "types": {
+    "mailImport": {
+      "queued": "Mail import queued",
+      "running": "Mail import in progress",
+      "partial": "Mail import incomplete",
+      "finished": "Mail import complete",
+      "failed": "Mail import failed",
+      "queuedBody": "Preparing the import.",
+      "failedBody": "Open the account under Integrations and check the import status.",
+      "progressTotal": "{fetched} of {total, plural, one {# email} other {# emails}} checked",
+      "progress": "{fetched, plural, one {# email} other {# emails}} checked",
+      "result": "{progress}. {imported} saved{skipped, plural, =0 {} other {, # skipped}}.",
+      "continue": "{result} Continue the import in the account settings."
+    },
+    "taskReviewReady": {
+      "title": "Task ready for review"
+    },
+    "taskNeedsYou": {
+      "title": "{name} is waiting for you",
+      "titleGeneric": "A task is waiting for you"
+    },
+    "taskCommentMention": {
+      "title": "You were mentioned in a task comment"
+    },
+    "integrationIssue": {
+      "title": "{provider} sync needs attention",
+      "titleGeneric": "A sync needs attention",
+      "reconnect": "Reconnect the account to resume syncing.",
+      "reviewSettings": "Review the integration settings.",
+      "stoppedTitle": "Sync paused for {account}",
+      "stoppedTitleGeneric": "Account sync was paused",
+      "stoppedReason": "Automatic syncing was paused after repeated failures. You can turn it on again.",
+      "restart": "Turn on again",
+      "restarting": "Turning on…",
+      "restarted": "Turned on again",
+      "restartFailed": "Sync could not be turned on again. Try again or review the account under Integrations.",
+      "restartRefreshFailed": "Sync is on again. Notifications could not be refreshed yet; reload the page.",
+      "restartUnavailable": "Account unavailable",
+      "restartUnavailableReason": "This account is inactive or no longer available. Syncing was not enabled. Review the account in Integrations and reconnect it there if needed. A paused account is not automatically activated here.",
+      "reviewAccount": "Review account",
+      "calendarTitle": "Calendar sync needs attention",
+      "calendarReason": "Calendar sync could not finish. Mail and contacts continue syncing. Restart sync under Integrations."
+    },
+    "contactsImport": {
+      "running": "Importing contacts",
+      "finished": "Contact import finished",
+      "finishedWithProblems": "Contact import finished with problems"
+    },
+    "contactsBulk": {
+      "running": "Bulk change running",
+      "finished": "Bulk change finished",
+      "finishedWithProblems": "Bulk change finished with problems"
+    },
+    "contactsMerge": {
+      "running": "Merging contacts",
+      "finished": "Merge finished",
+      "finishedWithProblems": "Merge finished with problems"
+    },
+    "resultReady": {
+      "title": "Result is ready"
+    },
+    "routineDeleteRequested": {
+      "title": "“{name}” marked for deletion",
+      "titleGeneric": "Routine marked for deletion"
+    },
+    "routineFailed": {
+      "title": "Routine “{name}” failed",
+      "titleGeneric": "A routine failed",
+      "reasons": {
+        "missed": "The scheduled cycle was missed.",
+        "overlapping": "The cycle was skipped because the routine was still running.",
+        "toolMissing": "A required tool has not been specified.",
+        "toolFailed": "A required tool could not be executed.",
+        "stepUnsupported": "A required step cannot be executed yet.",
+        "stepMissing": "A required step could not be found.",
+        "needsInput": "The routine needs your approval or more information.",
+        "principalMissing": "The person who requested the routine could not be determined.",
+        "limitReached": "The routine needed too many steps and was stopped.",
+        "decisionFailed": "The employee's evaluation could not be completed.",
+        "executionFailed": "The routine could not be completed because of an execution error.",
+        "agentFailed": "The employee could not finish the routine.",
+        "agentStalled": "The run did not finish.",
+        "cannotYet": "A routine cannot do this yet: {detail}"
+      }
+    },
+    "proactiveSaveFailed": {
+      "title": "Proactive settings were not saved",
+      "overLimit": "{field} is too long: {actual} UTF-8 bytes. The limit is {max}. Your draft is unchanged.",
+      "fields": {
+        "system_prompt": "System prompt",
+        "wake_prompt": "Instructions per run"
+      },
+      "conflict": "The settings changed in the meantime. Reload the current version before saving again. Your draft is unchanged.",
+      "unauthorized": "Please sign in again. Your draft is unchanged.",
+      "forbidden": "You do not have permission to save these settings. Your draft is unchanged.",
+      "invalid": "Please check the inputs. Your draft is unchanged.",
+      "failed": "Saving could not be confirmed. Check the current version before trying again. Your draft is unchanged.",
+      "unconfirmedTitle": "Proactive save could not be confirmed"
+    },
+    "proactiveReadFailed": {
+      "title": "Proactive could not be refreshed",
+      "body": "The last saved information is retained. SARA will retry in the background."
+    },
+    "workNeedsYou": {
+      "question": "{count} orders are waiting for you",
+      "questionOne": "{number} is waiting for you",
+      "decision": "{count, plural, one {An order is waiting for your release} other {# orders are waiting for you to accept or release}}",
+      "decisionOne": "{number} is ready for you to accept",
+      "session": "{count, plural, one {A session is waiting for you} other {# sessions are waiting for you}}",
+      "sessionOne": "A session is waiting for you",
+      "accept": "{count} to accept",
+      "release": "{count} to release"
+    }
+  },
+  "saraInfo": {
+    "mailboxWarningTask": "Warning · Task",
+    "label": "Info from SARA",
+    "toolName": "Send Info from SARA",
+    "timeCritical": "time-critical",
+    "needsDecision": "Waiting for your decision",
+    "provenance": "SARA in the background · Source: {source}",
+    "provenanceLabel": "Provenance",
+    "open": "Open",
+    "done": "Done",
+    "expand": "Full info",
+    "collapse": "Show less",
+    "swipeDone": "Swipe: Done",
+    "testData": "Test data ({count})",
+    "loadMore": "More info",
+    "moreCount": "Show {count} more",
+    "groupBasis": "{count}× · latest {time}",
+    "groupShow": "Show {count} entries",
+    "testDataLabel": "Test data",
+    "kicker": "Info",
+    "fallbackReason": "The reason is recorded in the details",
+    "reasons": {
+      "worker_failed": "The background service stopped",
+      "wake_start_unconfirmed": "The background service did not start in time"
+    },
+    "addressWithoutName": "Sender at {domain}",
+    "mailProvenance": "Mail from {sender}, {when}: {subject}",
+    "mailProvenanceNoSender": "Mail from {when}: {subject}",
+    "openMail": "Open mail"
+  }
+}

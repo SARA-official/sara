@@ -1,0 +1,27 @@
+{
+  "discovery": {
+    "stage": {
+      "preparingAnalysis": "Analyse wird vorbereitet",
+      "checkingConnectedMailboxAccounts": "Verbundene E-Mail-Konten werden geprüft",
+      "loadingImportedMessages": "Importierte Nachrichten werden für diese Analyse geladen",
+      "groupingEmails": "E-Mails werden zu Unterhaltungen gruppiert",
+      "scoringConversations": "Unterhaltungen werden nach geschäftlicher Relevanz bewertet",
+      "reviewingBorderlineConversations": "Grenzfälle bei Unterhaltungen werden geprüft",
+      "savingConversationBundles": "Ausgewählte Unterhaltungen werden gespeichert",
+      "findingCommunicationCommunities": "Kommunikationsgruppen werden ermittelt",
+      "refiningHatNamesAndOwnership": "Namen und Zuständigkeiten der KI-Mitarbeiter werden präzisiert",
+      "savingHatSuggestions": "Vorschläge für KI-Mitarbeiter werden gespeichert",
+      "other": "{stage}"
+    },
+    "substage": {
+      "loadingRunContext": "Ausführungskontext wird geladen",
+      "reviewingBorderlineConversations": "Grenzfälle bei Unterhaltungen werden geprüft",
+      "checkingToolAndSystemNoise": "Mögliche Störsignale von Tools und Systemen werden geprüft",
+      "keepingRealWorkConversations": "Echte Arbeitsunterhaltungen werden beibehalten",
+      "refiningSuggestedHatNames": "Vorgeschlagene Namen der KI-Mitarbeiter werden präzisiert",
+      "checkingOrganizationalOwnership": "Organisatorische Zuständigkeit wird geprüft",
+      "improvingAmbiguousCandidates": "Uneindeutige Vorschläge werden verbessert",
+      "other": "{substage}"
+    }
+  }
+}

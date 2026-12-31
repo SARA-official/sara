@@ -1,0 +1,140 @@
+.panel {
+  display: grid;
+  gap: var(--sara-space-6);
+  min-inline-size: 0;
+}
+
+.form,
+.entry,
+.options {
+  display: grid;
+  gap: var(--sara-space-3);
+  min-inline-size: 0;
+}
+
+.form {
+  gap: var(--sara-space-4);
+}
+
+.entry {
+  gap: var(--sara-space-2);
+}
+
+.options {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.choice {
+  display: grid;
+  justify-items: start;
+  gap: var(--sara-space-1);
+  min-inline-size: 0;
+}
+
+.label {
+  padding: 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-label-size);
+  font-weight: var(--sara-text-label-weight);
+  line-height: var(--sara-text-label-line-height);
+}
+
+.options > .label {
+  padding-block-end: var(--sara-space-1);
+}
+
+.option {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: var(--sara-space-2);
+}
+
+.list,
+.answers {
+  display: grid;
+  gap: var(--sara-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sara-space-1) var(--sara-space-4);
+}
+
+.title {
+  min-inline-size: 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-strong-size);
+  font-weight: var(--sara-text-body-strong-weight);
+  line-height: var(--sara-text-body-strong-line-height);
+  overflow-wrap: anywhere;
+}
+
+.text,
+.quiet {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.text {
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+}
+
+.text[data-superseded='true'] {
+  color: hsl(var(--sara-color-text-secondary));
+  text-decoration: line-through;
+}
+
+.quiet {
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.answer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sara-space-2);
+  padding: var(--sara-space-2) var(--sara-space-3);
+  border: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-md);
+}
+
+.answer[data-chosen='true'] {
+  border-color: hsl(var(--sara-color-border-focus));
+}
+
+.answerLabel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--sara-space-2);
+  margin: 0;
+}
+
+.answerText {
+  flex: 1 1 0;
+  min-inline-size: 0;
+}
+
+.lineShort {
+  display: block;
+  inline-size: 40%;
+}
+
+@media (width < 600px) {
+  .option {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -1,0 +1,142 @@
+/* The Task drawer's section rhythm; its local section role also sizes this shared heading.
+   Other work surfaces retain their body-small title and muted state lines. */
+
+.section {
+  margin-block-start: var(--sara-space-5);
+}
+
+.title {
+  margin: 0;
+  color: hsl(var(--sara-color-text-secondary));
+  font-family: var(--sara-text-label-strong-family);
+  font-size: var(--tasks-detail-section-label-size, var(--sara-text-body-small-size));
+  font-weight: var(--sara-text-label-strong-weight);
+  line-height: var(--tasks-detail-section-label-line-height, var(--sara-text-body-small-line-height));
+}
+
+/* Header with its add action: the Task drawer's own pattern (`TaskChildren.module.css` `.header`
+   and `.addAction`): a 44 px line, 8 px gap, the icon button with its 44 px reach at the end. */
+.header {
+  display: flex;
+  min-block-size: var(--sara-density-hit-target);
+  align-items: center;
+  gap: var(--sara-space-2);
+}
+
+/* The glyph, not its invisible box, ends on the text edge, like the pencil of the description. */
+.addAction {
+  display: inline-flex;
+  margin-inline: auto calc(-1 * var(--sara-space-2));
+}
+
+.fileInput {
+  position: absolute;
+  width: var(--sara-border-width-hairline);
+  height: var(--sara-border-width-hairline);
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.uploadName {
+  color: hsl(var(--sara-color-text-primary));
+  overflow-wrap: anywhere;
+}
+
+.state {
+  margin: var(--sara-space-2) 0 0;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.list {
+  display: grid;
+  gap: var(--sara-space-2);
+  margin: var(--sara-space-2) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--sara-space-3);
+}
+
+.text {
+  display: grid;
+  min-width: 0;
+}
+
+.name {
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-text-label-line-height);
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+/* Row actions: the design-system xs buttons side by side, 8 px apart, wrapping under the name
+   on a narrow drawer instead of squeezing it. */
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--sara-space-2);
+  min-width: 0;
+}
+
+/* "Präsentation erstellen": the status of the job, on a line of its own under the row, across
+   both columns. Same type as `.state`; only present while there is something to say. */
+.rowState {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: var(--sara-space-1);
+  min-width: 0;
+}
+
+.rowState:empty {
+  display: none;
+}
+
+.stateLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-2);
+  margin: 0;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+  overflow-wrap: anywhere;
+}
+
+/* Template choice before the start: label, select at the popover's width, the start button. */
+.choice {
+  display: grid;
+  gap: var(--sara-space-2);
+  width: min(280px, calc(100vw - 2 * var(--sara-space-4)));
+}
+
+.choice > button {
+  --sara-hit-neighbour-gap-block: var(--sara-space-2);
+}
+
+.choiceLabel {
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.choiceField,
+.choiceField button {
+  width: 100%;
+}

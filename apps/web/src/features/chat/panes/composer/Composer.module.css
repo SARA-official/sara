@@ -1,0 +1,727 @@
+/*
+ * The door (decided 2026-12-09, approved prototype M0-B1-E1-C2-R1-S2-K1-G1-J1-A1-V1-U1-F1-O0-Z1).
+ *
+ * The owner retired decision D-6 (one row of field, ⌘ and Send, 30px controls) on 09.12.2026. The
+ * measures below are the prototype's own, written literally where no token rung carries them:
+ * the 14px shell radius, the 36px controls (34px for the outlined ＋), 32px chips, the 15/22 field
+ * type and its 30px one-line box, the 28px context pills, the 88 x 28 grip zone. Colours are tokens;
+ * the prototype's primary-soft is the primary action colour at 12 %.
+ *
+ * O0: white with the hairline as before. F1: Send and Stop are round.
+ *
+ * The door is one CSS grid. Its areas and tracks are computed per state in `Composer.tsx` (one row
+ * when empty, two rows with pills, thumbnails and the bar otherwise), so the field stays the same
+ * element in both and never loses its caret.
+ */
+
+.root {
+  --composer-primary-soft: hsl(var(--sara-color-action-primary) / 0.12);
+
+  display: flex;
+  min-inline-size: 0;
+  flex-direction: column;
+  inline-size: 100%;
+}
+
+.door {
+  position: relative;
+  display: grid;
+  align-items: end;
+  gap: var(--sara-space-2) 6px;
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default));
+  border-radius: 14px;
+  background: hsl(var(--sara-color-bg-surface));
+  box-shadow: var(--sara-shadow-composer);
+  padding: var(--sara-space-2) var(--sara-space-2) var(--sara-space-2) 14px;
+  cursor: text;
+  /* The door is as wide as its column and no wider, whatever a chip inside it holds. */
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  box-sizing: border-box;
+}
+
+/* B1: empty draft, one row: ＋, the field, the mic. */
+.door[data-door-layout='one'] {
+  gap: var(--sara-space-1);
+  padding: 6px;
+}
+
+.door[data-grip='true'] {
+  padding-block-start: 14px;
+}
+
+.field {
+  --composer-field-max-block-size: 140px;
+
+  grid-area: field;
+  box-sizing: border-box;
+  min-inline-size: 0;
+  border: 0;
+  outline: none;
+  resize: none;
+  overflow-y: auto;
+  background: transparent;
+  font-family: var(--sara-font-interface);
+  font-size: 15px;
+  line-height: 22px;
+  color: hsl(var(--sara-color-text-primary));
+  block-size: 30px;
+  max-block-size: var(--composer-field-max-block-size);
+  /* (30 - 22) / 2: one line sits centred in the one-line box. The end inset (8 door + 6) matches
+     the door's 14px start inset, so text keeps the same distance from both edges. */
+  padding: 4px 6px 4px 0;
+  align-self: stretch;
+}
+
+.door[data-door-layout='one'] .field {
+  align-self: center;
+  padding-inline: var(--sara-space-1);
+}
+
+/* V1: a staged box sets its own height; the grid stretches the field over what the bar leaves. */
+.door[data-staged='true'] .field {
+  block-size: auto;
+  max-block-size: none;
+  min-block-size: 0;
+  align-self: stretch;
+}
+
+.field::placeholder {
+  color: hsl(var(--sara-color-text-muted));
+  /* One line, cut with an ellipsis: a wrapped placeholder made the empty box two lines tall in
+     Chromium at 393px (64 instead of 48px, measured 09.12.2026). */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/*
+ * The focused state belongs to the door, not to the field inside it.
+ *
+ * A text field matches `:focus-visible` on every tap, so the card carries the state instead: its own
+ * border tints to the focus colour and an inset ring brings it to the focus width (WCAG 2.4.7).
+ * `data-focus-origin` records how THIS field took focus (`Composer.tsx`): keyboard focus keeps the
+ * indicator, pointer focus never draws it, and typing changes nothing.
+ */
+.door[data-focus-origin='keyboard']:has(:focus-visible) {
+  border-color: hsl(var(--sara-color-border-focus));
+  box-shadow:
+    var(--sara-shadow-composer),
+    inset 0 0 0 var(--sara-border-width-focus) hsl(var(--sara-color-border-focus));
+}
+
+.field:focus-visible {
+  outline: none;
+}
+
+/* ---- controls -------------------------------------------------------------------------------- */
+
+.control {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  inline-size: 36px;
+  block-size: 36px;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: var(--sara-radius-md);
+  background: transparent;
+  color: hsl(var(--sara-color-text-secondary));
+  padding: 0;
+  cursor: pointer;
+  font-family: var(--sara-font-interface);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The visual box stays at 36px; the interactive box is the full hit target. */
+.control::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  inline-size: var(--sara-density-hit-target);
+  block-size: var(--sara-density-hit-target);
+  transform: translate(-50%, -50%);
+}
+
+.control:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: var(--sara-space-0-5);
+}
+
+/* E1: the round outlined ＋ that opens the palette. */
+.plusButton {
+  grid-area: plus;
+  inline-size: 34px;
+  block-size: 34px;
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-pill);
+}
+
+.plusButton:hover,
+.plusButton[aria-expanded='true'] {
+  color: hsl(var(--sara-color-text-primary));
+}
+
+.door[data-door-layout='two'] .plusButton {
+  align-self: center;
+}
+
+/* R1: the dictation mic, a ghost: no fill at rest or on hover, the glyph colour is the feedback. */
+.micButton {
+  grid-area: mic;
+  border-radius: var(--sara-radius-pill);
+}
+
+.micButton:hover {
+  color: hsl(var(--sara-color-text-primary));
+}
+
+.micButton[data-listening='true'] {
+  background: var(--composer-primary-soft);
+  color: hsl(var(--sara-color-action-primary));
+}
+
+.door[data-door-layout='two'] .micButton,
+.door[data-door-layout='two'] .stopButton,
+.door[data-door-layout='two'] .sendButton {
+  align-self: center;
+}
+
+/* F1: Send and Stop are round. */
+.sendButton {
+  grid-area: action;
+  border-radius: var(--sara-radius-pill);
+  background: hsl(var(--sara-color-action-primary));
+  color: hsl(var(--sara-color-action-primary-text));
+}
+
+.sendButton:disabled {
+  background: var(--composer-primary-soft);
+  color: hsl(var(--sara-color-action-primary));
+  cursor: default;
+}
+
+.stopButton {
+  grid-area: stop;
+}
+
+/* ---- the bar's chips (Z1 "Frage", C2 model) --------------------------------------------------- */
+
+.chips {
+  grid-area: chips;
+  display: flex;
+  align-self: center;
+  min-inline-size: 0;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.chips::-webkit-scrollbar {
+  display: none;
+}
+
+.chip {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 6px;
+  block-size: var(--sara-control-height-sm);
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-pill);
+  background: hsl(var(--sara-color-bg-surface-inset));
+  padding: 0 var(--sara-space-3);
+  font-family: var(--sara-font-interface);
+  font-size: 13px;
+  font-weight: var(--sara-text-label-weight);
+  line-height: 18px;
+  color: hsl(var(--sara-color-text-primary));
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.chip[data-intent='task'] {
+  border-color: transparent;
+  background: var(--composer-primary-soft);
+  color: hsl(var(--sara-color-action-primary));
+}
+
+.chip:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: var(--sara-space-0-5);
+}
+
+.chipLabel {
+  overflow: hidden;
+  max-inline-size: 150px;
+  text-overflow: ellipsis;
+}
+
+.chipMuted {
+  font-weight: var(--sara-text-body-weight);
+  color: hsl(var(--sara-color-text-muted));
+}
+
+/* ---- K1 context pills and A1 thumbnails, above the text --------------------------------------- */
+
+.pills {
+  grid-area: pills;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  min-inline-size: 0;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-inline-size: 100%;
+  block-size: var(--sara-control-height-xs);
+  border-radius: var(--sara-radius-pill);
+  background: var(--composer-primary-soft);
+  padding: 0 4px 0 10px;
+  font-family: var(--sara-font-interface);
+  font-size: 13px;
+  font-weight: var(--sara-text-label-weight);
+  line-height: 18px;
+  color: hsl(var(--sara-color-action-primary));
+}
+
+.pillName {
+  overflow: hidden;
+  max-inline-size: 200px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.pillRemove {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  inline-size: 22px;
+  block-size: 22px;
+  border: 0;
+  border-radius: var(--sara-radius-pill);
+  background: transparent;
+  color: inherit;
+  padding: 0;
+  cursor: pointer;
+}
+
+.pillRemove::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  inline-size: var(--sara-density-hit-target);
+  block-size: var(--sara-density-hit-target);
+  transform: translate(-50%, -50%);
+}
+
+.pillRemove:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: 1px;
+}
+
+.uploads {
+  grid-area: uploads;
+  min-inline-size: 0;
+}
+
+/* A sent draft waits for delivery: the text is the only safe copy, shown muted, with one warning
+   line above it. Status tokens only, no box. */
+.deliveryBlock {
+  grid-area: notice;
+  display: grid;
+  gap: var(--sara-space-1);
+  min-inline-size: 0;
+}
+
+.deliveryNotice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sara-space-2);
+  margin: 0;
+  font-family: var(--sara-font-interface);
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  color: hsl(var(--sara-color-status-warning-text));
+}
+
+.deliveryNotice > svg {
+  flex: none;
+  margin-block-start: calc((var(--sara-text-body-line-height) - var(--sara-icon-size-xs)) / 2);
+  color: hsl(var(--sara-color-status-warning-icon));
+}
+
+.deliveryNotice[data-kind='error'] {
+  color: hsl(var(--sara-color-status-danger-text));
+}
+
+.deliveryNotice[data-kind='error'] > svg {
+  color: hsl(var(--sara-color-status-danger-icon));
+}
+
+.deliveryText {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+/* The info button is taller than the text line: centre it on the first text row without
+   growing the line (layout on own wrapper, the Button itself stays untouched). */
+.deliveryInfo {
+  flex: none;
+  display: inline-flex;
+  margin-block: calc((var(--sara-text-body-line-height) - var(--sara-control-height-xs)) / 2);
+}
+
+/* The second try stands right behind the sentence, on its last line and no taller than it. */
+.deliveryAction {
+  display: inline-flex;
+  vertical-align: middle;
+  margin-block: calc((var(--sara-text-body-line-height) - var(--sara-control-height-xs)) / 2);
+}
+
+.deliveryTrace {
+  margin-inline-start: calc(var(--sara-icon-size-xs) + var(--sara-space-2));
+  font-family: var(--sara-font-mono);
+  font-size: var(--sara-text-code-size);
+  line-height: var(--sara-text-code-line-height);
+  color: hsl(var(--sara-color-text-muted));
+  overflow-wrap: anywhere;
+}
+
+.door[data-delivery-waiting='true'] .field {
+  color: hsl(var(--sara-color-text-muted));
+}
+
+/* What the recogniser hears and has not finalised yet. */
+.interim {
+  grid-area: interim;
+  margin: 0;
+  font-family: var(--sara-font-interface);
+  font-size: 15px;
+  line-height: 22px;
+  color: hsl(var(--sara-color-text-muted));
+  overflow-wrap: anywhere;
+}
+
+/* ---- V1 grip ------------------------------------------------------------------------------------ */
+
+/* V1: the canonical drawer handle (DrawerHandle, 44px hit area, 44 x 4 bar), placed so its bar
+   sits 2px below the box's top edge, as the prototype's grip did. Layout only, the handle is unchanged. */
+.gripSlot {
+  position: absolute;
+  inset-block-start: calc(-1 * var(--sara-space-5));
+  inset-inline-start: 50%;
+  z-index: 2;
+  inline-size: 88px;
+  transform: translateX(-50%);
+}
+
+/* ---- J1 slash list ---------------------------------------------------------------------------- */
+
+.slash {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: calc(100% + 8px);
+  z-index: var(--sara-z-dropdown);
+  display: grid;
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default));
+  border-radius: 14px;
+  background: hsl(var(--sara-color-bg-surface));
+  box-shadow: var(--sara-shadow-composer);
+  padding: 6px;
+}
+
+.slashRow {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-block-size: 52px;
+  border: 0;
+  border-radius: 14px;
+  background: transparent;
+  padding: var(--sara-space-2) var(--sara-space-3);
+  inline-size: 100%;
+  text-align: start;
+  font-family: var(--sara-font-interface);
+  font-size: 15px;
+  line-height: 22px;
+  color: hsl(var(--sara-color-text-primary));
+  cursor: pointer;
+}
+
+.slashRow[data-active='true'],
+.slashRow:hover {
+  background: hsl(var(--sara-color-bg-surface-inset));
+}
+
+.slashRow:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: calc(-1 * var(--sara-border-width-focus));
+}
+
+.slashToken {
+  min-inline-size: 84px;
+  font-family: var(--sara-font-mono);
+  font-size: 14px;
+  font-weight: var(--sara-text-body-strong-weight);
+  line-height: 20px;
+  color: hsl(var(--sara-color-action-primary));
+}
+
+.slashEmpty {
+  margin: 0;
+  padding: var(--sara-space-2) var(--sara-space-3);
+  font-family: var(--sara-font-interface);
+  font-size: 15px;
+  line-height: 22px;
+  color: hsl(var(--sara-color-text-muted));
+}
+
+/* The 16px band never changes height, whichever claimant holds it. */
+.footer {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-3);
+  block-size: 16px;
+  margin-block-start: 9px;
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+  color: hsl(var(--sara-color-text-muted));
+}
+
+.footerLeft {
+  display: flex;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  align-items: center;
+  gap: 10px;
+}
+
+/* The vocabulary slot is always a hint group, which is where its spacing comes from. */
+.footerRight {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+}
+
+/*
+ * A hint group is one printed sentence — `⏎ send · ⇧⏎ new line` — so its spacing is a word space
+ * either side of the separator, not the 10px that sets two slot claimants apart. The dot itself is
+ * aria-hidden in the markup: it is punctuation, and a reader should hear the hints without it.
+ */
+.hintGroup {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-1);
+  white-space: nowrap;
+}
+
+/*
+ * The `⏎ send · ⇧⏎ new line` sentence specifically, named so the coarse-pointer band below can
+ * drop it without touching the vocabulary group, which is the other hint group in this footer.
+ */
+.typingHint {
+  display: flex;
+}
+
+.hint {
+  white-space: nowrap;
+}
+
+.hintSeparator {
+  color: hsl(var(--sara-color-text-muted));
+}
+
+.hintGlyph {
+  color: hsl(var(--sara-color-text-primary));
+  font-weight: var(--sara-text-label-strong-weight);
+}
+
+.notice {
+  display: flex;
+  min-inline-size: 0;
+  align-items: center;
+  gap: 7px;
+  transition: opacity var(--sara-motion-fast) var(--sara-ease-standard);
+}
+
+.noticeText {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.srOnly {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  border: 0;
+  clip-path: inset(50%);
+}
+
+/*
+ * A notice appears, holds for the decay window, and leaves. The window is a dwell, not an
+ * animation, so reduced motion keeps the notice perceptible in both directions — the crossfade is
+ * the only motion here, and it is the only thing dropped.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .notice {
+    transition: none;
+  }
+}
+
+/* Mobile 390: the field is 14/20 and grows to five whole line boxes before it scrolls internally.
+ *
+ * 110 is `5 * 20 + 5 + 5` — five line boxes plus the block padding — and it is mirrored by
+ * `COMPOSER_FIELD_MAX_BLOCK_SIZE_NARROW` in `composer-keys.ts`, which spells the same arithmetic
+ * out. The previous 96 fitted four lines and a fragment of the fifth, so as soon as a draft passed
+ * four lines the field scrolled to the caret and the first line disappeared above the box. A
+ * ceiling that is not a whole number of line boxes always clips; this one cannot. */
+@media (width < 768px) {
+  .field {
+    --composer-field-max-block-size: 110px;
+
+    font-size: 14px;
+    line-height: 20px;
+    /* (30 - 20) / 2, so the shorter line stays centred in the same 30px box. */
+    padding: 5px 0;
+  }
+}
+
+/* The docked field of a phone (decided 2026-12-29): rounder, 48px high while it is empty, no circle around
+   the ＋, and nothing under it. The hint line is not shown; a real notice of that line stands above the
+   field, on the ground the dock gives it. */
+@media (width < 768px) {
+  .door {
+    border-radius: 24px;
+  }
+
+  .door[data-door-layout='one'] {
+    min-block-size: 48px;
+    align-items: center;
+    padding: 5px;
+  }
+
+  .plusButton {
+    border-color: transparent;
+  }
+
+  .footer {
+    order: -1;
+    block-size: auto;
+    min-block-size: 16px;
+    margin-block: 0 var(--sara-space-2);
+    padding-inline: var(--sara-space-1);
+  }
+
+  .footer .noticeText {
+    white-space: normal;
+  }
+
+  .footerRight,
+  .root:is([data-footer-notice='typingHint'], [data-footer-notice='empty']) .footer {
+    display: none;
+  }
+}
+
+/* iOS zooms the whole page whenever a field under 16px takes focus, and this one is 15px on the
+   rule above and 14px inside the width band — both under the threshold. Pinch zoom stays available
+   to everyone, so the answer is the field, not the viewport meta (WCAG 1.4.4).
+
+   Only `font-size` moves. The line box and the padding stay exactly as the rules above set them, so
+   the field keeps its 30px one-line box in both bands (4 + 22 + 4 and 5 + 20 + 5) and nothing
+   around it shifts. It applies only where a finger is the pointer, so mouse-driven rendering — and
+   every desktop capture, which runs without touch — is untouched.
+
+   It must stay after the width band above: same specificity, so source order decides. */
+@media (pointer: coarse) {
+  .field {
+    font-size: 16px;
+  }
+
+  /*
+   * The hint *line* is the only thing a finger loses.
+   *
+   * `/ snippets · @ context` stays — both doors are typed into the field and work the same under a
+   * finger — and only the `⌘J everything` segment goes, with the separator that would otherwise be
+   * left dangling in front of it. The ⌘ button itself stays on every pointer (owner decision
+   * 2026-08-14): it is the only way into the palette, and hiding it on the one device with no
+   * keyboard removed the capability rather than a decoration.
+   */
+  .paletteHint,
+  .hintSeparator:has(+ .paletteHint) {
+    display: none;
+  }
+
+  /*
+   * `⏎ send · ⇧⏎ new line` goes whole, because under a finger neither half is true: ⏎ opens a
+   * line (`composer-keys.ts`, keyed on the same media feature through `pointer-kind.ts`) and ⇧⏎
+   * is not reachable on a phone keyboard. Nothing takes its place — the send button is the visible
+   * way out, and a return key that opens a line is what every phone keyboard already does.
+   *
+   * The behaviour is decided in TypeScript and the decoration here, on purpose: the grammar has to
+   * be provable in a unit test, and the stylesheet already owns this component's coarse-pointer
+   * presentation. Both read the same `(pointer: coarse)`, so they cannot disagree.
+   */
+  .typingHint {
+    display: none;
+  }
+
+}
+
+/*
+ * Keyboard open on a tablet (decided 10.12.2026): the box sits close above the keyboard. Under a finger the
+ * hint line is empty or only repeats the placeholder, so it goes unless it carries a notice (offline, a
+ * refused dictation, the agent's status); one 8px gap stays below the box. On a phone the dock keeps it.
+ */
+@media (pointer: coarse) and (width >= 768px) {
+  .root[data-keyboard-open='true'] {
+    padding-block-end: var(--sara-space-2);
+  }
+
+  .root[data-keyboard-open='true']:is([data-footer-notice='typingHint'], [data-footer-notice='empty']) .footer {
+    display: none;
+  }
+}
+
+/* On the phone the box stands without a frame, on the lighter shadow (decided 2026-12-30). */
+@media (width < 768px) {
+  .door {
+    border: 0;
+    box-shadow: var(--sara-shadow-composer-soft);
+  }
+}
+
+/* On the phone ＋ and the mic are two equal discs in the chat's ground, without a frame (owner,
+   2026-12-30). A listening mic keeps its own fill. */
+@media (width < 768px) {
+  .plusButton,
+  .micButton {
+    inline-size: 36px;
+    block-size: 36px;
+    border: 0;
+    background: hsl(var(--sara-color-bg-canvas));
+  }
+
+  /* The chips for the kind and the model stand on the same ground; a task keeps its own fill. */
+  .chip {
+    border: 0;
+    background: hsl(var(--sara-color-bg-canvas));
+  }
+}

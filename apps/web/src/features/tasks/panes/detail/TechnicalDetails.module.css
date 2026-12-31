@@ -1,0 +1,11 @@
+/* The raw entries are for support: apart from the last entry and quieter than a section title. */
+.fold {
+  margin-block-start: var(--sara-space-5);
+}
+
+.label {
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-size);
+  font-weight: var(--sara-text-body-weight);
+  line-height: var(--sara-text-body-line-height);
+}

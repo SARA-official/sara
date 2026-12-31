@@ -1,0 +1,39 @@
+.assignmentRow {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--sara-space-3);
+  padding: var(--sara-space-3) var(--sara-space-4);
+  border-block-end: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+}
+
+.identity {
+  display: grid;
+  min-inline-size: 0;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--sara-space-3);
+}
+
+.nameLine {
+  display: flex;
+  min-inline-size: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-1) var(--sara-space-2);
+}
+
+.checkboxLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-text-label-line-height);
+}
+
+.rowActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-2);
+}

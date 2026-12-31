@@ -1,0 +1,11 @@
+/* The canonical footer is the phone's: from the tablet breakpoint up the shell has its own navigation. */
+.root {
+  display: none;
+  flex-shrink: 0;
+}
+
+@media (max-width: 767px) {
+  .root {
+    display: block;
+  }
+}

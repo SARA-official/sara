@@ -1,0 +1,22 @@
+-- Give the stored tsvector column of atomic_unit its own GIN index.
+--
+-- Problem (measured, 11.12.2026 09:55 Vienna, Demo read-only as sara_app):
+-- the knowledge search
+--   to_tsvector('simple', label_key || value_json::text || qualifiers_json::text) @@ plainto_tsquery(...)
+-- costs 12,380.3 ms and 349,157 buffers under RLS. The only usable index is the partial expression
+-- index idx_atomic_unit_dev_lexical_v1 (WHERE label_key LIKE 'dev.%'); the @@ predicate cannot become
+-- an Index Cond because the index expression calls to_tsvector, textcat and jsonb_out, none of which
+-- are LEAKPROOF (to_tsvector cannot be made LEAKPROOF safely).
+--
+-- atomic_unit already carries the generated, stored column search_tsv (tsvector), added in
+-- V20261126010000__atomic_unit_search_tsv.sql, with exactly the same expression. A GIN index on the
+-- column has no function in its definition, so under RLS the @@ predicate uses ts_match_vq, which is
+-- LEAKPROOF since V20261211170000, and can stay an Index Cond.
+--
+-- On Demo (read-only, 11.12.2026 11:00 Vienna): 42,540 rows, 29,981 of them label_key LIKE 'dev.%',
+-- pg_column_size(sum(search_tsv)) = 55 MB, no existing index names search_tsv. The index is additive
+-- and built CONCURRENTLY like V20261207232839__atomic_unit_today_learning_window.sql, so no table lock.
+--
+-- Reversal: DROP INDEX CONCURRENTLY IF EXISTS public.idx_atomic_unit_search_tsv_v1;
+CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_atomic_unit_search_tsv_v1
+  ON public.atomic_unit USING gin (search_tsv);

@@ -1,0 +1,249 @@
+{
+  "agenda": {
+    "empty": "Nichts geplant."
+  },
+  "calendars": {
+    "hint": "Wähle, welche Kalender du siehst und wohin neue Termine gehen.",
+    "title": "Kalender",
+    "trigger": "Kalender, {count, plural, one {# sichtbar} other {# sichtbar}}"
+  },
+  "detail": {
+    "exportImport": "Import mit allen Wiederholungen exportieren",
+    "icsUnavailable": "Der vollständige Import ist nicht verfügbar. Prüfe den Zugriff auf die Serie und ihre Ausnahmen.",
+    "allDayOn": "Ganztägig, {date}",
+    "allDayRange": "Ganztägig, {start} bis {end}",
+    "attendees": "{count, plural, one {# Teilnehmer:in} other {# Teilnehmer:innen}}",
+    "created": "Erstellt",
+    "joinMeeting": "Am Meeting teilnehmen",
+    "linkedToCrm": "In SARA verknüpft",
+    "noDescription": "Keine Beschreibung.",
+    "organizer": "Organisator:in",
+    "project": "Projekt",
+    "range": "{start} bis {end}",
+    "recurring": "Wiederholt sich",
+    "related": "Verknüpft mit",
+    "response": {
+      "accepted": "Zugesagt",
+      "declined": "Abgesagt",
+      "needs_action": "Noch keine Antwort",
+      "none": "Noch keine Antwort",
+      "notResponded": "Noch keine Antwort",
+      "organizer": "Organisator:in",
+      "tentative": "Vielleicht",
+      "tentativelyAccepted": "Vielleicht"
+    },
+    "sameDay": "{date}, {time}",
+    "title": "Termindetails",
+    "updated": "Aktualisiert",
+    "view": "Öffnen",
+    "visibility": "Sichtbarkeit",
+    "visibilityValue": {
+      "default": "Kalenderstandard",
+      "private": "Privat",
+      "public": "Öffentlich"
+    },
+    "when": "Wann",
+    "contact": "Kontakt"
+  },
+  "event": {
+    "allDay": "Ganztägig",
+    "label": "{title}, {when}",
+    "untitled": "Termin ohne Titel"
+  },
+  "form": {
+    "calendar": "Kalender",
+    "calendarPlaceholder": "Kalender wählen",
+    "cancel": "Abbrechen",
+    "close": "Schließen",
+    "confirmDelete": "Diesen Termin löschen? Er wird aus seinem Kalender entfernt.",
+    "create": {
+      "description": "Füge einen Termin zu dem Kalender hinzu, den du wählst.",
+      "submit": "Termin anlegen",
+      "title": "Neuer Termin"
+    },
+    "delete": "Löschen",
+    "deleting": "Wird gelöscht",
+    "description": "Beschreibung",
+    "descriptionPlaceholder": "Beschreibung hinzufügen",
+    "edit": "Bearbeiten",
+    "end": "Ende",
+    "endTime": "Endzeit",
+    "location": "Ort",
+    "locationPlaceholder": "Ort hinzufügen",
+    "required": "{label} (Pflichtfeld)",
+    "saving": "Wird gespeichert",
+    "showAs": "Anzeigen als",
+    "start": "Beginn",
+    "startTime": "Beginnzeit",
+    "titleLabel": "Titel",
+    "titlePlaceholder": "Titel des Termins",
+    "update": {
+      "description": "Ändere die Details oder verschiebe den Termin in einen anderen Kalender.",
+      "submit": "Änderungen speichern",
+      "title": "Termin bearbeiten"
+    }
+  },
+  "grid": {
+    "keyboardHint": "Alt und die Pfeiltasten verschieben den Termin um 15 Minuten oder einen Tag. Mit Umschalt änderst du seine Dauer.",
+    "newEvent": "Neuer Termin",
+    "weekNumber": "KW {week}"
+  },
+  "month": {
+    "dayWithCount": "{day}, {count, plural, =0 {keine Termine} one {# Termin} other {# Termine}}",
+    "more": "+{count} weitere"
+  },
+  "nav": {
+    "excludedCalendars": "{count, plural, one {Ein Termin liegt in einem ausgeblendeten Kalender.} other {# Termine liegen in ausgeblendeten Kalendern.}}",
+    "firstPage": "Erste Seite öffnen",
+    "allCalendars": "Alle Kalender",
+    "seriesPage": "Terminserie · {count} auf dieser Seite",
+    "partialPage": "Nur Seite {page} · {count} geladen. Weitere Termine können die freien Zeiten ändern.",
+    "emptyPageDay": "Auf dieser Seite sind keine Termine für diesen Tag sichtbar.",
+    "jumpToDate": "Zu Datum springen",
+    "new": "Neuer Termin",
+    "next": "Weiter",
+    "previous": "Zurück",
+    "refresh": "Kalender aktualisieren",
+    "retry": "Erneut versuchen",
+    "settings": "Kalendereinstellungen",
+    "today": "Heute",
+    "view": "Kalenderansicht"
+  },
+  "selector": {
+    "default": "Standard",
+    "isDefault": "{name} ist dein Standardkalender",
+    "makeDefault": "{name} als Standardkalender verwenden",
+    "toggleVisibility": "{name} anzeigen"
+  },
+  "settings": {
+    "defaultView": {
+      "hint": "Gilt, wenn der Kalenderlink keine Ansicht nennt.",
+      "label": "Standardansicht des Kalenders",
+      "title": "Standardansicht"
+    },
+    "description": "So sieht dein Kalender auf jedem Gerät aus.",
+    "display": {
+      "hint": "Wie Raster und Zeitangaben dargestellt werden.",
+      "timeFormat": "Zeitformat",
+      "title": "Kalenderdarstellung",
+      "weekNumbers": "Kalenderwochen anzeigen",
+      "weekNumbersHint": "Zeigt Kalenderwochen, wo die Ansicht Platz dafür hat.",
+      "weekStart": "Woche beginnt am"
+    },
+    "range": {
+      "end": "Ende",
+      "hint": "Tages- und Wochenansicht öffnen zur Startstunde. Das Ende hält Abendtermine im Blick.",
+      "invalid": "Die Startstunde muss vor der Endstunde liegen.",
+      "start": "Start",
+      "title": "Sichtbarer Zeitraum"
+    },
+    "reset": "Zurücksetzen",
+    "save": "Einstellungen speichern",
+    "saveShort": "Speichern",
+    "saving": "Wird gespeichert",
+    "semantics": {
+      "addTerm": "Begriff hinzufügen",
+      "detailRequired": "Details nötig",
+      "empty": "Noch keine Begriffe.",
+      "entityLinks": "Verknüpfungen",
+      "hint": "Wie ich deinen Kalender lese: vorbereitete Termine, Begriffe und was in der sicheren Übersicht bleibt.",
+      "lastPrepared": "Zuletzt vorbereitet {when}",
+      "loadFailed": "Der Vorbereitungsstand konnte nicht gelesen werden.",
+      "meaning": "Bedeutung",
+      "meaningPlaceholder": "Reservierter Platz für ein mögliches Treffen",
+      "neverPrepared": "Noch nichts vorbereitet.",
+      "prepared": "Vorbereitet",
+      "refresh": "Aktualisieren",
+      "refreshFailed": "Die Vorbereitung konnte nicht aktualisiert werden.",
+      "refreshing": "Wird aktualisiert",
+      "saveTermFailed": "Der Begriff konnte nicht gespeichert werden.",
+      "term": "Begriff",
+      "termPlaceholder": "Zum Beispiel: reservierter Platz",
+      "title": "Vorbereitete KI-Semantik",
+      "toggleTerm": "{term} verwenden",
+      "updateTermFailed": "Der Begriff konnte nicht aktualisiert werden.",
+      "vocabulary": "Begriffe"
+    },
+    "timeFormat": {
+      "auto": "Automatisch",
+      "twelveHour": "12 Stunden",
+      "twentyFourHour": "24 Stunden"
+    },
+    "title": "Kalendereinstellungen"
+  },
+  "state": {
+    "busy": "Beschäftigt",
+    "free": "Frei",
+    "tentative": "Vorläufig"
+  },
+  "toast": {
+    "linkedEventUnavailable": "Der verlinkte Termin ist zurzeit nicht verfügbar.",
+    "createFailed": "Der Termin konnte nicht angelegt werden.",
+    "created": "{title} steht in deinem Kalender.",
+    "defaultFailed": "Der Standardkalender konnte nicht geändert werden.",
+    "defaultUpdated": "Neue Termine landen jetzt in diesem Kalender.",
+    "deleteFailed": "Der Termin konnte nicht gelöscht werden.",
+    "deleted": "Termin gelöscht.",
+    "errorTitle": "Etwas ist schiefgelaufen",
+    "loadFailed": "Der Kalender konnte nicht geladen werden.",
+    "settingsFailed": "Deine Kalendereinstellungen konnten nicht gespeichert werden.",
+    "settingsSaved": "Kalendereinstellungen gespeichert.",
+    "settingsUnavailable": "Die Kalendereinstellungen konnten nicht gelesen werden. Vorerst gelten die Standardwerte.",
+    "updateFailed": "Der Termin konnte nicht aktualisiert werden.",
+    "updated": "{title} aktualisiert."
+  },
+  "view": {
+    "agenda": "Agenda",
+    "day": "Tag",
+    "month": "Monat",
+    "threeDay": "3 Tage",
+    "week": "Woche"
+  },
+  "syncReasons": {
+    "provider_deleted": "Beim Anbieter gelöscht",
+    "provider_series_deleted": "Beim Anbieter gelöscht (Serie)",
+    "series_head_projected": "Serienkopf durch Anbieter-Einzeltermine dargestellt"
+  },
+  "ownerSettings": {
+    "dav": {
+      "edit": "Änderungsrecht",
+      "remove": "Löschrecht",
+      "read": "Nur lesen",
+      "check": "Einladungsversand wird je Termin geprüft",
+      "unknown": "Einladungsversand nicht bestätigt"
+    },
+    "hidden": {
+      "count": "{count, plural, one {# ausgeblendeter Eintrag} other {# ausgeblendete Einträge}}",
+      "availability": "Ausgeblendete Termine bleiben für die Verfügbarkeit und mögliche Überschneidungen relevant.",
+      "untitled": "Termin ohne Titel",
+      "unavailable": "Original derzeit nicht verfügbar",
+      "series": "Ganze Serie",
+      "occurrence": "Nur {date}",
+      "from": "Ab {date}",
+      "restore": "Wieder anzeigen"
+    },
+    "title": "Kalender",
+    "description": "Wähle, welche Kalender SARA nutzt, und gib ihnen einen Namen, eine Beschreibung und ein Gewicht.",
+    "retry": "Erneut versuchen",
+    "reload": "Neu laden",
+    "loading": "Kalender werden geladen",
+    "empty": "Keine Kalender verbunden.",
+    "loadFailed": "Kalender konnten nicht geladen werden.",
+    "reloadRequired": "Lade die Seite neu, bevor du Kalendereinstellungen änderst.",
+    "saveFailed": "Änderungen konnten nicht gespeichert werden. Dein Entwurf bleibt erhalten.",
+    "conflict": "Dieser Kalender wurde andernorts geändert. Lade die Seite vor dem Speichern neu.",
+    "enabled": "{name} verwenden",
+    "name": "Name",
+    "weight": "Gewicht",
+    "weightFor": "Gewicht für {name}",
+    "calendarDescription": "Beschreibung",
+    "weights": {
+      "1": "Niedrig",
+      "2": "Normal",
+      "3": "Hoch"
+    },
+    "eventCount": "{count, plural, one {# Termin in den nächsten 30 Tagen} other {# Termine in den nächsten 30 Tagen}}",
+    "countUnavailable": "Terminzahl nicht verfügbar",
+    "manage": "Kalender verwalten"
+  }
+}

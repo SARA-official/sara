@@ -1,0 +1,284 @@
+.root {
+  /* Pending design authority: initial keeps each original grey; agent-accent enables teal. */
+  --today-timeline-bar: initial;
+  /* One left edge for every title: the time column of the day list and of the strip. */
+  --today-time-col: var(--sara-space-20);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-3);
+  padding: var(--sara-space-4);
+  border: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-lg);
+  background: hsl(var(--sara-color-bg-surface));
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sara-space-5);
+}
+
+.today,
+.next {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-3);
+  min-width: 0;
+}
+
+.next {
+  padding-block-start: var(--sara-space-3);
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+}
+
+.advice {
+  margin: 0;
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+}
+
+.note {
+  margin: 0;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+}
+
+.days {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dayItem {
+  display: block;
+}
+
+/* Placeholder of a day that is still being read: one row high. */
+.dayRow {
+  inline-size: 100%;
+  block-size: var(--sara-density-hit-target);
+}
+
+/* Placeholders of the axis itself: the height of an eight hour day, on the desktop and as the phone strip. */
+.timelinePlaceholder {
+  inline-size: 100%;
+  block-size: calc(9 * var(--sara-space-6));
+}
+
+.stripPlaceholder {
+  inline-size: 100%;
+  block-size: calc(var(--sara-text-metadata-line-height) + var(--sara-space-3) + var(--sara-control-height-lg));
+}
+
+/* One appointment that is still being read: a count, a time and a title of text height. */
+.countPlaceholder,
+.timePlaceholder,
+.titlePlaceholder {
+  display: block;
+}
+
+.countPlaceholder,
+.timePlaceholder {
+  inline-size: var(--sara-space-12);
+}
+
+.titlePlaceholder {
+  grid-area: title;
+  inline-size: 60%;
+}
+
+.timePlaceholder {
+  grid-area: time;
+}
+
+.dayBody {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* A day is a quiet label with a hairline above it; its appointments sit under it on one title edge. */
+.dayItem + .dayItem {
+  margin-block-start: var(--sara-space-4);
+  padding-block-start: var(--sara-space-3);
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+}
+
+.dayHead {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sara-space-2);
+  min-block-size: var(--sara-space-8);
+}
+
+.dayLabel {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-label-size);
+  font-weight: var(--sara-text-label-strong-weight);
+}
+
+.dayCount {
+  margin-inline-start: auto;
+  flex-shrink: 0;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-metadata-size);
+  white-space: nowrap;
+}
+
+.eventRow {
+  display: grid;
+  grid-template-areas:
+    "time title"
+    ". meta";
+  grid-template-columns: minmax(var(--today-time-col), max-content) minmax(0, 1fr);
+  column-gap: var(--sara-space-3);
+  row-gap: var(--sara-space-1);
+  align-items: baseline;
+  padding-block: var(--sara-space-2);
+}
+
+.eventTime {
+  grid-area: time;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-label-size);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.eventTitle {
+  grid-area: title;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-today-row-size);
+  line-height: var(--sara-today-row-line);
+  text-decoration: none;
+}
+
+/* 10.78 T2: provenance and own answer on an event row. Muted, same type scale as the time column. */
+.eventMeta {
+  grid-area: meta;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-2);
+  min-width: 0;
+}
+
+.eventSource {
+  display: inline-flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: var(--sara-space-1);
+  min-width: 0;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-metadata-size);
+}
+
+.eventAccount {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.eventTag {
+  flex-shrink: 0;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-metadata-size);
+}
+
+.eventRow[data-status='declined'] .eventTitle,
+.eventRow[data-status='declined'] .eventTime {
+  color: hsl(var(--sara-color-text-muted));
+  opacity: 0.7;
+  text-decoration: line-through;
+}
+
+/* Nächste Tage: tomorrow stays visible, the rest folds under one state-aware line; no hairlines between later days. */
+.nextHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sara-space-3);
+  min-block-size: var(--sara-density-hit-target);
+}
+
+.days + .nextHeader {
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+}
+
+/* Folded, the line closes the card: its touch height reaches into the padding, so no hole stays below it. */
+.nextHeader:last-child {
+  margin-block-end: calc(-1 * var(--sara-space-3));
+}
+
+.later {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-3);
+}
+
+.daysPlain .dayItem + .dayItem {
+  margin-block-start: 0;
+  padding-block-start: 0;
+  border-block-start: 0;
+}
+
+.moreLink {
+  align-self: flex-start;
+}
+
+/* The phone draws the day as a strip and shows the open overlaps inside the card. */
+.phoneToday,
+.phoneBand {
+  display: none;
+}
+
+/* Phone: titles 15 px and times 13 px as in the strip, so every title in the card sits on one edge and size. */
+@media (max-width: 767px) {
+  .root {
+    gap: var(--sara-space-4);
+  }
+
+  .next {
+    padding-block-start: var(--sara-space-4);
+  }
+
+  .days {
+    gap: 0;
+  }
+
+  .daysPlain {
+    gap: var(--sara-space-3);
+  }
+
+  .phoneToday,
+  .phoneBand:not(:empty) {
+    display: block;
+  }
+
+  .today {
+    display: none;
+  }
+
+  .eventTitle {
+    font-size: var(--sara-text-markdown-size);
+  }
+
+  .eventTime {
+    font-size: var(--sara-text-body-size);
+  }
+
+  .dayLabel {
+    font-size: var(--sara-text-body-large-size);
+  }
+}

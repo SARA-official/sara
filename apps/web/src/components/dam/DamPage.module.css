@@ -1,0 +1,367 @@
+/* The /dam route frame: phone list, tablet header and list, desktop library, dialogs. */
+
+.workspace {
+  position: relative;
+  inline-size: 100%;
+  min-inline-size: 0;
+  background: hsl(var(--sara-color-bg-canvas));
+  color: hsl(var(--sara-color-text-primary));
+}
+
+@media (max-width: 1023px) {
+  .workspace {
+    overflow-y: auto;
+    block-size: 100%;
+  }
+}
+
+/* The phone footer lies over the list. A floating one really does: the list scrolls on underneath it
+   (`--sara-footer-underlap`, AppFrame), which the free strip at its end already allows for. */
+@media (max-width: 767px) {
+  .workspace {
+    block-size: calc(100% + var(--sara-footer-underlap, 0px));
+    margin-block-end: calc(-1 * var(--sara-footer-underlap, 0px));
+    padding-block-end: calc(max(var(--sara-measure-mobile-tab-bar), var(--sara-footer-underlap, 0px)) + var(--sara-space-5));
+  }
+}
+
+@media (min-width: 1024px) {
+  .workspace {
+    overflow: hidden;
+    block-size: 100%;
+    min-block-size: 0;
+  }
+}
+
+.page {
+  min-inline-size: 0;
+}
+
+@media (min-width: 640px) {
+  .page {
+    display: flex;
+    block-size: 100%;
+    min-block-size: 0;
+    flex-direction: column;
+  }
+}
+
+.dropTarget {
+  position: absolute;
+  z-index: var(--sara-z-sticky);
+  inset: var(--sara-space-3);
+  display: grid;
+  border: var(--sara-border-width-focus) dashed hsl(var(--sara-color-action-primary));
+  border-radius: var(--sara-radius-xl);
+  background: color-mix(in srgb, hsl(var(--sara-color-bg-drop-target)) 95%, transparent);
+  color: hsl(var(--sara-color-text-link));
+  font-size: var(--sara-text-section-title-size);
+  font-weight: var(--sara-text-section-title-weight);
+  line-height: var(--sara-text-section-title-line-height);
+  place-items: center;
+  pointer-events: none;
+  text-align: center;
+}
+
+/* Everything the phone list and the tablet need around the files: hidden once the rail is there. */
+.compactHeader {
+  display: grid;
+  flex: 0 0 auto;
+  gap: var(--sara-space-3);
+  padding: var(--sara-space-3) var(--sara-space-4);
+}
+
+@media (min-width: 640px) {
+  .compactHeader {
+    padding: var(--sara-space-5) var(--sara-space-4) var(--sara-space-3);
+  }
+}
+
+@media (min-width: 1024px) {
+  .compactHeader {
+    display: none;
+  }
+}
+
+@media (max-width: 639px) {
+  .tabletOnly.tabletOnly {
+    display: none;
+  }
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-2);
+}
+
+.fixed {
+  display: inline-flex;
+  flex: 0 0 auto;
+}
+
+.search {
+  min-inline-size: var(--sara-measure-popover-xs);
+  flex: 1;
+}
+
+.listStatus {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sara-space-1) var(--sara-space-3);
+  margin: 0;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+}
+
+.activeFilters {
+  --sara-hit-neighbour-gap: var(--sara-space-2);
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-2);
+}
+
+.compactSelection {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-3);
+  border: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-lg);
+  background: hsl(var(--sara-color-bg-surface));
+  padding: var(--sara-space-3);
+}
+
+.selectionField {
+  display: flex;
+  min-inline-size: var(--sara-measure-popover-xs);
+  flex: 1 1 var(--sara-measure-popover-xs);
+  align-items: center;
+  gap: var(--sara-space-2);
+}
+
+.selectionField > :last-child {
+  flex: 0 0 auto;
+}
+
+.tabletLibrary {
+  display: flex;
+  min-block-size: 0;
+  flex: 1;
+  flex-direction: column;
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+}
+
+.menuChild {
+  padding-inline-start: var(--sara-space-4);
+}
+
+.toastDetails {
+  overflow-y: auto;
+  max-block-size: calc(var(--sara-space-20) + var(--sara-space-20));
+}
+
+.toastDetails ul {
+  margin: 0;
+  list-style: disc;
+  padding-inline-start: var(--sara-space-4);
+}
+
+/* Filter sheet of the phone */
+
+.filterAnchor {
+  position: relative;
+  display: inline-flex;
+}
+
+.filterDot {
+  position: absolute;
+  inset-block-start: calc(-1 * var(--sara-space-0-5));
+  inset-inline-end: calc(-1 * var(--sara-space-0-5));
+  inline-size: var(--sara-space-2);
+  block-size: var(--sara-space-2);
+  border-radius: var(--sara-radius-pill);
+  background: hsl(var(--sara-color-action-primary));
+  pointer-events: none;
+}
+
+.filterGroups {
+  display: grid;
+  flex: 1;
+  min-block-size: 0;
+  align-content: start;
+  gap: var(--sara-space-6);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--sara-space-4);
+}
+
+.folderForm {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--sara-space-2);
+}
+
+.filterFooter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sara-space-3);
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+  background: hsl(var(--sara-color-bg-surface));
+  /* The first button has no frame: its icon, not its box, stands on the sheet's edge. */
+  padding: var(--sara-space-2) var(--sara-space-4) var(--sara-space-2) 0;
+}
+
+.detailSheet {
+  display: flex;
+  block-size: 100%;
+  flex-direction: column;
+}
+
+/* Upload and folder dialogs */
+
+.form {
+  display: grid;
+  gap: var(--sara-space-4);
+}
+
+.formField {
+  display: grid;
+  gap: var(--sara-space-2);
+}
+
+.formRow {
+  display: grid;
+  gap: var(--sara-space-3);
+}
+
+@media (min-width: 640px) {
+  .formRow {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--sara-space-4);
+  /* The checkbox brings a full target around its box; the pull-out keeps the box on the text edge. */
+  margin-block: calc(-1 * var(--sara-space-3));
+  margin-inline-start: calc(-1 * var(--sara-space-3));
+}
+
+.check {
+  display: flex;
+  align-items: center;
+}
+
+.hint,
+.duplicateText {
+  margin: 0;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.queue,
+.duplicateMatches {
+  display: grid;
+  gap: var(--sara-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.queueItem {
+  display: grid;
+  gap: var(--sara-space-2);
+  border: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-md);
+  background: hsl(var(--sara-color-bg-surface-subtle));
+  padding: var(--sara-space-3);
+}
+
+.queueHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sara-space-3);
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+}
+
+.queueName {
+  min-inline-size: 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-weight: var(--sara-text-label-weight);
+  overflow-wrap: anywhere;
+}
+
+.queueSize {
+  color: hsl(var(--sara-color-text-muted));
+  font-weight: var(--sara-text-body-weight);
+  margin-inline-start: var(--sara-space-2);
+}
+
+.queueStatus {
+  flex: 0 0 auto;
+  color: hsl(var(--sara-color-text-secondary));
+}
+
+.queueError {
+  margin: 0;
+  color: hsl(var(--sara-color-status-danger-text));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+  overflow-wrap: anywhere;
+}
+
+.duplicate {
+  display: grid;
+  gap: var(--sara-space-2);
+  justify-items: start;
+}
+
+.duplicate > button {
+  --sara-hit-neighbour-gap-block: var(--sara-space-2);
+}
+
+.duplicateMatch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-2);
+  font-size: var(--sara-text-body-small-size);
+}
+
+/* The DAM references place the library directly under the viewport edge. Remove the shared
+   command bar only while this route is mounted; the library supplies its own Files heading. */
+:global([data-sara-app-frame]:has([data-dam-workspace])):has(.workspace) {
+  grid-template-rows: 0 minmax(0, 1fr);
+}
+
+:global([data-sara-app-frame]:has([data-dam-workspace])):has(.workspace) > header {
+  display: none;
+}
+
+@media (width < 768px) {
+  :global([data-sara-app-frame]:has([data-dam-workspace])):has(.workspace) {
+    grid-template-rows: 0 minmax(0, 1fr) var(--sara-measure-mobile-tab-bar);
+  }
+
+  /* A floating footer keeps its own height here as on every other page, home indicator zone included. */
+  :global([data-sara-app-frame][data-mobile-navigation-floating]:has([data-dam-workspace])):has(.workspace) {
+    grid-template-rows: 0 minmax(0, 1fr) auto;
+  }
+
+  :global([data-sara-app-frame]:has([data-dam-workspace])):has(.workspace) > div:first-of-type {
+    display: none;
+  }
+}

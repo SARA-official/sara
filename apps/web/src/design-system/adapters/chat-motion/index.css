@@ -1,0 +1,165 @@
+@tailwind components;
+
+@layer components {
+  .bg-chat-sidebar {
+    background-color: hsl(var(--sara-color-bg-panel));
+  }
+  .bg-chat-bg {
+    background-color: hsl(var(--sara-color-bg-canvas));
+  }
+  .bg-chat-header {
+    background-color: hsl(var(--sara-color-bg-panel));
+  }
+  .bg-chat-input {
+    background-color: hsl(var(--sara-color-bg-control));
+  }
+  .border-chat-input-border {
+    border-color: hsl(var(--sara-color-border-default));
+  }
+  .bg-chat-send-bg {
+    background-color: hsl(var(--sara-color-action-primary));
+  }
+  .hover\:bg-chat-send-hover:hover {
+    background-color: hsl(var(--sara-color-action-primary-hover));
+  }
+  .bg-chat-separator {
+    background-color: hsl(var(--sara-color-border-default));
+  }
+  .bg-chat-search {
+    background-color: hsl(var(--sara-color-bg-control));
+  }
+}
+
+/* Fade-in animation */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fade-in 0.2s ease-out;
+}
+
+/* SARA chat motion primitives */
+@keyframes sara-toast-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(100%, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes sara-toast-exit {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(100%, 0, 0);
+  }
+}
+
+@keyframes sara-toast-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.sara-toast-root {
+  will-change: opacity, transform;
+}
+
+.sara-toast-root[data-state='open'] {
+  animation: sara-toast-enter 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.sara-toast-root[data-state='closed'] {
+  animation: sara-toast-exit 180ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sara-toast-root[data-state='open'],
+  .sara-toast-root[data-state='closed'] {
+    animation: sara-toast-fade 120ms ease-out both;
+  }
+}
+
+@keyframes sara-bubble-manifest {
+  0% {
+    transform: scale(0.8) translate(-20px, 10px);
+    opacity: 0;
+    filter: blur(12px);
+  }
+  100% {
+    transform: scale(1) translate(0, 0);
+    opacity: 1;
+    filter: blur(0);
+  }
+}
+
+@keyframes sara-char-dust {
+  0% {
+    opacity: 0;
+    transform: scale(1.2);
+    filter: blur(4px) brightness(1.5);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0) brightness(1);
+  }
+}
+
+@keyframes sara-typing-dot {
+  0%,
+  80%,
+  100% {
+    transform: translateY(0) scale(0.92);
+    opacity: 0.45;
+  }
+  40% {
+    transform: translateY(-2px) scale(1);
+    opacity: 0.95;
+  }
+}
+
+.sara-bubble-manifest {
+  transform-origin: bottom left;
+  animation: sara-bubble-manifest 300ms cubic-bezier(0.25, 0.4, 0.25, 1) both;
+  will-change: transform, opacity, filter;
+}
+
+.sara-char-dust {
+  display: inline-block;
+  animation: sara-char-dust 140ms cubic-bezier(0.25, 0.4, 0.25, 1) both;
+  will-change: transform, opacity, filter;
+}
+
+.sara-typing-dot {
+  animation: sara-typing-dot 1.05s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sara-bubble-manifest,
+  .sara-char-dust,
+  .sara-typing-dot {
+    animation: none !important;
+    transition: none !important;
+    filter: none !important;
+    transform: none !important;
+  }
+}

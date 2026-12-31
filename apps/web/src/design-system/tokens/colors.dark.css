@@ -1,0 +1,106 @@
+/* Layer 2 semantic colors for the reviewed SARA Calm dark theme. */
+.dark {
+  color-scheme: dark;
+
+  --sara-color-bg-canvas: 40 8.1% 7.3%;
+  --sara-color-bg-panel: 40 6.1% 9.6%;
+  --sara-color-bg-recessed: 40 9.1% 6.5%;
+  --sara-color-bg-surface: 30 6.5% 12.2%;
+  --sara-color-bg-control: 40 6.1% 9.6%;
+  --sara-color-bg-surface-subtle: 40 6.1% 9.6%;
+  /* Inset panel inside a card — dark counterpart required by the semantic color parity test for
+     SPEC chat-media-tools 2026-10-09 §7 / T0. Reuses the reviewed --sara-color-bg-surface-subtle
+     channels, which already sit darker than bg-surface (the inset relationship), so no new dark
+     value was invented. Owner to confirm when the deferred dark palette (D-01/D-06) is reviewed. */
+  --sara-color-bg-surface-inset: 40 6.1% 9.6%;
+  --sara-color-bg-muted: 40 9.1% 6.5%;
+  --sara-color-bg-skeleton: 34.3 8.4% 16.3%;
+  --sara-color-bg-surface-raised: 36 6.7% 14.7%;
+  --sara-color-bg-hover: 40 8.1% 14.5%;
+  --sara-color-bg-accent-subtle: 172.2 36.5% 12.4%;
+  --sara-color-bg-accent-focus: 170.6 37.2% 16.9%;
+  --sara-color-bg-inverse: 51.4 16.3% 91.6%;
+  --sara-color-text-primary: 51.4 16.3% 91.6%;
+  --sara-color-text-secondary: 40 9.8% 70%;
+  --sara-color-text-muted: 38.8 7% 52.4%;
+  --sara-color-text-meta: 38.6 7.8% 35.3%;
+  --sara-color-text-change: 34 76.9% 55.9%;
+  --sara-color-text-inverse: 40 8.1% 7.3%;
+  /* Status glyph colours on the inverse surface (light in dark mode): the darker step. */
+  --sara-color-status-success-on-inverse: 161.4 93.5% 30.4%;
+  --sara-color-status-info-on-inverse: 200.4 98% 39.4%;
+  --sara-color-status-warning-on-inverse: 30.7 90.2% 40%;
+  --sara-color-status-danger-on-inverse: 0 72.2% 50.6%;
+  /* Status colours (owner-approved 2026-11-11): four families, roles bg/border/text/icon/solid/on-solid. Presets do not override them. */
+  --sara-color-status-info-bg: 212 35% 12.5%;
+  --sara-color-status-info-border: 212 35% 26%;
+  --sara-color-status-info-text: 212 50% 69%;
+  --sara-color-status-info-icon: 212 50% 55%;
+  --sara-color-status-info-solid: 212 55% 58%;
+  --sara-color-status-info-on-solid: 40 8% 7%;
+  --sara-color-status-success-bg: 152 30% 12.5%;
+  --sara-color-status-success-border: 152 22% 26%;
+  --sara-color-status-success-text: 152 37% 60%;
+  --sara-color-status-success-icon: 152 37% 45%;
+  --sara-color-status-success-solid: 152 42% 58%;
+  --sara-color-status-success-on-solid: 40 8% 7%;
+  --sara-color-status-warning-bg: 38 45% 12.5%;
+  --sara-color-status-warning-border: 38 60% 26%;
+  --sara-color-status-warning-text: 38 75% 60%;
+  --sara-color-status-warning-icon: 38 75% 43%;
+  --sara-color-status-warning-solid: 38 80% 58%;
+  --sara-color-status-warning-on-solid: 40 8% 7%;
+  --sara-color-status-danger-bg: 358 40% 12.5%;
+  --sara-color-status-danger-border: 358 52% 26%;
+  --sara-color-status-danger-text: 358 67% 73%;
+  --sara-color-status-danger-icon: 358 67% 60%;
+  --sara-color-status-danger-solid: 358 72% 58%;
+  --sara-color-status-danger-on-solid: 40 8% 7%;
+  --sara-color-text-link: 172.7 59.2% 49%;
+  --sara-color-border-quiet: 34.3 8.4% 16.3%;
+  --sara-color-border-default: 37.5 8% 19.6%;
+  --sara-color-border-divider: 34.3 8.4% 16.3%;
+  --sara-color-border-handle: 32.7 7.6% 28.4%;
+  --sara-color-border-strong: 32.7 7.6% 28.4%;
+  --sara-color-border-focus: 173.3 71.4% 34.3%;
+  --sara-color-action-primary: 173.4 71.4% 27.5%;
+  --sara-color-action-primary-hover: 173.2 71.6% 29%;
+  --sara-color-action-primary-active: 173.2 71.6% 29%;
+  --sara-color-action-primary-text: 0 0% 100%;
+  --sara-color-action-destructive: 358 75% 59%;
+  --sara-color-action-destructive-text: 0 0% 100%;
+  --sara-color-selection-bg: 170.6 37.2% 16.9%;
+  --sara-color-selection-text: 51.4 16.3% 91.6%;
+  --sara-color-agent-accent: 172.6 68.5% 51.4%;
+  /* Tasks & Boards v4 (B-53). The amber Review dot reads on the dark lane as it is; the drop
+     target reuses the reviewed dark teal accent surface rather than inventing a value. */
+  --sara-color-workflow-review: 45.3 89.9% 57.3%;
+  --sara-color-bg-drop-target: 172.2 36.5% 12.4%;
+  /* Boards v7 list (2026-12-03): the selected / opened table row (v7 3570, between bg-surface-inset and the drop-target teal). */
+  --sara-color-bg-row-selected: 172.2 30% 10.5%;
+  /* Task card and lane titles (v4 #22262b, the Layer-1 ink-800) and the lane counter (v4 #A3A099).
+     Dark: the reviewed text-primary, and the counter at text-muted so it clears 4.5:1 on the
+     dark lane (#1A1917: 5.0:1) and canvas (5.3:1); text-meta there was 2.8:1 (B-53 QA r2). */
+  --sara-color-text-task-title: 51.4 16.3% 91.6%;
+  --sara-color-text-task-count: 38.8 7% 52.4%;
+  --sara-color-human-attention: 34 76.9% 55.9%;
+  /* Decorative warm counterpart of agent-accent (chat waiting stage, owner prototype #D4A373). */
+  --sara-color-accent-sand: 29.7 53% 64.1%;
+  /* Label colours: the nine marks a user can give a label (contacts, companies). Same mark in both modes; it is
+     always beside the label's name. */
+  --sara-color-label-slate: 215 20.2% 65.1%;
+  --sara-color-label-blue: 217.4 31% 66.5%;
+  --sara-color-label-cyan: 174 85% 39.2%;
+  --sara-color-label-green: 134.1 29.8% 55.3%;
+  --sara-color-label-amber: 39.8 74.1% 77.3%;
+  --sara-color-label-orange: 27.1 72.1% 66.3%;
+  --sara-color-label-red: 0 58.1% 71%;
+  --sara-color-label-purple: 254.2 41.8% 72.4%;
+  --sara-color-label-pink: 329.1 53.3% 76.5%;
+  /* File kinds: the coloured type glyph of a file row (chat, decided 2026-12-30, 3A). Always beside the file's name
+     and its type in words. `archive` also stands for every other kind; a recording uses text-link. */
+  --sara-color-file-pdf: 4.7 100% 75.1%;
+  --sara-color-file-document: 218.5 100% 77.1%;
+  --sara-color-file-spreadsheet: 145.8 53.2% 63.1%;
+  --sara-color-file-archive: 42.2 74.5% 60%;
+}

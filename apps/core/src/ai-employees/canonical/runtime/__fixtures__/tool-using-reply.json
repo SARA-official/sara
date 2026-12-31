@@ -1,0 +1,34 @@
+{
+  "shape": "tool_using_reply",
+  "source_run_id": "3cb2749a-e95f-49fe-ac14-5a75676a1516",
+  "captured_at": "2026-08-19",
+  "stop_reason": "chat_message_create",
+  "executed_action_count": 2,
+  "steps": [
+    {
+      "step_index": 1,
+      "tool_key": "get_my_capabilities",
+      "handler_kind": "native_tool_use",
+      "result_status": "success"
+    },
+    {
+      "step_index": 2,
+      "tool_key": "chat_message_create",
+      "handler_kind": "native_tool_use",
+      "result_status": "success"
+    }
+  ],
+  "events": [
+    { "event_type": "session.resumed" },
+    { "event_type": "run.started" },
+    { "event_type": "step.started", "step_index": 1 },
+    { "event_type": "tool.requested", "tool_key": "get_my_capabilities" },
+    { "event_type": "tool.completed", "tool_key": "get_my_capabilities" },
+    { "event_type": "step.completed", "step_index": 1 },
+    { "event_type": "step.started", "step_index": 2 },
+    { "event_type": "tool.requested", "tool_key": "chat_message_create" },
+    { "event_type": "tool.completed", "tool_key": "chat_message_create" },
+    { "event_type": "step.completed", "step_index": 2 },
+    { "event_type": "run.completed", "state": "completed", "status_key": "completed" }
+  ]
+}

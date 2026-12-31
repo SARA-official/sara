@@ -1,0 +1,217 @@
+/* Text roles of the knowledge pages. Colour and layout stay on the element; controls and cards are canonical. */
+.text {
+  font-family: var(--sara-text-body-family);
+  font-size: var(--sara-text-body-size);
+  font-weight: var(--sara-text-body-weight);
+  line-height: var(--sara-text-body-line-height);
+}
+
+.strong {
+  font-family: var(--sara-text-body-strong-family);
+  font-size: var(--sara-text-body-strong-size);
+  font-weight: var(--sara-text-body-strong-weight);
+  line-height: var(--sara-text-body-strong-line-height);
+}
+
+.heading {
+  font-family: var(--sara-text-subsection-title-family);
+  font-size: var(--sara-text-subsection-title-size);
+  font-weight: var(--sara-text-subsection-title-weight);
+  line-height: var(--sara-text-subsection-title-line-height);
+}
+
+.value {
+  font-family: var(--sara-text-section-title-family);
+  font-size: var(--sara-text-section-title-size);
+  font-weight: var(--sara-text-section-title-weight);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--sara-text-section-title-line-height);
+}
+
+.label {
+  font-family: var(--sara-text-label-family);
+  font-size: var(--sara-text-label-size);
+  font-weight: var(--sara-text-label-weight);
+  line-height: var(--sara-text-label-line-height);
+}
+
+.meta {
+  font-family: var(--sara-text-body-small-family);
+  font-size: var(--sara-text-body-small-size);
+  font-weight: var(--sara-text-body-small-weight);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.smallStrong {
+  font-family: var(--sara-text-label-strong-family);
+  font-size: var(--sara-text-label-strong-size);
+  font-weight: var(--sara-text-label-strong-weight);
+  line-height: var(--sara-text-label-strong-line-height);
+}
+
+.mono {
+  font-family: var(--sara-text-code-family);
+  font-size: var(--sara-text-code-size);
+  line-height: var(--sara-text-code-line-height);
+}
+
+/* What a person reads on a wiki page keeps the reading size. */
+.reading {
+  font-family: var(--sara-text-body-family);
+  font-size: var(--sara-text-body-large-size);
+  font-weight: var(--sara-text-body-weight);
+  line-height: var(--sara-text-body-large-line-height);
+  overflow-wrap: anywhere;
+}
+
+.stack {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--sara-space-3);
+}
+
+.stackTight {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--sara-space-1);
+}
+
+.disclosureLabel,
+.disclosureBody {
+  min-inline-size: 0;
+  color: hsl(var(--sara-color-text-muted));
+  font-family: var(--sara-text-body-small-family);
+  font-size: var(--sara-text-body-small-size);
+  font-weight: var(--sara-text-body-small-weight);
+  line-height: var(--sara-text-body-small-line-height);
+  overflow-wrap: anywhere;
+}
+
+/* A link button keeps to one line; the words of a fold may be a whole statement. */
+.disclosureLabel {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sara-space-1);
+  color: inherit;
+  text-align: start;
+  white-space: normal;
+}
+
+.disclosureArrow {
+  display: inline-flex;
+  block-size: var(--sara-text-body-small-line-height);
+  flex: none;
+  align-items: center;
+}
+
+.disclosureText {
+  min-inline-size: 0;
+}
+
+.disclosure {
+  min-inline-size: 0;
+}
+
+.disclosureBody {
+  padding-block-end: var(--sara-space-2);
+}
+
+.disclosureRow {
+  display: flex;
+  min-inline-size: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--sara-space-4);
+}
+
+/* The buttons share the row, the opened content follows below them. */
+.disclosureRow > .disclosure {
+  display: contents;
+}
+
+.disclosureRow > .disclosure > .disclosureBody {
+  order: 1;
+  flex: 1 0 100%;
+}
+
+/* Entries of one section, divided by a hairline. */
+.item {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--sara-space-2);
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-divider));
+  padding-block: var(--sara-space-3);
+}
+
+.item:first-child {
+  border-block-start: 0;
+  padding-block-start: 0;
+}
+
+/* The editor: the page and, on a wide window, the rail beside it. */
+.editor {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--sara-space-6);
+}
+
+@media (width >= 1024px) {
+  .editor {
+    grid-template-columns: minmax(0, 1fr) calc(var(--sara-measure-sidebar) + var(--sara-space-6));
+  }
+}
+
+.page {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--sara-space-4);
+}
+
+.spread {
+  display: flex;
+  min-inline-size: 0;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--sara-space-1) var(--sara-space-4);
+}
+
+.metrics {
+  display: grid;
+  min-inline-size: 0;
+  grid-template-columns: repeat(auto-fit, minmax(var(--sara-measure-popover-2xs), 1fr));
+  gap: var(--sara-space-3);
+}
+
+.columns {
+  display: grid;
+  min-inline-size: 0;
+  align-items: start;
+  gap: var(--sara-space-4);
+}
+
+@media (width >= 1280px) {
+  .columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (width < 768px) {
+  .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--sara-space-2);
+  }
+}
+
+.labPage {
+  display: grid;
+  min-inline-size: 0;
+  align-content: start;
+  gap: var(--sara-space-4);
+  padding: var(--sara-space-6);
+}
+
+@media (width < 768px) {
+  .labPage {
+    padding: var(--sara-space-4);
+  }
+}

@@ -1,0 +1,259 @@
+.root,
+.stack {
+  display: grid;
+  gap: var(--sara-space-4);
+  min-inline-size: 0;
+}
+
+.root {
+  padding: var(--sara-space-2) var(--sara-space-6) var(--sara-space-8);
+}
+
+.stack {
+  gap: var(--sara-space-3);
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--sara-space-3);
+}
+
+.barGroup {
+  display: flex;
+  gap: var(--sara-space-1);
+}
+
+.note {
+  margin: 0;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+  font-variant-numeric: tabular-nums;
+}
+
+/* On the line of the date field, not between its label and the field. */
+.barNote {
+  padding-block-end: var(--sara-space-2);
+}
+
+/* One day below the other in every mode: seven columns beside the project rail cut the titles to "1.…". */
+.grid,
+.agenda {
+  display: grid;
+  gap: var(--sara-space-2);
+}
+
+.day,
+.unscheduled {
+  min-inline-size: 0;
+  padding: var(--sara-space-2);
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-md);
+  background: hsl(var(--sara-color-bg-surface));
+}
+
+.unscheduled {
+  padding: var(--sara-space-3);
+  border-style: dashed;
+  background: transparent;
+}
+
+.over {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+}
+
+.heading {
+  margin: 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-label-strong-size);
+  font-weight: var(--sara-text-label-strong-weight);
+  line-height: var(--sara-text-label-strong-line-height);
+}
+
+.items {
+  display: grid;
+  gap: var(--sara-space-1);
+  margin: var(--sara-space-1) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.itemsWide {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-0-5);
+  min-inline-size: 0;
+  padding: var(--sara-space-0-5);
+  border-radius: var(--sara-radius-sm);
+  background: hsl(var(--sara-color-bg-surface-subtle));
+}
+
+.dragging {
+  opacity: 0.5;
+}
+
+.itemOpen {
+  flex: 1 1 0;
+  min-inline-size: 0;
+}
+
+.itemTime {
+  flex: none;
+  padding-inline-end: var(--sara-space-1);
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+  font-variant-numeric: tabular-nums;
+}
+
+.itemLabels {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  gap: var(--sara-space-1);
+  min-inline-size: 0;
+}
+
+.timeline {
+  overflow-x: auto;
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-lg);
+  background: hsl(var(--sara-color-bg-surface));
+}
+
+.timelineGrid {
+  position: relative;
+  min-inline-size: max-content;
+}
+
+.timelineHead {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: var(--sara-z-sticky);
+  display: flex;
+  border-block-end: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default));
+  background: hsl(var(--sara-color-bg-surface));
+}
+
+.timelineCorner,
+.timelineTitle {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: var(--sara-z-sticky);
+  flex: none;
+  border-inline-end: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default));
+  background: hsl(var(--sara-color-bg-surface));
+}
+
+.timelineTitle {
+  display: grid;
+  align-items: center;
+  block-size: 100%;
+}
+
+.timelineRow {
+  position: relative;
+  block-size: var(--sara-space-12);
+  border-block-end: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+}
+
+.timelineBar {
+  position: absolute;
+  inset-block: var(--sara-space-2);
+  display: flex;
+  align-items: center;
+  min-inline-size: var(--sara-space-6);
+  overflow: hidden;
+  padding-inline: var(--sara-space-0-5);
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-focus));
+  border-radius: var(--sara-radius-sm);
+  background: hsl(var(--sara-color-selection-bg));
+}
+
+.timelineDay {
+  position: relative;
+  flex: none;
+  block-size: var(--sara-space-8);
+  border-inline-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+}
+
+.timelineDay.over {
+  background: hsl(var(--sara-color-selection-bg));
+}
+
+.timelineTick {
+  position: absolute;
+  inset-block-start: var(--sara-space-1);
+  inset-inline-start: var(--sara-space-1);
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.timelineGroup .heading,
+.timelineGroup .note {
+  position: sticky;
+  inset-inline-start: 0;
+  inline-size: max-content;
+  padding: var(--sara-space-2);
+}
+
+.loading {
+  display: grid;
+  gap: var(--sara-space-2);
+}
+
+.dashboard {
+  display: grid;
+  gap: var(--sara-space-3);
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  gap: var(--sara-space-2);
+}
+
+.buckets {
+  display: grid;
+  gap: var(--sara-space-1);
+  max-block-size: 12rem;
+  margin: 0;
+  overflow-y: auto;
+  padding: var(--sara-space-2) 0 0;
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  list-style: none;
+}
+
+.bucket {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sara-space-3);
+}
+
+.bucket > :last-child {
+  flex: none;
+  font-weight: var(--sara-text-label-weight);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 767px) {
+  .root {
+    padding-inline: var(--sara-space-4);
+  }
+
+  .itemsWide {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

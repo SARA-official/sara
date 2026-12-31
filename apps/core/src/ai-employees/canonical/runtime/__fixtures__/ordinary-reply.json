@@ -1,0 +1,24 @@
+{
+  "shape": "ordinary_reply",
+  "source_run_id": "5c00cbf3-fd15-4da4-9a82-21ff46de378c",
+  "captured_at": "2026-08-19",
+  "stop_reason": "chat_message_create",
+  "executed_action_count": 1,
+  "steps": [
+    {
+      "step_index": 1,
+      "tool_key": "chat_message_create",
+      "handler_kind": "native_tool_use",
+      "result_status": "success"
+    }
+  ],
+  "events": [
+    { "event_type": "session.resumed" },
+    { "event_type": "run.started" },
+    { "event_type": "step.started", "step_index": 1 },
+    { "event_type": "tool.requested", "tool_key": "chat_message_create" },
+    { "event_type": "tool.completed", "tool_key": "chat_message_create" },
+    { "event_type": "step.completed", "step_index": 1 },
+    { "event_type": "run.completed", "state": "completed", "status_key": "completed" }
+  ]
+}

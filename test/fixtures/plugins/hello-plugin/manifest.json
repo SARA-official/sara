@@ -1,0 +1,32 @@
+{
+  "schema_version": "1",
+  "plugin": {
+    "slug": "hello-plugin",
+    "name": "Hello Plugin",
+    "version": "0.1.0",
+    "api_version": "1",
+    "publisher": "sara-test"
+  },
+  "backend": { "entrypoint": "backend/index.mjs", "node_range": ">=22 <23" },
+  "runtime": {
+    "timeout_ms": 1000,
+    "max_concurrency": 1,
+    "max_attempts": 1,
+    "result_limit_bytes": 262144
+  },
+  "handlers": [
+    {
+      "key": "test.health",
+      "export": "testHealth",
+      "invocation_types": ["test"],
+      "idempotency": "not_applicable"
+    }
+  ],
+  "permissions": [],
+  "hooks": [{ "hook_type": "ON_TEST", "handler": "test.health" }],
+  "gateway_routes": [],
+  "ui": { "surfaces": [], "translations": { "en": "ui/locales/en.json" } },
+  "settings": { "schema": { "type": "object", "additionalProperties": false }, "defaults": {} },
+  "secrets": [],
+  "storage": { "migrations": [] }
+}

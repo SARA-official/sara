@@ -1,0 +1,137 @@
+/* Placement only: surfaces and controls come from the design system. */
+.page {
+  display: grid;
+  gap: var(--sara-space-4);
+  min-inline-size: 0;
+}
+
+.page > * {
+  min-inline-size: 0;
+}
+
+.lead {
+  display: grid;
+  align-items: start;
+  gap: var(--sara-space-4);
+}
+
+.definition {
+  margin: 0;
+  min-inline-size: 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  overflow-wrap: anywhere;
+}
+
+.leadFields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sara-space-3);
+}
+
+.field {
+  display: grid;
+  align-content: start;
+  gap: var(--sara-space-1);
+  min-inline-size: 0;
+}
+
+.fieldLabel {
+  --sara-info-button-align: center;
+  --sara-info-button-margin-block: calc(
+    (var(--sara-text-label-line-height) - var(--sara-control-height-xs)) / 2
+  );
+
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-1);
+}
+
+/* The form that adds an entry stands on a tint, apart from the saved entries below it. */
+.addForm {
+  display: grid;
+  gap: var(--sara-space-3);
+  border-radius: var(--sara-radius-md);
+  padding: var(--sara-space-3);
+  background: hsl(var(--sara-color-bg-surface-subtle));
+}
+
+.contextActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--sara-space-2);
+}
+
+.tagEntry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--sara-space-2);
+}
+
+/* A tag row carries its own switch and its remove button, so it is a group, not a Badge. */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+  border: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-pill);
+  padding: var(--sara-space-1) var(--sara-space-2) var(--sara-space-1) var(--sara-space-3);
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-text-label-line-height);
+}
+
+.tag[data-selected] {
+  background: hsl(var(--sara-color-selection-bg));
+  color: hsl(var(--sara-color-text-primary));
+}
+
+.taskRow {
+  border-radius: var(--sara-radius-md);
+  padding: var(--sara-space-2) var(--sara-space-3);
+  background: hsl(var(--sara-color-bg-surface-subtle));
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sara-space-1) var(--sara-space-4);
+  margin: 0;
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.nameLink {
+  display: block;
+  inline-size: fit-content;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-subsection-title-size);
+  font-weight: var(--sara-text-subsection-title-weight);
+  line-height: var(--sara-text-subsection-title-line-height);
+  overflow-wrap: anywhere;
+}
+
+.nameLink:hover {
+  text-decoration: underline;
+}
+
+.itemHead {
+  display: grid;
+  gap: var(--sara-space-3);
+}
+
+@media (min-width: 768px) {
+  .lead {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 20rem);
+  }
+
+  .itemHead {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+  }
+}

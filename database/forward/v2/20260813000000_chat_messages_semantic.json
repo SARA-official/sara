@@ -1,0 +1,41 @@
+{
+  "schema": "sara.db-forward-manifest-chain.v1",
+  "baseline_manifest_sha256": "1ea9b3446f0834a7ed619593f81ef9d221fa31c649b7671725e1cb973a4e6934",
+  "parent": {
+    "path": "database/forward/v2/20260808000000_prepared_object_lifecycle_definer_visibility_v1.json",
+    "sha256": "102e4eef83f4f01f3923156b6b796d8659f8162d7c48a7ad070234bd8e575a8c"
+  },
+  "migration": {
+    "id": "20260813000000_chat_messages_semantic",
+    "path": "database/forward/migrations/20260813000000_chat_messages_semantic.sql",
+    "sha256": "ea8dfadd09b277c4a2df07582595132f0f2f0a71d40e805406bc338cfaa314b9",
+    "baseline_manifest_sha256": "1ea9b3446f0834a7ed619593f81ef9d221fa31c649b7671725e1cb973a4e6934",
+    "transaction_policy": "transactional",
+    "requires": ["20260808000000_prepared_object_lifecycle_definer_visibility_v1"],
+    "purpose": "Give chat messages a machine-readable semantic type, message key, params, and supersede reference without classifying any historical row",
+    "isolated_test_fixture": false
+  },
+  "schema_head": {
+    "schema": "sara.db-v2-schema-head.v1",
+    "public_security_inventory": {
+      "schema_acl": {
+        "count": 1,
+        "sha256": "d750ceed0f98f1b07d91ff2b77eda4eed5f1383299b4d62bcf9288afb6d8e62f"
+      },
+      "relations": {
+        "count": 474,
+        "sha256": "7e1c9b96297de1e45ee955e9cc27c6d941efba7394e5f490c7f17ef4e2870257"
+      },
+      "policies": {
+        "count": 765,
+        "sha256": "a180ca85f837168c40c0d795ad61571d9763a5d73d5bcf32bc01b992b202e2b0"
+      },
+      "function_acls": {
+        "count": 291,
+        "sha256": "ff02cc828dd7d4ba39ddabf7e7b398cf94ef03b42ebd44abcb5fdb0a26e60927"
+      }
+    },
+    "expected_public_fk_constraints": 1141
+  },
+  "sha256": "918f1a9f965075afdfd04741617ca83e5c5e46d15da948b9426cbb984c37a78c"
+}

@@ -1,0 +1,2 @@
+.part { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: var(--sara-space-2) var(--sara-space-3); }
+.state { display: grid; gap: var(--sara-space-1); min-inline-size: 0; font-size: var(--sara-text-body-small-size); }

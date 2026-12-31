@@ -1,0 +1,32 @@
+.root {
+  display: grid;
+  max-inline-size: 100%;
+  margin-block-start: var(--sara-space-3);
+  gap: var(--sara-space-1);
+}
+
+/* The (i) stands on the middle of the field and its glyph ends on the card inset. */
+.controls {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--sara-space-1);
+  --sara-info-button-align: center;
+  --sara-info-button-margin-end: calc((var(--sara-icon-size-md) - var(--sara-control-height-xs)) / 2);
+}
+
+.root[data-inline] {
+  margin-block-start: 0;
+}
+
+.root[data-inline] .controls {
+  grid-template-columns: auto auto;
+  justify-content: start;
+}
+
+/* The popover is a portal: its text needs its own role. */
+.state {
+  margin: 0;
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+}

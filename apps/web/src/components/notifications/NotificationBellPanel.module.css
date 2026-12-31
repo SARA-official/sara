@@ -1,0 +1,167 @@
+.panel {
+  display: flex;
+  min-inline-size: 0;
+  flex-direction: column;
+  max-block-size: 75dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  font-family: var(--sara-font-interface);
+}
+
+.heading {
+  margin: 0;
+  padding: var(--sara-space-2) var(--sara-space-2) var(--sara-space-1);
+  color: hsl(var(--sara-color-text-muted));
+  font-family: var(--sara-text-eyebrow-family);
+  font-size: var(--sara-text-eyebrow-size);
+  font-weight: var(--sara-text-eyebrow-weight);
+  letter-spacing: var(--sara-text-eyebrow-letter-spacing);
+  line-height: var(--sara-text-eyebrow-line-height);
+  text-transform: uppercase;
+}
+
+/* Eight rows are the cap; a narrow or short viewport scrolls the rows, never the page. */
+.list {
+  --bell-row-inset: var(--sara-space-2);
+  display: flex;
+  max-block-size: min(60vh, calc(var(--sara-space-20) * 5));
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  min-inline-size: 0;
+  align-items: flex-start;
+  gap: var(--sara-space-3);
+  border-radius: var(--sara-radius-xs);
+  padding: var(--bell-row-inset);
+  color: hsl(var(--sara-color-text-primary));
+  text-decoration: none;
+}
+
+.row:hover {
+  background: hsl(var(--sara-color-bg-surface-subtle));
+}
+
+.row:focus-visible,
+.footerLink:focus-visible,
+.retry:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: calc(-1 * var(--sara-border-width-focus));
+}
+
+.rowText {
+  display: flex;
+  min-inline-size: 0;
+  flex: 1;
+  flex-direction: column;
+}
+
+.rowTitle {
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-text-label-line-height);
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+.rowBody {
+  display: -webkit-box;
+  overflow: hidden;
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.rowBody[data-sara-info] {
+  white-space: pre-wrap;
+}
+
+.rowBody[data-expanded] {
+  -webkit-line-clamp: unset;
+}
+
+.rowDisclosure {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-2);
+  padding-inline: var(--bell-row-inset);
+
+  --sara-info-button-align: center;
+}
+
+.rowTime {
+  flex: none;
+  padding-block-start: var(--sara-border-width-hairline);
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-metadata-size);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--sara-text-label-line-height);
+  white-space: nowrap;
+}
+
+.note {
+  margin: 0;
+  padding: var(--sara-space-2) var(--sara-space-2) var(--sara-space-1);
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.provenance {
+  margin: 0 0 var(--sara-space-2);
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  overflow-wrap: anywhere;
+}
+
+.retry {
+  border: 0;
+  border-radius: var(--sara-radius-xs);
+  padding: 0;
+  background: transparent;
+  color: hsl(var(--sara-color-text-primary));
+  cursor: pointer;
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: var(--sara-space-1);
+}
+
+.skeletons {
+  display: grid;
+  gap: var(--sara-space-2);
+  padding: var(--sara-space-1) var(--sara-space-2);
+}
+
+.footer {
+  margin-block-start: var(--sara-space-2);
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+  padding-block-start: var(--sara-space-1);
+}
+
+.footerLink {
+  display: flex;
+  min-block-size: var(--sara-space-8);
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--sara-radius-xs);
+  padding-inline: var(--sara-space-2);
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-label-strong-size);
+  font-weight: var(--sara-text-label-strong-weight);
+  line-height: var(--sara-text-label-strong-line-height);
+  text-decoration: none;
+}
+
+.footerLink:hover {
+  background: hsl(var(--sara-color-bg-surface-subtle));
+}

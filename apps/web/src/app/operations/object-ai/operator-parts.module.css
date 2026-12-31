@@ -1,0 +1,342 @@
+/* Placement for the operator parts. Colours, sizes and radii come from tokens. */
+
+.inlineInfo {
+  display: inline-flex;
+  flex: none;
+  /* As high as the smallest text role, so no line grows because of the control. */
+  margin-block: calc((var(--sara-text-body-small-line-height) - var(--sara-control-height-xs)) / 2);
+}
+
+.labelWithHelp {
+  display: inline-flex;
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  align-items: center;
+}
+
+.labelWithHelp > :first-child {
+  min-inline-size: 0;
+}
+
+/* Field name with its explanation, on a line of its own. */
+.helpLine {
+  display: flex;
+  min-inline-size: 0;
+  align-items: center;
+}
+
+/* The control follows the last word, also when the text wraps. */
+.textWithHelp > .inlineInfo {
+  vertical-align: middle;
+}
+
+.badge {
+  display: inline-flex;
+  max-inline-size: 100%;
+  vertical-align: middle;
+}
+
+.checkRow {
+  display: flex;
+  min-inline-size: 0;
+  align-items: flex-start;
+  gap: var(--sara-space-2);
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  cursor: pointer;
+}
+
+.checkRowFramed {
+  padding: var(--sara-space-2) var(--sara-space-3);
+  border: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-md);
+}
+
+.checkBox {
+  --check-box: var(--sara-measure-checkbox-sm);
+  margin: calc((1lh - var(--check-box)) / 2)
+    calc((var(--sara-measure-checkbox-sm) - var(--check-box)) / 2);
+}
+
+.checkRowText {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+/*
+ * The info control is no part of the trigger button, but stands on its line: the trigger keeps a free
+ * space before the chevron and the control is laid over it. So the open content has the full width.
+ */
+.disclosureWithHelp {
+  position: relative;
+}
+
+.disclosureHelpSpace {
+  inline-size: var(--sara-control-height-xs);
+}
+
+.disclosureHelp {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: calc(var(--sara-icon-size-sm) + var(--sara-space-3));
+  display: flex;
+  block-size: var(--sara-control-height-sm);
+  align-items: center;
+}
+
+/* Machine keys have no spaces; they break instead of running out of the row. */
+.machineKey {
+  overflow-wrap: anywhere;
+}
+
+/* Name above value, several in a grid. */
+.fact {
+  display: grid;
+  min-inline-size: 0;
+  align-content: start;
+  gap: var(--sara-space-1);
+}
+
+/* A real table inside a card: hairline frame, scrolls inside itself. */
+.tableFrame {
+  min-inline-size: 0;
+  overflow: hidden;
+  border: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-md);
+}
+
+/* The two columns of a page section: equal, or main column with a side column. */
+.columns,
+.columnsSide {
+  display: grid;
+  min-inline-size: 0;
+  align-items: start;
+  gap: var(--sara-space-4);
+}
+
+.columns > *,
+.columnsSide > * {
+  min-inline-size: 0;
+}
+
+/*
+ * All tabs of the workbench stay in view with their counts: a grid instead of one scrolling line.
+ * Look and states come from the enclosed Tabs; only the arrangement of the tabs and their text is set here.
+ */
+.tabGrid.tabGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.tabTile.tabTile {
+  justify-content: flex-start;
+  align-items: flex-start;
+}
+
+.tabText {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--sara-space-1);
+  padding-block: var(--sara-space-2);
+  text-align: start;
+  white-space: normal;
+}
+
+.tabDescription {
+  font-weight: var(--sara-text-body-small-weight);
+}
+
+@media (min-width: 768px) {
+  .tabGrid.tabGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1280px) {
+  .tabGrid.tabGrid {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1280px) {
+  .columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .columnsSide {
+    grid-template-columns: minmax(0, 1fr) minmax(var(--sara-measure-side-rail), 0.5fr);
+  }
+}
+
+@media (pointer: coarse) {
+  .disclosureHelp {
+    block-size: var(--sara-control-height-lg);
+  }
+}
+
+/* Touch: the box keeps its 44 px control, centred on the first text line; the line itself is tall enough to tap. */
+@media (pointer: coarse) {
+  .checkBox {
+    --check-box: var(--sara-control-height-lg);
+  }
+
+  .checkRow {
+    padding-block: var(--sara-space-2);
+  }
+
+  .checkRowFramed {
+    padding-block: var(--sara-space-3);
+  }
+}
+
+.emphasis {
+  font-weight: var(--sara-text-body-strong-weight);
+}
+
+.sectionBreak {
+  padding-block-start: var(--sara-space-4);
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-divider));
+}
+
+/* Rule, months, oldest source, estimate. One column on the phone. */
+.scopeRow,
+.runRow,
+.filterRow {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--sara-space-3);
+}
+
+.scopeRow > *,
+.runRow > *,
+.filterRow > * {
+  min-inline-size: 0;
+}
+
+@media (min-width: 1024px) {
+  .scopeRow {
+    grid-template-columns: minmax(0, 1fr) calc(1.4 * var(--sara-space-20)) calc(1.8 * var(--sara-space-20)) var(--sara-space-20);
+    align-items: center;
+  }
+
+  .runRow {
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+
+  /* The search and the button stand on the line of the labelled selects. */
+  .filterRow {
+    grid-template-columns: minmax(0, 1.4fr) repeat(2, minmax(0, 1fr)) auto;
+    align-items: end;
+  }
+}
+
+/* The name of a table row that opens it: one line, shortened, so the other columns stay in view. */
+.rowTitle {
+  display: block;
+  max-inline-size: var(--sara-measure-popover-2xs);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Search beside one labelled filter. */
+.searchRow {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--sara-space-3);
+}
+
+@media (min-width: 768px) {
+  .searchRow {
+    grid-template-columns: minmax(0, 1fr) var(--sara-measure-popover-2xs);
+    align-items: end;
+  }
+}
+
+/* Distance of a text line to its neighbour. The text roles set margin 0, so these need the higher weight. */
+.above1.above1 {
+  margin-block-start: var(--sara-space-1);
+}
+
+.above2.above2 {
+  margin-block-start: var(--sara-space-2);
+}
+
+.above3.above3 {
+  margin-block-start: var(--sara-space-3);
+}
+
+.below2.below2 {
+  margin-block-end: var(--sara-space-2);
+}
+
+/* A state in a table stays on one line. */
+.badgeCell .badge {
+  inline-size: max-content;
+  max-inline-size: none;
+}
+
+/* Several lines in one cell of a compact table. */
+.cellLines {
+  display: grid;
+  /* Holds its width on the phone; the table scrolls inside itself. */
+  min-inline-size: var(--sara-measure-popover-2xs);
+  justify-items: start;
+  gap: var(--sara-space-1);
+  padding-block: var(--sara-space-2);
+}
+
+/* Short facts at the top of the page: name over value, no frames. */
+.glance {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sara-space-3) var(--sara-space-4);
+}
+
+@media (min-width: 1024px) {
+  .glance {
+    grid-template-columns: repeat(4, auto);
+    justify-content: space-between;
+  }
+}
+
+@media (min-width: 768px) {
+  .rowTitle {
+    max-inline-size: var(--sara-measure-popover-2xl);
+  }
+}
+
+/* The open help panel lies outside the page, so it names its own text role. */
+.helpBody.helpBody {
+  margin-block-start: var(--sara-space-2);
+  white-space: pre-line;
+}
+
+/* Head of a list entry with its date: below on the phone, at the end of the line from tablet width on. */
+.datedHead {
+  display: flex;
+  min-inline-size: 0;
+  flex-direction: column;
+  gap: var(--sara-space-1);
+}
+
+@media (min-width: 768px) {
+  .datedHead {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sara-space-2);
+  }
+}
+
+/* Phone: the name column gives way so far that the state beside it is fully readable without scrolling. */
+@media (max-width: 767px) {
+  .cellNarrow.cellNarrow {
+    min-inline-size: calc(2 * var(--sara-space-20));
+  }
+
+  .cellNarrow .rowTitle {
+    max-inline-size: calc(2 * var(--sara-space-20));
+  }
+}

@@ -1,0 +1,57 @@
+/* The fill reaches one step over the text edge, so the text itself stays on the edge of its column. */
+.root {
+  display: block;
+  inline-size: calc(100% + 2 * var(--sara-space-1));
+  min-inline-size: 0;
+  min-block-size: calc(1lh + var(--sara-space-0-5));
+  margin-inline: calc(-1 * var(--sara-space-1));
+  border: 0;
+  border-radius: var(--sara-radius-sm);
+  padding: var(--sara-border-width-hairline) var(--sara-space-1);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  letter-spacing: inherit;
+  overflow-wrap: break-word;
+  text-align: inherit;
+}
+
+.root:hover:not(:disabled, [data-busy]),
+.root[aria-expanded='true'] {
+  background: hsl(var(--sara-color-bg-surface-subtle));
+}
+
+.root:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: 0;
+}
+
+.root:disabled {
+  cursor: default;
+}
+
+.root[data-busy] {
+  color: hsl(var(--sara-color-text-muted));
+  cursor: progress;
+}
+
+/* Touch: the 44 px reach lies over the cell and takes no room, so the text keeps the line of its row. */
+@media (pointer: coarse) {
+  .root {
+    position: relative;
+  }
+
+  .root::after {
+    content: '';
+    position: absolute;
+    inset-inline: 0;
+    inset-block-start: 50%;
+    block-size: max(100%, var(--sara-density-hit-target));
+    transform: translateY(-50%);
+  }
+}
+
+.previewTable {
+  max-inline-size: var(--sara-measure-side-rail);
+}

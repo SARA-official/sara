@@ -1,0 +1,95 @@
+/* "Result" — the drawer's result card, from "SARA Tasks Calm.dc.html" (the `secResult` block).
+   The canon's 16/18px card padding is the 16px rung with the 20px inline rung; its serif body is
+   the artefact face, which is what this repo sets a stored artefact in. */
+
+.section {
+  margin-block-start: var(--sara-space-5);
+}
+
+.title {
+  margin: 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-family: var(--sara-text-label-strong-family);
+  font-size: var(--tasks-detail-section-label-size);
+  font-weight: var(--sara-text-label-strong-weight);
+  line-height: var(--tasks-detail-section-label-line-height);
+}
+
+.state {
+  margin: var(--sara-space-2) 0 0;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.card {
+  min-inline-size: 0;
+  padding: var(--sara-space-4) var(--sara-space-5);
+  border-radius: var(--sara-radius-lg);
+  margin-block-start: var(--sara-space-2);
+  background: hsl(var(--sara-color-bg-surface-subtle));
+}
+
+.resultTitle {
+  margin: 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-family: var(--sara-font-artefact);
+  font-size: var(--sara-text-subsection-title-size);
+  font-weight: var(--sara-text-subsection-title-weight);
+  line-height: var(--sara-text-subsection-title-line-height);
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+/* Status and byline wrap at 390px rather than pushing the drawer sideways. */
+.meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sara-space-1) var(--sara-space-2);
+  margin: var(--sara-space-1) 0 0;
+  color: hsl(var(--sara-color-text-secondary));
+  font-family: var(--sara-text-metadata-family);
+  font-size: var(--sara-text-metadata-size);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--sara-text-metadata-line-height);
+}
+
+/* Stored prose, in the language it was written in, with the author's own line breaks kept. */
+.body {
+  margin: var(--sara-space-3) 0 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-family: var(--sara-font-artefact);
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+.plainBody {
+  white-space: pre-wrap;
+}
+
+/* Keep the complete stored JSON reachable even when no prose content was written. */
+.structuredBody {
+  margin-block-start: var(--sara-space-3);
+}
+
+/* The canon's amber. A gap is named, never smoothed. */
+.gaps {
+  margin: var(--sara-space-3) 0 0;
+  color: hsl(var(--sara-color-human-attention));
+  font-family: var(--sara-text-metadata-family);
+  font-size: var(--sara-text-metadata-size);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--sara-text-metadata-line-height);
+}
+
+.gapsError {
+  margin: var(--sara-space-1) 0 0;
+  color: hsl(var(--sara-color-text-secondary));
+  font-family: var(--sara-text-metadata-family);
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+  text-wrap: pretty;
+}

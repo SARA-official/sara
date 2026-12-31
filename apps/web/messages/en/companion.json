@@ -1,0 +1,11 @@
+{
+  "title": "SARA",
+  "close": "Close SARA",
+  "openInChat": "Open in Chat",
+  "contextCutChars": "Page context shortened: {shown} of {total} characters (setting: {setting})",
+  "contextCutEntries": "Page context shortened: {shown} of {total} entries (setting: {setting})",
+  "askedOn": "Asked on: {page}",
+  "resize": "Widen or narrow the companion panel",
+  "resizeReset": "Double-click resets the width",
+  "grabber": "Drag to resize SARA"
+}

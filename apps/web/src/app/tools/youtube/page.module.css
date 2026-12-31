@@ -1,0 +1,192 @@
+.page {
+  display: grid;
+  gap: var(--sara-space-4);
+  inline-size: min(100%, 68.75rem);
+  min-inline-size: 0;
+  margin-inline: auto;
+  padding: var(--sara-space-4);
+  color: hsl(var(--sara-color-text-primary));
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-2);
+}
+
+/* Wrapped buttons stand on top of each other: 12 px between them leave each its 44 px of touch height. */
+@media (width < 768px), (pointer: coarse) {
+  .row {
+    --sara-hit-neighbour-gap-block: var(--sara-space-3);
+    row-gap: var(--sara-space-3);
+  }
+}
+
+.submitRow {
+  display: flex;
+}
+
+.badgeSkeleton {
+  inline-size: var(--sara-space-24);
+}
+
+.choices {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.choices legend {
+  padding: 0;
+  font-size: var(--sara-text-label-size);
+  font-weight: var(--sara-text-label-weight);
+  line-height: var(--sara-text-label-line-height);
+}
+
+.choiceGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 0 var(--sara-space-2);
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--sara-density-hit-target);
+  /* The box is centred in its touch target; the target reaches over the edge, the box stands on it. */
+  margin-inline-start: calc((var(--sara-space-5) - var(--sara-control-height-lg)) / 2);
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  cursor: pointer;
+}
+
+.text,
+.note {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.text {
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+}
+
+.note {
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.link {
+  font-size: var(--sara-text-body-size);
+  color: hsl(var(--sara-color-text-link));
+  text-underline-offset: 0.18em;
+}
+
+.link:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: var(--sara-space-1);
+}
+
+.candidates {
+  display: grid;
+}
+
+/* A section inside the card: twice as far from the block above as its title is from its own content. */
+.block {
+  display: grid;
+  gap: var(--sara-space-3);
+  min-inline-size: 0;
+  margin-block-start: var(--sara-space-3);
+}
+
+.sources {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.source {
+  display: grid;
+  gap: var(--sara-space-1);
+  min-inline-size: 0;
+  padding-block: var(--sara-space-2);
+  border-block-end: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+}
+
+.source:first-child {
+  padding-block-start: 0;
+}
+
+.source:last-child {
+  padding-block-end: 0;
+  border-block-end: 0;
+}
+
+.sourceHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-2);
+}
+
+.diagnostics {
+  display: grid;
+  gap: var(--sara-space-1);
+  margin: 0;
+  font-size: var(--sara-text-body-small-size);
+}
+
+.diagnostics dt {
+  color: hsl(var(--sara-color-text-muted));
+}
+
+.diagnostics dd {
+  min-inline-size: 0;
+  margin: 0;
+}
+
+.report {
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Title on the line of its box, description below. */
+.candidates .option {
+  align-items: flex-start;
+}
+
+.candidate {
+  display: grid;
+  gap: var(--sara-space-1);
+  min-inline-size: 0;
+  padding-block: var(--sara-space-3);
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  gap: var(--sara-space-3);
+}
+
+.settings {
+  display: grid;
+  gap: var(--sara-space-3);
+  min-inline-size: 0;
+}
+
+@media (min-width: 40rem) {
+  .page {
+    padding-block: var(--sara-space-6);
+  }
+}
+
+@media (max-width: 40rem) {
+  .submitRow {
+    display: grid;
+  }
+}

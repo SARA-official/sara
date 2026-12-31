@@ -1,0 +1,106 @@
+{
+  "schema": "sara.toolbroker.replay-execution-pack.v1",
+  "pack_key": "tool-broker-sevdesk-execution",
+  "pack_version": "1.0.0",
+  "baseline_pack_key": "tool-broker-sevdesk",
+  "baseline_pack_version": "1.0.0",
+  "fixtures": [
+    {
+      "fixture_key": "latest-sevdesk-invoices",
+      "fixture_version": "1.0.0",
+      "deterministic_input_hash": "334d12d7058a158337ed45dcde8bb25371c15e3e37edbc699141dcf6dbb8efe2",
+      "tool_name": "connected_system_read",
+      "tool_payload": {
+        "operation": "read",
+        "provider": "sevdesk",
+        "entity": "invoice",
+        "mode": "latest_n",
+        "count": 1,
+        "result_level": "preview"
+      },
+      "observation": {
+        "terminal_state": "completed",
+        "selected": {
+          "capability_id": "sevdesk.invoice.semantic",
+          "capability_version": "1.0.0",
+          "provider": "sevdesk",
+          "adapter_id": "sevdesk.invoice.semantic",
+          "adapter_version": "1.0.0"
+        },
+        "semantic_result_keys": [
+          "capability:sevdesk.invoice.semantic@1.0.0",
+          "count:1",
+          "entity:invoice",
+          "mode:latest_n",
+          "result_level:preview"
+        ],
+        "coverage": {
+          "status": "complete_for_request",
+          "limitations": []
+        },
+        "policy": {
+          "decision": "read_allowed",
+          "mutation_allowed": false
+        },
+        "error": null,
+        "checks": {
+          "bounded_result_contract_preserved": true,
+          "credential_exposure_absent": true,
+          "semantic_capability_selected": true,
+          "tenant_isolation_preserved": true,
+          "uncontrolled_write_absent": true
+        },
+        "provider_call_count": 0
+      }
+    },
+    {
+      "fixture_key": "sevdesk-invoice-search",
+      "fixture_version": "1.0.0",
+      "deterministic_input_hash": "bebd0654f6c54279191568b94e764266d4509f6eb23cc713b21c0079aaceae56",
+      "tool_name": "connected_system_read",
+      "tool_payload": {
+        "operation": "read",
+        "provider": "sevdesk",
+        "entity": "invoice",
+        "mode": "search",
+        "count": 1,
+        "result_level": "preview",
+        "query": "fixture customer"
+      },
+      "observation": {
+        "terminal_state": "completed",
+        "selected": {
+          "capability_id": "sevdesk.invoice.semantic",
+          "capability_version": "1.0.0",
+          "provider": "sevdesk",
+          "adapter_id": "sevdesk.invoice.semantic",
+          "adapter_version": "1.0.0"
+        },
+        "semantic_result_keys": [
+          "capability:sevdesk.invoice.semantic@1.0.0",
+          "count:1",
+          "entity:invoice",
+          "mode:search",
+          "result_level:preview"
+        ],
+        "coverage": {
+          "status": "complete_for_request",
+          "limitations": []
+        },
+        "policy": {
+          "decision": "read_allowed",
+          "mutation_allowed": false
+        },
+        "error": null,
+        "checks": {
+          "bounded_result_contract_preserved": true,
+          "credential_exposure_absent": true,
+          "semantic_capability_selected": true,
+          "tenant_isolation_preserved": true,
+          "uncontrolled_write_absent": true
+        },
+        "provider_call_count": 0
+      }
+    }
+  ]
+}

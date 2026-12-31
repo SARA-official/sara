@@ -1,0 +1,139 @@
+.typeStep,
+.detailsStep {
+  display: grid;
+  gap: var(--sara-space-3);
+}
+
+.stepTitle {
+  margin: 0;
+  color: hsl(var(--sara-color-text-secondary));
+  font-family: var(--sara-text-label-strong-family);
+  font-size: var(--sara-text-label-strong-size);
+  font-weight: var(--sara-text-label-strong-weight);
+}
+
+.typeList {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sara-space-2);
+}
+
+.typeIcon {
+  color: hsl(var(--sara-color-text-link));
+}
+
+.selectedType {
+  display: flex;
+  min-block-size: var(--sara-density-hit-target);
+  align-items: center;
+  gap: var(--sara-space-2);
+  color: hsl(var(--sara-color-text-secondary));
+  font-family: var(--sara-text-label-strong-family);
+  font-size: var(--sara-text-label-strong-size);
+  font-weight: var(--sara-text-label-strong-weight);
+}
+
+.changeType {
+  margin-inline-start: auto;
+}
+
+.options {
+  display: grid;
+  gap: var(--sara-space-2);
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+
+.optionsLegend {
+  color: hsl(var(--sara-color-text-secondary));
+  font-family: var(--sara-text-label-strong-family);
+  font-size: var(--sara-text-label-strong-size);
+  font-weight: var(--sara-text-label-strong-weight);
+}
+
+.optionList {
+  display: grid;
+  gap: var(--sara-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.optionRow {
+  display: grid;
+  /* The label input owns the row; the colours sit under it on one line, the actions at its end. */
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--sara-space-2);
+}
+
+.optionRow > .optionPreview {
+  display: none;
+}
+
+.optionRow > .colorChoices {
+  grid-column: 1 / -1;
+}
+
+.optionActions,
+.optionOrderControls {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-1);
+}
+
+.optionActions {
+  justify-content: flex-end;
+}
+
+.optionPreview {
+  display: inline-flex;
+  min-inline-size: 2rem;
+  max-inline-size: 7rem;
+  min-block-size: var(--sara-tasks-head-action-size);
+  align-items: center;
+  overflow: hidden;
+  border: var(--sara-border-width-default) solid
+    color-mix(in srgb, var(--board-option-color) 40%, hsl(var(--sara-color-border-default)));
+  border-radius: var(--sara-radius-sm);
+  padding-inline: var(--sara-space-2);
+  background: color-mix(in srgb, var(--board-option-color) 14%, hsl(var(--sara-color-bg-surface)));
+  color: color-mix(in srgb, var(--board-option-color) 78%, hsl(var(--sara-color-text-primary)));
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-body-line-height);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.optionPreview[data-option-color='yellow'] {
+  color: hsl(var(--sara-color-text-secondary));
+}
+
+.readOnlyNote {
+  margin: 0;
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-size);
+}
+
+@media (max-width: 28rem) {
+  .typeList {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .optionRow {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .optionActions {
+    grid-column: 2;
+    grid-row: 1;
+    flex-direction: row;
+  }
+
+  .optionOrderControls {
+    --sara-hit-neighbour-gap-block: var(--sara-space-1);
+
+    flex-direction: column;
+  }
+}

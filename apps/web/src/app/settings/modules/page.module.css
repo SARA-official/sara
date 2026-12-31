@@ -1,0 +1,73 @@
+.groups {
+  display: grid;
+  gap: var(--sara-density-section-gap);
+}
+
+/* An empty group stays a drop target. */
+.rows {
+  min-height: var(--sara-space-12);
+}
+
+.rows > * + * {
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-divider));
+}
+
+.group[data-over],
+.row[data-over] {
+  border-radius: var(--sara-radius-lg);
+  background: hsl(var(--sara-color-selection-bg));
+}
+
+.row[data-over] {
+  border-radius: 0;
+  box-shadow: inset 0 var(--sara-border-width-focus) 0 hsl(var(--sara-color-action-primary));
+}
+
+/* Around the drag handle: a touch that starts here drags the row and does not scroll the page. */
+.handle {
+  display: inline-flex;
+  flex: none;
+  touch-action: none;
+}
+
+.toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sara-space-1) var(--sara-space-4);
+}
+
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+  margin-block: calc(var(--sara-space-2) * -1);
+  margin-inline-end: calc(var(--sara-border-width-default) - var(--sara-space-1));
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-text-label-line-height);
+}
+
+.problem {
+  display: block;
+  color: hsl(var(--sara-color-status-danger-text));
+}
+
+/* Wide: after the description, one gap away. Phone: a line of its own. */
+.route {
+  margin-inline-start: var(--sara-space-3);
+  white-space: nowrap;
+}
+
+/* Phone: the switches drop below the text and start on its edge, after handle and icon. */
+@media (max-width: 639px) {
+  .route {
+    display: block;
+    margin-inline-start: 0;
+  }
+
+  .toggles {
+    margin-inline-start: calc(
+      var(--sara-control-height-xs) + var(--sara-icon-size-md) + 2 * var(--sara-space-4)
+    );
+  }
+}

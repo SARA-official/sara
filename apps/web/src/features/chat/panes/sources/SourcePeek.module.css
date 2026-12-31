@@ -1,0 +1,185 @@
+/* Source peek — 00-D §2.4 Rev 3, cross-checked against "SARA Flow A Calm.dc.html".
+   The clamp inset is the ≥1440px rail measure held as a constant on purpose: below 1440px the rail
+   token narrows to 280px, but the specified clamp keeps subtracting the wide measure. */
+
+.peek {
+  --chat-peek-clamp-inset: 340px;
+  --chat-peek-top: calc(var(--sara-measure-command-bar) + var(--sara-space-4));
+
+  position: fixed;
+  z-index: var(--sara-z-dialog);
+  top: var(--chat-peek-top);
+  display: flex;
+  overflow: hidden;
+  max-block-size: calc(100dvh - var(--chat-peek-top) - var(--sara-space-20));
+  flex-direction: column;
+  border-radius: var(--sara-radius-lg);
+  background: hsl(var(--sara-color-bg-surface));
+  box-shadow: var(--sara-shadow-dialog);
+  color: hsl(var(--sara-color-text-primary));
+  font-family: var(--sara-text-body-family);
+  inline-size: var(--sara-measure-peek);
+  inset-inline-end: var(--sara-space-4);
+}
+
+/* While the rail holds its column the peek sits beside it: 340 + 12 = 352, and 280 + 12 = 292. */
+.peek[data-rail-open='true'] {
+  inset-inline-end: calc(var(--sara-measure-sources-rail) + var(--sara-space-3));
+}
+
+.peek:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: calc(-1 * var(--sara-border-width-focus));
+}
+
+@media (width < 1440px) {
+  .peek {
+    inline-size: min(var(--sara-measure-peek), calc(100dvw - var(--chat-peek-clamp-inset)));
+  }
+}
+
+.header {
+  display: flex;
+  align-items: flex-start;
+  flex-shrink: 0;
+  gap: var(--sara-space-2);
+  padding: var(--sara-space-3) var(--sara-space-4);
+  border-block-end: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+}
+
+.identity {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  align-items: flex-start;
+  gap: var(--sara-space-2);
+}
+
+.ordinal {
+  flex-shrink: 0;
+  color: hsl(var(--sara-color-text-link));
+  font-family: var(--sara-text-metadata-family);
+  font-size: var(--sara-text-body-small-size);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--sara-text-label-strong-weight);
+  line-height: var(--sara-text-subsection-title-line-height);
+}
+
+/* The peek's own dialog title: a display heading, so the serif face, with the subsection-title role
+   keeping size, weight and line height. Only `font-family` is overridden, and only here — the role
+   token itself is shared and stays sans. */
+.title {
+  flex: 1;
+  min-width: 0;
+  font-family: var(--sara-font-artefact);
+  font-size: var(--sara-text-subsection-title-size);
+  font-weight: var(--sara-text-subsection-title-weight);
+  line-height: var(--sara-text-subsection-title-line-height);
+  text-wrap: pretty;
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--sara-space-4);
+  overscroll-behavior: contain;
+}
+
+.eyebrow {
+  margin: 0;
+  color: hsl(var(--sara-color-text-secondary));
+  font-family: var(--sara-text-eyebrow-family);
+  font-size: var(--sara-text-eyebrow-size);
+  font-weight: var(--sara-text-eyebrow-weight);
+  letter-spacing: var(--sara-text-eyebrow-letter-spacing);
+  line-height: var(--sara-text-eyebrow-line-height);
+  text-transform: uppercase;
+}
+
+.why {
+  margin: 0 0 var(--sara-space-4);
+  padding-block-start: var(--sara-space-1);
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  text-wrap: pretty;
+}
+
+.quote {
+  margin: var(--sara-space-2) 0 0;
+  padding: var(--sara-space-3);
+  border-radius: var(--sara-radius-md);
+  background: hsl(var(--sara-color-bg-surface-subtle));
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  text-wrap: pretty;
+}
+
+.noPassage {
+  margin: var(--sara-space-2) 0 0;
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: var(--sara-space-3);
+  padding: var(--sara-space-2) var(--sara-space-4);
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+  background: hsl(var(--sara-color-bg-surface-subtle));
+}
+
+.reference {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.action {
+  margin-inline-start: auto;
+}
+
+.visuallyHidden {
+  position: absolute;
+  overflow: hidden;
+  width: var(--sara-border-width-hairline);
+  height: var(--sara-border-width-hairline);
+  padding: 0;
+  border: 0;
+  margin: calc(-1 * var(--sara-border-width-hairline));
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The drawer names the citation. Its full source title wraps in the scroll area. */
+.sourceTitle {
+  margin: 0 0 var(--sara-space-4);
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-subsection-title-size);
+  line-height: var(--sara-text-subsection-title-line-height);
+  font-weight: var(--sara-text-subsection-title-weight);
+}
+
+@media (width < 768px) {
+  .body {
+    overflow-wrap: anywhere;
+  }
+
+  .body[data-no-footer] {
+    padding-block-end: calc(var(--sara-space-4) + var(--sara-drawer-bottom-inset));
+  }
+
+  .footer {
+    padding-block-end: calc(var(--sara-space-2) + var(--sara-drawer-bottom-inset));
+  }
+}

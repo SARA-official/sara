@@ -1,0 +1,1067 @@
+/*
+ * Selection in the sidebar reads as a recess, not as a card.
+ *
+ * Calm Amber draws the menu's active row as a white card on the warm rail
+ * (`docs/design/sara-calm-amber/ADOPTION.md:149-150`, `examples/SARA Flow A Calm.dc.html:1093-1094`),
+ * which makes the selected row the *lightest* thing in the sidebar. Owner feedback round 1 reverses
+ * that: the selected row has to be darker than the rest. The reference already contains a darker
+ * selection — the context list paints its active row with the selection background semantic
+ * (`examples/SARA Flow A Calm.dc.html:1130`) — so the ramp below is the reference's own selection
+ * idea applied to the menu, expressed in layer-2 tokens rather than in literals:
+ *
+ *   rail  hsl(--sara-color-bg-surface-subtle)  paper-100  97.8%
+ *   hover hsl(--sara-color-bg-canvas)          paper-200  96.1%
+ *   active hsl(--sara-color-selection-bg)      paper-300  92.4%
+ */
+.root {
+  --sara-navigation-hover-bg: hsl(var(--sara-color-bg-canvas));
+  --sara-navigation-active-bg: hsl(var(--sara-color-selection-bg));
+  --sara-navigation-painted-row: 30px;
+  --sara-navigation-icon-size: 15px;
+
+  display: flex;
+  inline-size: var(--sara-navigation-width, var(--sara-measure-sidebar));
+  block-size: 100%;
+  min-block-size: 0;
+  flex-direction: column;
+  overflow: hidden;
+  padding-block: 0 var(--sara-space-2);
+  padding-inline: var(--sara-navigation-inset);
+  /* Was `hsl(var(--sara-color-bg-rail))` — that variable is defined nowhere at all (checked
+     colors.light.css, colors.dark.css, themes.generated.css), so the declaration was invalid and
+     the browser dropped it, leaving whatever sat behind the rail to show through instead. The
+     owner's own intended value (#F2EFEA) is exactly SARA Calm's `bgPanel`, one of the original 26
+     per-preset roles — a brand surface, not a fixed neutral — so this now points at that role
+     directly instead of a name nothing ever defined. */
+  background: hsl(var(--sara-color-bg-panel));
+  color: hsl(var(--sara-color-text-primary));
+  font-family: var(--sara-font-interface);
+}
+
+.root[data-collapsed] {
+  inline-size: var(--sara-measure-navigation-rail);
+}
+
+.body {
+  display: flex;
+  min-block-size: 0;
+  flex: 1;
+  flex-direction: column;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+/* The sidebar's head. 10px separate it from the first menu row, as in the reference. The same box
+   in both sidebar widths, so the rows below never move. */
+.workspaceGroup {
+  display: grid;
+  gap: var(--sara-space-1);
+  margin-block-end: 10px;
+}
+
+.workspaceButton,
+.contextAction {
+  min-inline-size: var(--sara-density-hit-target);
+  min-block-size: var(--sara-density-hit-target);
+}
+
+.workspaceButton {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sara-space-2);
+  border: 0;
+  border-radius: var(--sara-radius-xs);
+  padding-inline: var(--sara-space-2);
+  background: transparent;
+  color: hsl(var(--sara-color-text-primary));
+  cursor: pointer;
+}
+
+.workspaceState {
+  display: flex;
+  min-block-size: var(--sara-density-hit-target);
+  min-inline-size: 0;
+  align-items: center;
+  padding-inline: var(--sara-space-2);
+  color: hsl(var(--sara-color-text-secondary));
+}
+
+.workspaceButton:hover,
+.contextAction:hover {
+  background: var(--sara-navigation-hover-bg);
+}
+
+.workspaceName,
+.areaLabel,
+.contextItemTitle {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.workspaceName {
+  font-size: var(--sara-text-label-strong-size);
+  font-weight: var(--sara-text-label-strong-weight);
+}
+
+/*
+ * The row the role switcher sits in is the sidebar's share of the band that runs across the app
+ * under the command bar: the window top bar of a list page (`WorkspaceLayout`'s header row) is
+ * `--sara-measure-command-bar` high with a hairline under it, and this row is exactly that — the
+ * same height token, the same hairline — with the switcher centred in it. So chip, name and
+ * chevrons share one centre line with the toggle, title, search and actions to their right, and
+ * the hairline continues across the sidebar. Centred by the row, never by a margin on the trigger.
+ */
+.hatContext {
+  display: flex;
+  min-inline-size: 0;
+  block-size: var(--sara-measure-command-bar);
+  box-sizing: border-box;
+  align-items: center;
+  border-block-end: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+}
+
+/*
+ * The role ("hat") switcher. One trigger, the same height in both sidebar widths: the open sidebar
+ * shows tile, name and chevrons, the collapsed rail the tile alone (see the `[data-collapsed]`
+ * rules further down). Because its row keeps its height and its margin, every row below it keeps
+ * its vertical position when the sidebar is toggled. The reference draws a 34px trigger with the
+ * hairline as its own bottom border; here the hairline belongs to the row (see `.hatContext`), so
+ * the trigger is the remaining 33px.
+ *
+ * The doubled class is deliberate: the trigger is also a `PopoverTrigger`, whose global rule sets
+ * a 44px floor, a border, a surface and the label-strong type. Which stylesheet loads last depends
+ * on the route's import graph, so this module must win on specificity, not on order.
+ */
+.roleTrigger.roleTrigger {
+  display: flex;
+  inline-size: 100%;
+  min-inline-size: 0;
+  block-size: 33px;
+  min-block-size: 33px;
+  box-sizing: border-box;
+  align-items: center;
+  /* The wider leading slot replaces the former 8px inset + 20px tile without moving the label. */
+  gap: 5px;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--sara-radius-xs);
+  padding-block: 0;
+  padding-inline: 0 var(--sara-space-2);
+  justify-content: flex-start;
+  background: transparent;
+  color: hsl(var(--sara-color-text-primary));
+  font-family: var(--sara-font-interface);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-align: start;
+  cursor: pointer;
+}
+
+.roleTrigger.roleTrigger:hover {
+  background: hsl(var(--sara-color-bg-hover));
+}
+
+.roleTrigger.roleTrigger:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: calc(-1 * var(--sara-border-width-focus));
+}
+
+.roleName {
+  min-inline-size: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.roleChevron {
+  display: inline-flex;
+  flex: none;
+  color: hsl(var(--sara-color-text-meta));
+}
+
+.roleTrigger[data-invalid] .roleChevron {
+  color: hsl(var(--sara-color-status-danger-text));
+}
+
+/* The role's tile: a monogram on one of three fills that repeat down the list, so neighbouring
+   roles stay distinguishable without a colour the role itself never chose. */
+.roleTile {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1;
+}
+
+.roleTile[data-size='trigger'] {
+  inline-size: 20px;
+  block-size: 20px;
+  margin-inline: calc((var(--sara-navigation-icon-column) - 20px) / 2);
+  border-radius: 5px;
+  font-size: max(9px, var(--sara-text-floor));
+}
+
+.roleTile[data-size='row'] {
+  inline-size: 30px;
+  block-size: 30px;
+  border-radius: var(--sara-radius-xs);
+  font-size: max(10.5px, var(--sara-text-floor));
+}
+
+.roleTile[data-tone='ink'] {
+  background: hsl(var(--sara-color-bg-inverse));
+  color: hsl(var(--sara-color-text-inverse));
+}
+
+.roleTile[data-tone='accent'] {
+  background: hsl(var(--sara-color-action-primary));
+  color: hsl(var(--sara-color-action-primary-text));
+}
+
+.roleTile[data-tone='stone'] {
+  background: hsl(var(--sara-color-border-strong));
+  color: hsl(var(--sara-color-text-primary));
+}
+
+.roleTile[data-kind='all'] {
+  background: hsl(var(--sara-color-bg-panel));
+  box-shadow: inset 0 0 0 var(--sara-border-width-default) hsl(var(--sara-color-border-default));
+  color: hsl(var(--sara-color-text-secondary));
+}
+
+.roleTile[data-kind='unassigned'] {
+  background: hsl(var(--sara-color-bg-surface));
+  box-shadow: inset 0 0 0 var(--sara-border-width-default) hsl(var(--sara-color-border-strong));
+  color: hsl(var(--sara-color-text-muted));
+}
+
+/* The menu. Portalled, so it has no sidebar ancestor to borrow specificity from; the doubled class
+   beats the popover primitive's own single-class surface rule regardless of stylesheet order. */
+.rolePopover.rolePopover {
+  inline-size: min(320px, calc(100vw - (2 * var(--sara-space-2))));
+  max-block-size: var(--radix-popover-content-available-height);
+  overflow: hidden;
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default));
+  border-radius: 13px;
+  padding: 0;
+  background: hsl(var(--sara-color-bg-surface-raised));
+  /* The reference lifts this menu further than an ordinary popover (18px / 40px); the dialog role
+     is the shipped elevation closest to it. */
+  box-shadow: var(--sara-shadow-dialog);
+  font-family: var(--sara-font-interface);
+}
+
+.rolePopover .roleCommand {
+  max-inline-size: none;
+  max-block-size: inherit;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  box-shadow: none;
+}
+
+.roleSearch {
+  position: relative;
+  flex: none;
+  border-block-end: var(--sara-border-width-default) solid hsl(var(--sara-color-border-quiet));
+}
+
+.roleSearch > div:first-child {
+  min-block-size: 43px;
+  gap: 9px;
+  border-block-end: 0;
+  padding-inline: 14px 52px;
+  color: hsl(var(--sara-color-text-muted));
+}
+
+.roleSearch :global([cmdk-input]) {
+  min-inline-size: 0;
+  min-block-size: 30px;
+  block-size: 30px;
+  padding: 0;
+  font-family: var(--sara-font-interface);
+  font-size: 13px;
+  line-height: 19px;
+}
+
+.roleSearch :global([cmdk-input]:focus-visible) {
+  outline: 0;
+}
+
+.roleEscape {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: 14px;
+  display: inline-flex;
+  block-size: 18px;
+  box-sizing: border-box;
+  align-items: center;
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default));
+  border-radius: 5px;
+  padding-inline: 5px;
+  color: hsl(var(--sara-color-text-muted));
+  font-family: var(--sara-font-interface);
+  font-size: max(10.5px, var(--sara-text-floor));
+  line-height: 16px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+/* With many roles the list scrolls inside the menu; the search row and the footer stay put. */
+.rolePopover .roleList {
+  max-block-size: 340px;
+  min-block-size: 0;
+  flex: 0 1 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 6px;
+}
+
+.rolePopover .roleOption {
+  display: flex;
+  min-block-size: 0;
+  align-items: center;
+  gap: 11px;
+  border-radius: var(--sara-radius-sm);
+  padding: var(--sara-space-2) 10px;
+  color: hsl(var(--sara-color-text-primary));
+  cursor: pointer;
+}
+
+/* The highlighted row — keyboard position and pointer alike — is a quiet fill, not a focus ring. */
+.rolePopover .roleOption[data-selected='true'] {
+  outline: 0;
+  background: hsl(var(--sara-color-bg-panel));
+  color: hsl(var(--sara-color-text-primary));
+}
+
+.roleOptionText {
+  display: block;
+  min-inline-size: 0;
+  flex: 1;
+}
+
+.roleOptionName,
+.roleOptionMeta {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.roleOptionName {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 19px;
+}
+
+.roleOption[data-checked] .roleOptionName {
+  font-weight: 600;
+}
+
+.roleOptionMeta {
+  color: hsl(var(--sara-color-text-muted));
+  font-size: max(11.5px, var(--sara-text-floor));
+  line-height: 17px;
+}
+
+.roleCheck {
+  display: flex;
+  inline-size: 16px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  color: hsl(var(--sara-color-action-primary));
+}
+
+.rolePopover .roleSeparator {
+  block-size: var(--sara-border-width-default);
+  margin: 6px var(--sara-space-2);
+  background: hsl(var(--sara-color-border-quiet));
+}
+
+.rolePopover .roleEmpty,
+.roleStatus {
+  margin: 0;
+  padding: 14px 10px;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: 12.5px;
+  line-height: 19px;
+  text-align: center;
+}
+
+.roleStatus {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sara-space-2);
+}
+
+.roleRetry {
+  display: inline-flex;
+  block-size: 28px;
+  align-items: center;
+  gap: 6px;
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-xs);
+  padding-inline: 11px;
+  background: hsl(var(--sara-color-bg-surface));
+  color: hsl(var(--sara-color-text-primary));
+  font-family: var(--sara-font-interface);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.roleRetry:hover {
+  border-color: hsl(var(--sara-color-border-strong));
+}
+
+.roleFooter {
+  display: flex;
+  block-size: 40px;
+  box-sizing: border-box;
+  flex: none;
+  align-items: center;
+  gap: 10px;
+  border-block-start: var(--sara-border-width-default) solid hsl(var(--sara-color-border-quiet));
+  padding-inline: 14px var(--sara-space-2);
+  background: hsl(var(--sara-color-bg-surface-subtle));
+}
+
+.roleHint {
+  min-inline-size: 0;
+  flex: 1;
+  overflow: hidden;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: max(11px, var(--sara-text-floor));
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.roleManage {
+  display: inline-flex;
+  block-size: 28px;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  border-radius: 7px;
+  padding-inline: 9px;
+  color: hsl(var(--sara-color-action-primary));
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.roleManage:hover {
+  background: hsl(var(--sara-color-bg-panel));
+  color: hsl(var(--sara-color-action-primary-hover));
+}
+
+.rolePopover .roleManage:focus-visible,
+.rolePopover .roleRetry:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: calc(-1 * var(--sara-border-width-focus));
+}
+
+.areaList {
+  display: grid;
+  gap: var(--sara-border-width-hairline);
+}
+
+.moreGroup {
+  display: grid;
+  margin-block-start: var(--sara-border-width-hairline);
+}
+
+/* All three rows are menu rows, not standalone touch controls, so they take the main nav's
+   painted-row box rather than the 44px `--sara-density-hit-target` floor: that floor is a control
+   minimum (buttons, form fields), and applying it here is what gave the "More" sub-items and the
+   footer rows a much taller pitch than the area list above them. The mobile equivalent of this
+   menu is a separate sheet (`ShellNavigationContext`'s "more" `MobileDrawer`, built from `Button`),
+   so no mobile breakpoint depends on the height set here. */
+.moreButton,
+.legacyItem {
+  display: flex;
+  min-inline-size: 0;
+  block-size: var(--sara-navigation-painted-row);
+  min-block-size: var(--sara-navigation-painted-row);
+  align-items: center;
+  gap: 0;
+  border-radius: var(--sara-radius-xs);
+  padding-inline: 0 var(--sara-space-2);
+  color: hsl(var(--sara-color-text-secondary));
+  font-family: var(--sara-font-interface);
+  font-size: var(--sara-text-body-size);
+  text-decoration: none;
+}
+
+.moreButton {
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  text-align: start;
+}
+
+.moreButton :global(.sara-icon) {
+  inline-size: var(--sara-navigation-icon-size);
+  block-size: var(--sara-navigation-icon-size);
+  flex: none;
+}
+
+.moreButton:hover {
+  background: var(--sara-navigation-hover-bg);
+  color: hsl(var(--sara-color-text-primary));
+}
+
+.legacyItem:hover {
+  background: var(--sara-navigation-hover-bg);
+  color: hsl(var(--sara-color-text-primary));
+}
+
+.legacyItem[aria-current='page'] {
+  background: var(--sara-navigation-active-bg);
+  color: hsl(var(--sara-color-text-primary));
+}
+
+.legacyItem > :global(.sara-icon) {
+  flex: none;
+}
+
+.moreChevron {
+  margin-inline-start: auto;
+}
+
+.legacyList {
+  display: grid;
+  padding-inline-start: 0;
+}
+
+.legacyItem span,
+.footerLabel {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.areaHit {
+  display: flex;
+  block-size: var(--sara-navigation-painted-row);
+  align-items: center;
+  color: hsl(var(--sara-color-text-secondary));
+  text-decoration: none;
+}
+
+.areaPainted {
+  display: flex;
+  inline-size: 100%;
+  block-size: var(--sara-navigation-painted-row);
+  align-items: center;
+  gap: 0;
+  border-radius: var(--sara-radius-xs);
+  padding-inline: 0 var(--sara-space-2);
+}
+
+/* SaraIcon applies its size token inline; centre that actual 16px/14px box in the shared slot. */
+.areaPainted > :global(.sara-icon):first-child,
+.moreButton > :global(.sara-icon):first-child {
+  margin-inline: calc((var(--sara-navigation-icon-column) - var(--sara-icon-size-md)) / 2);
+}
+
+.legacyItem > :global(.sara-icon):first-child {
+  margin-inline: calc((var(--sara-navigation-icon-column) - var(--sara-icon-size-sm)) / 2);
+}
+
+.areaPainted > :nth-child(n + 3) {
+  margin-inline-start: var(--sara-space-2);
+}
+
+.areaPainted :global(.sara-icon) {
+  inline-size: var(--sara-navigation-icon-size);
+  block-size: var(--sara-navigation-icon-size);
+  flex: none;
+}
+
+.areaHit:hover .areaPainted {
+  background: var(--sara-navigation-hover-bg);
+  color: hsl(var(--sara-color-text-primary));
+}
+
+.areaHit[data-active] {
+  color: hsl(var(--sara-color-text-primary));
+  font-weight: var(--sara-text-label-strong-weight);
+}
+
+/* No lift shadow: the row is recessed into the rail, and a card shadow would contradict that. */
+.areaHit[data-active] .areaPainted {
+  background: var(--sara-navigation-active-bg);
+}
+
+/* The strong accent as text, not the light agent accent: the same token the second-level rails
+   (Settings, Contacts, Companies) and the phone's tab bar use for their active entry. In light
+   themes it is the dark teal of the primary action; in dark themes it is the accent that stays
+   legible on the selection fill, which the primary-action fill itself does not. */
+.areaHit[data-active] :global(.sara-icon) {
+  color: hsl(var(--sara-color-text-link));
+}
+
+.areaLabel {
+  flex: 1;
+  font-size: var(--sara-text-body-size);
+}
+
+.areaCount,
+.contextCount,
+.contextItemMeta {
+  font-size: var(--sara-text-metadata-size);
+  font-variant-numeric: tabular-nums;
+}
+
+.areaCount {
+  color: hsl(var(--sara-color-human-attention));
+}
+
+.activeMarker {
+  inline-size: var(--sara-space-1);
+  block-size: var(--sara-space-1);
+  flex: none;
+  border-radius: var(--sara-radius-pill);
+  background: currentColor;
+}
+
+.root[data-collapsed] .workspaceName,
+.root[data-collapsed] .areaLabel,
+.root[data-collapsed] .areaCount,
+.root[data-collapsed] .activeMarker,
+.root[data-collapsed] .footerLabel,
+.root[data-collapsed] .moreButton .areaLabel,
+.root[data-collapsed] .moreChevron {
+  display: none;
+}
+
+.root[data-collapsed] .roleName,
+.root[data-collapsed] .roleChevron {
+  display: none;
+}
+
+.root[data-collapsed] .roleTrigger {
+  justify-content: flex-start;
+  padding-inline: 0;
+}
+
+.root[data-collapsed] .workspaceButton {
+  justify-content: center;
+  padding-inline: 0;
+}
+
+.root[data-collapsed] .areaPainted,
+.root[data-collapsed] .moreButton,
+.root[data-collapsed] .footerItem {
+  padding-inline: 0;
+}
+
+.root[data-collapsed] .legacyList {
+  padding-inline-start: 0;
+}
+
+.root[data-collapsed] .legacyItem {
+  justify-content: flex-start;
+  padding-inline: 0;
+}
+
+.root[data-collapsed] .legacyItem span {
+  display: none;
+}
+
+/* The reader's own row: the way into the profile and into Settings. No rule above it — the
+   reference separates it from the menu by position alone. */
+.footer {
+  display: grid;
+  flex: none;
+  padding-block-start: var(--sara-space-2);
+}
+
+/* The reader's own control, above the profile row. */
+.footerControl {
+  min-inline-size: 0;
+  margin-block-end: var(--sara-space-2);
+}
+
+.root[data-collapsed] .footerControl {
+  display: none;
+}
+
+.footerItem {
+  display: flex;
+  inline-size: 100%;
+  min-inline-size: 0;
+  block-size: 34px;
+  align-items: center;
+  gap: 10px;
+  overflow: hidden;
+  border-radius: var(--sara-radius-xs);
+  padding-inline: 0 var(--sara-space-2);
+  color: hsl(var(--sara-color-text-primary));
+  font-family: var(--sara-font-interface);
+  font-size: 12.5px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.footerItem:hover {
+  background: var(--sara-navigation-hover-bg);
+}
+
+.footerItem[aria-current='page'],
+.footerItem[data-active] {
+  background: var(--sara-navigation-active-bg);
+}
+
+/* One 24px slot for the photo and for the icon that stands in for it, so the name starts at the
+   same place whether or not the reader has set a picture. */
+.footerLeading {
+  display: flex;
+  inline-size: var(--sara-navigation-icon-column);
+  block-size: 24px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  color: hsl(var(--sara-color-text-secondary));
+}
+
+.footerAvatar {
+  display: block;
+  inline-size: 24px;
+  block-size: 24px;
+  border-radius: var(--sara-radius-pill);
+  object-fit: cover;
+}
+
+.footerLabel {
+  min-inline-size: 0;
+  flex: 1;
+  text-align: start;
+}
+
+.contextSection {
+  min-block-size: 0;
+}
+
+.contextHeader {
+  display: flex;
+  align-items: center;
+  padding: var(--sara-space-5) var(--sara-space-1) var(--sara-space-2);
+}
+
+/* Opt-in for a caller whose own wrapper already pads every edge (the mobile chat history
+   drawer's `.sara-sheet__body`) — without this, the header's own top padding stacks with the
+   wrapper's into 40px of dead space above the heading. Only the top edge is given up; the
+   inline and bottom padding stay `.contextHeader`'s own. */
+.contextHeaderFlush {
+  padding-block-start: 0;
+}
+
+.contextTitle {
+  padding-inline-start: var(--sara-space-1);
+  color: hsl(var(--sara-color-text-secondary));
+  /* Was --sara-text-metadata-size (11px) — the smallest role in the whole type scale, used here
+     for a control the reader must read and operate (the Recents/Archived/Deleted scope menu), not
+     a caption. Raised to pair with the label-strong weight this rule already carried (phone UI
+     audit 2026-08-16). Contrast was already passing at ~6.4:1 against the sheet's surface — this
+     is a size fix, not a color fix. */
+  font-size: var(--sara-text-label-strong-size);
+  font-weight: var(--sara-text-label-strong-weight);
+}
+
+.contextCount {
+  margin-inline-start: auto;
+  color: hsl(var(--sara-color-text-muted));
+  /* Same size correction as .contextTitle, kept local to this rule rather than the shared
+     .areaCount, .contextCount, .contextItemMeta block above so the desktop nav's area badges and
+     each row's own metadata are untouched. */
+  font-size: var(--sara-text-label-strong-size);
+}
+
+.contextAction {
+  display: inline-grid;
+  place-items: center;
+  border: 0;
+  border-radius: var(--sara-radius-xs);
+  background: transparent;
+  color: hsl(var(--sara-color-text-secondary));
+  cursor: pointer;
+}
+
+.contextAction[aria-expanded='false'] .contextChevron {
+  transform: rotate(-90deg);
+}
+
+.contextChevron {
+  transition: transform var(--sara-motion-fast) var(--sara-ease-standard);
+}
+
+/* The header context is part of the selector deliberately. DropdownMenu's global trigger rule can
+   load before or after this module depending on the route import graph; this module owns the quiet
+   in-list geometry, so it must beat that single-class rule without relying on stylesheet order. */
+.contextHeader .contextScopeTrigger {
+  display: flex;
+  min-block-size: var(--sara-density-hit-target);
+  align-items: center;
+  gap: var(--sara-space-1);
+  border: 0;
+  border-radius: var(--sara-radius-xs);
+  padding-inline: var(--sara-space-1);
+  background: transparent;
+  color: hsl(var(--sara-color-text-secondary));
+  cursor: pointer;
+}
+
+.contextHeader .contextScopeTrigger:hover {
+  background: var(--sara-navigation-hover-bg);
+}
+
+/* Border and background lifted from the design system's own `Input` primitive
+   (design-system/primitives/Input/Input.module.css `.input`) rather than styled by hand: same
+   tokens, so this reads as the same control language as every other text field in the product.
+   `Input` has no leading-icon slot, so the wrapper — not a swap to `<Input>` — carries the
+   affordance while `SaraIcon`/`CommandInput`'s own markup keeps the magnifier inside it. */
+.contextSearchBlock {
+  /* SPEC §2(b) search block padding `10px 10px 4px`; 10px has no --sara-space step, so the nearer
+     12px / 4px pair is used. No token, delta 2px inline. */
+  padding: var(--sara-space-3) var(--sara-space-3) var(--sara-space-1);
+}
+
+.contextSearch {
+  display: flex;
+  min-inline-size: 0;
+  align-items: center;
+  gap: var(--sara-space-2);
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-sm);
+  padding-inline: var(--sara-space-2);
+  background: hsl(var(--sara-color-bg-surface));
+  color: hsl(var(--sara-color-text-muted));
+  transition: border-color var(--sara-motion-fast) var(--sara-ease-standard);
+}
+
+/* The wrapper is not itself focusable — its child field is — so its own visible focus state
+   tracks the field's focus-visible state via :has(), the same relationship Input's border-color
+   swap gives a focused field. */
+:global(:root:not([data-sara-focus-modality='pointer']))
+  .contextSearch:has(.contextSearchField:focus-visible) {
+  border-color: hsl(var(--sara-color-border-focus));
+}
+
+.contextSearchField {
+  min-inline-size: 0;
+  flex: 1;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: hsl(var(--sara-color-text-primary));
+  font-family: var(--sara-font-interface);
+  font-size: var(--sara-text-body-size);
+}
+
+/* iOS zooms the page whenever a field under 16px takes focus, and this field inherits the 13px
+   body role. Pinch zoom stays available (WCAG 1.4.4), so the fix is the field, not the viewport.
+   Only where a finger is the pointer: the pointer query keeps every mouse-driven capture, and the
+   design-system catalogue, exactly as it was. */
+@media (pointer: coarse) {
+  .contextSearchField {
+    font-size: 16px;
+  }
+}
+
+.contextSearchField::placeholder {
+  color: hsl(var(--sara-color-text-muted));
+}
+
+.contextList {
+  display: grid;
+  /* Chat Media Tools SPEC §2(b) list padding `4px 10px 12px`, mapped edge by edge: block-start 4px
+     is --sara-space-1 exactly and block-end 12px is --sara-space-3 exactly. Only the inline 10px
+     has no --sara-space step (8px / 12px either side), so it takes the nearer --sara-space-3:
+     no token, delta 2px.
+     The dummy's 34px row height is deliberately NOT adopted: --sara-density-hit-target is 44px and
+     tokens/density.css states that density "affects rhythm, never ... the 44px interactive hit
+     floor". Shrinking the row would lower a documented accessibility floor to match a drawing, so
+     the row keeps 44px and the delta is recorded as explained in the READY note. */
+  padding: var(--sara-space-1) var(--sara-space-3) var(--sara-space-3);
+}
+
+/* Dated buckets ("Heute / Gestern / Diese Woche / Älter"). The heading metrics are SPEC §2(b)'s
+   section header row: 28px tall, `0 4px 0 10px`, 8px corner, 11px/700 uppercase at 0.08em in
+   --sara-ink-label, with the bucket's own count in 11px --sara-ink-hint. Its inline-start 10px has
+   no --sara-space step and 8px / 12px are equidistant from it, so the tie is broken by what the
+   reference actually does: it pads the heading and the row it heads with the SAME 10px, so the
+   label lines up with the titles under it. The row's own inline padding is --sara-space-2 (8px)
+   and is shared with every other scope, so the new heading takes 8px and the alignment holds;
+   no token, delta 2px. The trailing 4px is --sara-space-1 exactly. */
+.contextGroup {
+  display: grid;
+}
+
+.contextGroupHeader {
+  display: flex;
+  min-block-size: 28px;
+  align-items: center;
+  gap: var(--sara-space-2);
+  border-radius: var(--sara-radius-xs);
+  padding-inline: var(--sara-space-2) var(--sara-space-1);
+}
+
+.contextGroupLabel {
+  flex: 1;
+  min-inline-size: 0;
+  color: var(--sara-ink-label);
+  font-size: var(--sara-text-metadata-size);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.contextGroupCount {
+  color: var(--sara-ink-hint);
+  font-size: var(--sara-text-metadata-size);
+  font-variant-numeric: tabular-nums;
+}
+
+.contextRow {
+  display: flex;
+  min-inline-size: 0;
+  align-items: center;
+}
+
+.contextRow .contextItem {
+  flex: 1;
+}
+
+.contextRename {
+  display: flex;
+  min-inline-size: 0;
+  min-block-size: var(--sara-density-hit-target);
+  align-items: center;
+  gap: var(--sara-space-1);
+  padding-inline-start: var(--sara-space-2);
+}
+
+.contextRenameField {
+  min-inline-size: 0;
+  flex: 1;
+  border: 0;
+  border-block-end: var(--sara-border-width-default) solid hsl(var(--sara-color-border-focus));
+  background: transparent;
+  color: hsl(var(--sara-color-text-primary));
+  font-family: var(--sara-font-interface);
+  font-size: var(--sara-text-body-size);
+}
+
+.contextUndo {
+  display: flex;
+  min-inline-size: 0;
+  min-block-size: var(--sara-density-hit-target);
+  align-items: center;
+  gap: var(--sara-space-2);
+  border-radius: var(--sara-radius-xs);
+  padding-inline: var(--sara-space-2);
+  background: hsl(var(--sara-color-selection-bg));
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-metadata-size);
+}
+
+.contextUndoText {
+  min-inline-size: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.contextUndoAction {
+  flex: none;
+  border: 0;
+  border-radius: var(--sara-radius-xs);
+  padding-inline: var(--sara-space-1);
+  background: transparent;
+  color: hsl(var(--sara-color-text-primary));
+  font-family: var(--sara-font-interface);
+  font-size: var(--sara-text-metadata-size);
+  font-weight: var(--sara-text-label-strong-weight);
+  cursor: pointer;
+}
+
+.contextEmpty {
+  padding: var(--sara-space-1) var(--sara-space-2);
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-metadata-size);
+}
+
+.contextItem {
+  display: flex;
+  min-inline-size: 0;
+  min-block-size: var(--sara-density-hit-target);
+  align-items: center;
+  gap: var(--sara-space-2);
+  /* Chat Media Tools SPEC §2(b): the conversation row's corner is the dummy's 10px, which is
+     exactly --sara-radius-md. Its 34px height is NOT taken — see the note on .contextList. */
+  border-radius: var(--sara-radius-md);
+  padding-inline: var(--sara-space-2);
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-size);
+  text-decoration: none;
+}
+
+.contextItem:hover {
+  background: var(--sara-navigation-hover-bg);
+}
+
+.contextItem[aria-current='page'] {
+  background: var(--sara-navigation-active-bg);
+}
+
+.contextItemTitle {
+  flex: 1;
+}
+
+.contextItemMeta {
+  color: hsl(var(--sara-color-text-muted));
+}
+
+.workspaceButton:focus-visible,
+.areaHit:focus-visible,
+.contextAction:focus-visible,
+.contextItem:focus-visible,
+.contextScopeTrigger:focus-visible,
+.contextSearchField:focus-visible,
+.contextRenameField:focus-visible,
+.contextUndoAction:focus-visible,
+.moreButton:focus-visible,
+.legacyItem:focus-visible,
+.footerItem:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: calc(-1 * var(--sara-border-width-focus));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contextChevron {
+    transition-duration: 0s;
+  }
+}
+
+.previewFrame {
+  block-size: calc(var(--sara-space-20) * 6);
+  inline-size: var(--sara-measure-sidebar);
+  overflow: visible;
+  border: 0;
+  box-shadow: inset 0 0 0 var(--sara-border-width-default) hsl(var(--sara-color-border-default));
+}

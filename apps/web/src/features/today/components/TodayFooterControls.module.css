@@ -1,0 +1,150 @@
+/* The bar itself (height, canvas, hairline, menu button, drawer) is the canonical footer, PhoneFooter. */
+.side {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  /* uicss-keep: approved footer */
+  gap: 3px;
+  /* uicss-keep: approved footer */
+  inline-size: 68px;
+  /* uicss-keep: approved footer */
+  block-size: 56px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: hsl(var(--sara-color-text-primary));
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.avatar {
+  position: relative;
+  display: flex;
+}
+
+.live {
+  position: absolute;
+  /* uicss-keep: approved footer */
+  inset-inline-end: -1px;
+  /* uicss-keep: approved footer */
+  inset-block-end: -1px;
+  /* uicss-keep: approved footer */
+  inline-size: 9px;
+  /* uicss-keep: approved footer */
+  block-size: 9px;
+  border-radius: var(--sara-radius-pill);
+  background: hsl(var(--sara-color-action-primary));
+  /* uicss-keep: approved footer */
+  box-shadow: 0 0 0 2px hsl(var(--sara-color-bg-canvas));
+}
+
+/* Keep this control at 40px even when the Liquid deck loads its generic 44px cells last. */
+.switch[data-pane] {
+  position: relative;
+  display: flex;
+  /* uicss-keep: approved footer */
+  inline-size: 196px;
+  /* uicss-keep: approved footer */
+  block-size: 40px;
+  /* uicss-keep: approved footer */
+  padding: 3px;
+  border-radius: var(--sara-radius-pill);
+  background: hsl(var(--sara-color-bg-panel));
+}
+
+.thumb {
+  position: absolute;
+  /* uicss-keep: approved footer */
+  inset-inline-start: 3px;
+  /* uicss-keep: approved footer */
+  inset-block-start: 3px;
+  /* uicss-keep: approved footer */
+  inline-size: calc(50% - 3px);
+  /* uicss-keep: approved footer */
+  block-size: 34px;
+  border-radius: var(--sara-radius-pill);
+  background: hsl(var(--sara-color-bg-surface));
+  /* uicss-keep: approved footer */
+  box-shadow: var(--sara-shadow-sm, 0 1px 3px hsl(var(--sara-color-text-primary) / 0.14));
+  /* Follows the swipe: TodayScreen writes the pager position (0..1) to --today-pane-progress. */
+  transform: translateX(calc(var(--today-pane-progress, 0) * 100%));
+}
+
+/* After a tap: the way is drawn by itself, whatever the page is busy with. */
+.switch[data-glide] .thumb {
+  transition: transform 260ms var(--sara-ease-standard);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .switch[data-glide] .thumb {
+    transition: none;
+  }
+}
+
+.tab {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  /* uicss-keep: approved footer */
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: hsl(var(--sara-color-text-muted));
+  /* uicss-keep: approved footer */
+  font-size: 14px;
+  font-weight: var(--sara-text-label-strong-weight);
+  cursor: pointer;
+}
+
+/* Paints nothing: the 34 px tab answers on the full 44 px. */
+.tab::after {
+  position: absolute;
+  inset-block: calc(-1 * (var(--sara-space-1) + var(--sara-border-width-hairline)));
+  inset-inline: 0;
+  content: '';
+}
+
+.tab[aria-selected='true'] {
+  color: hsl(var(--sara-color-text-primary));
+}
+
+.count {
+  /* uicss-keep: approved footer */
+  min-inline-size: 17px;
+  /* uicss-keep: approved footer */
+  block-size: 17px;
+  /* uicss-keep: approved footer */
+  padding: 0 5px;
+  border-radius: var(--sara-radius-pill);
+  background: hsl(var(--sara-color-status-warning-bg));
+  color: hsl(var(--sara-color-status-warning-text));
+  /* uicss-keep: approved footer */
+  font-size: max(11px, var(--sara-text-floor));
+  /* uicss-keep: approved footer */
+  font-weight: 700;
+  /* uicss-keep: approved footer */
+  line-height: 17px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.side:focus-visible,
+.tab:focus-visible {
+  /* uicss-keep: approved footer */
+  outline: 2px solid hsl(var(--sara-color-action-primary));
+  /* uicss-keep: approved footer */
+  outline-offset: -2px;
+}
+
+
+/* The mark sits on the page's 16 px edge; its 68 px hit area still reaches the screen edge. */
+.side:first-of-type {
+  align-items: flex-start;
+  /* uicss-keep: approved footer */
+  padding-inline-start: 16px;
+}

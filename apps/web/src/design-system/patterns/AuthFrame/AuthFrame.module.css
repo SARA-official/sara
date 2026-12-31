@@ -1,0 +1,83 @@
+.page {
+  display: flex;
+  min-block-size: 100svh;
+  padding: var(--sara-space-6) var(--sara-space-4);
+  background: hsl(var(--sara-color-bg-canvas));
+  color: hsl(var(--sara-color-text-primary));
+  font: var(--sara-text-subsection-title-size)/1.5 var(--sara-font-interface);
+}
+
+.frame {
+  /* The standalone entry screen uses larger controls than workspace forms. */
+  --sara-control-height-lg: var(--sara-space-12);
+  --sara-field-gap: var(--sara-space-2);
+  --sara-text-label-size: var(--sara-text-subsection-title-size);
+  --sara-text-label-line-height: 1.5;
+  --sara-text-label-strong-size: var(--sara-text-subsection-title-size);
+  --sara-text-label-strong-line-height: 1.5;
+  --sara-text-label-strong-weight: 500;
+  --sara-text-body-size: var(--sara-text-subsection-title-size);
+  --sara-text-body-line-height: 1.5;
+  inline-size: min(100%, 28rem);
+  min-inline-size: 0;
+  margin: auto;
+  overflow-wrap: anywhere;
+}
+
+.header {
+  text-align: center;
+  margin-block-end: var(--sara-space-6);
+  color: hsl(var(--sara-color-text-secondary));
+  font: 450 1.125rem/1.5 var(--sara-font-artefact);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sara-space-2);
+  margin-block-end: var(--sara-space-2);
+  color: hsl(var(--sara-color-text-primary));
+  font: 700 1.875rem/1.2 var(--sara-font-interface);
+  letter-spacing: -0.03em;
+}
+
+@media (max-width: 420px) {
+  .frame {
+    --sara-space-6: var(--sara-space-5);
+  }
+}
+
+@media (max-height: 700px) {
+  .page {
+    padding-block: var(--sara-space-4);
+  }
+
+  .brand {
+    margin-block-end: var(--sara-space-1);
+  }
+
+  .header {
+    margin-block-end: var(--sara-space-4);
+  }
+}
+.frame a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: calc(var(--sara-space-10) + var(--sara-space-1));
+  color: hsl(var(--sara-color-text-link));
+  font-size: 0.9375rem;
+  text-align: center;
+  text-decoration: none;
+}
+
+.frame a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.frame a:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: var(--sara-space-1);
+}

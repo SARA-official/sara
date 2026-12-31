@@ -1,0 +1,50 @@
+/* The same columns as every message (MessageTurn), a step quieter: it is not sent yet. */
+.root {
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+  gap: var(--sara-space-3);
+  padding-block-end: var(--sara-space-6);
+  color: hsl(var(--sara-color-text-primary));
+  opacity: 0.72;
+}
+
+.avatarSlot {
+  position: sticky;
+  z-index: 1;
+  top: var(--sara-space-3);
+  display: flex;
+  flex: none;
+  align-self: flex-start;
+  margin-block-start: var(--sara-border-width-hairline);
+}
+
+.face {
+  display: flex;
+}
+
+.column {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--sara-space-1);
+}
+
+.note {
+  display: flex;
+  min-block-size: var(--sara-control-height-sm);
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--sara-space-2);
+  color: hsl(var(--sara-color-text-muted));
+  font-size: max(12px, var(--sara-text-metadata-size));
+  line-height: var(--sara-text-metadata-line-height);
+}
+
+/* Under a message that is already saved: on its prose edge. */
+.saved {
+  margin-block-start: calc(-1 * var(--sara-space-6));
+  padding-block-end: var(--sara-space-6);
+  padding-inline-start: var(--chat-gutter);
+}

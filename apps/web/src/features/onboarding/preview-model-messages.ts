@@ -1,0 +1,23 @@
+import type { WelcomeLocale } from './model'
+
+const copy: Record<WelcomeLocale, readonly [title: string, unavailable: string, remaining: string, permission: string, provider: string, unconfirmed: string]> = {
+  en: ['Use a connected workspace model', 'No connected workspace model is available for chat.', 'Remaining today', 'You no longer have permission to test this workspace model.', 'The provider could not return a greeting. You can try again.', 'The previous greeting could not be confirmed. Retry to check the same request.'],
+  de: ['Ein verbundenes Workspace-Modell verwenden', 'Für den Chat ist kein verbundenes Workspace-Modell verfügbar.', 'Heute noch verfügbar', 'Du hast keinen Zugriff mehr auf den Modelltest für diesen Workspace.', 'Der Anbieter konnte keine Begrüßung liefern. Du kannst es erneut versuchen.', 'Die vorige Begrüßung konnte nicht bestätigt werden. Versuche es erneut, um dieselbe Anfrage zu prüfen.'],
+  'zh-Hans': ['使用已连接的工作区模型', '没有可用于聊天的已连接工作区模型。', '今日剩余', '你已无权测试此工作区的模型。', '服务提供方未能返回问候语。你可以重试。', '无法确认上次问候。重试可检查同一请求。'],
+  es: ['Usar un modelo conectado del espacio de trabajo', 'No hay modelos conectados disponibles para el chat.', 'Disponible hoy', 'Ya no tienes permiso para probar el modelo de este espacio.', 'El proveedor no pudo devolver un saludo. Puedes volver a intentarlo.', 'No se pudo confirmar el saludo anterior. Reintenta para comprobar la misma solicitud.'],
+  'pt-BR': ['Usar um modelo já conectado ao espaço de trabalho', 'Não há um modelo conectado disponível para o chat.', 'Disponível hoje', 'Você não tem mais permissão para testar o modelo neste espaço.', 'O provedor não retornou uma saudação. Você pode tentar novamente.', 'Não foi possível confirmar a saudação anterior. Tente novamente para verificar a mesma solicitação.'],
+  fr: ['Utiliser un modèle déjà connecté à l’espace de travail', 'Aucun modèle connecté n’est disponible pour le chat.', 'Reste aujourd’hui', 'Tu n’as plus accès au test du modèle dans cet espace.', 'Le fournisseur n’a pas pu renvoyer de salutation. Tu peux réessayer.', 'La salutation précédente n’a pas pu être confirmée. Réessaie pour vérifier la même demande.'],
+  ja: ['接続済みのワークスペースモデルを使う', 'チャットで使える接続済みのモデルがありません。', '今日の残額', 'このワークスペースのモデルをテストする権限がありません。', 'プロバイダーから挨拶が返りませんでした。もう一度試せます。', '前回の挨拶を確認できませんでした。再試行して同じリクエストを確認してください。'],
+  ko: ['연결된 워크스페이스 모델 사용', '채팅에 사용할 수 있는 연결된 모델이 없어요.', '오늘 남은 금액', '이 워크스페이스의 모델을 테스트할 권한이 없어요.', '공급자가 인사를 보내지 못했어요. 다시 시도할 수 있어요.', '이전 인사를 확인하지 못했어요. 다시 시도해 같은 요청을 확인하세요.'],
+  'zh-Hant': ['使用已連結的工作區模型', '沒有可用於聊天的已連結工作區模型。', '今日剩餘', '你已無權測試此工作區的模型。', '服務供應商未能傳回問候語。你可以重試。', '無法確認上次問候。重試可檢查同一請求。'],
+  ru: ['Использовать подключённую модель рабочего пространства', 'Для чата нет доступных подключённых моделей.', 'Остаток на сегодня', 'У тебя больше нет доступа к проверке модели в этом пространстве.', 'Поставщик не вернул приветствие. Можно попробовать ещё раз.', 'Предыдущее приветствие не подтверждено. Повтори попытку, чтобы проверить тот же запрос.'],
+  id: ['Gunakan model ruang kerja yang sudah terhubung', 'Tidak ada model terhubung yang tersedia untuk chat.', 'Sisa hari ini', 'Kamu tidak lagi memiliki izin untuk menguji model di ruang kerja ini.', 'Penyedia tidak dapat memberikan sapaan. Kamu bisa mencoba lagi.', 'Sapaan sebelumnya tidak dapat dikonfirmasi. Coba lagi untuk memeriksa permintaan yang sama.'],
+  tr: ['Bağlı bir çalışma alanı modeli kullan', 'Sohbet için kullanılabilir bağlı bir model yok.', 'Bugün kalan', 'Bu çalışma alanındaki modeli test etme iznin artık yok.', 'Sağlayıcı bir karşılama mesajı gönderemedi. Tekrar deneyebilirsin.', 'Önceki karşılama doğrulanamadı. Aynı isteği kontrol etmek için tekrar dene.'],
+  it: ['Usa un modello dell’area di lavoro già connesso', 'Nessun modello connesso è disponibile per la chat.', 'Disponibile oggi', 'Non hai più il permesso di provare il modello in quest’area.', 'Il fornitore non ha restituito un saluto. Puoi riprovare.', 'Non è stato possibile confermare il saluto precedente. Riprova per controllare la stessa richiesta.'],
+  pl: ['Użyj połączonego modelu obszaru roboczego', 'Nie ma połączonego modelu dostępnego do czatu.', 'Pozostało dziś', 'Nie masz już uprawnień do testowania modelu w tym obszarze.', 'Dostawca nie zwrócił powitania. Możesz spróbować ponownie.', 'Poprzednie powitanie nie zostało potwierdzone. Spróbuj ponownie, aby sprawdzić to samo żądanie.'],
+}
+
+export function welcomePreviewModelText(locale: WelcomeLocale) {
+  const [title, unavailable, remaining, permission, provider, unconfirmed] = copy[locale]
+  return { title, unavailable, remaining, permission, provider, unconfirmed, model: unavailable }
+}

@@ -1,0 +1,53 @@
+/* Same geometry as Tabs variant="line" size="md". */
+.root {
+  display: flex;
+  max-inline-size: 100%;
+  align-items: stretch;
+  gap: calc(var(--sara-space-1) * var(--sara-density-factor));
+  overflow: auto hidden;
+  overscroll-behavior-inline: contain;
+  border-block-end: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default));
+  scrollbar-color: hsl(var(--sara-color-border-strong)) transparent;
+  scrollbar-width: thin;
+}
+
+.link {
+  display: inline-flex;
+  min-block-size: var(--sara-density-hit-target);
+  min-inline-size: var(--sara-density-hit-target);
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sara-space-2);
+  border-block-end: var(--sara-border-width-focus) solid transparent;
+  border-radius: var(--sara-radius-sm) var(--sara-radius-sm) 0 0;
+  padding-inline: calc(var(--sara-space-4) * var(--sara-density-factor));
+  color: hsl(var(--sara-color-text-muted));
+  font-family: var(--sara-text-label-strong-family);
+  font-size: var(--sara-text-label-strong-size);
+  font-weight: var(--sara-text-label-strong-weight);
+  line-height: var(--sara-text-label-strong-line-height);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.link:hover {
+  color: hsl(var(--sara-color-text-primary));
+}
+
+.link[aria-current='page'] {
+  border-block-end-color: hsl(var(--sara-color-action-primary));
+  color: hsl(var(--sara-color-text-primary));
+}
+
+.link:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: calc(-1 * var(--sara-border-width-focus));
+}
+
+.aside {
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-metadata-size);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--sara-text-body-weight);
+}

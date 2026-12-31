@@ -1,0 +1,32 @@
+/*
+ * The mobile navigation drawer's box.
+ *
+ * A phone drawer is measured against the viewport, not against a fixed column: `clamp(280px, 88vw,
+ * 360px)` scales with the device instead of freezing at one phone's width (phone UI audit
+ * 2026-08-16 — a flat 320px cap left the drawer identically, cramped-looking narrow on a 390px
+ * phone and a 430px one alike, and truncated row titles mid-word more than it needed to). At 390px
+ * that's 88vw = 343px; at 430px (iPhone Max width) it's 378px clamped down to the 360px ceiling —
+ * wider on the larger phone, not stuck. The 280px floor keeps a small phone's drawer from ever
+ * getting uncomfortably narrow, and the 360px ceiling stops it from turning silly on a small
+ * tablet just under the 768px mobile/desktop breakpoint. The surface behind the drawer stays
+ * visible at every width in this range — that strip is what says "this is a layer over the chat,
+ * not a new page."
+ *
+ * It sets the sheet's own size variable rather than `inline-size`, so the primitive keeps deciding
+ * how the number is applied (`min(100%, …)`) and the two rules can never disagree about which one
+ * won the cascade.
+ */
+.drawer {
+  --sara-sheet-size: clamp(280px, 88vw, 360px);
+
+  /* The leading edge is flush with the screen, so only the trailing corners are rounded — the
+     same treatment the bottom sheet gives its top corners. */
+  border-start-end-radius: var(--sara-radius-sheet);
+  border-end-end-radius: var(--sara-radius-sheet);
+}
+
+.previewFrame {
+  display: grid;
+  gap: var(--sara-space-3);
+  justify-items: start;
+}

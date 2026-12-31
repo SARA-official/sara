@@ -1,0 +1,84 @@
+/* The trigger owns no frame, size or padding: a trigger that wraps a Button (asChild) takes its whole look
+   from that Button. This zero-specificity reset only keeps an unwrapped native button from painting the
+   browser's own frame, and every Button class wins over it. */
+:where(.sara-popover__trigger) {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+:where(.sara-popover__trigger:focus-visible) {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: var(--sara-space-1);
+}
+
+/* A wrapped Button (data-state="disabled") keeps its own disabled look. */
+:where(.sara-popover__trigger:is(:disabled, [data-disabled]):not([data-state='disabled'])) {
+  color: hsl(var(--sara-color-text-muted));
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.sara-popover__content {
+  z-index: var(--sara-z-dropdown);
+  inline-size: min(calc(100vw - (2 * var(--sara-space-4))), var(--sara-measure-peek));
+  max-block-size: var(--radix-popover-content-available-height);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-lg);
+  padding: var(--sara-space-4);
+  background: hsl(var(--sara-color-bg-surface-raised));
+  color: hsl(var(--sara-color-text-primary));
+  box-shadow: var(--sara-shadow-popover);
+  transform-origin: var(--radix-popover-content-transform-origin);
+  animation: sara-popover-enter var(--sara-motion-enter) var(--sara-ease-standard);
+}
+
+.sara-popover__content[data-inset='compact'] {
+  padding: var(--sara-measure-overlay-inset-compact);
+}
+
+.sara-popover__content[data-flush] {
+  padding: 0;
+}
+
+/* Named widths (Boards v7 menus). The viewport cap of the default stays, so a phone keeps 16 px gutters. */
+.sara-popover__content[data-width='2xs'] {
+  inline-size: min(calc(100vw - (2 * var(--sara-space-4))), var(--sara-measure-popover-2xs));
+}
+.sara-popover__content[data-width='xs'] {
+  inline-size: min(calc(100vw - (2 * var(--sara-space-4))), var(--sara-measure-popover-xs));
+}
+.sara-popover__content[data-width='sm'] {
+  inline-size: min(calc(100vw - (2 * var(--sara-space-4))), var(--sara-measure-popover-sm));
+}
+.sara-popover__content[data-width='md'] {
+  inline-size: min(calc(100vw - (2 * var(--sara-space-4))), var(--sara-measure-popover-md));
+}
+.sara-popover__content[data-width='lg'] {
+  inline-size: min(calc(100vw - (2 * var(--sara-space-4))), var(--sara-measure-popover-lg));
+}
+.sara-popover__content[data-width='xl'] {
+  inline-size: min(calc(100vw - (2 * var(--sara-space-4))), var(--sara-measure-popover-xl));
+}
+.sara-popover__content[data-width='2xl'] {
+  inline-size: min(calc(100vw - (2 * var(--sara-space-4))), var(--sara-measure-popover-2xl));
+}
+
+.sara-popover__content:focus-visible,
+.sara-popover__content :focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: var(--sara-space-1);
+}
+
+.sara-popover__arrow {
+  fill: hsl(var(--sara-color-bg-surface-raised));
+}
+
+@keyframes sara-popover-enter {
+  from {
+    opacity: 0;
+  }
+}

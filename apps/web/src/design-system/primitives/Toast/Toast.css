@@ -1,0 +1,445 @@
+.sara-toast__viewport {
+  --sara-toast-available-height: calc(
+    100dvh - var(--sara-measure-command-bar) - var(--sara-space-4)
+  );
+  position: fixed;
+  inset-inline: 0;
+  inset-block-end: 0;
+  z-index: var(--sara-z-toast);
+  display: flex;
+  inline-size: min(100%, var(--sara-measure-peek));
+  max-block-size: max(0px, var(--sara-toast-available-height));
+  flex-direction: column;
+  gap: var(--sara-space-2);
+  margin: 0 auto;
+  padding: 0 max(var(--sara-space-4), env(safe-area-inset-right))
+    var(--sara-measure-toast-offset) max(var(--sara-space-4), env(safe-area-inset-left));
+  list-style: none;
+  outline: none;
+  pointer-events: none;
+}
+
+/* Both the native primitive and the compatibility toast share the same bounds.
+   A long notification may scroll internally, but never covers the shell's bell. */
+.sara-toast__viewport > :is(.sara-toast, .sara-toast-root) {
+  min-block-size: 0;
+  max-block-size: max(0px, calc(var(--sara-toast-available-height) - var(--sara-measure-toast-offset)));
+  pointer-events: auto;
+}
+
+.sara-toast {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: start;
+  gap: var(--sara-space-3);
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-lg);
+  padding: var(--sara-space-4);
+  background: hsl(var(--sara-color-bg-surface-raised));
+  color: hsl(var(--sara-color-text-primary));
+  box-shadow: var(--sara-shadow-popover);
+  animation: sara-toast-enter var(--sara-motion-enter) var(--sara-ease-standard);
+}
+
+.sara-toast:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: var(--sara-space-1);
+}
+
+.sara-toast--info,
+.sara-toast--neutral {
+  border-color: hsl(var(--sara-color-status-info-border));
+  background: hsl(var(--sara-color-status-info-bg));
+  color: hsl(var(--sara-color-status-info-text));
+}
+
+.sara-toast--success {
+  border-color: hsl(var(--sara-color-status-success-border));
+  background: hsl(var(--sara-color-status-success-bg));
+  color: hsl(var(--sara-color-status-success-text));
+}
+
+.sara-toast--warning {
+  border-color: hsl(var(--sara-color-status-warning-border));
+  background: hsl(var(--sara-color-status-warning-bg));
+  color: hsl(var(--sara-color-status-warning-text));
+}
+
+.sara-toast--danger {
+  border-color: hsl(var(--sara-color-status-danger-border));
+  background: hsl(var(--sara-color-status-danger-bg));
+  color: hsl(var(--sara-color-status-danger-text));
+}
+
+.sara-toast__tone-marker {
+  display: inline-grid;
+  min-inline-size: var(--sara-icon-size-lg);
+  min-block-size: var(--sara-icon-size-lg);
+  place-items: center;
+  border: var(--sara-border-width-default) solid currentColor;
+  border-radius: var(--sara-radius-pill);
+  padding: var(--sara-space-1);
+}
+
+.sara-toast__message {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--sara-space-1);
+}
+
+.sara-toast__title {
+  font-family: var(--sara-text-body-strong-family);
+  font-size: var(--sara-text-body-strong-size);
+  font-weight: var(--sara-text-body-strong-weight);
+  line-height: var(--sara-text-body-strong-line-height);
+}
+
+.sara-toast__description {
+  color: hsl(var(--sara-color-text-secondary));
+  font-family: var(--sara-text-body-family);
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  overflow-wrap: anywhere;
+}
+
+.sara-toast__action,
+.sara-toast__close {
+  min-block-size: var(--sara-density-hit-target);
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-strong));
+  border-radius: var(--sara-radius-sm);
+  background: hsl(var(--sara-color-bg-surface));
+  color: hsl(var(--sara-color-text-primary));
+  cursor: pointer;
+}
+
+.sara-toast__action {
+  padding-inline: var(--sara-space-3);
+  font-family: var(--sara-text-label-strong-family);
+  font-size: var(--sara-text-label-strong-size);
+  font-weight: var(--sara-text-label-strong-weight);
+}
+
+.sara-toast__close {
+  display: inline-grid;
+  min-inline-size: var(--sara-density-hit-target);
+  place-items: center;
+}
+
+.sara-toast__action:focus-visible,
+.sara-toast__close:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: var(--sara-space-1);
+}
+
+/* Keep the entire 64px tab band and its safe area clickable as well. */
+@media (width < 768px) {
+  .sara-toast__viewport {
+    --sara-toast-available-height: calc(
+      100dvh - var(--sara-measure-mobile-bar) - env(safe-area-inset-top) -
+        var(--sara-measure-mobile-tab-bar) - env(safe-area-inset-bottom) - var(--sara-space-4)
+    );
+    inset-block-end: calc(var(--sara-measure-mobile-tab-bar) + env(safe-area-inset-bottom));
+  }
+}
+
+/* ---- The product toast (components/ui/toast.tsx): one canonical form --------------------------
+   A tab hanging from the header bar, top right. Inverse surface, the status only in the icon colour,
+   one sentence, optional text action. Fade + 6 px in 220 ms, out in 180 ms. Up to three stand below
+   one another; the rest come in one by one. Errors last 5 s like the warnings and are the only ones with a close X. A thin
+   line at the bottom edge shows the time left; it stops while the pointer or focus is in the list.
+   Never in the page flow: fixed. */
+.sara-toast__viewport {
+  --sara-toast-radius: var(--sara-radius-lg);
+  --sara-toast-bar: var(--sara-measure-command-bar);
+  --sara-toast-icon-success: hsl(var(--sara-color-status-success-on-inverse));
+  --sara-toast-icon-info: hsl(var(--sara-color-status-info-on-inverse));
+  --sara-toast-icon-warning: hsl(var(--sara-color-status-warning-on-inverse));
+  --sara-toast-icon-danger: hsl(var(--sara-color-status-danger-on-inverse));
+  --sara-toast-shadow: var(--sara-shadow-toast);
+}
+
+.sara-toast__viewport.sara-toast__viewport--notice,
+.sara-toast__viewport.sara-toast__viewport--action {
+  inset-block: var(--sara-toast-bar) auto;
+  inset-inline: auto 0;
+  inline-size: min(100%, calc(var(--sara-measure-toast-width) + 2 * var(--sara-space-4)));
+  max-block-size: max(0px, calc(100dvh - var(--sara-toast-bar) - var(--sara-space-4)));
+  align-items: flex-end;
+  gap: var(--sara-space-2);
+  margin: 0;
+  padding: 0 max(var(--sara-space-4), env(safe-area-inset-right)) 0 var(--sara-space-4);
+}
+
+.sara-toast__viewport > .sara-toast-root {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--sara-measure-toast-gap);
+  inline-size: max-content;
+  max-inline-size: 100%;
+  min-block-size: 0;
+  max-block-size: none;
+  overflow: hidden;
+  border: var(--sara-border-width-default) solid color-mix(in srgb, hsl(var(--sara-color-text-inverse)) 10%, transparent);
+  border-radius: var(--sara-toast-radius);
+  padding: var(--sara-measure-toast-padding-block) var(--sara-measure-toast-padding-inline-end)
+    var(--sara-measure-toast-padding-block) var(--sara-measure-toast-padding-inline-start);
+  background: hsl(var(--sara-color-bg-inverse));
+  color: hsl(var(--sara-color-text-inverse));
+  box-shadow: var(--sara-toast-shadow);
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  pointer-events: auto;
+}
+
+/* The first one hangs flush from the bar; the ones below are free-standing. */
+.sara-toast__viewport > .sara-toast-root:first-child {
+  border-top-color: transparent;
+  border-start-start-radius: 0;
+  border-start-end-radius: 0;
+}
+
+.sara-toast__icon {
+  flex: none;
+  inline-size: var(--sara-icon-size-md);
+  block-size: var(--sara-icon-size-md);
+}
+
+.sara-toast-root[data-variant='success'] .sara-toast__icon,
+.sara-toast-root[data-variant='confirmation'] .sara-toast__icon {
+  color: var(--sara-toast-icon-success);
+}
+.sara-toast-root[data-variant='info'] .sara-toast__icon,
+.sara-toast-root[data-variant='default'] .sara-toast__icon {
+  color: var(--sara-toast-icon-info);
+}
+.sara-toast-root[data-variant='warning'] .sara-toast__icon {
+  color: var(--sara-toast-icon-warning);
+}
+.sara-toast-root[data-variant='destructive'] .sara-toast__icon {
+  color: var(--sara-toast-icon-danger);
+}
+
+.sara-toast__text {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Title and text run on in one sentence; the title is bold only when a text follows it. */
+.sara-toast__text > * {
+  display: inline;
+  font: inherit;
+}
+.sara-toast__text[data-has-description='true'] > .sara-toast__title-text {
+  font-weight: var(--sara-text-body-strong-weight);
+}
+.sara-toast__text > .sara-toast__description-text {
+  opacity: 0.65;
+}
+.sara-toast__text[data-has-description='true'] > .sara-toast__description-text::before {
+  content: ' ';
+}
+
+/* The text action ("Undo", "Retry"): a link, not a button. Beats the utility classes of both the
+   product action and the design-system action. */
+.sara-toast-root :is(.sara-toast__action-button, .sara-toast__action, button:not([toast-close])) {
+  flex: none;
+  min-block-size: 0;
+  block-size: auto;
+  margin-inline-start: var(--sara-space-0-5);
+  border: 0;
+  border-radius: var(--sara-radius-2xs);
+  padding: 0 var(--sara-space-0-5);
+  background: none;
+  color: inherit;
+  font-size: var(--sara-text-body-size);
+  font-weight: var(--sara-text-body-strong-weight);
+  line-height: var(--sara-text-body-line-height);
+  text-decoration: underline;
+  text-decoration-thickness: var(--sara-border-width-hairline);
+  text-underline-offset: 3px;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+  cursor: pointer;
+}
+.sara-toast-root
+  :is(.sara-toast__action-button, .sara-toast__action, button:not([toast-close])):hover {
+  background: none;
+  text-decoration-color: currentColor;
+}
+.sara-toast-root :is(.sara-toast__action-button, .sara-toast__action, button):focus-visible,
+.sara-toast-root [toast-close]:focus-visible {
+  outline: var(--sara-border-width-focus) solid currentColor;
+  outline-offset: var(--sara-space-0-5);
+}
+
+/* The X and the action share one wrapper. One line: it has no box of its own. Stacked (title plus
+   text): a column at the right, X at the top, action at the bottom. */
+.sara-toast__side {
+  display: contents;
+}
+.sara-toast-root[data-stacked='true'] {
+  align-items: stretch;
+}
+.sara-toast-root[data-stacked='true'] > .sara-toast__icon {
+  /* Level with the first line (the title): 20 px line, 16 px icon. */
+  align-self: flex-start;
+  margin-block-start: var(--sara-space-0-5);
+}
+/* Title and text on their own lines. */
+.sara-toast-root[data-stacked='true'] .sara-toast__text > * {
+  display: block;
+}
+.sara-toast-root[data-stacked='true'] .sara-toast__text > .sara-toast__description-text::before {
+  content: none;
+}
+.sara-toast-root[data-stacked='true'] > .sara-toast__side {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--sara-space-2);
+}
+.sara-toast-root[data-stacked='true'] > .sara-toast__side > * {
+  margin-inline-start: 0;
+}
+
+/* One line: the action first, the X last (right edge). */
+.sara-toast-root:not([data-stacked='true']) [toast-close] {
+  order: 1;
+}
+
+/* The X: errors only. */
+.sara-toast-root [toast-close] {
+  display: grid;
+  flex: none;
+  place-items: center;
+  position: relative;
+  inline-size: var(--sara-control-height-2xs);
+  block-size: var(--sara-control-height-2xs);
+  margin-inline-start: var(--sara-space-0-5);
+  margin-block: calc((var(--sara-text-body-line-height) - var(--sara-control-height-2xs)) / 2);
+  border: 0;
+  border-radius: var(--sara-radius-pill);
+  padding: 0;
+  background: none;
+  color: inherit;
+  opacity: 0.6;
+  cursor: pointer;
+  transform: none;
+}
+/* 44 px hit area around the 26 px visual, without changing the layout. It grows to the end side
+   only: the action link sits at the start side and must keep its own target. */
+.sara-toast-root [toast-close]::after {
+  content: '';
+  position: absolute;
+  inset-block: calc((var(--sara-control-height-2xs) - var(--sara-density-hit-target)) / 2);
+  inset-inline: 0 calc((var(--sara-control-height-2xs) - var(--sara-density-hit-target)) / 2);
+}
+.sara-toast-root [toast-close]:hover {
+  opacity: 1;
+}
+
+/* Time left: a 2 px line at the bottom edge that runs down; paused while the pointer or focus is
+   anywhere in the list (Radix pauses its timer at the same moments). */
+.sara-toast__progress {
+  position: absolute;
+  inset: auto 0 0 0;
+  block-size: var(--sara-border-width-focus);
+  background: currentColor;
+  opacity: 0.28;
+  transform-origin: left center;
+  animation: sara-toast-progress var(--sara-toast-duration, 3000ms) linear forwards;
+}
+[dir='rtl'] .sara-toast__progress {
+  transform-origin: right center;
+}
+.sara-toast__viewport:hover .sara-toast__progress,
+.sara-toast__viewport:focus-within .sara-toast__progress {
+  animation-play-state: paused;
+}
+@keyframes sara-toast-progress {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+/* Motion: fade + 6 px, 220 ms in, 180 ms out. Beats the slide of the chat-motion adapter. */
+.sara-toast__viewport > .sara-toast-root[data-state='open'] {
+  animation: sara-toast-in var(--sara-motion-toast-in) var(--sara-ease-toast-in) both;
+}
+.sara-toast__viewport > .sara-toast-root[data-state='closed'] {
+  animation: sara-toast-out var(--sara-motion-toast-out) ease both;
+}
+@keyframes sara-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(-1 * var(--sara-measure-toast-travel)));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes sara-toast-out {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(calc(-1 * var(--sara-space-1)));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sara-toast__viewport > .sara-toast-root[data-state='open'] {
+    animation: sara-toast-fade var(--sara-motion-toast-fade-in) ease-out both;
+  }
+  .sara-toast__viewport > .sara-toast-root[data-state='closed'] {
+    animation: sara-toast-fade-out var(--sara-motion-toast-fade-out) ease both;
+  }
+  .sara-toast__progress {
+    animation-duration: var(--sara-toast-duration, 3000ms);
+  }
+}
+@keyframes sara-toast-fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* Phone: under the mobile bar, never wider than the screen. */
+@media (width < 768px) {
+  .sara-toast__viewport {
+    --sara-toast-bar: calc(var(--sara-measure-mobile-bar) + env(safe-area-inset-top));
+  }
+  .sara-toast__viewport.sara-toast__viewport--notice,
+  .sara-toast__viewport.sara-toast__viewport--action {
+    inset-inline: 0;
+    inline-size: auto;
+    max-block-size: max(
+      0px,
+      calc(
+        100dvh - var(--sara-toast-bar) - var(--sara-measure-mobile-tab-bar) -
+          env(safe-area-inset-bottom) - var(--sara-space-4)
+      )
+    );
+    padding-inline: max(var(--sara-space-4), env(safe-area-inset-left))
+      max(var(--sara-space-4), env(safe-area-inset-right));
+    /* Phone: centred under the bar, one step larger text. */
+    align-items: center;
+  }
+  .sara-toast__viewport > .sara-toast-root {
+    font-size: var(--sara-text-body-large-size);
+    line-height: var(--sara-text-body-line-height);
+  }
+  .sara-toast-root :is(.sara-toast__action-button, .sara-toast__action, button:not([toast-close])) {
+    font-size: var(--sara-text-body-large-size);
+  }
+}

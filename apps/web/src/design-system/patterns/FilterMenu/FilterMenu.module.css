@@ -1,0 +1,236 @@
+/* The panel of FilterMenu and SortMenu. Dense desktop rows (Boards v7 menus); 44 px rows on touch and in the sheet. */
+.panel {
+  display: flex;
+  min-inline-size: 0;
+  flex-direction: column;
+  color: hsl(var(--sara-color-text-primary));
+}
+
+/* The popover is as high as the space below its trigger (Radix) and does not scroll itself: the rows do. */
+.panel[data-presentation='popover'] {
+  max-block-size: calc(var(--radix-popover-content-available-height) - 2 * var(--sara-border-width-default));
+}
+
+.panel[data-presentation='sheet'] {
+  min-block-size: 100%;
+}
+
+.scroll {
+  min-block-size: 0;
+  flex: 1 1 auto;
+  overscroll-behavior: contain;
+  padding: var(--sara-measure-overlay-inset-compact);
+}
+
+.panel[data-presentation='popover'] .scroll {
+  overflow-y: auto;
+}
+
+/* Row text stands on the edge of the sheet's title. */
+.panel[data-presentation='sheet'] .scroll {
+  padding: var(--sara-space-3) calc(var(--sara-space-5) - var(--sara-measure-dense-row-padding-inline));
+}
+
+.footer {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-2);
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-divider));
+  padding: var(--sara-space-2) var(--sara-space-2) var(--sara-space-2) var(--sara-space-4);
+  background: hsl(var(--sara-color-bg-surface-raised));
+}
+
+.panel[data-presentation='sheet'] .footer {
+  position: sticky;
+  inset-block-end: 0;
+  padding-block: var(--sara-space-3) max(var(--sara-space-3), env(safe-area-inset-bottom));
+  padding-inline: var(--sara-space-5);
+}
+
+.summary {
+  min-inline-size: 0;
+  flex: 1 1 auto;
+  color: hsl(var(--sara-color-text-secondary));
+  font-family: var(--sara-text-label-family);
+  font-size: var(--sara-text-label-size);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--sara-text-label-line-height);
+}
+
+/* The popover closes with a click beside it; only the sheet needs a way back to the list at the thumb. */
+.panel[data-presentation='popover'] .done {
+  display: none;
+}
+
+.triggerCount {
+  margin-inline-start: var(--sara-space-1);
+}
+
+.search {
+  padding: var(--sara-space-1) var(--sara-measure-dense-row-padding-inline) var(--sara-space-2);
+}
+
+.section + .section {
+  margin-block-start: var(--sara-space-1);
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-divider));
+  padding-block-start: var(--sara-space-1);
+}
+
+.sectionHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sara-space-2);
+  padding: var(--sara-space-2) var(--sara-measure-dense-row-padding-inline) var(--sara-space-1);
+}
+
+.sectionTitle {
+  color: hsl(var(--sara-color-text-secondary));
+  font-family: var(--sara-text-eyebrow-family);
+  font-size: var(--sara-text-eyebrow-size);
+  font-weight: var(--sara-text-eyebrow-weight);
+  letter-spacing: var(--sara-text-eyebrow-letter-spacing);
+  line-height: var(--sara-text-eyebrow-line-height);
+  text-transform: uppercase;
+}
+
+.sectionAside {
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-metadata-size);
+}
+
+/* Free controls get the row inset; option rows bring their own. */
+.sectionBody {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--sara-space-2);
+  padding: 0 var(--sara-measure-dense-row-padding-inline) var(--sara-space-2);
+}
+
+.sectionBody:has(> .options) {
+  gap: 0;
+  padding: 0 0 var(--sara-space-1);
+}
+
+.options {
+  display: grid;
+  min-inline-size: 0;
+}
+
+.row {
+  display: flex;
+  inline-size: 100%;
+  min-inline-size: 0;
+  align-items: center;
+  gap: var(--sara-measure-dense-option-gap);
+  border: 0;
+  border-radius: var(--sara-radius-xs);
+  padding: var(--sara-measure-dense-option-padding-block) var(--sara-measure-dense-row-padding-inline);
+  background: transparent;
+  color: hsl(var(--sara-color-text-primary));
+  cursor: pointer;
+  font-family: var(--sara-text-label-family);
+  font-size: var(--sara-text-label-size);
+  font-weight: var(--sara-text-body-weight);
+  line-height: var(--sara-measure-dense-row-line);
+  text-align: start;
+}
+
+/* Touch keeps no fill on the row that was tapped last. */
+@media (hover: hover) {
+  .row:hover {
+    background: hsl(var(--sara-color-bg-hover));
+  }
+}
+
+.row[aria-checked='true'],
+.row[aria-pressed='true'] {
+  font-weight: var(--sara-text-label-strong-weight);
+}
+
+.row:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: calc(-1 * var(--sara-border-width-focus));
+}
+
+.row:disabled,
+.row[data-disabled] {
+  color: hsl(var(--sara-color-text-muted));
+  cursor: not-allowed;
+}
+
+.leading {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  color: hsl(var(--sara-color-text-secondary));
+}
+
+.optionLabel {
+  min-inline-size: 0;
+  flex: 1 1 auto;
+  overflow-wrap: anywhere;
+}
+
+.count {
+  flex: none;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-metadata-size);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--sara-text-body-weight);
+}
+
+.check {
+  display: inline-flex;
+  inline-size: var(--sara-icon-size-sm);
+  flex: none;
+  justify-content: center;
+  color: hsl(var(--sara-color-text-link));
+}
+
+.check[data-direction='flipped'] {
+  rotate: 180deg;
+}
+
+.notice {
+  margin: 0;
+  color: hsl(var(--sara-color-text-secondary));
+  font-family: var(--sara-text-body-small-family);
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.groupFooter {
+  padding-inline: var(--sara-space-1);
+}
+
+.directionRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sara-space-3);
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-divider));
+  margin-block-start: var(--sara-space-1);
+  padding: var(--sara-space-2) var(--sara-measure-dense-row-padding-inline);
+  font-family: var(--sara-text-label-family);
+  font-size: var(--sara-text-label-size);
+}
+
+.panel[data-presentation='sheet'] .row {
+  min-block-size: var(--sara-density-hit-target);
+  font-size: var(--sara-text-body-size);
+}
+
+@media (pointer: coarse) {
+  .row {
+    min-block-size: var(--sara-density-hit-target);
+  }
+}
+
+.previewRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sara-space-2);
+}

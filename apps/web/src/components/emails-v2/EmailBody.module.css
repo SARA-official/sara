@@ -1,0 +1,24 @@
+/* Plain-text mail body. Positioning and text flow only; type tokens come from the shell's detail rule. */
+.text {
+  padding: var(--sara-space-3);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  color: hsl(var(--sara-color-text-secondary));
+  background: hsl(var(--sara-color-bg-surface));
+}
+
+.text a {
+  color: hsl(var(--sara-color-text-link));
+}
+
+.skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-3);
+  padding: var(--sara-space-3);
+}
+
+.skeletonShort {
+  display: block;
+  inline-size: 60%;
+}

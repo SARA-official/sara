@@ -1,0 +1,493 @@
+{
+  "$comment": "Structural validation only. Acceptance requires the canonical semantic validator identified by x-sara-semantic-validator.",
+  "$defs": {
+    "__schema0": {
+      "format": "uuid",
+      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+      "type": "string"
+    },
+    "__schema1": {
+      "pattern": "^[a-f0-9]{64}$",
+      "type": "string"
+    },
+    "__schema10": {
+      "additionalProperties": {
+        "$ref": "#/$defs/__schema9"
+      },
+      "propertyNames": {
+        "type": "string"
+      },
+      "type": "object"
+    },
+    "__schema11": {
+      "pattern": "^[A-Za-z0-9._~-]{1,200}$",
+      "type": "string"
+    },
+    "__schema12": {
+      "items": {
+        "$ref": "#/$defs/__schema13"
+      },
+      "maxItems": 16,
+      "type": "array"
+    },
+    "__schema13": {
+      "maxLength": 4096,
+      "type": "string"
+    },
+    "__schema14": {
+      "pattern": "^[a-z0-9][a-z0-9-]{0,99}$",
+      "type": "string"
+    },
+    "__schema15": {
+      "items": {
+        "$ref": "#/$defs/__schema16"
+      },
+      "maxItems": 16,
+      "minItems": 1,
+      "readOnly": true,
+      "type": "array"
+    },
+    "__schema16": {
+      "maxLength": 8192,
+      "type": "string"
+    },
+    "__schema17": {
+      "const": "base64",
+      "type": "string"
+    },
+    "__schema18": {
+      "maxLength": 1398104,
+      "type": "string"
+    },
+    "__schema19": {
+      "maximum": 1048576,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "__schema2": {
+      "format": "date-time",
+      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+      "type": "string"
+    },
+    "__schema20": {
+      "const": 1,
+      "type": "number"
+    },
+    "__schema21": {
+      "const": "schedule",
+      "type": "string"
+    },
+    "__schema22": {
+      "maxLength": 160,
+      "pattern": "^[a-z][a-z0-9]*(?:[-_.][a-z0-9]+)*$",
+      "type": "string"
+    },
+    "__schema23": {
+      "maxLength": 100,
+      "minLength": 1,
+      "pattern": "^(?:UTC|[A-Za-z_]+(?:\\/[A-Za-z0-9_+.-]+)+)$",
+      "type": "string"
+    },
+    "__schema24": {
+      "enum": ["skip", "run_once"],
+      "type": "string"
+    },
+    "__schema25": {
+      "type": "boolean"
+    },
+    "__schema26": {
+      "enum": ["allow", "forbid", "replace"],
+      "type": "string"
+    },
+    "__schema3": {
+      "const": "1.0",
+      "type": "string"
+    },
+    "__schema4": {
+      "maxLength": 240,
+      "pattern": "^[a-z][a-z0-9_-]*(?:\\.[a-z][a-z0-9_-]*)*\\.v[1-9][0-9]*$",
+      "type": "string"
+    },
+    "__schema5": {
+      "maxLength": 300,
+      "minLength": 1,
+      "type": "string"
+    },
+    "__schema6": {
+      "anyOf": [
+        {
+          "maxLength": 500,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "__schema7": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/__schema0"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "__schema8": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "maxLength": 200,
+          "minLength": 1,
+          "type": "string"
+        },
+        "sequence": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": ["id", "sequence"],
+      "type": "object"
+    },
+    "__schema9": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "string"
+        },
+        {
+          "items": {
+            "$ref": "#/$defs/__schema9"
+          },
+          "type": "array"
+        },
+        {
+          "additionalProperties": {
+            "$ref": "#/$defs/__schema9"
+          },
+          "propertyNames": {
+            "type": "string"
+          },
+          "type": "object"
+        }
+      ]
+    }
+  },
+  "$id": "https://getsara.pro/schemas/plugin-trigger-input-v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "oneOf": [
+    {
+      "additionalProperties": false,
+      "properties": {
+        "delivered_at": {
+          "$ref": "#/$defs/__schema2"
+        },
+        "event": {
+          "additionalProperties": false,
+          "properties": {
+            "causation_id": {
+              "$ref": "#/$defs/__schema7"
+            },
+            "correlation_id": {
+              "$ref": "#/$defs/__schema0"
+            },
+            "data": {
+              "$ref": "#/$defs/__schema9"
+            },
+            "id": {
+              "$ref": "#/$defs/__schema0"
+            },
+            "meta": {
+              "$ref": "#/$defs/__schema10"
+            },
+            "producer": {
+              "$ref": "#/$defs/__schema8"
+            },
+            "source": {
+              "$ref": "#/$defs/__schema5"
+            },
+            "specversion": {
+              "$ref": "#/$defs/__schema3"
+            },
+            "subject": {
+              "$ref": "#/$defs/__schema6"
+            },
+            "tenant_id": {
+              "$ref": "#/$defs/__schema0"
+            },
+            "time": {
+              "$ref": "#/$defs/__schema2"
+            },
+            "type": {
+              "$ref": "#/$defs/__schema4"
+            }
+          },
+          "required": [
+            "specversion",
+            "id",
+            "type",
+            "source",
+            "time",
+            "tenant_id",
+            "correlation_id",
+            "producer",
+            "data"
+          ],
+          "type": "object"
+        },
+        "event_filter_sha256": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/__schema1"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "event_pattern": {
+          "maxLength": 240,
+          "minLength": 1,
+          "pattern": "^[a-z][a-z0-9_-]*(?:\\.[a-z][a-z0-9_-]*)*(?:\\.\\*|\\.v[1-9][0-9]*)$",
+          "type": "string"
+        },
+        "invocation_type": {
+          "const": "core_event",
+          "type": "string"
+        },
+        "replay": {
+          "type": "boolean"
+        },
+        "subscription_id": {
+          "$ref": "#/$defs/__schema0"
+        },
+        "trigger_input_version": {
+          "const": 1,
+          "type": "number"
+        }
+      },
+      "readOnly": true,
+      "required": [
+        "trigger_input_version",
+        "invocation_type",
+        "subscription_id",
+        "event_pattern",
+        "event_filter_sha256",
+        "replay",
+        "delivered_at",
+        "event"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "authentication": {
+          "oneOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "profile": {
+                  "const": "none",
+                  "type": "string"
+                },
+                "verified": {
+                  "const": true,
+                  "type": "boolean"
+                }
+              },
+              "readOnly": true,
+              "required": ["profile", "verified"],
+              "type": "object"
+            },
+            {
+              "additionalProperties": false,
+              "properties": {
+                "credential_id": {
+                  "maxLength": 200,
+                  "minLength": 1,
+                  "type": "string"
+                },
+                "key_id": {
+                  "anyOf": [
+                    {
+                      "maxLength": 200,
+                      "minLength": 1,
+                      "type": "string"
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ]
+                },
+                "profile": {
+                  "enum": ["bearer", "hmac_sha256", "host_ed25519"],
+                  "type": "string"
+                },
+                "verified": {
+                  "const": true,
+                  "type": "boolean"
+                }
+              },
+              "readOnly": true,
+              "required": ["profile", "verified", "credential_id", "key_id"],
+              "type": "object"
+            }
+          ]
+        },
+        "body": {
+          "anyOf": [
+            {
+              "additionalProperties": false,
+              "properties": {
+                "byte_length": {
+                  "$ref": "#/$defs/__schema19"
+                },
+                "data": {
+                  "$ref": "#/$defs/__schema18"
+                },
+                "encoding": {
+                  "$ref": "#/$defs/__schema17"
+                },
+                "sha256": {
+                  "$ref": "#/$defs/__schema1"
+                }
+              },
+              "readOnly": true,
+              "required": ["encoding", "data", "byte_length", "sha256"],
+              "type": "object"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "endpoint_id": {
+          "$ref": "#/$defs/__schema0"
+        },
+        "headers": {
+          "additionalProperties": {
+            "$ref": "#/$defs/__schema15"
+          },
+          "propertyNames": {
+            "$ref": "#/$defs/__schema14"
+          },
+          "type": "object"
+        },
+        "invocation_type": {
+          "const": "webhook",
+          "type": "string"
+        },
+        "method": {
+          "enum": ["GET", "POST", "PUT", "PATCH", "DELETE"],
+          "type": "string"
+        },
+        "path": {
+          "maxLength": 240,
+          "minLength": 1,
+          "pattern": "^\\/(?!\\/)(?:(?!\\.{1,2}(?:\\/|$))[:*A-Za-z0-9][A-Za-z0-9._~:*{}-]*(?:\\/(?!\\.{1,2}(?:\\/|$))[:*A-Za-z0-9][A-Za-z0-9._~:*{}-]*)*)?$",
+          "type": "string"
+        },
+        "query": {
+          "additionalProperties": {
+            "$ref": "#/$defs/__schema12"
+          },
+          "propertyNames": {
+            "$ref": "#/$defs/__schema11"
+          },
+          "type": "object"
+        },
+        "received_at": {
+          "$ref": "#/$defs/__schema2"
+        },
+        "trigger_input_version": {
+          "const": 1,
+          "type": "number"
+        },
+        "webhook_request_id": {
+          "$ref": "#/$defs/__schema0"
+        }
+      },
+      "readOnly": true,
+      "required": [
+        "trigger_input_version",
+        "invocation_type",
+        "webhook_request_id",
+        "endpoint_id",
+        "received_at",
+        "method",
+        "path",
+        "query",
+        "headers",
+        "body",
+        "authentication"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "concurrency_policy": {
+          "$ref": "#/$defs/__schema26"
+        },
+        "invocation_type": {
+          "$ref": "#/$defs/__schema21"
+        },
+        "misfire": {
+          "$ref": "#/$defs/__schema25"
+        },
+        "misfire_policy": {
+          "$ref": "#/$defs/__schema24"
+        },
+        "schedule_id": {
+          "$ref": "#/$defs/__schema0"
+        },
+        "schedule_key": {
+          "$ref": "#/$defs/__schema22"
+        },
+        "scheduled_for": {
+          "$ref": "#/$defs/__schema2"
+        },
+        "timezone": {
+          "$ref": "#/$defs/__schema23"
+        },
+        "trigger_input_version": {
+          "$ref": "#/$defs/__schema20"
+        },
+        "triggered_at": {
+          "$ref": "#/$defs/__schema2"
+        }
+      },
+      "readOnly": true,
+      "required": [
+        "trigger_input_version",
+        "invocation_type",
+        "schedule_id",
+        "schedule_key",
+        "scheduled_for",
+        "triggered_at",
+        "timezone",
+        "misfire_policy",
+        "misfire",
+        "concurrency_policy"
+      ],
+      "type": "object"
+    }
+  ],
+  "title": "SARA Plugin Trigger Input v1",
+  "x-sara-semantic-validator": {
+    "export": "validatePluginTriggerInputV1",
+    "package": "@sara/plugin-contracts",
+    "required_for_acceptance": true
+  }
+}

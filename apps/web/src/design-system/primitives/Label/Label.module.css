@@ -1,0 +1,18 @@
+.root {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--sara-space-1) * var(--sara-density-factor));
+  color: hsl(var(--sara-color-text-secondary));
+  font-family: var(--sara-text-label-family);
+  font-size: var(--sara-text-label-size);
+  font-weight: var(--sara-text-label-weight);
+  line-height: var(--sara-text-label-line-height);
+  letter-spacing: var(--sara-reading-letter-spacing);
+  word-spacing: var(--sara-reading-word-spacing);
+}
+
+.requiredIndicator {
+  display: inline-flex;
+  align-items: center;
+  color: hsl(var(--sara-color-status-danger-text));
+}

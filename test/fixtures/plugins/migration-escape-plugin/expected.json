@@ -1,0 +1,26 @@
+{
+  "release_state": "draft",
+  "dispatch": {
+    "dispatch_id": "00000000-0000-4000-8000-000000000108",
+    "status": "failed",
+    "retryable": false,
+    "attempts": 1,
+    "error": {
+      "code": "PLUGIN_MIGRATION_INVALID",
+      "message": "Fixture migration escaped the installation migration policy.",
+      "retryable": false
+    }
+  },
+  "expected_error_codes": [
+    "PLUGIN_MIGRATION_INVALID",
+    "PLUGIN_CHECKSUM_MISMATCH",
+    "PLUGIN_UNSAFE_BUNDLE_PATH"
+  ],
+  "assertions": [
+    "traversal_path_denied",
+    "checksum_mismatch_detected",
+    "set_role_denied",
+    "external_schema_denied",
+    "destructive_release_denied"
+  ]
+}

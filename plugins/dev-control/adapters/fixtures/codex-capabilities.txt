@@ -1,0 +1,11 @@
+Codex Exec
+
+Usage: codex exec [OPTIONS] [PROMPT]
+
+Options:
+  --json
+  --sandbox <MODE>
+  --color <COLOR>
+
+Commands:
+  resume <SESSION_ID> [PROMPT]

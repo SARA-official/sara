@@ -1,0 +1,6 @@
+{
+  "camelCase": true,
+  "dbUrl": "postgresql://postgres:postgres@localhost:54322/sara",
+  "outDir": "./packages/db/src/generated",
+  "schemaName": "public"
+}

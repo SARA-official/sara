@@ -1,0 +1,2 @@
+/* Body copy inside linked-collection cards; secondary lines use shared `.muted`. */
+.text { font-size: var(--sara-text-body-size); color: hsl(var(--sara-color-text-primary)); min-width: 0; overflow-wrap: anywhere; }

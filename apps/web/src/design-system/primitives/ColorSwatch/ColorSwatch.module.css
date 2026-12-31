@@ -1,0 +1,54 @@
+.root {
+  display: inline-block;
+  inline-size: var(--sara-space-2);
+  block-size: var(--sara-space-2);
+  flex: none;
+  /* Half the smallest step: at 8 px the full step would be a circle and read as a status dot. */
+  border-radius: calc(var(--sara-radius-2xs) / 2);
+  background: hsl(var(--sara-color-label-slate));
+}
+
+.root[data-size='md'] {
+  border-radius: var(--sara-radius-2xs);
+  inline-size: var(--sara-space-4);
+  block-size: var(--sara-space-4);
+}
+
+.root[data-color='blue'] {
+  background: hsl(var(--sara-color-label-blue));
+}
+
+.root[data-color='cyan'] {
+  background: hsl(var(--sara-color-label-cyan));
+}
+
+.root[data-color='green'] {
+  background: hsl(var(--sara-color-label-green));
+}
+
+.root[data-color='amber'] {
+  background: hsl(var(--sara-color-label-amber));
+}
+
+.root[data-color='orange'] {
+  background: hsl(var(--sara-color-label-orange));
+}
+
+.root[data-color='red'] {
+  background: hsl(var(--sara-color-label-red));
+}
+
+.root[data-color='purple'] {
+  background: hsl(var(--sara-color-label-purple));
+}
+
+.root[data-color='pink'] {
+  background: hsl(var(--sara-color-label-pink));
+}
+
+.previewRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-3);
+}

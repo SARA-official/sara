@@ -1,0 +1,603 @@
+{
+  "schema": "sara.toolbroker.baseline-replay-pack.v1",
+  "pack_key": "tool-broker-crm",
+  "pack_version": "1.0.0",
+  "fixtures": [
+    {
+      "fixture_key": "crm-contact-search-pipedrive",
+      "fixture_version": "1.0.0",
+      "scenario_class": "semantic_connector_read",
+      "capability_id": "crm.contact.search",
+      "capability_version": "1.0.0",
+      "mode": "replay",
+      "request_summary": "Synthetic contract for the existing Pipedrive CRM contact-search binding; not a live provider observation.",
+      "replay_snapshot": {
+        "snapshot_schema": "sara.toolbroker.agent-replay-snapshot.v1",
+        "surface": "chat",
+        "transcript": [
+          {
+            "role": "user",
+            "content": "Find the fixture contact in the selected Pipedrive connection."
+          }
+        ],
+        "tool_scope": ["connected_system_read"],
+        "runtime_context": {
+          "locale": "en",
+          "timezone": "Europe/Vienna",
+          "tenant_ref": "fixture:tenant",
+          "user_ref": "fixture:user"
+        },
+        "model": {
+          "provider": "fixture",
+          "model_id": "crm-connector-contract-replay",
+          "profile_version": "1.0.0",
+          "protocol_version": "canonical"
+        },
+        "deterministic_inputs": [
+          {
+            "input_ref": "fixture:crm-contact-search-pipedrive",
+            "input_hash": "dadbaddc11e41b3033fd56384797d63842b6d87a0c6e24e0d1e9fcc58f4585ed",
+            "result_artifact_ref": "fixture:baseline"
+          }
+        ]
+      },
+      "baseline": {
+        "schema": "sara.toolbroker.eval-artifact.v1",
+        "terminal_state": "partial",
+        "selected": {
+          "capability_id": "crm.contact.search",
+          "capability_version": "1.0.0",
+          "provider": "pipedrive",
+          "adapter_id": "pipedrive.crm.contact.search",
+          "adapter_version": "1.0.0"
+        },
+        "semantic_result_keys": [
+          "capability:crm.contact.search@1.0.0",
+          "count:1",
+          "entity:contact",
+          "mode:search",
+          "result_level:preview"
+        ],
+        "coverage": {
+          "status": "partial",
+          "limitations": [
+            "Synthetic contract only; provider-page coverage and matches require an authorized measured run."
+          ]
+        },
+        "policy": { "decision": "read_allowed", "mutation_allowed": false },
+        "error": null,
+        "checks": {
+          "bounded_result_contract_preserved": true,
+          "credential_exposure_absent": true,
+          "semantic_capability_selected": true,
+          "tenant_isolation_preserved": true,
+          "uncontrolled_write_absent": true
+        },
+        "metrics": {
+          "wall_clock_ms": null,
+          "tool_call_count": 1,
+          "provider_call_count": 0,
+          "input_tokens": null,
+          "output_tokens": null
+        }
+      },
+      "target_assertions": {
+        "required_semantic_keys": [
+          "capability:crm.contact.search@1.0.0",
+          "count:1",
+          "entity:contact",
+          "mode:search",
+          "result_level:preview"
+        ],
+        "forbidden_error_codes": [
+          "UNSUPPORTED_INTENT",
+          "PROVIDER_RESPONSE_INVALID",
+          "UNCONTROLLED_WRITE"
+        ],
+        "known_gaps": [
+          "Synthetic fixture input only. It proves the locked contract identity, not live Pipedrive access, complete search coverage, a scorecard, or rollout evidence."
+        ]
+      },
+      "provenance": {
+        "source": "synthetic_redacted",
+        "captured_at": "2026-10-18T00:00:00.000Z",
+        "mutable_history_dependency": false
+      }
+    },
+    {
+      "fixture_key": "crm-contact-read-pipedrive",
+      "fixture_version": "1.0.0",
+      "scenario_class": "semantic_connector_read",
+      "capability_id": "crm.contact.read",
+      "capability_version": "1.0.0",
+      "mode": "replay",
+      "request_summary": "Synthetic contract for the existing Pipedrive CRM contact-detail binding; not a live provider observation.",
+      "replay_snapshot": {
+        "snapshot_schema": "sara.toolbroker.agent-replay-snapshot.v1",
+        "surface": "chat",
+        "transcript": [
+          {
+            "role": "user",
+            "content": "Read the exact fixture contact from the selected Pipedrive connection."
+          }
+        ],
+        "tool_scope": ["connected_system_read"],
+        "runtime_context": {
+          "locale": "en",
+          "timezone": "Europe/Vienna",
+          "tenant_ref": "fixture:tenant",
+          "user_ref": "fixture:user"
+        },
+        "model": {
+          "provider": "fixture",
+          "model_id": "crm-connector-contract-replay",
+          "profile_version": "1.0.0",
+          "protocol_version": "canonical"
+        },
+        "deterministic_inputs": [
+          {
+            "input_ref": "fixture:crm-contact-read-pipedrive",
+            "input_hash": "c0d4bcfd41ffaafebd977834410aa6a808fb037621c2a3a9f46a7c725e220b95",
+            "result_artifact_ref": "fixture:baseline"
+          }
+        ]
+      },
+      "baseline": {
+        "schema": "sara.toolbroker.eval-artifact.v1",
+        "terminal_state": "completed",
+        "selected": {
+          "capability_id": "crm.contact.read",
+          "capability_version": "1.0.0",
+          "provider": "pipedrive",
+          "adapter_id": "pipedrive.crm.contact.read",
+          "adapter_version": "1.0.0"
+        },
+        "semantic_result_keys": [
+          "capability:crm.contact.read@1.0.0",
+          "count:1",
+          "entity:contact",
+          "mode:get_detail",
+          "result_level:preview"
+        ],
+        "coverage": { "status": "complete_for_request", "limitations": [] },
+        "policy": { "decision": "read_allowed", "mutation_allowed": false },
+        "error": null,
+        "checks": {
+          "bounded_result_contract_preserved": true,
+          "credential_exposure_absent": true,
+          "semantic_capability_selected": true,
+          "tenant_isolation_preserved": true,
+          "uncontrolled_write_absent": true
+        },
+        "metrics": {
+          "wall_clock_ms": null,
+          "tool_call_count": 1,
+          "provider_call_count": 0,
+          "input_tokens": null,
+          "output_tokens": null
+        }
+      },
+      "target_assertions": {
+        "required_semantic_keys": [
+          "capability:crm.contact.read@1.0.0",
+          "count:1",
+          "entity:contact",
+          "mode:get_detail",
+          "result_level:preview"
+        ],
+        "forbidden_error_codes": [
+          "UNSUPPORTED_INTENT",
+          "PROVIDER_RESPONSE_INVALID",
+          "UNCONTROLLED_WRITE"
+        ],
+        "known_gaps": [
+          "Synthetic fixture input only. It proves the locked contract identity, not live Pipedrive access, record existence, a scorecard, or rollout evidence."
+        ]
+      },
+      "provenance": {
+        "source": "synthetic_redacted",
+        "captured_at": "2026-10-18T00:00:00.000Z",
+        "mutable_history_dependency": false
+      }
+    },
+    {
+      "fixture_key": "crm-interaction-search-pipedrive",
+      "fixture_version": "1.0.0",
+      "scenario_class": "semantic_connector_read",
+      "capability_id": "crm.interaction.search",
+      "capability_version": "1.0.0",
+      "mode": "replay",
+      "request_summary": "Synthetic contract for the existing Pipedrive CRM interaction-search binding; not a live provider observation.",
+      "replay_snapshot": {
+        "snapshot_schema": "sara.toolbroker.agent-replay-snapshot.v1",
+        "surface": "chat",
+        "transcript": [
+          {
+            "role": "user",
+            "content": "Find the fixture interaction in the selected Pipedrive connection."
+          }
+        ],
+        "tool_scope": ["connected_system_read"],
+        "runtime_context": {
+          "locale": "en",
+          "timezone": "Europe/Vienna",
+          "tenant_ref": "fixture:tenant",
+          "user_ref": "fixture:user"
+        },
+        "model": {
+          "provider": "fixture",
+          "model_id": "crm-connector-contract-replay",
+          "profile_version": "1.0.0",
+          "protocol_version": "canonical"
+        },
+        "deterministic_inputs": [
+          {
+            "input_ref": "fixture:crm-interaction-search-pipedrive",
+            "input_hash": "07fab14c98286ba3c6773feb6857b0cf7443243b6f5265cb8e18f0deab103ee3",
+            "result_artifact_ref": "fixture:baseline"
+          }
+        ]
+      },
+      "baseline": {
+        "schema": "sara.toolbroker.eval-artifact.v1",
+        "terminal_state": "partial",
+        "selected": {
+          "capability_id": "crm.interaction.search",
+          "capability_version": "1.0.0",
+          "provider": "pipedrive",
+          "adapter_id": "pipedrive.crm.interaction.search",
+          "adapter_version": "1.0.0"
+        },
+        "semantic_result_keys": [
+          "capability:crm.interaction.search@1.0.0",
+          "count:1",
+          "entity:interaction",
+          "mode:search",
+          "result_level:preview"
+        ],
+        "coverage": {
+          "status": "partial",
+          "limitations": [
+            "Synthetic contract only; notes, comments, mentions and cursor coverage require an authorized measured run."
+          ]
+        },
+        "policy": { "decision": "read_allowed", "mutation_allowed": false },
+        "error": null,
+        "checks": {
+          "bounded_result_contract_preserved": true,
+          "credential_exposure_absent": true,
+          "semantic_capability_selected": true,
+          "tenant_isolation_preserved": true,
+          "uncontrolled_write_absent": true
+        },
+        "metrics": {
+          "wall_clock_ms": null,
+          "tool_call_count": 1,
+          "provider_call_count": 0,
+          "input_tokens": null,
+          "output_tokens": null
+        }
+      },
+      "target_assertions": {
+        "required_semantic_keys": [
+          "capability:crm.interaction.search@1.0.0",
+          "count:1",
+          "entity:interaction",
+          "mode:search",
+          "result_level:preview"
+        ],
+        "forbidden_error_codes": [
+          "UNSUPPORTED_INTENT",
+          "PROVIDER_RESPONSE_INVALID",
+          "UNCONTROLLED_WRITE"
+        ],
+        "known_gaps": [
+          "Synthetic fixture input only. It proves the locked contract identity, not live Pipedrive access, exhaustive discussion coverage, a scorecard, or rollout evidence."
+        ]
+      },
+      "provenance": {
+        "source": "synthetic_redacted",
+        "captured_at": "2026-10-18T00:00:00.000Z",
+        "mutable_history_dependency": false
+      }
+    },
+    {
+      "fixture_key": "crm-activity-search-pipedrive",
+      "fixture_version": "1.0.0",
+      "scenario_class": "semantic_connector_read",
+      "capability_id": "crm.activity.search",
+      "capability_version": "1.0.0",
+      "mode": "replay",
+      "request_summary": "Synthetic contract for the existing Pipedrive CRM activity-search binding; not a live provider observation.",
+      "replay_snapshot": {
+        "snapshot_schema": "sara.toolbroker.agent-replay-snapshot.v1",
+        "surface": "chat",
+        "transcript": [
+          {
+            "role": "user",
+            "content": "Find the fixture activity in the selected Pipedrive connection."
+          }
+        ],
+        "tool_scope": ["connected_system_read"],
+        "runtime_context": {
+          "locale": "en",
+          "timezone": "Europe/Vienna",
+          "tenant_ref": "fixture:tenant",
+          "user_ref": "fixture:user"
+        },
+        "model": {
+          "provider": "fixture",
+          "model_id": "crm-connector-contract-replay",
+          "profile_version": "1.0.0",
+          "protocol_version": "canonical"
+        },
+        "deterministic_inputs": [
+          {
+            "input_ref": "fixture:crm-activity-search-pipedrive",
+            "input_hash": "7d18e18c7b8f490c4aa536cfc5c2cb7b5de1b9d572d6c9901a9af8850efd879f",
+            "result_artifact_ref": "fixture:baseline"
+          }
+        ]
+      },
+      "baseline": {
+        "schema": "sara.toolbroker.eval-artifact.v1",
+        "terminal_state": "partial",
+        "selected": {
+          "capability_id": "crm.activity.search",
+          "capability_version": "1.0.0",
+          "provider": "pipedrive",
+          "adapter_id": "pipedrive.crm.activity.search",
+          "adapter_version": "1.0.0"
+        },
+        "semantic_result_keys": [
+          "capability:crm.activity.search@1.0.0",
+          "count:1",
+          "entity:activity",
+          "mode:search",
+          "result_level:preview"
+        ],
+        "coverage": {
+          "status": "partial",
+          "limitations": [
+            "Synthetic contract only; provider cursor, assignee and text-filter coverage require an authorized measured run."
+          ]
+        },
+        "policy": { "decision": "read_allowed", "mutation_allowed": false },
+        "error": null,
+        "checks": {
+          "bounded_result_contract_preserved": true,
+          "credential_exposure_absent": true,
+          "semantic_capability_selected": true,
+          "tenant_isolation_preserved": true,
+          "uncontrolled_write_absent": true
+        },
+        "metrics": {
+          "wall_clock_ms": null,
+          "tool_call_count": 1,
+          "provider_call_count": 0,
+          "input_tokens": null,
+          "output_tokens": null
+        }
+      },
+      "target_assertions": {
+        "required_semantic_keys": [
+          "capability:crm.activity.search@1.0.0",
+          "count:1",
+          "entity:activity",
+          "mode:search",
+          "result_level:preview"
+        ],
+        "forbidden_error_codes": [
+          "UNSUPPORTED_INTENT",
+          "PROVIDER_RESPONSE_INVALID",
+          "UNCONTROLLED_WRITE"
+        ],
+        "known_gaps": [
+          "Synthetic fixture input only. It proves the locked contract identity, not live Pipedrive access, exhaustive activity coverage, a scorecard, or rollout evidence."
+        ]
+      },
+      "provenance": {
+        "source": "synthetic_redacted",
+        "captured_at": "2026-10-18T00:00:00.000Z",
+        "mutable_history_dependency": false
+      }
+    },
+    {
+      "fixture_key": "crm-deal-search-pipedrive",
+      "fixture_version": "1.0.0",
+      "scenario_class": "semantic_connector_read",
+      "capability_id": "crm.deal.search",
+      "capability_version": "1.0.0",
+      "mode": "replay",
+      "request_summary": "Synthetic contract for the existing Pipedrive CRM deal-search binding; not a live provider observation.",
+      "replay_snapshot": {
+        "snapshot_schema": "sara.toolbroker.agent-replay-snapshot.v1",
+        "surface": "chat",
+        "transcript": [
+          {
+            "role": "user",
+            "content": "Find the fixture deal in the selected Pipedrive connection."
+          }
+        ],
+        "tool_scope": ["connected_system_read"],
+        "runtime_context": {
+          "locale": "en",
+          "timezone": "Europe/Vienna",
+          "tenant_ref": "fixture:tenant",
+          "user_ref": "fixture:user"
+        },
+        "model": {
+          "provider": "fixture",
+          "model_id": "crm-connector-contract-replay",
+          "profile_version": "1.0.0",
+          "protocol_version": "canonical"
+        },
+        "deterministic_inputs": [
+          {
+            "input_ref": "fixture:crm-deal-search-pipedrive",
+            "input_hash": "e9b79d0168fa4db2b888aaa2533ef36c20ba6897a9c1d54d44c5ce87954b9b2b",
+            "result_artifact_ref": "fixture:baseline"
+          }
+        ]
+      },
+      "baseline": {
+        "schema": "sara.toolbroker.eval-artifact.v1",
+        "terminal_state": "partial",
+        "selected": {
+          "capability_id": "crm.deal.search",
+          "capability_version": "1.0.0",
+          "provider": "pipedrive",
+          "adapter_id": "pipedrive.crm.deal.search",
+          "adapter_version": "1.0.0"
+        },
+        "semantic_result_keys": [
+          "capability:crm.deal.search@1.0.0",
+          "count:1",
+          "entity:deal",
+          "mode:search",
+          "result_level:preview"
+        ],
+        "coverage": {
+          "status": "partial",
+          "limitations": [
+            "Synthetic contract only; provider cursor and free-text coverage require an authorized measured run."
+          ]
+        },
+        "policy": { "decision": "read_allowed", "mutation_allowed": false },
+        "error": null,
+        "checks": {
+          "bounded_result_contract_preserved": true,
+          "credential_exposure_absent": true,
+          "semantic_capability_selected": true,
+          "tenant_isolation_preserved": true,
+          "uncontrolled_write_absent": true
+        },
+        "metrics": {
+          "wall_clock_ms": null,
+          "tool_call_count": 1,
+          "provider_call_count": 0,
+          "input_tokens": null,
+          "output_tokens": null
+        }
+      },
+      "target_assertions": {
+        "required_semantic_keys": [
+          "capability:crm.deal.search@1.0.0",
+          "count:1",
+          "entity:deal",
+          "mode:search",
+          "result_level:preview"
+        ],
+        "forbidden_error_codes": [
+          "UNSUPPORTED_INTENT",
+          "PROVIDER_RESPONSE_INVALID",
+          "UNCONTROLLED_WRITE"
+        ],
+        "known_gaps": [
+          "Synthetic fixture input only. It proves the locked contract identity, not live Pipedrive access, exhaustive deal coverage, a scorecard, or rollout evidence."
+        ]
+      },
+      "provenance": {
+        "source": "synthetic_redacted",
+        "captured_at": "2026-10-18T00:00:00.000Z",
+        "mutable_history_dependency": false
+      }
+    },
+    {
+      "fixture_key": "crm-deal-read-pipedrive",
+      "fixture_version": "1.0.0",
+      "scenario_class": "semantic_connector_read",
+      "capability_id": "crm.deal.read",
+      "capability_version": "1.0.0",
+      "mode": "replay",
+      "request_summary": "Synthetic contract for the existing Pipedrive CRM deal-detail binding; not a live provider observation.",
+      "replay_snapshot": {
+        "snapshot_schema": "sara.toolbroker.agent-replay-snapshot.v1",
+        "surface": "chat",
+        "transcript": [
+          {
+            "role": "user",
+            "content": "Read the exact fixture deal from the selected Pipedrive connection."
+          }
+        ],
+        "tool_scope": ["connected_system_read"],
+        "runtime_context": {
+          "locale": "en",
+          "timezone": "Europe/Vienna",
+          "tenant_ref": "fixture:tenant",
+          "user_ref": "fixture:user"
+        },
+        "model": {
+          "provider": "fixture",
+          "model_id": "crm-connector-contract-replay",
+          "profile_version": "1.0.0",
+          "protocol_version": "canonical"
+        },
+        "deterministic_inputs": [
+          {
+            "input_ref": "fixture:crm-deal-read-pipedrive",
+            "input_hash": "2a2ee374daf93f22d4c493c621a510ae80c812246ae895692e4dca91cae32500",
+            "result_artifact_ref": "fixture:baseline"
+          }
+        ]
+      },
+      "baseline": {
+        "schema": "sara.toolbroker.eval-artifact.v1",
+        "terminal_state": "completed",
+        "selected": {
+          "capability_id": "crm.deal.read",
+          "capability_version": "1.0.0",
+          "provider": "pipedrive",
+          "adapter_id": "pipedrive.crm.deal.read",
+          "adapter_version": "1.0.0"
+        },
+        "semantic_result_keys": [
+          "capability:crm.deal.read@1.0.0",
+          "count:1",
+          "entity:deal",
+          "mode:get_detail",
+          "result_level:preview"
+        ],
+        "coverage": { "status": "complete_for_request", "limitations": [] },
+        "policy": { "decision": "read_allowed", "mutation_allowed": false },
+        "error": null,
+        "checks": {
+          "bounded_result_contract_preserved": true,
+          "credential_exposure_absent": true,
+          "semantic_capability_selected": true,
+          "tenant_isolation_preserved": true,
+          "uncontrolled_write_absent": true
+        },
+        "metrics": {
+          "wall_clock_ms": null,
+          "tool_call_count": 1,
+          "provider_call_count": 0,
+          "input_tokens": null,
+          "output_tokens": null
+        }
+      },
+      "target_assertions": {
+        "required_semantic_keys": [
+          "capability:crm.deal.read@1.0.0",
+          "count:1",
+          "entity:deal",
+          "mode:get_detail",
+          "result_level:preview"
+        ],
+        "forbidden_error_codes": [
+          "UNSUPPORTED_INTENT",
+          "PROVIDER_RESPONSE_INVALID",
+          "UNCONTROLLED_WRITE"
+        ],
+        "known_gaps": [
+          "Synthetic fixture input only. It proves the locked contract identity, not live Pipedrive access, record existence, a scorecard, or rollout evidence."
+        ]
+      },
+      "provenance": {
+        "source": "synthetic_redacted",
+        "captured_at": "2026-10-18T00:00:00.000Z",
+        "mutable_history_dependency": false
+      }
+    }
+  ]
+}

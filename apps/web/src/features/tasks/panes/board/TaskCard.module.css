@@ -1,0 +1,786 @@
+/*
+ * One card. Design source: `SARA Tasks & Boards v4.dc.html` (card markup 772–905, card values
+ * 2732–2850). Standard density: `padding:12px; border-radius:10px; border:1px solid #E7E3DD;
+ * background:#fff; box-shadow:0 1px 1px rgba(26,29,33,.03)`, hover `0 2px 8px rgba(26,29,33,.08)`.
+ *
+ * Reading order of the card, as v4 draws it:
+ *   context row (milestone left, human ID right; 11.5px, min-height 16, 6px below) — only when the
+ *     read model publishes either; the board/company the reader is already looking at is never
+ *     repeated on every card
+ *   completion circle (16px, 1.5px ring) LEFT of the 13.5/19/500 title, 8px gap
+ *   signal rows, indented 24px to the title text: "wartet auf <Name>" with the hand glyph, chips
+ *   footer, 10px above: 20px avatar, due date, priority chip (urgent/high only), progress right
+ *
+ * Every measure is a shared token: the Tasks v4 measures live in `tokens/measures.css`, the two
+ * card shadows in `tokens/elevation.css`.
+ *
+ * Motion: hover lift and the in-flight dim degrade under `prefers-reduced-motion` — the states
+ * remain, only the transitions go.
+ */
+
+.card {
+  position: relative;
+  display: block;
+  border-radius: var(--sara-radius-md);
+  /* TEST sections use metadata type; card roots keep the same scale and ink as native cards.
+     Visible title, context and footer text retain their own type roles below. */
+  font-size: var(--sara-text-subsection-title-size);
+  color: hsl(var(--sara-color-text-primary));
+}
+
+.body {
+  position: relative;
+  display: block;
+  inline-size: 100%;
+  min-inline-size: var(--sara-density-hit-target);
+  min-block-size: var(--sara-density-hit-target);
+  box-sizing: border-box;
+  padding: var(--sara-space-3);
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-md);
+  background: hsl(var(--sara-color-bg-surface));
+  box-shadow: var(--sara-shadow-task-card);
+  text-align: start;
+  cursor: pointer;
+  transition:
+    border-color var(--sara-motion-fast) var(--sara-ease-standard),
+    box-shadow var(--sara-motion-fast) var(--sara-ease-standard);
+}
+
+.body:hover {
+  box-shadow: var(--sara-shadow-task-card-hover);
+}
+
+.body:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: var(--sara-space-1);
+}
+
+.card[data-density='compact'] .body {
+  /* v4 compact: `padding:9px 10px`. */
+  padding: calc(var(--sara-space-3) * 0.75) calc(var(--sara-space-2) + var(--sara-space-1) / 2);
+}
+
+/* The card whose drawer is open, and a selected card: v4 draws both as a teal frame plus a 1px
+   ring (2818–2820) rather than a fill, so the card still reads as the same card. */
+.body[aria-current],
+.card[data-selected] .body {
+  border-color: hsl(var(--sara-color-agent-accent));
+  box-shadow: 0 0 0 var(--sara-border-width-default) hsl(var(--sara-color-agent-accent));
+}
+
+/* In the air: v4 `opacity:.5; border:1px dashed #C4BEB4`. Kept visible, so the lane it left does
+   not collapse under the pointer mid-drag. */
+.card[data-dragging] .body {
+  opacity: 0.5;
+  border-style: dashed;
+  border-color: hsl(var(--sara-color-border-strong));
+  box-shadow: none;
+}
+
+/* A move the server has not confirmed. `aria-busy` carries the same fact to the accessibility
+   tree, and the card stays operable — the board is not frozen by one slow card. */
+.card[data-moving] .body {
+  opacity: 0.66;
+  border-style: dashed;
+}
+
+/* Closed lanes: v4 `titleFg:#8F887C; text-decoration:line-through`, cancelled also at .75. */
+.card[data-status='done'] .title,
+.card[data-status='cancelled'] .title {
+  color: hsl(var(--sara-color-text-muted));
+  text-decoration: line-through;
+}
+
+.card[data-status='cancelled'] .body {
+  opacity: 0.75;
+}
+
+/* --- Context row: milestone left, human ID right (v4 797–803) ------------------------------- */
+
+.context {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--sara-space-3) / 2);
+  min-block-size: var(--sara-text-metadata-line-height);
+  /* Exactly one 16px line (v7 895), whatever a pending marker's underline adds. */
+  max-block-size: var(--sara-text-metadata-line-height);
+  box-sizing: content-box;
+  padding-block-end: calc(var(--sara-space-3) / 2);
+  font-family: var(--sara-text-body-small-family);
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-metadata-line-height);
+  color: hsl(var(--sara-color-text-muted));
+}
+
+.contextParent {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--sara-space-1) - var(--sara-border-width-hairline));
+  min-inline-size: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.contextLabel {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.contextChevron {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: hsl(var(--sara-color-text-meta));
+}
+
+.contextId {
+  flex-shrink: 0;
+  margin-inline-start: auto;
+  color: hsl(var(--sara-color-text-meta));
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- Title row ------------------------------------------------------------------------------ */
+
+.titleRow {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sara-space-2);
+}
+
+/* Where the "…" trigger is always drawn (no hover: touch), the first line keeps it clear (24px box,
+   4px air). With a pointer the trigger appears over the card on hover only, as the prototype's
+   quick bar does, and the title uses the full card width. */
+@media (hover: none) {
+  .content[data-reserve-controls='true'] > :first-child {
+    padding-inline-end: calc(var(--sara-tasks-head-action-size) + var(--sara-space-1));
+  }
+
+  .card:is([data-selecting], [data-selected]) .content[data-reserve-controls='true'] > :first-child {
+    padding-inline-end: calc(
+      2 * var(--sara-tasks-head-action-size) + var(--sara-border-width-hairline) + var(--sara-space-1)
+    );
+  }
+}
+
+/* With a pointer the selection mark and "..." show on hover, focus or while selecting; the first
+   line then wraps before them, so they never sit on the title (owner, round 3). */
+@media (hover: hover) {
+  .card:is(:hover, :focus-within, [data-selecting], [data-selected])
+    .content[data-reserve-controls='true']
+    > :first-child {
+    padding-inline-end: calc(
+      2 * var(--sara-tasks-head-action-size) + var(--sara-border-width-hairline) + var(--sara-space-1)
+    );
+  }
+}
+
+.title {
+  flex: 1;
+  min-inline-size: 0;
+  font-family: var(--sara-text-label-family);
+  font-size: var(--sara-today-row-size);
+  line-height: var(--sara-text-label-line-height);
+  font-weight: var(--sara-text-label-weight);
+  /* v4 811: #22262b. */
+  color: hsl(var(--sara-color-text-task-title));
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+  /* v4 `-webkit-line-clamp:3` (standard), 2 compact. */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+
+.card[data-density='compact'] .title {
+  -webkit-line-clamp: 2;
+}
+
+/* --- Signal rows (v4 814–840): 8px above, 24px in ------------------------------------------- */
+
+.signal {
+  display: flex;
+  align-items: flex-start;
+  gap: calc(var(--sara-space-3) / 2);
+  padding-block-start: var(--sara-space-2);
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-metadata-line-height);
+  font-weight: var(--sara-text-label-strong-weight);
+  color: hsl(var(--sara-color-status-warning-text));
+  text-wrap: pretty;
+}
+
+.signalIcon {
+  display: inline-flex;
+  flex-shrink: 0;
+  /* v4 `margin-top:2px` centres the 12px glyph on the 16px line. */
+  margin-block-start: calc((var(--sara-text-metadata-line-height) - var(--sara-icon-size-xs)) / 2);
+}
+
+/* --- Chips (v4 859–866): 20px, 0 7px, radius 6, 11px/600, 1px frame, 5px apart ----------- */
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--sara-space-1) + var(--sara-border-width-hairline));
+  padding-block-start: var(--sara-space-2);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  block-size: var(--sara-tasks-chip-height);
+  padding-inline: calc(var(--sara-space-2) - var(--sara-border-width-hairline));
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-bg-panel));
+  border-radius: var(--sara-tasks-chip-radius);
+  background: hsl(var(--sara-color-bg-panel));
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-metadata-size);
+  font-weight: var(--sara-text-label-strong-weight);
+  line-height: var(--sara-text-metadata-line-height);
+  white-space: nowrap;
+  /* A long value (a URL) must not widen past the card: the chip is capped, its text ellipsizes. */
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.chipText {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chip[data-tone='attention'] {
+  border-color: hsl(var(--sara-color-status-warning-bg));
+  background: hsl(var(--sara-color-status-warning-bg));
+  color: hsl(var(--sara-color-status-warning-text));
+}
+
+.chip[data-tone='danger'] {
+  border-color: hsl(var(--sara-color-status-danger-bg));
+  background: hsl(var(--sara-color-status-danger-bg));
+  color: hsl(var(--sara-color-status-danger-text));
+}
+
+.chip[data-tone='success'] {
+  border-color: hsl(var(--sara-color-status-success-border));
+  background: hsl(var(--sara-color-bg-surface));
+  color: hsl(var(--sara-color-status-success-text));
+}
+
+/* --- Footer (v4 869–900): 10px above, 9px apart --------------------------------------------- */
+
+.meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: calc(var(--sara-space-2) + var(--sara-border-width-hairline));
+  padding-block-start: calc(var(--sara-space-5) / 2);
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-metadata-line-height);
+  color: hsl(var(--sara-color-text-muted));
+}
+
+.description {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  padding-block-start: var(--sara-space-1);
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-metadata-line-height);
+  color: hsl(var(--sara-color-text-secondary));
+  overflow-wrap: anywhere;
+}
+
+.assignee {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sara-space-1);
+  min-inline-size: 0;
+}
+
+/*
+ * The due date takes its tone from `dueTone`, which came from the backend's `label_keys`; v4
+ * 2392–2398: overdue 600 amber, due within a day 600 teal, otherwise 400 muted.
+ */
+.due {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-metadata-line-height);
+  color: hsl(var(--sara-color-text-muted));
+}
+
+.due[data-due-tone='overdue'] {
+  color: hsl(var(--sara-color-status-warning-text));
+  font-weight: var(--sara-text-label-strong-weight);
+}
+
+.due[data-due-tone='dueSoon'] {
+  color: hsl(var(--sara-color-text-link));
+  font-weight: var(--sara-text-label-strong-weight);
+}
+
+/* v7 2559: a closed task's due date is quiet whatever it says. */
+.due[data-due-tone='closed'] {
+  color: hsl(var(--sara-color-text-meta));
+}
+
+/*
+ * Priority (v4 884, 2846): a chip only for urgent and high — urgent filled amber, high an amber
+ * ring on white. The shape carries the difference before the colour does; medium and low draw
+ * nothing and are said in words to assistive technology only.
+ */
+.priorityChip {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  block-size: var(--sara-tasks-priority-height);
+  padding-inline: calc(var(--sara-space-3) / 2);
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-status-warning-border));
+  border-radius: var(--sara-tasks-priority-radius);
+  background: hsl(var(--sara-color-bg-surface));
+  font-size: var(--sara-text-eyebrow-size);
+  font-weight: var(--sara-text-label-strong-weight);
+  line-height: var(--sara-text-eyebrow-line-height);
+  color: hsl(var(--sara-color-status-warning-text));
+  white-space: nowrap;
+}
+
+.priorityChip[data-mark='filled'] {
+  border-color: hsl(var(--sara-color-status-warning-bg));
+  background: hsl(var(--sara-color-status-warning-bg));
+}
+
+.counts {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--sara-space-2) + var(--sara-border-width-hairline));
+  margin-inline-start: auto;
+  font-size: var(--sara-text-metadata-size);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Progress row (prototype 1003): label, then a 56 x 4 bar. The percent is Core's, never computed here. */
+.progressRow {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+  padding-block-start: var(--sara-space-2);
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-metadata-line-height);
+  color: hsl(var(--sara-color-text-muted));
+  font-variant-numeric: tabular-nums;
+}
+
+.progressBar {
+  flex: 0 0 calc(var(--sara-space-8) * 1.75);
+  block-size: var(--sara-space-1);
+  overflow: hidden;
+  border-radius: var(--sara-radius-2xs);
+  background: hsl(var(--sara-color-bg-panel));
+}
+
+.progressFill {
+  display: block;
+  block-size: 100%;
+  border-radius: var(--sara-radius-2xs);
+  background: hsl(var(--sara-color-agent-accent));
+}
+
+/* The needs-you signal: an amber chip (prototype 913). */
+.signalChip {
+  display: flex;
+  align-items: flex-start;
+  align-self: flex-start;
+  gap: calc(var(--sara-space-3) / 2);
+  margin-block-start: var(--sara-space-2);
+  padding: calc(var(--sara-space-1) * 0.75) var(--sara-space-2);
+  border-radius: var(--sara-tasks-chip-radius);
+  background: hsl(var(--sara-color-status-warning-bg));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-metadata-line-height);
+  font-weight: var(--sara-text-label-strong-weight);
+  color: hsl(var(--sara-color-status-warning-text));
+  text-wrap: pretty;
+}
+
+/* Dot lines: not moving (danger dot) and agent working (teal pulsing dot). v7 936/943: gap 7,
+   11.5/16/500. */
+.signalLine {
+  display: flex;
+  align-items: flex-start;
+  gap: calc(var(--sara-space-2) - var(--sara-border-width-hairline));
+  padding-block-start: var(--sara-space-2);
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-metadata-line-height);
+  font-weight: var(--sara-text-label-weight);
+  color: hsl(var(--sara-color-text-secondary));
+  text-wrap: pretty;
+}
+
+.signalLine[data-agent] {
+  color: hsl(var(--sara-color-text-link));
+}
+
+/* v7 2981: paused or stopped, grey dot and muted text. */
+.signalLine[data-agent-held] {
+  color: hsl(var(--sara-color-text-muted));
+}
+
+.signalLine[data-agent],
+.signalLine[data-agent-held] {
+  align-items: center;
+}
+
+.signalText {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+/* Keeps the line clear for the Stop / Resume button laid over it (TaskCard `CardAgentAction`). */
+.agentActionAnchor {
+  flex-shrink: 0;
+  inline-size: calc(var(--sara-space-10) + var(--sara-space-1));
+  block-size: var(--sara-text-metadata-line-height);
+}
+
+.agentAction {
+  position: absolute;
+  z-index: 1;
+  inset-inline-end: calc(var(--sara-space-3) + var(--sara-border-width-default));
+  transform: translateY(-50%);
+  display: inline-flex;
+}
+
+.card[data-density='compact'] .agentAction {
+  inset-inline-end: calc(var(--sara-space-2) + var(--sara-space-0-5) + var(--sara-border-width-default));
+}
+
+/* v7 3053: a waiting task's card carries a 3px amber left edge. */
+.card[data-waiting] .body {
+  border-inline-start: calc(var(--sara-border-width-focus) + var(--sara-border-width-hairline)) solid
+    hsl(var(--sara-color-status-warning-icon));
+}
+
+.countItem {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sara-space-1);
+  color: hsl(var(--sara-color-text-muted));
+}
+
+/* v7 1007: count glyphs #8F887C, quieter than their numbers. */
+.countIcon {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: hsl(var(--sara-color-text-meta));
+}
+
+.signalDot {
+  flex-shrink: 0;
+  inline-size: calc(var(--sara-space-2) - var(--sara-border-width-hairline));
+  block-size: calc(var(--sara-space-2) - var(--sara-border-width-hairline));
+  margin-block-start: var(--sara-space-1);
+  border-radius: var(--sara-radius-pill);
+  background: hsl(var(--sara-color-text-meta));
+}
+
+.signalDot[data-dot='danger'] {
+  background: hsl(var(--sara-color-status-danger-text));
+}
+
+.signalDot[data-dot='agent'] {
+  background: hsl(var(--sara-color-agent-accent));
+}
+
+.signalDot[data-pulse] {
+  animation: signal-pulse var(--sara-motion-pulse) ease-in-out infinite;
+}
+
+@keyframes signal-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .signalDot[data-pulse] {
+    animation: none;
+  }
+}
+
+/* --- Overlaid controls (v4 782–789 quick bar) ------------------------------------------------ */
+
+/*
+ * The "…" trigger and the selection mark sit over the card rather than inside its button — a
+ * button inside a button is not markup a browser will render. At rest only the "…" is drawn, 6px
+ * from the corner; on hover, focus or while selecting the v4 quick bar frame appears around both.
+ * Everything stays inside the card's box — nothing hangs over its border (decided 2026-10-26), so the
+ * card is also the whole of its drag snapshot.
+ */
+.controls {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: calc(var(--sara-space-3) / 2);
+  inset-inline-end: calc(var(--sara-space-3) / 2);
+  display: flex;
+  align-items: center;
+  gap: var(--sara-border-width-hairline);
+  border-radius: var(--sara-radius-xs);
+}
+
+/* Prototype v7 `showQuick: hover || menu open`: with a pointer the controls are drawn only while
+   the card is hovered, focused (keyboard), selected or its menu is open. Opacity only, so the
+   trigger stays in the tab order; on touch (no hover) it is always drawn. */
+@media (hover: hover) {
+  .card:not(:hover):not(:focus-within):not([data-selecting]):not([data-selected]) .controls:not(:has([data-state='open'])) {
+    opacity: 0;
+  }
+}
+
+.card:hover .controls,
+.card:focus-within .controls,
+.card[data-selecting] .controls {
+  background: hsl(var(--sara-color-bg-surface));
+  /* v4: 1px #E7E3DD frame, 0 2px 6px lift — drawn as shadows so the buttons do not shift. */
+  box-shadow:
+    0 0 0 var(--sara-border-width-default) hsl(var(--sara-color-border-default)),
+    var(--sara-shadow-composer);
+}
+
+/*
+ * The selection mark: an 18px box in a 24px slot left of "…". Quiet (no width, no pointer) until
+ * the reader points at the card or is selecting at all; it stays in the tab order and the
+ * accessibility tree throughout, so "revealed on hover" never means "keyboard-unreachable".
+ */
+.card .selectMark {
+  --sara-checkbox-box-size: calc(var(--sara-space-4) + var(--sara-space-1) / 2);
+  position: relative;
+  inline-size: 0;
+  block-size: var(--sara-tasks-head-action-size);
+  min-inline-size: 0;
+  min-block-size: 0;
+  overflow: hidden;
+  border-width: 0;
+  border-radius: var(--sara-tasks-head-action-radius);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--sara-motion-fast) var(--sara-ease-standard);
+}
+
+.card[data-selecting] .selectMark,
+.card[data-selected] .selectMark {
+  inline-size: var(--sara-tasks-head-action-size);
+  overflow: visible;
+  opacity: 1;
+  pointer-events: auto;
+}
+
+@media (hover: hover) {
+  .card:hover .selectMark,
+  .card:focus-within .selectMark {
+    inline-size: var(--sara-tasks-head-action-size);
+    overflow: visible;
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+/* The 44px-tall target runs from the card's top edge down; its own 24px column, so it never takes
+   the "…" target beside it. */
+.selectMark::after {
+  content: '';
+  position: absolute;
+  inset-block-start: calc(-1 * var(--sara-space-3) / 2);
+  inset-inline-start: 0;
+  inline-size: 100%;
+  block-size: var(--sara-density-hit-target);
+}
+
+/*
+ * The Move trigger ("…") stays visible: it is the keyboard alternative to drag (OD-2) and the only
+ * door on touch. Quiet ink at rest, full contrast on hover or focus.
+ */
+.moveTrigger {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--sara-tasks-head-action-size);
+  block-size: var(--sara-tasks-head-action-size);
+  min-inline-size: var(--sara-tasks-head-action-size);
+  min-block-size: var(--sara-tasks-head-action-size);
+  flex-shrink: 0;
+  border: 0;
+  border-radius: var(--sara-tasks-head-action-radius);
+  background: transparent;
+  color: hsl(var(--sara-color-text-meta));
+  cursor: pointer;
+}
+
+/* The primitive's global trigger rule declares a minimum hit target and its border. The card
+   paints a 24px icon box while the pseudo-element below preserves the 44px pointer target. */
+:global(.sara-dropdown-menu__trigger).moveTrigger {
+  min-inline-size: var(--sara-tasks-head-action-size);
+  min-block-size: var(--sara-tasks-head-action-size);
+  padding: 0;
+  border: 0;
+  border-radius: var(--sara-tasks-head-action-radius);
+  background: transparent;
+  color: hsl(var(--sara-color-text-meta));
+}
+
+/* 44×44 anchored in the card's top-right corner — inside the card, never over its border. */
+.moveTrigger::after {
+  content: '';
+  position: absolute;
+  inset-block-start: calc(-1 * var(--sara-space-3) / 2);
+  inset-inline-end: calc(-1 * var(--sara-space-3) / 2);
+  inline-size: var(--sara-density-hit-target);
+  block-size: var(--sara-density-hit-target);
+}
+
+.card:hover .moveTrigger,
+.card:focus-within .moveTrigger,
+.moveTrigger:hover,
+:global(.sara-dropdown-menu__trigger).moveTrigger:hover {
+  background: hsl(var(--sara-color-bg-panel));
+  color: hsl(var(--sara-color-text-primary));
+}
+
+.moveTrigger:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: var(--sara-border-width-focus);
+}
+
+/* The off-screen copy of a card's face that becomes the drag image (TaskCard.tsx). */
+.dragGhost {
+  position: fixed;
+  inset-block-start: calc(-100 * var(--sara-space-24));
+  inset-inline-start: 0;
+  pointer-events: none;
+}
+
+/* A pointer-following copy; the source card keeps its space in the lane. */
+.body.touchDragGhost {
+  position: fixed;
+  z-index: var(--sara-z-overlay);
+  pointer-events: none;
+  margin: 0;
+  opacity: 0.85;
+  box-shadow: var(--sara-shadow-task-card-hover);
+}
+
+:global([data-sara-tasks-column][data-touch-drop-over]) {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: calc(-1 * var(--sara-border-width-focus));
+}
+
+.dragGhost .card .body {
+  border-color: hsl(var(--sara-color-border-default));
+  box-shadow: var(--sara-shadow-task-card-hover);
+}
+
+.moveMenu {
+  min-inline-size: calc(2 * var(--sara-space-20) + var(--sara-space-5));
+}
+
+.moveItem {
+  min-inline-size: var(--sara-density-hit-target);
+  min-block-size: var(--sara-density-hit-target);
+}
+
+.visuallyHidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  border: 0;
+  clip-path: inset(50%);
+}
+
+/* Touch: nothing is hover-revealed, because there is no hover. The selection mark waits for
+   selection mode (entered from the "…" menu); the circle gets the full 44px floor, anchored to the
+   card's left edge so it stays inside the card. */
+@media (pointer: coarse) {
+  .card .moveTrigger {
+    color: hsl(var(--sara-color-text-primary));
+  }
+
+}
+
+/*
+ * Reduced motion drops the transitions and nothing else. Hover still changes the frame, a dragged
+ * card still fades, a moving card still dims — those are states, and removing them would remove
+ * information rather than motion.
+ */
+@media (prefers-reduced-motion: reduce) {
+  .card .body,
+  .card .selectMark {
+    transition: none;
+  }
+}
+
+/* A cancelled card has no completion circle (it is reopened through the menu), so its text starts
+   at the card's inset. */
+.card[data-status='cancelled'] .titleRow,
+.card[data-status='cancelled'] .signal,
+.card[data-status='cancelled'] .chips {
+  padding-inline-start: 0;
+}
+
+
+/* Record fields (v7 966-975): quiet rows, 8px above, 3px apart, 11.5px; a 62px muted label column
+   before the value, or the value alone when it says what it is. One line each, ellipsized. */
+.fields {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--sara-space-1) - var(--sara-border-width-hairline));
+  padding-block-start: var(--sara-space-2);
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-metadata-line-height);
+}
+
+.field {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sara-space-2);
+  min-inline-size: 0;
+}
+
+.fieldLabel {
+  /* Natural width, up to 45% of the card; a short label is never cut (owner, round 3). */
+  flex: 0 1 auto;
+  max-inline-size: 45%;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: hsl(var(--sara-color-text-muted));
+}
+
+.fieldValue {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: hsl(var(--sara-color-text-task-title));
+  font-variant-numeric: tabular-nums;
+}
+
+.title[data-whole] {
+  display: block;
+  overflow: visible;
+  -webkit-line-clamp: none;
+  overflow-wrap: anywhere;
+}

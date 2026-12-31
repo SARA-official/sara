@@ -1,0 +1,130 @@
+# The services SARA needs beside her own programs. `scripts/foss/start configure` starts them, with the values from
+# install.env and admin.env in the state folder. Every port is open on this server only.
+name: ${SARA_FOSS_COMPOSE_PROJECT:-sara-foss}
+
+services:
+  db:
+    # Exactly the image pinned in database/compatibility/postgres-images.json. The database commands refuse any other.
+    image: public.ecr.aws/supabase/postgres@sha256:f6dd23c95fbc45779ad135b9d18a1e74ad1d70fa3212380e49bce91abea20bee
+    restart: unless-stopped
+    # PostgreSQL must not be process 1. The child of an aborted `docker exec` or health check would be handed to it, it
+    # would take the end of that child for a crash of its own, restart and cut off everybody.
+    init: true
+    command: ['postgres', '-D', '/etc/postgresql', '-c', 'shared_buffers=256MB', '-c', 'max_connections=200']
+    ports: ['127.0.0.1:${SARA_FOSS_DB_PORT}:5432']
+    environment:
+      POSTGRES_HOST: /var/run/postgresql
+      PGPORT: '5432'
+      POSTGRES_PORT: '5432'
+      POSTGRES_DB: postgres
+      PGDATABASE: postgres
+      POSTGRES_PASSWORD: ${SARA_FOSS_DB_PASSWORD}
+      PGPASSWORD: ${SARA_FOSS_DB_PASSWORD}
+      JWT_SECRET: ${SUPABASE_JWT_SECRET}
+      JWT_EXP: '3600'
+    volumes:
+      - db:/var/lib/postgresql/data
+      - ${SARA_FOSS_STATE_DIR}/services/service-logins.sh:/docker-entrypoint-initdb.d/zz-service-logins.sh:ro
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -h 127.0.0.1']
+      interval: 5s
+      timeout: 5s
+      retries: 60
+    shm_size: 256mb
+
+  auth:
+    image: public.ecr.aws/supabase/gotrue@sha256:de22ff0811f3e4f7e6d3ba226f75ed8d82310df577bbd61e16fbfd7a50a8c9ce
+    restart: unless-stopped
+    depends_on: { db: { condition: service_healthy } }
+    environment:
+      GOTRUE_API_HOST: 0.0.0.0
+      GOTRUE_API_PORT: '9999'
+      API_EXTERNAL_URL: ${PUBLIC_URL}
+      GOTRUE_SITE_URL: ${PUBLIC_URL}
+      GOTRUE_URI_ALLOW_LIST: ${PUBLIC_URL}/**
+      GOTRUE_DB_DRIVER: postgres
+      GOTRUE_DB_DATABASE_URL: postgres://supabase_auth_admin:${SARA_FOSS_DB_PASSWORD}@db:5432/postgres
+      GOTRUE_DISABLE_SIGNUP: ${SARA_FOSS_SIGNUP_CLOSED:-true}
+      GOTRUE_EXTERNAL_EMAIL_ENABLED: 'true'
+      GOTRUE_EXTERNAL_ANONYMOUS_USERS_ENABLED: 'false'
+      GOTRUE_MAILER_AUTOCONFIRM: 'false'
+      # How long the link for a new password works, counted from the request. The default is five minutes.
+      GOTRUE_EXTERNAL_FLOW_STATE_EXPIRY_DURATION: 1h
+      GOTRUE_JWT_ADMIN_ROLES: service_role
+      GOTRUE_JWT_AUD: authenticated
+      GOTRUE_JWT_DEFAULT_GROUP_NAME: authenticated
+      GOTRUE_JWT_EXP: '3600'
+      GOTRUE_JWT_SECRET: ${SUPABASE_JWT_SECRET}
+      GOTRUE_JWT_ISSUER: ${SUPABASE_JWT_ISSUER}
+      # The gateway publishes Auth below /auth, so the links in its mails have to start there too.
+      GOTRUE_MAILER_URLPATHS_CONFIRMATION: /auth/v1/verify
+      GOTRUE_MAILER_URLPATHS_INVITE: /auth/v1/verify
+      GOTRUE_MAILER_URLPATHS_RECOVERY: /auth/v1/verify
+      GOTRUE_MAILER_URLPATHS_EMAIL_CHANGE: /auth/v1/verify
+      # Optional, see "Mail server and invitations" in the guide.
+      GOTRUE_SMTP_HOST: ${SARA_FOSS_SMTP_HOST:-}
+      GOTRUE_SMTP_PORT: ${SARA_FOSS_SMTP_PORT:-587}
+      GOTRUE_SMTP_USER: ${SARA_FOSS_SMTP_USER:-}
+      GOTRUE_SMTP_PASS: ${SARA_FOSS_SMTP_PASSWORD:-}
+      GOTRUE_SMTP_ADMIN_EMAIL: ${SARA_FOSS_SMTP_FROM:-}
+      GOTRUE_SMTP_SENDER_NAME: SARA
+
+  rest:
+    image: public.ecr.aws/supabase/postgrest@sha256:7c5840727ad683b0fdbfb9810930665b34f8b44884a4dc740aa8844748a2b85e
+    restart: unless-stopped
+    depends_on: { db: { condition: service_healthy } }
+    environment:
+      PGRST_DB_URI: postgres://authenticator:${SARA_FOSS_DB_PASSWORD}@db:5432/postgres
+      PGRST_DB_SCHEMAS: public,graphql_public
+      PGRST_DB_EXTRA_SEARCH_PATH: public,extensions
+      PGRST_DB_ANON_ROLE: anon
+      PGRST_JWT_SECRET: ${SUPABASE_JWT_SECRET}
+
+  storage:
+    image: public.ecr.aws/supabase/storage-api@sha256:b7486fec6ccf1dc2389517e41dd2092c9f602717bd3f9b744aeafb604f05bf8b
+    restart: unless-stopped
+    depends_on: { db: { condition: service_healthy } }
+    environment:
+      ANON_KEY: ${SUPABASE_ANON_KEY}
+      SERVICE_KEY: ${SUPABASE_SERVICE_ROLE_KEY}
+      POSTGREST_URL: http://rest:3000
+      AUTH_JWT_SECRET: ${SUPABASE_JWT_SECRET}
+      DATABASE_URL: postgres://supabase_storage_admin:${SARA_FOSS_DB_PASSWORD}@db:5432/postgres
+      FILE_SIZE_LIMIT: '52428800'
+      STORAGE_BACKEND: file
+      FILE_STORAGE_BACKEND_PATH: /var/lib/storage
+      GLOBAL_S3_BUCKET: sara
+      TENANT_ID: sara
+      REGION: local
+      ENABLE_IMAGE_TRANSFORMATION: 'false'
+    volumes: ['files:/var/lib/storage']
+
+  gateway:
+    image: public.ecr.aws/supabase/kong@sha256:1b53405d8680a09d6f44494b7990bf7da2ea43f84a258c59717d4539abf09f6d
+    restart: unless-stopped
+    ports: ['127.0.0.1:${SARA_FOSS_SUPABASE_PORT}:8000']
+    environment:
+      KONG_DATABASE: 'off'
+      KONG_DECLARATIVE_CONFIG: /home/kong/kong.yml
+      KONG_DNS_ORDER: LAST,A,CNAME
+      KONG_PLUGINS: bundled
+      KONG_NGINX_WORKER_PROCESSES: '1'
+      KONG_NGINX_PROXY_PROXY_BUFFER_SIZE: 160k
+      KONG_NGINX_PROXY_PROXY_BUFFERS: 64 160k
+    volumes: ['${SARA_FOSS_STATE_DIR}/services/kong.yml:/home/kong/kong.yml:ro']
+
+  redis:
+    image: redis@sha256:ee64a64eaab618d88051c3ade8f6352d11531fcf79d9a4818b9b183d8c1d18ba
+    restart: unless-stopped
+    command:
+      - sh
+      - -ec
+      - |
+        exec redis-server - --appendonly yes --maxmemory-policy noeviction <<EOF
+        requirepass "$$REDIS_PASSWORD"
+        EOF
+    ports: ['127.0.0.1:${SARA_FOSS_REDIS_PORT}:6379']
+    environment: { REDIS_PASSWORD: '${SARA_FOSS_REDIS_PASSWORD}' }
+    volumes: ['redis:/data']
+
+volumes: { db: {}, files: {}, redis: {} }

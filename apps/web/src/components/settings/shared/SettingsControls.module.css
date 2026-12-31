@@ -1,0 +1,334 @@
+/* Group and row layout of the settings pages. Controls themselves are canonical components. */
+.group {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--sara-space-2);
+}
+
+:where(.group:not(:first-child)) {
+  margin-block-start: var(--sara-density-section-gap);
+}
+
+.groupHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-1) var(--sara-space-2);
+}
+
+.groupTitle {
+  flex: none;
+  max-width: 100%;
+  margin: 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-large-size);
+  font-weight: var(--sara-text-body-strong-weight);
+  line-height: var(--sara-text-body-strong-line-height);
+}
+
+.groupTitle[data-tone='danger'] {
+  color: hsl(var(--sara-color-status-danger-text));
+}
+
+.groupDescription {
+  order: 3;
+  flex-basis: 100%;
+  margin: 0;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.groupAside {
+  display: flex;
+  flex: none;
+  order: 2;
+  align-items: center;
+  margin-inline-start: auto;
+}
+
+.rows > * + * {
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-divider));
+}
+
+.body {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--sara-space-4);
+}
+
+.footnote {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sara-space-2);
+  margin: 0;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+/* The glyph sits in the middle of the first text line. */
+.footnoteIcon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: var(--sara-text-body-small-line-height);
+}
+
+.inlineRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-2) var(--sara-space-4);
+  padding: calc(var(--sara-space-3) * var(--sara-density-factor)) var(--sara-space-4);
+}
+
+.rowIcon {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: var(--sara-text-body-line-height);
+  color: hsl(var(--sara-color-text-muted));
+}
+
+.inlineText {
+  flex: 1 1 calc(var(--sara-space-20) * 2);
+  min-width: 0;
+}
+
+.inlineControl {
+  display: flex;
+  flex: none;
+  max-width: 100%;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--sara-space-2);
+}
+
+.inlineControl[data-wide] {
+  width: 100%;
+}
+
+.inlineControl[data-align-end] {
+  margin-inline-start: auto;
+}
+
+/* A switch brings a 44 px target; it must not make the row taller than its text. */
+.inlineControl:has(> [role='switch']) {
+  margin-block: calc(var(--sara-space-2) * -1);
+  /* The painted track ends 3 px inside the target; it lines up with the fields above and below. */
+  margin-inline-end: calc(var(--sara-border-width-default) - var(--sara-space-1));
+}
+
+.blockRow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-3);
+  padding: calc(var(--sara-space-3) * var(--sara-density-factor)) var(--sara-space-4);
+}
+
+.blockHead {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sara-space-4);
+}
+
+.blockText {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.blockAside {
+  flex: none;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--sara-text-body-line-height);
+}
+
+/* Under the label of a row with an icon: icon width plus the gap of the row. */
+.blockIndent {
+  min-width: 0;
+}
+
+.label,
+.hint {
+  overflow-wrap: anywhere;
+}
+
+.label {
+  display: block;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-size);
+  font-weight: var(--sara-text-label-weight);
+  line-height: var(--sara-text-body-line-height);
+}
+
+.hint {
+  display: block;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.unsaved {
+  margin-inline-start: var(--sara-space-2);
+  color: hsl(var(--sara-color-status-danger-text));
+  font-size: var(--sara-text-body-small-size);
+  font-weight: var(--sara-text-label-strong-weight);
+}
+
+.quietRow {
+  margin: 0;
+  padding: calc(var(--sara-space-3) * var(--sara-density-factor)) var(--sara-space-4);
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.vendorGlyph {
+  width: var(--sara-icon-size-md);
+  height: var(--sara-icon-size-md);
+}
+
+.fieldWithAction {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: var(--sara-space-2);
+}
+
+.fieldGrow {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.pairList {
+  overflow: hidden;
+  border: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-divider));
+  border-radius: var(--sara-radius-md);
+}
+
+.pairList > * + * {
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-divider));
+}
+
+.pairItem {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-3);
+  padding: var(--sara-space-2) var(--sara-space-3);
+}
+
+.pairIcon {
+  display: inline-flex;
+  flex: none;
+  color: hsl(var(--sara-color-text-muted));
+}
+
+.pairText {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.pairPrimary,
+.pairSecondary {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pairPrimary {
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+}
+
+.pairSecondary {
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.pairForm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-2);
+  padding: var(--sara-space-2) var(--sara-space-3);
+  background: hsl(var(--sara-color-bg-surface-subtle));
+}
+
+.pairField {
+  flex: 1 1 calc(var(--sara-space-20) * 2);
+  min-width: 0;
+}
+
+.pairAdd {
+  padding: var(--sara-space-1);
+}
+
+.schedule {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-3) var(--sara-space-4);
+}
+
+.days {
+  --sara-hit-neighbour-gap-block: var(--sara-space-1);
+
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sara-space-1);
+}
+
+/* One width for chosen and free days, so nothing moves on a click. */
+.day {
+  display: flex;
+  width: var(--sara-space-10);
+  justify-content: center;
+}
+
+.times {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+}
+
+.separator {
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+}
+
+@media (min-width: 640px) {
+  .groupDescription:not([data-wrap]) {
+    overflow: hidden;
+    order: 0;
+    flex: 1 1 0;
+    min-width: 0;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* The control column: half of the content measure. */
+  .inlineControl[data-wide] {
+    width: calc(var(--sara-measure-content) / 2);
+  }
+
+  .blockIndent {
+    padding-inline-start: calc(var(--sara-icon-size-md) + var(--sara-space-4));
+  }
+}
+
+/* A stated value in the wide column: starts where the fields start. */
+.value {
+  width: 100%;
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  overflow-wrap: anywhere;
+}

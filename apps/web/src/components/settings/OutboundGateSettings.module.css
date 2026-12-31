@@ -1,0 +1,37 @@
+.modes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-3);
+  padding: var(--sara-space-3) var(--sara-space-4);
+}
+
+/* The radio brings a 44 px target around its circle: pull it to the text edge of the other rows. */
+.mode {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sara-space-1);
+  margin-inline-start: calc(-1 * var(--sara-space-3));
+}
+
+.text {
+  flex: 1 1 0;
+  min-inline-size: 0;
+}
+
+.label,
+.hint {
+  display: block;
+}
+
+.label {
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-size);
+  font-weight: var(--sara-text-label-weight);
+  line-height: var(--sara-text-body-line-height);
+}
+
+.hint {
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}

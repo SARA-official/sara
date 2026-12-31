@@ -1,0 +1,535 @@
+/*
+ * Contacts review (`/contacts/review`): the "Fix & manage" surface next to the Contacts list.
+ * Layout and text roles only. Every control, card, badge, notice and table is canonical and
+ * keeps its own look; the classes here place them.
+ */
+
+/* ── Header bar ─────────────────────────────────────────────────────────── */
+.bar {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+  height: 100%;
+  min-width: 0;
+  padding: 0 var(--sara-space-4) 0 var(--sara-space-3);
+  background: hsl(var(--sara-color-bg-panel));
+}
+.barDivider {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+.title {
+  min-width: 0;
+  margin: 0;
+  padding-inline-start: var(--sara-space-1);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--sara-text-window-title-size);
+  font-weight: var(--sara-text-window-title-weight);
+  color: hsl(var(--sara-color-text-primary));
+}
+
+/* ── Page and tabs ──────────────────────────────────────────────────────── */
+.page {
+  width: 100%;
+  /* As wide as the contacts list: the counts of an address fit beside its four buttons. */
+  max-width: calc(2 * var(--sara-measure-content));
+  padding: var(--sara-space-4) var(--sara-space-5) var(--sara-space-12);
+  background: hsl(var(--sara-color-bg-canvas));
+}
+.tabs {
+  margin-block-end: var(--sara-space-4);
+}
+
+.intro {
+  max-width: var(--sara-measure-wide-content);
+  margin: 0 0 var(--sara-space-3);
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-text-label-line-height);
+  color: hsl(var(--sara-color-text-muted));
+}
+.summary {
+  margin: 0 0 var(--sara-space-3);
+}
+.sectionTitle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sara-space-2);
+  margin: var(--sara-space-5) 0 var(--sara-space-2);
+  font-size: var(--sara-text-body-small-size);
+  font-weight: var(--sara-text-label-strong-weight);
+  color: hsl(var(--sara-color-text-muted));
+}
+.sectionCount {
+  font-size: var(--sara-text-metadata-size);
+  font-weight: var(--sara-text-metadata-weight);
+  font-variant-numeric: tabular-nums;
+}
+.link {
+  font-size: var(--sara-text-label-size);
+  font-weight: var(--sara-text-label-weight);
+  color: hsl(var(--sara-color-text-link));
+  text-decoration: none;
+}
+.link:hover {
+  text-decoration: underline;
+}
+
+/* ── Toolbar ────────────────────────────────────────────────────────────── */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-2);
+  margin: 0 0 var(--sara-space-3);
+}
+.search {
+  flex: 1 1 var(--sara-measure-popover-2xs);
+  min-width: 0;
+  max-width: var(--sara-measure-sources-rail);
+}
+
+/* ── Panels, notices, states ────────────────────────────────────────────── */
+.panel {
+  margin-block-end: var(--sara-space-3);
+}
+.panelRow {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-3) var(--sara-space-4);
+}
+.panelText {
+  flex: 1 1 var(--sara-measure-popover-md);
+  min-width: 0;
+  margin: 0;
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-text-label-line-height);
+  color: hsl(var(--sara-color-text-secondary));
+}
+.panelText strong {
+  font-weight: var(--sara-text-label-strong-weight);
+  font-variant-numeric: tabular-nums;
+  color: hsl(var(--sara-color-text-primary));
+}
+.inlineNotice {
+  margin: 0;
+}
+.notice {
+  margin-block-end: var(--sara-space-3);
+}
+/* Inside a form row the notice takes a line of its own. */
+.editorNotice {
+  flex: 1 0 100%;
+}
+.noticeRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-2) var(--sara-space-3);
+}
+.noticeRow .link {
+  color: inherit;
+  text-decoration: underline;
+}
+.empty {
+  margin: var(--sara-space-5) 0;
+}
+.skeletons {
+  display: grid;
+  gap: var(--sara-space-2);
+}
+.state {
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-text-label-line-height);
+  color: hsl(var(--sara-color-text-muted));
+}
+
+/* ── Address rows ───────────────────────────────────────────────────────── */
+.rows {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: var(--sara-border-width-default) solid hsl(var(--sara-color-border-quiet));
+}
+.row {
+  padding: var(--sara-space-2) var(--sara-space-3);
+  border-bottom: var(--sara-border-width-default) solid hsl(var(--sara-color-border-quiet));
+}
+.row:hover,
+.row:focus-within {
+  background: hsl(var(--sara-color-bg-panel));
+}
+.rowMain {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-2) var(--sara-space-4);
+}
+.identity {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-3);
+  flex: 1 1 var(--sara-measure-popover-sm);
+  min-width: 0;
+}
+.nameBlock {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.primaryLine {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--sara-text-body-large-size);
+  font-weight: var(--sara-text-label-weight);
+  line-height: var(--sara-text-body-large-line-height);
+  color: hsl(var(--sara-color-text-primary));
+}
+.subLine {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-text-label-line-height);
+  color: hsl(var(--sara-color-text-muted));
+}
+.actions {
+  --sara-hit-neighbour-gap: var(--sara-space-2);
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--sara-space-2);
+}
+/* The open form starts under the name, not under the avatar. */
+.editor {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--sara-space-2);
+  margin-block: var(--sara-space-3) var(--sara-space-1);
+  margin-inline-start: calc(var(--sara-control-height-sm) + var(--sara-space-3));
+}
+.editor[data-align='top'] {
+  align-items: center;
+}
+.editor .field {
+  flex: 1 1 calc(2 * var(--sara-space-20));
+  max-width: var(--sara-measure-popover-xs);
+}
+.field {
+  min-width: 0;
+}
+.picker {
+  flex: 1 1 var(--sara-measure-popover-md);
+  min-width: 0;
+  max-width: var(--sara-measure-popover-2xl);
+}
+.chosen {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sara-space-1);
+  min-width: 0;
+  max-width: 100%;
+  min-height: var(--sara-control-height-sm);
+  padding-inline-start: var(--sara-space-3);
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-focus));
+  border-radius: var(--sara-radius-sm);
+  background: hsl(var(--sara-color-bg-surface));
+  font-size: var(--sara-text-label-size);
+  color: hsl(var(--sara-color-text-primary));
+}
+.chosen > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* ── Duplicate cards ────────────────────────────────────────────────────── */
+.cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-3);
+}
+.cardHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-1) var(--sara-space-2);
+  margin-block-end: var(--sara-space-3);
+  font-size: var(--sara-text-label-size);
+  color: hsl(var(--sara-color-text-muted));
+}
+.pair,
+.choices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sara-space-2);
+}
+.contact {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-3);
+  min-width: 0;
+}
+.contact .nameBlock {
+  flex: 1;
+}
+.cardFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sara-space-2);
+  margin-block-start: var(--sara-space-3);
+}
+.cardFoot .state {
+  flex: 1 1 var(--sara-measure-popover-2xs);
+}
+.cardFoot .state:empty {
+  display: none;
+}
+.cardFoot .actions {
+  margin-inline-start: auto;
+}
+
+/* ── Merge workbench ────────────────────────────────────────────────────── */
+.workbench {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-3);
+  margin-block-start: var(--sara-space-3);
+  padding-block-start: var(--sara-space-3);
+  border-top: var(--sara-border-width-default) solid hsl(var(--sara-color-border-quiet));
+}
+.stepTitle {
+  margin: 0;
+  font-size: var(--sara-text-label-strong-size);
+  font-weight: var(--sara-text-label-strong-weight);
+  color: hsl(var(--sara-color-text-primary));
+}
+.conflict {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.conflict legend {
+  margin-block-end: var(--sara-space-1);
+  padding: 0;
+  font-size: var(--sara-text-body-small-size);
+  font-weight: var(--sara-text-label-strong-weight);
+  color: hsl(var(--sara-color-text-muted));
+}
+/* One answer: the canonical radio with its two text lines in a clickable frame. */
+.choice {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding: var(--sara-space-1) var(--sara-space-3) var(--sara-space-1) var(--sara-space-1);
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-md);
+  background: hsl(var(--sara-color-bg-surface));
+  cursor: pointer;
+}
+.choice:hover {
+  border-color: hsl(var(--sara-color-border-strong));
+}
+.choice:has([aria-checked='true']) {
+  border-color: hsl(var(--sara-color-border-focus));
+}
+.choice:has(:disabled) {
+  cursor: progress;
+}
+.choiceText {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.choiceValue {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow-wrap: anywhere;
+  font-size: var(--sara-text-label-size);
+  color: hsl(var(--sara-color-text-primary));
+}
+.choiceOwner {
+  overflow-wrap: anywhere;
+  font-size: var(--sara-text-metadata-size);
+  color: hsl(var(--sara-color-text-muted));
+}
+.facts {
+  display: grid;
+  gap: var(--sara-space-1);
+  margin: 0;
+  padding-inline-start: var(--sara-space-4);
+  list-style: disc;
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-text-label-line-height);
+  color: hsl(var(--sara-color-text-secondary));
+}
+.facts li::marker {
+  color: hsl(var(--sara-color-text-muted));
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sara-space-2);
+}
+.inlineForm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--sara-space-2);
+}
+.stepTitle + .inlineForm {
+  margin-block-start: var(--sara-space-2);
+}
+.inlineForm .field {
+  flex: 1 1 var(--sara-measure-popover-md);
+  max-width: var(--sara-measure-popover-2xl);
+}
+
+/* ── Import ─────────────────────────────────────────────────────────────── */
+.mapping {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--sara-space-2) var(--sara-space-3);
+  align-items: center;
+  max-width: var(--sara-measure-content);
+  margin: var(--sara-space-2) 0 var(--sara-space-3);
+}
+.mappingColumn {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--sara-text-label-size);
+  color: hsl(var(--sara-color-text-primary));
+}
+.tableWrap {
+  margin: var(--sara-space-2) 0 var(--sara-space-3);
+}
+/* A row can carry several notes (every error Core recorded); they wrap instead of clipping. */
+.noteCell {
+  min-width: var(--sara-measure-popover-2xs);
+}
+.noteCell[data-tone='warning'] {
+  color: hsl(var(--sara-color-status-warning-text));
+}
+.noteCell[data-tone='danger'] {
+  color: hsl(var(--sara-color-status-danger-text));
+}
+.noteCell[data-tone='success'] {
+  color: hsl(var(--sara-color-status-success-text));
+}
+.noteLine,
+/* Several addresses or numbers of one row, each on its own line, none of them cut off. */
+.cellValue {
+  display: block;
+}
+/* What Core will do with a row's company, under the name itself. */
+.cellNote {
+  display: block;
+  font-size: var(--sara-text-body-small-size);
+  color: hsl(var(--sara-color-text-muted));
+}
+.noteCell .link,
+.cellNote .link {
+  margin-inline-start: var(--sara-space-2);
+}
+.fileErrors {
+  max-height: var(--sara-measure-popover-xs);
+  margin: 0 0 var(--sara-space-3);
+  padding: var(--sara-space-2) var(--sara-space-3) var(--sara-space-2) var(--sara-space-8);
+  overflow-y: auto;
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-quiet));
+  border-radius: var(--sara-radius-md);
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-text-label-line-height);
+  color: hsl(var(--sara-color-status-danger-text));
+}
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sara-space-2);
+  padding-block-start: var(--sara-space-3);
+  font-size: var(--sara-text-label-size);
+  font-variant-numeric: tabular-nums;
+  color: hsl(var(--sara-color-text-muted));
+}
+.pager > div {
+  --sara-hit-neighbour-gap: var(--sara-space-2);
+
+  display: flex;
+  gap: var(--sara-space-2);
+}
+.dialogExtra {
+  margin-block: var(--sara-space-1) var(--sara-space-3);
+}
+
+/* ── Phone ──────────────────────────────────────────────────────────────── */
+@media (max-width: 767px) {
+  .page {
+    padding: var(--sara-space-3) var(--sara-space-3) var(--sara-space-10);
+  }
+  .row {
+    padding: var(--sara-space-2) var(--sara-space-1);
+  }
+  .search {
+    flex-basis: 100%;
+    max-width: none;
+  }
+  .subLine {
+    white-space: normal;
+  }
+  .actions {
+    column-gap: var(--sara-space-3);
+  }
+  .row .actions {
+    justify-content: flex-start;
+    width: 100%;
+  }
+  .row .actions:empty {
+    display: none;
+  }
+  .cardFoot .actions {
+    width: 100%;
+  }
+  .editor {
+    margin-inline-start: 0;
+  }
+  .editor .field,
+  .inlineForm .field,
+  .picker {
+    max-width: none;
+  }
+  .pair,
+  .choices,
+  .mapping {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mapping {
+    gap: var(--sara-space-1);
+  }
+  .mappingColumn {
+    margin-block-start: var(--sara-space-2);
+  }
+}
+
+/* A labelled select takes the whole width of its cell. */
+.fill {
+  flex: 1 1 auto;
+  min-width: 0;
+}

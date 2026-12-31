@@ -1,0 +1,57 @@
+/*
+ * The colours a user can pick for a hat: stored data, the same in light and dark, all ten distinct.
+ * `.color` with `data-hat-color` sets `--hat-color`, `.fill` paints it.
+ */
+.color[data-hat-color='blue'] {
+  /* uicss-keep: user colour */
+  --hat-color: #3b82f6;
+}
+
+.color[data-hat-color='red'] {
+  /* uicss-keep: user colour */
+  --hat-color: #ef4444;
+}
+
+.color[data-hat-color='green'] {
+  /* uicss-keep: user colour */
+  --hat-color: #22c55e;
+}
+
+.color[data-hat-color='yellow'] {
+  /* uicss-keep: user colour */
+  --hat-color: #eab308;
+}
+
+.color[data-hat-color='purple'] {
+  /* uicss-keep: user colour */
+  --hat-color: #a855f7;
+}
+
+.color[data-hat-color='pink'] {
+  /* uicss-keep: user colour */
+  --hat-color: #ec4899;
+}
+
+.color[data-hat-color='gray'] {
+  /* uicss-keep: user colour */
+  --hat-color: #6b7280;
+}
+
+.color[data-hat-color='orange'] {
+  /* uicss-keep: user colour */
+  --hat-color: #f97316;
+}
+
+.color[data-hat-color='cyan'] {
+  /* uicss-keep: user colour */
+  --hat-color: #06b6d4;
+}
+
+.color[data-hat-color='indigo'] {
+  /* uicss-keep: user colour */
+  --hat-color: #6366f1;
+}
+
+.fill {
+  background: var(--hat-color);
+}

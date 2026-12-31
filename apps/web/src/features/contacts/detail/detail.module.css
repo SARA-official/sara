@@ -1,0 +1,426 @@
+/*
+ * Contact detail — the page frame and shared building blocks of `SingleContact v3`
+ * (contacts-ux-specs 90-references/designs). Every tab composes these classes, so the tabs read
+ * as one page. Colours are theme tokens; the two exchange colours match the contacts list.
+ */
+.page {
+  --detail-out: var(--sara-color-status-warning-icon);
+  --detail-in: var(--sara-color-status-info-icon);
+  --detail-star: var(--sara-color-status-warning-icon);
+  min-height: 100%;
+  background: hsl(var(--sara-color-bg-canvas));
+}
+
+/* ── Head: identity row and tabs, sticky inside the page's one scroll region ─────────────── */
+.head {
+  position: sticky;
+  top: 0;
+  z-index: var(--sara-z-content);
+  padding: var(--sara-space-3) var(--sara-space-5) 0;
+  border-bottom: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default));
+  background: hsl(var(--sara-color-bg-surface));
+}
+.identity {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-3);
+  min-width: 0;
+  padding-bottom: var(--sara-space-2);
+}
+.nameBlock {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  column-gap: var(--sara-space-2);
+  row-gap: var(--sara-space-0-5);
+  min-width: 0;
+  flex: 1 1 auto;
+}
+.name {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--sara-text-page-title-size);
+  font-weight: var(--sara-text-body-strong-weight);
+  line-height: var(--sara-text-page-title-line-height);
+  color: hsl(var(--sara-color-text-primary));
+}
+.starMark {
+  display: inline-flex;
+  color: hsl(var(--detail-star));
+}
+.starMark svg {
+  fill: currentColor;
+}
+.subtitle {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--sara-text-body-size);
+  color: hsl(var(--sara-color-text-secondary));
+}
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+  flex-shrink: 0;
+}
+/* The contact's labels: a badge with the list rail's swatch, then a quiet "+ Label". */
+.labelRow {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sara-space-2);
+  min-width: 0;
+}
+.labelList {
+  display: contents;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.labelItem {
+  display: inline-flex;
+  min-width: 0;
+  max-width: 100%;
+}
+.labelContent {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sara-space-1);
+  min-width: 0;
+  max-width: 100%;
+}
+.labelName {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.labelError {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: var(--sara-text-body-small-size);
+  color: hsl(var(--sara-color-status-danger-text));
+}
+.headNote {
+  margin: 0 0 var(--sara-space-2);
+  font-size: var(--sara-text-body-small-size);
+  color: hsl(var(--sara-color-status-danger-text));
+}
+
+/* The tab line lies on the head's own bottom line, so the two read as one across the full width. */
+.tabs {
+  margin-block-end: calc(-1 * var(--sara-border-width-default));
+}
+.tabLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+}
+.tabCount {
+  font-size: var(--sara-text-body-small-size);
+  font-weight: var(--sara-text-label-weight);
+  font-variant-numeric: tabular-nums;
+  color: hsl(var(--sara-color-text-muted));
+}
+
+/* ── Body ─────────────────────────────────────────────────────────────────── */
+.body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sara-space-4);
+  width: 100%;
+  max-width: 1240px;
+  padding: var(--sara-space-5);
+}
+/* The design system's tab panel adds block padding; the page body already spaces its content. */
+.panel.panel {
+  padding-block: 0;
+}
+/* Two columns, 2:1, collapsing to one in a sensible order below ~940px of content. */
+.grid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(var(--sara-measure-side-rail), 1fr);
+  align-items: start;
+  gap: var(--sara-space-4);
+}
+.column {
+  display: grid;
+  gap: var(--sara-space-4);
+  min-width: 0;
+}
+.single {
+  max-width: 900px;
+}
+/* The record's own state under every tab. */
+.footer {
+  margin: 0;
+  font-size: var(--sara-text-body-small-size);
+  color: hsl(var(--sara-color-text-muted));
+}
+
+/* ── Card ─────────────────────────────────────────────────────────────────── */
+.cardHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sara-space-1) var(--sara-space-2);
+  margin-bottom: var(--sara-space-2);
+}
+/* The title keeps its words together; meta and actions wrap below it when the card is narrow. */
+.cardTitle {
+  flex: 1 0 auto;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--sara-text-body-large-size);
+  font-weight: var(--sara-text-body-strong-weight);
+  color: hsl(var(--sara-color-text-primary));
+}
+.cardCount {
+  font-size: var(--sara-text-body-small-size);
+  font-variant-numeric: tabular-nums;
+  color: hsl(var(--sara-color-text-muted));
+}
+/* The count right behind the title of a fold. */
+.titleCount {
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-metadata-size);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--sara-text-metadata-weight);
+}
+.cardMeta {
+  font-size: var(--sara-text-body-small-size);
+  color: hsl(var(--sara-color-text-muted));
+  white-space: nowrap;
+}
+.muted {
+  margin: 0;
+  font-size: var(--sara-text-body-size);
+  color: hsl(var(--sara-color-text-muted));
+}
+/* Prose SARA wrote: summaries and dossier statements. */
+.prose {
+  margin: 0;
+  font-family: var(--sara-font-artefact);
+  font-size: var(--sara-text-markdown-size);
+  line-height: var(--sara-text-markdown-line-height);
+  color: hsl(var(--sara-color-text-primary));
+}
+
+/* ── KPI tiles: side by side as soon as two fit ───────────────────────────── */
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, calc(9 * var(--sara-space-5))), 1fr)
+  );
+  gap: var(--sara-space-2);
+}
+/* Share of the exchange: outbound left, inbound right, widths from Core's basis points. */
+.bar {
+  display: flex;
+  height: calc(var(--sara-space-1) + var(--sara-space-0-5));
+  margin-top: var(--sara-space-3);
+  overflow: hidden;
+  border-radius: var(--sara-radius-pill);
+  background: hsl(var(--sara-color-border-default));
+}
+.barOut {
+  background: hsl(var(--detail-out));
+}
+.barIn {
+  background: hsl(var(--detail-in));
+}
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sara-space-1) var(--sara-space-3);
+  margin-top: var(--sara-space-2);
+  font-size: var(--sara-text-body-small-size);
+  color: hsl(var(--sara-color-text-muted));
+}
+.swatch {
+  display: inline-block;
+  width: var(--sara-space-2);
+  height: var(--sara-space-2);
+  margin-right: var(--sara-space-2);
+  border-radius: var(--sara-space-0-5);
+}
+
+/* ── Rows and facts ───────────────────────────────────────────────────────── */
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sara-space-2);
+  padding: var(--sara-space-3) 0;
+  border-top: var(--sara-border-width-default) solid hsl(var(--sara-color-border-quiet));
+}
+.row > svg {
+  flex-shrink: 0;
+  margin-top: var(--sara-space-0-5);
+  color: hsl(var(--sara-color-text-muted));
+}
+.rowFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sara-space-1) var(--sara-space-2);
+  margin: 0;
+  padding-top: var(--sara-space-3);
+  border-top: var(--sara-border-width-default) solid hsl(var(--sara-color-border-quiet));
+  font-size: var(--sara-text-body-small-size);
+  color: hsl(var(--sara-color-text-muted));
+}
+.rowMain {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.rowTitle {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--sara-text-body-size);
+  color: hsl(var(--sara-color-text-primary));
+}
+.rowMeta {
+  margin: var(--sara-space-0-5) 0 0;
+  font-size: var(--sara-text-body-small-size);
+  color: hsl(var(--sara-color-text-muted));
+}
+.rowWhen {
+  flex-shrink: 0;
+  font-size: var(--sara-text-body-small-size);
+  color: hsl(var(--sara-color-text-muted));
+  white-space: nowrap;
+}
+.facts {
+  display: grid;
+  grid-template-columns: minmax(var(--sara-space-24), max-content) minmax(0, 1fr);
+  margin: 0;
+}
+.facts dt,
+.facts dd {
+  margin: 0;
+  padding: var(--sara-space-2) 0;
+  border-top: var(--sara-border-width-default) solid hsl(var(--sara-color-border-quiet));
+  font-size: var(--sara-text-body-size);
+}
+.facts dt {
+  padding-right: var(--sara-space-4);
+  font-size: var(--sara-text-body-small-size);
+  font-weight: var(--sara-text-body-strong-weight);
+  color: hsl(var(--sara-color-text-secondary));
+}
+.facts dd {
+  overflow-wrap: anywhere;
+  color: hsl(var(--sara-color-text-primary));
+}
+.facts dd[data-empty='true'] {
+  color: hsl(var(--sara-color-text-muted));
+}
+
+/* Statements with a state dot, a meta line and numbered source chips. */
+.statement {
+  display: grid;
+  grid-template-columns: var(--sara-space-2) minmax(0, 1fr);
+  gap: var(--sara-space-1) var(--sara-space-2);
+  padding: var(--sara-space-2) 0;
+}
+.dot {
+  width: var(--sara-space-2);
+  height: var(--sara-space-2);
+  margin-top: calc(var(--sara-space-1) + var(--sara-space-0-5));
+  border-radius: 50%;
+  background: hsl(var(--sara-color-action-primary));
+}
+.dot[data-tone='attention'] {
+  background: hsl(var(--detail-out));
+}
+.dot[data-tone='open'] {
+  background: hsl(var(--sara-color-border-strong));
+}
+.dot[data-tone='conflict'] {
+  background: hsl(var(--sara-color-status-danger-text));
+}
+.statementMeta {
+  grid-column: 2;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sara-space-2);
+  font-size: var(--sara-text-body-small-size);
+  color: hsl(var(--sara-color-text-muted));
+}
+
+/* Rows while Core answers: the title and meta line of a list row. */
+.loading {
+  display: grid;
+  gap: var(--sara-space-4);
+  padding-block: var(--sara-space-2);
+}
+.loadingRow {
+  display: grid;
+  gap: var(--sara-space-1);
+}
+.loadingTitle {
+  max-width: 60%;
+}
+.loadingMeta {
+  max-width: 35%;
+}
+
+@container contact-detail (max-width: 940px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.container {
+  container: contact-detail / inline-size;
+}
+
+@media (width < 768px) {
+  .head {
+    padding: var(--sara-space-2) var(--sara-space-3) 0;
+  }
+  .identity {
+    gap: var(--sara-space-2);
+  }
+  .name {
+    display: -webkit-box;
+    font-size: var(--sara-text-subsection-title-size);
+    line-height: var(--sara-text-chat-reply-line-height);
+    white-space: normal;
+    overflow-wrap: anywhere;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+  .actions {
+    gap: var(--sara-space-2);
+  }
+  .subtitle {
+    flex-basis: 100%;
+  }
+  .labelRow {
+    flex-basis: 100%;
+  }
+  .hideNarrow {
+    display: none;
+  }
+  .body {
+    padding: var(--sara-space-3);
+  }
+}
+
+/* Touch: neighbouring buttons share the gap between them as reach, so each says how wide it is. */
+@media (width < 768px), (pointer: coarse) {
+  .actions {
+    --sara-hit-neighbour-gap: var(--sara-space-2);
+  }
+}

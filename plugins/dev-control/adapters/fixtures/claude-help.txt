@@ -1,0 +1,6 @@
+Claude Code DEV-502 recorded fixture
+  --print
+  --output-format stream-json
+  --verbose
+  --resume <session-id>
+  --

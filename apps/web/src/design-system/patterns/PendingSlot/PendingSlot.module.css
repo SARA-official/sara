@@ -1,0 +1,79 @@
+/* Pending data marker (10.94 round 2, owner decision "b"): 1px dashed amber outline in the slot's
+   radius, the design's sample-like label in muted text. A caller's class may set size, radius and
+   inner spacing; the outline itself is always this one. */
+
+.slot {
+  box-sizing: border-box;
+  border: 1px dashed hsl(var(--sara-color-status-warning-text));
+  border-radius: var(--sara-radius-2xs);
+  min-width: 0;
+  overflow: hidden;
+}
+
+.inline {
+  display: inline-flex;
+  align-items: center;
+  max-width: 100%;
+  padding: 0 5px;
+  color: hsl(var(--sara-color-text-muted));
+  font-weight: 400;
+  vertical-align: middle;
+}
+
+.block {
+  display: flex;
+  align-items: center;
+  padding: 6px 8px;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 16px;
+}
+
+/* Around the design's own element: the element keeps its look, only the outline marks it. */
+.mark {
+  display: flex;
+  align-items: center;
+}
+
+/* Quiet (round 2b): reads next to the prototype as a hint, not a frame. */
+.quietInline {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+  max-width: 100%;
+  border-bottom: 1px dashed hsl(var(--sara-color-status-warning-icon) / 60%);
+  color: hsl(var(--sara-color-text-meta));
+  font-weight: 400;
+  line-height: 1.2;
+  vertical-align: baseline;
+}
+
+.quietBlock {
+  box-sizing: border-box;
+  display: flex;
+  align-items: flex-start;
+  min-width: 0;
+  padding: 2px 8px;
+  border: 1px dashed hsl(var(--sara-color-status-warning-icon) / 45%);
+  border-radius: var(--sara-radius-2xs);
+  color: hsl(var(--sara-color-text-meta));
+  font-weight: 400;
+}
+
+.dot {
+  box-sizing: border-box;
+  display: inline-block;
+  flex-shrink: 0;
+  width: 6px;
+  height: 6px;
+  border: 1px dashed hsl(var(--sara-color-status-warning-icon));
+  border-radius: var(--sara-radius-pill);
+}
+
+.label {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

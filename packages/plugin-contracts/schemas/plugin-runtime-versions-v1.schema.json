@@ -1,0 +1,42 @@
+{
+  "$id": "https://getsara.pro/schemas/plugin-runtime-versions-v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "bundle_signature_payload_version": {
+      "const": 1,
+      "type": "number"
+    },
+    "capability_rpc_version": {
+      "const": 1,
+      "type": "number"
+    },
+    "contracts_version": {
+      "const": 1,
+      "type": "number"
+    },
+    "event_specversion": {
+      "const": "1.0",
+      "type": "string"
+    },
+    "runtime_api_version": {
+      "const": 1,
+      "type": "number"
+    },
+    "trigger_input_version": {
+      "const": 1,
+      "type": "number"
+    }
+  },
+  "readOnly": true,
+  "required": [
+    "contracts_version",
+    "runtime_api_version",
+    "capability_rpc_version",
+    "event_specversion",
+    "trigger_input_version",
+    "bundle_signature_payload_version"
+  ],
+  "title": "SARA Plugin Runtime Version Set v1",
+  "type": "object"
+}

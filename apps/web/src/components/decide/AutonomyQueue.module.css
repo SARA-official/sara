@@ -1,0 +1,103 @@
+/* Shared frame of /learnings, /proposals and /approvals: one column, one filter row, one card per entry. */
+.page {
+  display: grid;
+  gap: var(--sara-space-6);
+  inline-size: 100%;
+  max-inline-size: var(--sara-measure-dialog-full);
+  min-inline-size: 0;
+  margin-inline: auto;
+  padding: var(--sara-space-6) var(--sara-space-6) var(--sara-space-10);
+}
+
+.toolbar,
+.badges,
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-2);
+}
+
+/* The canonical Select fills its host; the host is as wide as the value. */
+.filter {
+  flex: none;
+  inline-size: fit-content;
+}
+
+.section,
+.list,
+.entry {
+  display: grid;
+  gap: var(--sara-space-3);
+  min-inline-size: 0;
+}
+
+.sectionTitle,
+.entryTitle,
+.text,
+.meta {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.sectionTitle {
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-subsection-title-size);
+  font-weight: var(--sara-text-subsection-title-weight);
+  line-height: var(--sara-text-subsection-title-line-height);
+}
+
+.entryTitle {
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-strong-size);
+  font-weight: var(--sara-text-body-strong-weight);
+  line-height: var(--sara-text-body-strong-line-height);
+}
+
+.text {
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+}
+
+.meta {
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+  min-height: var(--sara-control-height-xs);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sara-space-3);
+}
+
+.selected:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: var(--sara-border-width-focus);
+}
+
+/* The entry a link points to. The frame sits outside the canonical card. */
+.selected {
+  border-radius: var(--sara-radius-lg);
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+}
+
+.lineShort {
+  display: block;
+  inline-size: 40%;
+}
+
+@media (width < 768px) {
+  .page {
+    gap: var(--sara-space-5);
+    padding: var(--sara-space-4) var(--sara-space-4) var(--sara-space-10);
+  }
+}

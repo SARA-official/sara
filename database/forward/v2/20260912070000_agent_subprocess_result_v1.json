@@ -1,0 +1,41 @@
+{
+  "schema": "sara.db-forward-manifest-chain.v1",
+  "baseline_manifest_sha256": "1ea9b3446f0834a7ed619593f81ef9d221fa31c649b7671725e1cb973a4e6934",
+  "parent": {
+    "path": "database/forward/v2/20260912060000_agent_subprocess_dispatch_v1.json",
+    "sha256": "04b822ddb02555a5f9daffd493c9cc1869215b32716039c4c2731bb42d13b89c"
+  },
+  "migration": {
+    "id": "20260912070000_agent_subprocess_result_v1",
+    "path": "database/forward/migrations/20260912070000_agent_subprocess_result_v1.sql",
+    "sha256": "d781afc2594c63bc3a4fa530b1e5b611db8bc7a8931b56696499e8303962fd49",
+    "baseline_manifest_sha256": "1ea9b3446f0834a7ed619593f81ef9d221fa31c649b7671725e1cb973a4e6934",
+    "transaction_policy": "transactional",
+    "requires": ["20260912060000_agent_subprocess_dispatch_v1"],
+    "purpose": "Add inactive same-employee subprocess terminal result and owner-delivery outbox storage",
+    "isolated_test_fixture": false
+  },
+  "schema_head": {
+    "schema": "sara.db-v2-schema-head.v1",
+    "public_security_inventory": {
+      "schema_acl": {
+        "count": 1,
+        "sha256": "d750ceed0f98f1b07d91ff2b77eda4eed5f1383299b4d62bcf9288afb6d8e62f"
+      },
+      "relations": {
+        "count": 480,
+        "sha256": "137618e888dfe2139ebfb16db32fe4802f6449cc04a64b3dcacc48336c512f40"
+      },
+      "policies": {
+        "count": 774,
+        "sha256": "22880f13f6e24330a352a421995b2999f41857890dc0fd7c5b06052fdba74799"
+      },
+      "function_acls": {
+        "count": 296,
+        "sha256": "8120ba19a66311cb8625345806f20fa8b2575af2d9b028a5f08993c6675ca6e7"
+      }
+    },
+    "expected_public_fk_constraints": 1159
+  },
+  "sha256": "feeddae6aafba9e9d80c49166c1e172a3616973216ff4f1428f6dcd58ba59a1a"
+}

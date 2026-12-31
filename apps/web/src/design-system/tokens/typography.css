@@ -1,0 +1,147 @@
+/*
+ * Semantic type roles use the approved SARA ladder with the canonical system interface stack.
+ * Serif remains limited to authored artefacts. Scale and reading-spacing factors never alter controls.
+ */
+:root {
+  --sara-font-interface: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, 'Helvetica Neue',
+    Arial, sans-serif;
+  --sara-font-artefact: 'SARA Serif', Georgia, serif;
+  --sara-font-mono: 'Anonymous Pro', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --sara-text-display-family: var(--sara-font-artefact);
+  --sara-text-display-size: calc(34px * var(--sara-text-scale-factor));
+  --sara-text-display-line-height: calc(
+    42px * var(--sara-text-scale-factor) * var(--sara-reading-line-height-factor)
+  );
+  --sara-text-display-weight: 400;
+  --sara-text-display-letter-spacing: -0.015em;
+
+  --sara-text-page-title-family: var(--sara-font-interface);
+  --sara-text-page-title-size: calc(20px * var(--sara-text-scale-factor));
+  --sara-text-page-title-line-height: calc(
+    28px * var(--sara-text-scale-factor) * var(--sara-reading-line-height-factor)
+  );
+  --sara-text-page-title-weight: 600;
+
+  --sara-text-section-title-family: var(--sara-font-interface);
+  --sara-text-section-title-size: calc(19px * var(--sara-text-scale-factor));
+  --sara-text-section-title-line-height: calc(
+    27px * var(--sara-text-scale-factor) * var(--sara-reading-line-height-factor)
+  );
+  --sara-text-section-title-weight: 600;
+
+  --sara-text-subsection-title-family: var(--sara-font-interface);
+  --sara-text-subsection-title-size: calc(16px * var(--sara-text-scale-factor));
+  --sara-text-subsection-title-line-height: calc(
+    26px * var(--sara-text-scale-factor) * var(--sara-reading-line-height-factor)
+  );
+  --sara-text-subsection-title-weight: 600;
+
+  --sara-text-body-family: var(--sara-font-interface);
+  --sara-text-body-size: calc(13px * var(--sara-text-scale-factor));
+  --sara-text-body-line-height: calc(
+    20px * var(--sara-text-scale-factor) * var(--sara-reading-line-height-factor)
+  );
+  --sara-text-body-weight: 400;
+
+  --sara-text-body-strong-family: var(--sara-font-interface);
+  --sara-text-body-strong-size: calc(13px * var(--sara-text-scale-factor));
+  --sara-text-body-strong-line-height: calc(
+    20px * var(--sara-text-scale-factor) * var(--sara-reading-line-height-factor)
+  );
+  --sara-text-body-strong-weight: 600;
+
+  --sara-text-markdown-size: calc(15px * var(--sara-text-scale-factor));
+  --sara-text-markdown-line-height: calc(
+    25px * var(--sara-text-scale-factor) * var(--sara-reading-line-height-factor)
+  );
+  --sara-text-chat-reply-size: calc(16px * var(--sara-text-scale-factor));
+  --sara-text-chat-reply-line-height: calc(
+    24px * var(--sara-text-scale-factor) * var(--sara-reading-line-height-factor)
+  );
+
+  --sara-text-window-title-size: calc(13.5px * var(--sara-text-scale-factor));
+  --sara-text-window-title-weight: 600;
+
+  --sara-text-body-small-family: var(--sara-font-interface);
+  /* One step above body: the product toast on a phone. */
+  --sara-text-body-large-size: calc(14px * var(--sara-text-scale-factor));
+  --sara-text-body-large-line-height: calc(
+    20px * var(--sara-text-scale-factor) * var(--sara-reading-line-height-factor)
+  );
+  --sara-text-body-small-size: calc(11.5px * var(--sara-text-scale-factor));
+  --sara-text-body-small-line-height: calc(
+    17px * var(--sara-text-scale-factor) * var(--sara-reading-line-height-factor)
+  );
+  --sara-text-body-small-weight: 400;
+
+  --sara-text-label-family: var(--sara-font-interface);
+  --sara-text-label-size: calc(12.5px * var(--sara-text-scale-factor));
+  --sara-text-label-line-height: calc(
+    19px * var(--sara-text-scale-factor) * var(--sara-reading-line-height-factor)
+  );
+  --sara-text-label-weight: 500;
+
+  --sara-text-label-strong-family: var(--sara-font-interface);
+  --sara-text-label-strong-size: calc(12.5px * var(--sara-text-scale-factor));
+  --sara-text-label-strong-line-height: calc(
+    19px * var(--sara-text-scale-factor) * var(--sara-reading-line-height-factor)
+  );
+  --sara-text-label-strong-weight: 600;
+
+  --sara-text-metadata-family: var(--sara-font-interface);
+  --sara-text-metadata-size: calc(11px * var(--sara-text-scale-factor));
+  --sara-text-metadata-line-height: calc(
+    16px * var(--sara-text-scale-factor) * var(--sara-reading-line-height-factor)
+  );
+  --sara-text-metadata-weight: 400;
+
+  --sara-text-eyebrow-family: var(--sara-font-interface);
+  --sara-text-eyebrow-size: calc(10.5px * var(--sara-text-scale-factor));
+  --sara-text-eyebrow-line-height: calc(
+    14px * var(--sara-text-scale-factor) * var(--sara-reading-line-height-factor)
+  );
+  --sara-text-eyebrow-weight: 700;
+  --sara-text-eyebrow-letter-spacing: 0.06em;
+
+  --sara-text-code-family: var(--sara-font-mono);
+  --sara-text-code-size: calc(12px * var(--sara-text-scale-factor));
+  --sara-text-code-line-height: calc(
+    18px * var(--sara-text-scale-factor) * var(--sara-reading-line-height-factor)
+  );
+  --sara-text-code-weight: 400;
+
+  --sara-text-artifact-title-family: var(--sara-font-artefact);
+  --sara-text-artifact-title-size: calc(30px * var(--sara-text-scale-factor));
+  --sara-text-artifact-title-line-height: calc(
+    38px * var(--sara-text-scale-factor) * var(--sara-reading-line-height-factor)
+  );
+  --sara-text-artifact-title-weight: 400;
+  --sara-text-artifact-title-letter-spacing: -0.015em;
+
+  --sara-text-artifact-body-family: var(--sara-font-artefact);
+  --sara-text-artifact-body-size: calc(16px * var(--sara-text-scale-factor));
+  --sara-text-artifact-body-line-height: calc(
+    26px * var(--sara-text-scale-factor) * var(--sara-reading-line-height-factor)
+  );
+  --sara-text-artifact-body-weight: 400;
+}
+
+/* Phone type floor (decided 2026-11-13, option B): running text 13px (body already is), secondary and meta 12px,
+   nothing below 12px. Desktop (>= 768px) is untouched: the floor token is 0px there, so max(Npx, 0px) = Npx.
+   Feature CSS that hardcodes a size below 12px uses max(Npx, var(--sara-text-floor)). */
+:root {
+  --sara-text-floor: 0px;
+}
+
+@media (max-width: 767.98px) {
+  :root {
+    --sara-text-floor: 12px;
+    --sara-text-body-small-size: calc(12px * var(--sara-text-scale-factor));
+    --sara-text-metadata-size: calc(12px * var(--sara-text-scale-factor));
+    --sara-text-eyebrow-size: calc(12px * var(--sara-text-scale-factor));
+    --sara-text-eyebrow-line-height: calc(
+      16px * var(--sara-text-scale-factor) * var(--sara-reading-line-height-factor)
+    );
+  }
+}

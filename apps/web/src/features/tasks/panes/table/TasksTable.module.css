@@ -1,0 +1,349 @@
+/*
+ * The list (v7 prototype lines 1104-1186). Numbers, prototype -> here:
+ *   header labels 11.5/600 muted, sorted ink            -> .headLabel / .sortButton
+ *   group line: chevron 13, dot 8, name 13.5/600 ink, count 12 meta -> .groupToggle
+ *   row: ID 11.5 meta, title 13/500 ink (ellipsis)      -> .displayId / .titleButton
+ *   cells 12/400 secondary; status 7px dot + 12/500, never wrapped; avatar 20
+ *   column widths 16 | min 300 | 170 | 100 | 84 | 118 | 116 | 62 | 84 (on this pane's own spans)
+ *   card radius 12, border #E7E3DD (border-default), white surface
+ *   due: overdue amber 600, due soon teal 600, closed meta; priority urgent amber 600, high amber
+ *   400, medium secondary, low muted; changed muted.
+ *
+ * The design-system Table and its parts carry no class from here: its cell padding, header fill and
+ * row rules are the primitive's. Everything below styles this pane's own elements inside the cells.
+ * The one scroller is `.scrollRegion`; `.measure` holds the minimum width, so the primitive's own
+ * container never overflows and the page body never scrolls sideways.
+ */
+
+.pane {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-3);
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+/* 16 + 300 + the seven fixed columns + cell padding: below this the region scrolls. */
+
+.sortButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sara-space-1);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: start;
+}
+
+.sortButton:focus-visible,
+.titleButton:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: var(--sara-space-0-5);
+}
+
+/* --- Group line ------------------------------------------------------------------------------- */
+
+.groupDot {
+  inline-size: var(--sara-space-2);
+  block-size: var(--sara-space-2);
+  border-radius: var(--sara-radius-pill);
+  background: hsl(var(--sara-color-text-muted));
+}
+
+/* --- Cells (this pane's spans) ---------------------------------------------------------------- */
+
+/* The table region: no frame of its own (the quiet header sits on the page, each group is the
+   primitive's white card). It bounds the primitive's scroller to the pane. */
+.region {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.region[data-stale='true'] {
+  opacity: 0.72;
+}
+
+/* Column widths as columns: the title column has none and takes every spare pixel. Each width is
+   the v7 column plus the compact table's 12px column gap (6 + 6; 14 inset before the first, 12 after
+   the last). */
+.colSelect { inline-size: 35px; }
+.colAssignee { inline-size: 182px; }
+.colDue { inline-size: 112px; }
+.colPriority { inline-size: 96px; }
+.colStatus { inline-size: 130px; }
+.colMilestone { inline-size: 128px; }
+.colSteps { inline-size: 74px; }
+.colChanged { inline-size: 102px; }
+
+/* Fills the title column without ever widening it: zero intrinsic width, at least the cell. */
+.titleBox {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+  inline-size: 0;
+  min-inline-size: max(100%, 300px);
+  max-inline-size: 100%;
+}
+
+.displayId {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: hsl(var(--sara-color-text-meta));
+  font-size: var(--sara-text-body-small-size);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--sara-text-body-small-line-height);
+  white-space: nowrap;
+}
+
+/* As a flex box the check sits on the row's middle, not on the text baseline. */
+.select {
+  display: flex;
+}
+
+.titleButton {
+  display: block;
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: none;
+  color: hsl(var(--sara-color-text-task-title));
+  cursor: pointer;
+  font-family: var(--sara-text-body-family);
+  font-size: var(--sara-text-body-size);
+  font-weight: var(--sara-text-label-weight);
+  line-height: var(--sara-text-body-line-height);
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.titleButton[data-closed] {
+  color: hsl(var(--sara-color-text-meta));
+  text-decoration: line-through;
+}
+
+.cellText {
+  min-inline-size: 0;
+  overflow: hidden;
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-label-size);
+  font-weight: var(--sara-text-body-weight);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cellText[data-empty] {
+  color: hsl(var(--sara-color-text-meta));
+}
+
+.empty {
+  color: hsl(var(--sara-color-text-meta));
+}
+
+.assigneeSlot {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+  inline-size: 170px;
+  min-inline-size: 0;
+}
+
+/* The prototype's unassigned mark: a 20px dashed ring. */
+.noAssignee {
+  flex-shrink: 0;
+  box-sizing: border-box;
+  inline-size: var(--sara-control-height-3xs);
+  block-size: var(--sara-control-height-3xs);
+  border: var(--sara-border-width-hairline) dashed hsl(var(--sara-color-border-strong));
+  border-radius: var(--sara-radius-pill);
+}
+
+.dueSlot {
+  display: block;
+  inline-size: 100px;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-label-size);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* The tone is the backend's classification, looked up in `model/due.ts`, never a date comparison. */
+.dueSlot[data-due-tone='overdue'] {
+  color: hsl(var(--sara-color-human-attention));
+  font-weight: var(--sara-text-body-strong-weight);
+}
+
+.dueSlot[data-due-tone='dueSoon'] {
+  color: hsl(var(--sara-color-text-link));
+  font-weight: var(--sara-text-body-strong-weight);
+}
+
+.dueSlot[data-closed] {
+  color: hsl(var(--sara-color-text-meta));
+  font-weight: var(--sara-text-body-weight);
+}
+
+.priority {
+  display: block;
+  inline-size: 84px;
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-label-size);
+  white-space: nowrap;
+}
+
+.priority[data-priority='urgent'],
+.priority[data-priority='high'] {
+  color: hsl(var(--sara-color-human-attention));
+}
+
+.priority[data-priority='urgent'] {
+  font-weight: var(--sara-text-body-strong-weight);
+}
+
+.priority[data-priority='low'] {
+  color: hsl(var(--sara-color-text-muted));
+}
+
+.status {
+  display: flex;
+  inline-size: 118px;
+  align-items: center;
+  gap: var(--sara-space-2);
+  min-inline-size: 0;
+  white-space: nowrap;
+}
+
+.statusLabel {
+  min-inline-size: 0;
+  overflow: hidden;
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-label-size);
+  font-weight: var(--sara-text-label-weight);
+  text-overflow: ellipsis;
+}
+
+/* v7 status dots: backlog #C4BEB4, to do #6B6459, in progress #0FB9A8, review #F4C430, done
+   #0A7D74, cancelled #A3A099. */
+.statusDot {
+  flex-shrink: 0;
+  inline-size: var(--sara-space-2);
+  block-size: var(--sara-space-2);
+  border-radius: var(--sara-radius-pill);
+  background: hsl(var(--sara-color-text-muted));
+}
+
+.statusDot[data-status='backlog'],
+.groupDot[data-status='backlog'] {
+  background: hsl(var(--sara-color-border-strong));
+}
+.statusDot[data-status='in_progress'],
+.groupDot[data-status='in_progress'] {
+  background: hsl(var(--sara-color-agent-accent));
+}
+.statusDot[data-status='review'],
+.groupDot[data-status='review'] {
+  background: hsl(var(--sara-color-workflow-review));
+}
+.statusDot[data-status='done'],
+.groupDot[data-status='done'] {
+  background: hsl(var(--sara-color-action-primary));
+}
+.statusDot[data-status='cancelled'],
+.groupDot[data-status='cancelled'] {
+  background: hsl(var(--sara-color-text-meta));
+}
+
+.milestoneSlot {
+  display: flex;
+  inline-size: 116px;
+  min-inline-size: 0;
+  font-size: var(--sara-text-label-size);
+  white-space: nowrap;
+}
+
+.stepsSlot {
+  display: block;
+  inline-size: 62px;
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-label-size);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.changedSlot {
+  display: block;
+  inline-size: 84px;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-label-size);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.srOnly {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* --- Footer ----------------------------------------------------------------------------------- */
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sara-space-3);
+  flex-wrap: wrap;
+  padding-inline: var(--sara-space-1);
+}
+
+.balance {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 0;
+  color: hsl(var(--sara-color-text-meta));
+  font-family: var(--sara-text-metadata-family);
+  font-size: var(--sara-text-body-small-size);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+/*
+ * The separator is drawn, not written: a middle dot as text would end up inside the accessible
+ * name of the line, between two numbers, read aloud as a word.
+ */
+.balanceSegment + .balanceSegment::before {
+  content: '';
+  display: inline-block;
+  inline-size: 3px;
+  block-size: 3px;
+  margin-inline: var(--sara-space-2);
+  border-radius: var(--sara-radius-pill);
+  background: currentcolor;
+  vertical-align: middle;
+}
+
+.refreshing {
+  margin: 0;
+  color: hsl(var(--sara-color-text-meta));
+  font-family: var(--sara-text-metadata-family);
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+@media (width < 768px) {
+  .footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

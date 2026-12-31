@@ -1,0 +1,312 @@
+/* Todo. Numbers: numbers.md, section 3. Shared pieces live in WorkUi.module.css. */
+
+.composer {
+  /* 1120 x 137 when empty: 15 + 1 border around, 11 + 1 below the 30 px bottom row. */
+  padding: var(--sara-space-4) var(--sara-space-4) var(--sara-space-3);
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--work-card-radius);
+  background: hsl(var(--sara-color-bg-surface));
+  box-shadow: var(--sara-shadow-composer);
+}
+
+.composer:focus-within {
+  border-color: hsl(var(--sara-color-border-strong));
+}
+
+/* The bare field has no frame of its own: the composer shows its focus and sets its reading size. */
+.composer:has(textarea:focus-visible) {
+  border-color: hsl(var(--sara-color-border-focus));
+}
+
+.composer {
+  /* Readable placeholder: the meta token is too light on the card, muted is not. */
+  --sara-color-text-meta: var(--sara-color-text-muted);
+
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-markdown-size);
+  line-height: var(--sara-text-markdown-line-height);
+}
+
+.composer a,
+.captureMeta a {
+  color: hsl(var(--sara-color-text-link));
+  font-weight: var(--sara-text-body-strong-weight);
+  text-decoration: none;
+}
+
+.hintError {
+  color: hsl(var(--sara-color-status-danger-text));
+}
+
+/* Capture card: text 15/22, chips, then one foot row with meta left and actions right. */
+.captureCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-2);
+  padding: var(--sara-space-3) var(--sara-space-4) var(--sara-space-3);
+  overflow: visible;
+}
+
+.captureCard > :first-child:not(.captureText) {
+  margin-top: var(--sara-space-0-5);
+}
+
+.captureText {
+  margin: 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-markdown-size);
+  line-height: var(--sara-text-markdown-line-height);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.captureFoot {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  min-height: var(--sara-control-height-xs);
+  flex-wrap: wrap;
+  row-gap: var(--sara-space-2);
+  margin-top: var(--sara-border-width-hairline);
+}
+
+.captureMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  min-width: 0;
+  margin: 0;
+  color: var(--work-text-meta, hsl(var(--sara-color-text-meta)));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.captureMeta > * + *::before {
+  content: '·';
+  margin-inline: var(--sara-space-1);
+  color: var(--work-text-meta, hsl(var(--sara-color-text-meta)));
+  font-weight: var(--sara-text-body-weight);
+}
+
+.trashButton {
+  margin-inline-start: var(--sara-space-2);
+}
+
+.captureActions {
+  --sara-hit-neighbour-gap-block: var(--sara-space-1);
+
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--sara-space-1);
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  max-width: 100%;
+  margin-inline-start: auto;
+  padding-inline-start: var(--sara-space-3);
+}
+
+.cardNote {
+  margin: 0;
+  color: var(--work-text-muted, hsl(var(--sara-color-text-muted)));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+/* Proposal card. */
+.proposalCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-3);
+  padding: var(--sara-space-3) var(--sara-space-4) var(--sara-space-3);
+  overflow: visible;
+}
+
+.quote {
+  margin: 0;
+  padding: var(--sara-space-3);
+  border-radius: var(--sara-radius-md);
+  background: hsl(var(--sara-color-bg-canvas));
+}
+
+.quote p {
+  margin: 0;
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.quote footer {
+  margin-top: var(--sara-space-1);
+  color: var(--work-text-meta, hsl(var(--sara-color-text-meta)));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.quote footer {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+}
+
+.byline {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sara-space-2);
+}
+
+.byline p {
+  min-width: 0;
+  margin: 0;
+  padding-top: var(--sara-space-0-5);
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-markdown-size);
+  line-height: var(--sara-text-markdown-line-height);
+  overflow-wrap: anywhere;
+}
+
+.saraFace {
+  flex: 0 0 auto;
+  border-radius: var(--sara-radius-pill);
+  object-fit: cover;
+}
+
+.facts {
+  margin: 0;
+  overflow: hidden;
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-quiet));
+  border-radius: var(--sara-radius-md);
+}
+
+.facts > div {
+  display: grid;
+  grid-template-columns: 130px minmax(0, 1fr);
+  align-items: center;
+  min-height: var(--sara-control-height-md);
+  padding: var(--sara-space-1) var(--sara-space-3);
+}
+
+.facts > div + div {
+  border-top: var(--sara-border-width-default) solid hsl(var(--sara-color-border-quiet));
+}
+
+.facts dt {
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-small-size);
+  font-weight: var(--sara-text-body-strong-weight);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.facts dd {
+  min-width: 0;
+  margin: 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  overflow-wrap: anywhere;
+}
+
+.proposalActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-2);
+}
+
+.notNow {
+  margin-inline-start: auto;
+}
+
+/* Routine content reuses the proposal frame and fact grid. These wrappers never restyle controls. */
+.routineFields {
+  display: grid;
+  gap: var(--sara-space-2);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.instruction {
+  white-space: pre-wrap;
+}
+
+.routineQuestion {
+  margin: 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-size);
+  font-weight: var(--sara-text-body-strong-weight);
+  line-height: var(--sara-text-body-line-height);
+}
+
+.routineChoice {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+  min-height: var(--sara-density-hit-target);
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  overflow-wrap: anywhere;
+}
+
+.routineActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-2);
+}
+
+/* "Yours to do": rows of 45 px + rule. */
+.receipts {
+  display: flex;
+  padding: var(--sara-space-2) var(--sara-space-0-5) 0;
+}
+
+@media (max-width: 700px) {
+  .captureFoot {
+    flex-wrap: wrap;
+    row-gap: var(--sara-space-2);
+  }
+
+  .captureActions {
+    flex-basis: 100%;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    margin-inline-start: 0;
+    padding-inline-start: 0;
+  }
+
+  /* Two equal columns: every action of a card keeps the same edges on a phone. */
+  .captureActions[data-mode='inbox'] {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .captureActions[data-mode='inbox'] > button {
+    width: 100%;
+    min-width: 0;
+  }
+
+  /* Two equal columns: every action of a card keeps the same edges on a phone. */
+  .proposalActions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+  }
+
+  .proposalActions > button {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .facts > div {
+    grid-template-columns: 96px minmax(0, 1fr);
+  }
+
+  .notNow {
+    margin-inline-start: 0;
+  }
+}

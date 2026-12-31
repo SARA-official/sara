@@ -1,0 +1,29 @@
+/* Phone: one 44 px band under the top bar while a focus block is held. */
+.root {
+  display: none;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--sara-space-2);
+  block-size: var(--sara-control-height-lg);
+  padding: 0 var(--sara-space-2) 0 var(--sara-space-4);
+  border-block-end: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+  background: hsl(var(--sara-color-bg-drop-target));
+  color: hsl(var(--sara-color-text-link));
+}
+
+@media (max-width: 767px) {
+  .root {
+    display: flex;
+  }
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: var(--sara-text-label-size);
+  font-weight: var(--sara-text-label-strong-weight);
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

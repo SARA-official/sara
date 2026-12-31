@@ -1,0 +1,285 @@
+.root {
+  display: inline-flex;
+  min-inline-size: 0;
+  inline-size: 100%;
+}
+
+/* The documented Select > Field > SelectTrigger fill: the field takes the whole cell, not the width of its label. */
+.root > div:has(.triggerFill) {
+  min-inline-size: 0;
+  flex: 1 1 auto;
+}
+
+.trigger {
+  display: inline-flex;
+  /* The size class owns the box (3A.1: sizes xs/sm/md/lg map to --sara-control-height-*).
+     padding-block is pinned to zero so the UA's default <button> padding cannot add to a
+     height that Button and Input derive from min-block-size alone. */
+  padding-block: var(--sara-space-0);
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sara-space-2);
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-sm);
+  color: hsl(var(--sara-color-text-primary));
+  background: hsl(var(--sara-color-bg-surface));
+  font-family: var(--sara-text-body-family);
+  font-size: var(--sara-text-body-size);
+  font-weight: var(--sara-text-body-weight);
+  line-height: var(--sara-text-body-line-height);
+  letter-spacing: var(--sara-reading-letter-spacing);
+  word-spacing: var(--sara-reading-word-spacing);
+  cursor: pointer;
+  transition:
+    border-color var(--sara-motion-fast) var(--sara-ease-standard),
+    background-color var(--sara-motion-fast) var(--sara-ease-standard);
+}
+
+/* fill: the trigger takes the full width of its cell (e.g. filter condition rows), label truncates. */
+.triggerFill {
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.trigger:hover:not(:disabled) {
+  border-color: hsl(var(--sara-color-border-strong));
+  background: hsl(var(--sara-color-bg-surface-subtle));
+}
+
+.trigger:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: var(--sara-space-1);
+}
+
+.trigger:disabled {
+  color: hsl(var(--sara-color-text-muted));
+  border-style: dashed;
+  background: hsl(var(--sara-color-bg-surface-subtle));
+  cursor: not-allowed;
+}
+
+.trigger[data-invalid] {
+  border-color: hsl(var(--sara-color-status-danger-border));
+  border-style: double;
+}
+
+.trigger[data-loading] {
+  border-color: hsl(var(--sara-color-action-primary));
+  border-style: solid;
+  text-decoration: none;
+  cursor: progress;
+}
+
+/* Same height ladder as Input and Button: xs/sm carry the control-height token; md/lg are
+   additionally floored at the 44x44 touch target (0H rule 7, 3A.1 "target size >=44x44 for
+   md/lg"). xs and sm are the dense desktop-inline rungs, >=24x24 under the same rule.
+   Inline padding is a fixed token (xs 8px, sm/md/lg 12px): density scales row gaps only, never control padding. */
+.sizeXs {
+  min-block-size: var(--sara-control-height-xs);
+  padding-inline: var(--sara-space-2);
+}
+
+.sizeSm {
+  min-block-size: var(--sara-control-height-sm);
+  padding-inline: var(--sara-space-3);
+}
+
+.sizeMd {
+  min-block-size: max(var(--sara-control-height-md), var(--sara-density-hit-target));
+  min-inline-size: var(--sara-density-hit-target);
+  padding-inline: var(--sara-space-3);
+}
+
+.sizeLg {
+  min-block-size: max(var(--sara-control-height-lg), var(--sara-density-hit-target));
+  min-inline-size: var(--sara-control-height-lg);
+  padding-inline: var(--sara-space-4);
+}
+
+/* Nothing chosen: muted like the placeholder of Input and Combobox. */
+.trigger[data-placeholder] .triggerValue {
+  color: hsl(var(--sara-color-text-muted));
+}
+
+.triggerValue {
+  min-inline-size: 0;
+  flex: 1;
+  overflow: hidden;
+  text-align: start;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.expandIcon,
+.stateIcon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  color: hsl(var(--sara-color-text-secondary));
+}
+
+.stateIcon {
+  border: var(--sara-border-width-default) solid currentColor;
+  border-radius: var(--sara-radius-pill);
+  padding: var(--sara-space-1);
+  color: hsl(var(--sara-color-status-danger-text));
+}
+
+.trigger[data-loading] .stateIcon {
+  color: hsl(var(--sara-color-action-primary));
+  animation: sara-select-spin var(--sara-motion-spinner) var(--sara-ease-spinner) infinite;
+}
+
+.content {
+  z-index: var(--sara-z-dropdown);
+  min-inline-size: var(--sara-measure-sidebar);
+  max-inline-size: min(calc(100vw - (2 * var(--sara-space-4))), var(--sara-measure-content));
+  max-block-size: var(--radix-select-content-available-height);
+  overflow: hidden;
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-lg);
+  color: hsl(var(--sara-color-text-primary));
+  background: hsl(var(--sara-color-bg-surface-raised));
+  box-shadow: var(--sara-shadow-popover);
+  transform-origin: var(--radix-select-content-transform-origin);
+  animation: sara-select-enter var(--sara-motion-enter) var(--sara-ease-standard);
+}
+
+.contentPopper {
+  inline-size: var(--radix-select-trigger-width);
+}
+
+.viewport {
+  padding: var(--sara-space-1);
+}
+
+.viewportPopper {
+  min-block-size: var(--radix-select-trigger-height);
+}
+
+.item {
+  position: relative;
+  display: flex;
+  min-block-size: var(--sara-density-hit-target);
+  min-inline-size: var(--sara-density-hit-target);
+  align-items: center;
+  border-radius: var(--sara-radius-sm);
+  padding-inline: var(--sara-space-3) var(--sara-space-8);
+  color: hsl(var(--sara-color-text-primary));
+  font-family: var(--sara-text-body-family);
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  letter-spacing: var(--sara-reading-letter-spacing);
+  word-spacing: var(--sara-reading-word-spacing);
+  cursor: default;
+  user-select: none;
+}
+
+@media (pointer: fine) and (width >= 768px) {
+  .item[data-density='compact'] {
+    min-block-size: var(--sara-control-height-sm);
+  }
+}
+
+.item[data-highlighted] {
+  color: hsl(var(--sara-color-selection-text));
+  background: hsl(var(--sara-color-selection-bg));
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: calc(-1 * var(--sara-border-width-focus));
+}
+
+.item[data-disabled] {
+  color: hsl(var(--sara-color-text-muted));
+  pointer-events: none;
+}
+
+.itemIndicator {
+  position: absolute;
+  inset-inline-end: var(--sara-space-3);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: hsl(var(--sara-color-action-primary));
+}
+
+.label {
+  padding: var(--sara-space-2) var(--sara-space-3);
+  color: hsl(var(--sara-color-text-secondary));
+  font-family: var(--sara-text-label-strong-family);
+  font-size: var(--sara-text-label-strong-size);
+  font-weight: var(--sara-text-label-strong-weight);
+  line-height: var(--sara-text-label-strong-line-height);
+}
+
+.separator {
+  block-size: var(--sara-border-width-hairline);
+  margin-block: var(--sara-space-1);
+  background: hsl(var(--sara-color-border-quiet));
+}
+
+.scrollButton {
+  display: flex;
+  min-block-size: var(--sara-density-hit-target);
+  align-items: center;
+  justify-content: center;
+  color: hsl(var(--sara-color-text-secondary));
+  background: hsl(var(--sara-color-bg-surface-raised));
+  cursor: default;
+}
+
+.scrollButtonUp > :global(.sara-icon) {
+  transform: rotate(0.5turn);
+}
+
+.previewGrid {
+  display: grid;
+  gap: var(--sara-density-row-gap);
+}
+
+.previewExample {
+  display: grid;
+  min-width: 0;
+  gap: var(--sara-space-2);
+}
+
+.previewExample > p {
+  margin: 0;
+  color: hsl(var(--sara-color-text-secondary));
+  font-family: var(--sara-text-label-family);
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-text-label-line-height);
+}
+
+.previewGuidance {
+  margin: var(--sara-space-0);
+  color: hsl(var(--sara-color-text-secondary));
+  letter-spacing: var(--sara-reading-letter-spacing);
+  word-spacing: var(--sara-reading-word-spacing);
+}
+
+@keyframes sara-select-enter {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes sara-select-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+/* A form field is at least 44 px tall under a finger; the 32 px step is for a mouse. */
+@media (pointer: coarse) {
+  .sizeSm {
+    min-block-size: var(--sara-density-hit-target);
+  }
+}
+
+/* A form field shows its value in the size of the text fields beside it. */
+@media (max-width: 1023px), (pointer: coarse) {
+  .triggerFill {
+    font-size: max(16px, var(--sara-text-body-size));
+  }
+}

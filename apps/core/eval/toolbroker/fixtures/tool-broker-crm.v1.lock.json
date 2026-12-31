@@ -1,0 +1,14 @@
+{
+  "schema": "sara.toolbroker.baseline-replay-lock.v1",
+  "pack_key": "tool-broker-crm",
+  "pack_version": "1.0.0",
+  "content_hash": "b90b3279aaf2c2d3e7362dc3a2789f6ed677641e1f4a12bd5c14413c9d810eb4",
+  "fixture_hashes": {
+    "crm-contact-search-pipedrive@1.0.0": "b40f832322da8800b66ecc402c9fd82eeb61e253c20dfc251979250e3448da53",
+    "crm-contact-read-pipedrive@1.0.0": "97c673a81960ee5666c279e7a87e46f71941de747302a7ab33b405e11c326437",
+    "crm-interaction-search-pipedrive@1.0.0": "9e3864376b524e09b4365c09b48bc766dbc7444ddde95a53b0684a67a57b3cb1",
+    "crm-activity-search-pipedrive@1.0.0": "2c95b6538109386d160c2828581a8210adff95520ba3aeda156ac6f1d1cc56fb",
+    "crm-deal-search-pipedrive@1.0.0": "4a44df750a7bf58e3325d3ee9fdca6db7f0a3015cc5126878b06efbd766e5987",
+    "crm-deal-read-pipedrive@1.0.0": "fd32ea1c04da5b3cafec244bd469d2c89727e17c59b10e39d3ab4c87fa627450"
+  }
+}

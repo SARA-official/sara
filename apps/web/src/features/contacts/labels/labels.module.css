@@ -1,0 +1,152 @@
+/* Label catalogue, label editor and the per-record label picker: layout and text roles only. */
+.catalogue,
+.labelPanel,
+.editor {
+  display: grid;
+  justify-items: start;
+  gap: var(--sara-space-3);
+  min-width: 0;
+  font-size: var(--sara-text-body-size);
+  color: hsl(var(--sara-color-text-primary));
+}
+.catalogue > *,
+.labelPanel > *,
+.editor > * {
+  max-width: 100%;
+}
+.editor,
+.editor > div,
+.editor > fieldset,
+.labelPanel > fieldset,
+.labelPanel > div,
+.skeletons,
+.list {
+  width: 100%;
+}
+.labelPanel h3,
+.labelCreate h4 {
+  margin: 0;
+  font-size: var(--sara-text-body-strong-size);
+  font-weight: var(--sara-text-body-strong-weight);
+}
+.hint {
+  margin: 0;
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-text-label-line-height);
+  color: hsl(var(--sara-color-text-muted));
+}
+.skeletons {
+  display: grid;
+  gap: var(--sara-space-2);
+}
+
+/* ── Catalogue ──────────────────────────────────────────────────────────── */
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.list > li {
+  padding-block: var(--sara-space-3);
+  border-block-start: var(--sara-border-width-default) solid hsl(var(--sara-color-border-quiet));
+}
+.item {
+  display: grid;
+  gap: var(--sara-space-2);
+}
+.itemText {
+  display: grid;
+  min-width: 0;
+}
+.itemName {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+  min-width: 0;
+  font-weight: var(--sara-text-label-weight);
+  overflow-wrap: anywhere;
+}
+.itemText .hint {
+  /* Under the name, not under the colour mark. */
+  padding-inline-start: var(--sara-space-4);
+}
+.actions {
+  --sara-hit-neighbour-gap: var(--sara-space-2);
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-2);
+}
+.order {
+  --sara-hit-neighbour-gap: var(--sara-space-2);
+
+  display: inline-flex;
+  gap: var(--sara-space-2);
+  margin-inline-start: auto;
+}
+/* Wide enough apart that each button keeps its full 44 px on the phone. */
+@media (max-width: 767px) {
+  .actions,
+  .order {
+    --sara-hit-neighbour-gap: var(--sara-space-3);
+
+    gap: var(--sara-space-3);
+  }
+}
+
+/* ── Editor and picker ──────────────────────────────────────────────────── */
+.colors,
+.picker {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.colors legend,
+.picker legend {
+  margin-block-end: var(--sara-space-1);
+  padding: 0;
+  font-size: var(--sara-text-label-size);
+  font-weight: var(--sara-text-label-weight);
+  color: hsl(var(--sara-color-text-secondary));
+}
+.colorGrid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 var(--sara-space-2);
+}
+.colorGrid label,
+.picker label {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+  min-width: 0;
+  font-size: var(--sara-text-body-size);
+  cursor: pointer;
+}
+.picker {
+  display: grid;
+  gap: var(--sara-space-1);
+}
+.colorGrid label,
+.picker label {
+  min-height: var(--sara-control-height-sm);
+}
+.picker label > span:last-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.labelCreate {
+  display: grid;
+  gap: var(--sara-space-3);
+  padding-block-start: var(--sara-space-3);
+  border-block-start: var(--sara-border-width-default) solid hsl(var(--sara-color-border-divider));
+}
+@media (pointer: coarse) {
+  .colorGrid label,
+  .picker label {
+    min-height: var(--sara-density-hit-target);
+  }
+}

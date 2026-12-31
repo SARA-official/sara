@@ -1,0 +1,735 @@
+/* Text roles and placement shared by the AI settings panels. Controls keep the look of the design system. */
+.help,
+.text,
+.strong,
+.name {
+  min-inline-size: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.help {
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.text {
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+}
+
+.strong {
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-strong-size);
+  font-weight: var(--sara-text-body-strong-weight);
+  line-height: var(--sara-text-body-strong-line-height);
+}
+
+/* The label of a row: the same size as body text, one step stronger. */
+.name {
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-size);
+  font-weight: var(--sara-text-label-weight);
+  line-height: var(--sara-text-body-line-height);
+}
+
+.sectionTitle {
+  min-inline-size: 0;
+  margin: 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-large-size);
+  font-weight: var(--sara-text-body-strong-weight);
+  line-height: var(--sara-text-body-large-line-height);
+}
+
+.code {
+  overflow-wrap: anywhere;
+  font-family: var(--sara-text-code-family);
+  font-size: var(--sara-text-code-size);
+  line-height: var(--sara-text-code-line-height);
+}
+
+.pre {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.danger {
+  color: hsl(var(--sara-color-status-danger-text));
+}
+
+.warning {
+  color: hsl(var(--sara-color-status-warning-text));
+}
+
+.success {
+  color: hsl(var(--sara-color-status-success-text));
+}
+
+/* The name of a row that opens its detail. */
+.rowLink {
+  color: hsl(var(--sara-color-text-primary));
+  font-weight: var(--sara-text-label-weight);
+  text-decoration: none;
+  text-underline-offset: var(--sara-space-0-5);
+}
+
+.rowLinkTarget {
+  display: flex;
+  min-inline-size: var(--sara-density-hit-target);
+  min-block-size: var(--sara-density-hit-target);
+  align-items: center;
+  margin-block: calc(-1 * var(--sara-density-row-gap));
+}
+
+.rowLink:hover {
+  text-decoration: underline;
+}
+
+.quietLink {
+  color: inherit;
+  text-decoration: none;
+  text-underline-offset: var(--sara-space-0-5);
+}
+
+.quietLink:hover {
+  color: hsl(var(--sara-color-text-link));
+  text-decoration: underline;
+}
+
+.link {
+  color: hsl(var(--sara-color-text-link));
+  text-decoration: underline;
+  text-underline-offset: var(--sara-space-0-5);
+}
+
+/* ---- placement ---- */
+.page {
+  display: grid;
+  inline-size: 100%;
+  max-inline-size: var(--sara-measure-wide-content);
+  min-inline-size: 0;
+  gap: var(--sara-space-6);
+  margin-inline: auto;
+}
+
+.lines,
+.stackTight,
+.stack,
+.stackWide {
+  display: grid;
+  min-inline-size: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.stackTight {
+  gap: var(--sara-space-1);
+}
+
+.stack {
+  gap: var(--sara-space-3);
+}
+
+.stackWide {
+  gap: var(--sara-space-5);
+}
+
+.columns {
+  display: grid;
+  min-inline-size: 0;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, var(--sara-measure-sidebar)), 1fr)
+  );
+  gap: var(--sara-space-4);
+  align-items: start;
+}
+
+/* Cards side by side end on one line. */
+.cards {
+  composes: columns;
+  align-items: stretch;
+}
+
+.wide {
+  grid-column: 1 / -1;
+}
+
+.inline {
+  display: flex;
+  min-inline-size: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-1) var(--sara-space-2);
+}
+
+.iconLine {
+  display: flex;
+  min-inline-size: 0;
+  align-items: flex-start;
+  gap: var(--sara-space-2);
+}
+
+.iconLine > :first-child {
+  flex: none;
+  margin-block-start: var(--sara-space-0-5);
+}
+
+.between {
+  display: flex;
+  min-inline-size: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sara-space-2) var(--sara-space-3);
+}
+
+/* Text on the left, one small control on the right, on one line at every width. */
+.toggle {
+  display: grid;
+  min-inline-size: 0;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--sara-space-4);
+}
+
+.actions {
+  display: flex;
+  min-inline-size: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--sara-space-2);
+}
+
+.actionsStart {
+  composes: actions;
+  justify-content: flex-start;
+}
+
+.pushEnd {
+  margin-inline-start: auto;
+}
+
+/* Rows of a card, separated by hairlines. The card owns the outer inset. */
+.rows {
+  display: grid;
+  min-inline-size: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.rows > * {
+  min-inline-size: 0;
+  padding-block: var(--sara-space-3);
+}
+
+.rows > * + * {
+  border-block-start: var(--sara-border-width-hairline) solid
+    hsl(var(--sara-color-border-quiet));
+}
+
+.rows > :first-child {
+  padding-block-start: 0;
+}
+
+.rows > :last-child {
+  padding-block-end: 0;
+}
+
+/* The hairlines run to the edge of a card with 16 px padding; the text keeps its inset. */
+.rowsToEdge {
+  margin-inline: calc(-1 * var(--sara-space-4));
+}
+
+.rowsToEdge > * {
+  padding-inline: var(--sara-space-4);
+}
+
+.list {
+  display: grid;
+  gap: var(--sara-space-1);
+  margin: 0;
+  padding-inline-start: var(--sara-space-5);
+  list-style: disc;
+}
+
+.plainList {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--sara-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bareList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.anchor {
+  scroll-margin-block-start: var(--sara-space-24);
+}
+
+/* A provider or key: mark, identity, then state and actions at the right edge (below on the phone). */
+.record {
+  display: grid;
+  min-inline-size: 0;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--sara-space-2) var(--sara-space-3);
+}
+
+.recordActions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--sara-space-3);
+}
+
+.identity {
+  display: flex;
+  min-inline-size: 0;
+  align-items: center;
+  gap: var(--sara-space-2);
+  white-space: nowrap;
+}
+
+/* The name of the key stays whole, the address gives way first. */
+.identity > .keep {
+  flex: none;
+  max-inline-size: 40%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.shrink {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (width < 640px) {
+  .record {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .recordActions {
+    grid-column: 2;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+
+  .recordActions > :first-child {
+    margin-inline-end: auto;
+  }
+}
+
+/* Second line of a table cell: where a value comes from and when it was seen. */
+.fact {
+  display: block;
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-metadata-size);
+  font-weight: var(--sara-text-metadata-weight);
+  line-height: var(--sara-text-metadata-line-height);
+}
+
+.startSelf {
+  justify-self: start;
+}
+
+.pushStart {
+  margin-inline-end: auto;
+}
+
+/* Heading line of a section: title, scope badge, one quiet line. On the phone the line moves below. */
+.sectionHead {
+  display: flex;
+  min-inline-size: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-0-5) var(--sara-space-2);
+}
+
+@media (width < 640px) {
+  .sectionHead > p {
+    flex-basis: 100%;
+  }
+}
+
+/* Choices with a title and one explaining line. The radio itself is the canonical item. */
+.choices {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, var(--sara-measure-popover-2xs)), 1fr)
+  );
+  gap: var(--sara-space-3);
+}
+
+.choice {
+  display: flex;
+  min-inline-size: 0;
+  align-items: flex-start;
+  border: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-md);
+  padding-inline-end: var(--sara-space-3);
+  cursor: pointer;
+}
+
+/* The radio brings a 44 px target: its circle sits 12 px from the edge, the title on its middle line. */
+.choice > :last-child {
+  padding-block: var(--sara-space-3);
+}
+
+.choice:hover {
+  background: hsl(var(--sara-color-bg-hover));
+}
+
+.choice:has([data-state='checked']) {
+  border-color: hsl(var(--sara-color-action-primary));
+  background: hsl(var(--sara-color-bg-row-selected));
+}
+
+/* Keeps the place of a switch while its value loads. */
+.switchSlot {
+  display: grid;
+  inline-size: var(--sara-control-height-lg);
+  min-block-size: var(--sara-control-height-lg);
+  flex: none;
+  /* The painted end of the (flush) switch stands on the edge of the fields. */
+  place-items: center end;
+}
+
+/* ---- SettingRow ---- */
+.setting {
+  display: grid;
+  min-inline-size: 0;
+  grid-template-columns: minmax(0, 1fr) minmax(0, var(--sara-measure-side-rail));
+  align-items: center;
+  gap: var(--sara-space-2) var(--sara-space-6);
+}
+
+.settingCompact {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--sara-space-4);
+}
+
+.settingControl {
+  display: grid;
+  min-inline-size: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sara-space-2);
+}
+
+/* Room for the whole name of a model with its provider. */
+@media (width >= 1280px) {
+  .setting:not(.settingCompact) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, var(--sara-measure-popover-2xl));
+  }
+}
+
+@media (width < 640px) {
+  .setting:not(.settingCompact) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---- sections of one card (the open "AI models" card) ---- */
+.sections {
+  display: grid;
+  min-inline-size: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sara-space-6);
+}
+
+/* These two keep their own distance: a settings group inside brings none on top. */
+.sections > *,
+.cards > * {
+  margin-block-start: 0;
+}
+
+.section {
+  display: grid;
+  min-inline-size: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sara-space-4);
+}
+
+.section ~ .section {
+  border-block-start: var(--sara-border-width-hairline) solid
+    hsl(var(--sara-color-border-default));
+  padding-block-start: var(--sara-space-6);
+}
+
+/* Short facts of a provider: caption and value in pairs. */
+.facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sara-space-2) var(--sara-space-3);
+  margin: 0;
+}
+
+.facts dt {
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+}
+
+.facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-text-label-line-height);
+}
+
+/* A list on the left, the chosen entry on the right. */
+.master {
+  display: grid;
+  min-inline-size: 0;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  align-items: start;
+  gap: var(--sara-space-3);
+}
+
+.detail {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--sara-space-4);
+}
+
+@media (width < 900px) {
+  .master {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Five text columns: below this width the table scrolls inside its own container. */
+.wideTable {
+  min-inline-size: var(--sara-measure-wide-content);
+}
+
+/* A field and its button on one line; the button keeps its label on one line. */
+.fieldAction {
+  display: flex;
+  min-inline-size: 0;
+  align-items: center;
+  gap: var(--sara-space-2);
+}
+
+.fieldActionTop {
+  composes: fieldAction;
+  align-items: flex-start;
+}
+
+.fixed {
+  flex: none;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sara-space-2) var(--sara-space-3);
+}
+
+/* One frame around the address and its remove button. */
+.chip {
+  display: inline-flex;
+  max-inline-size: 100%;
+  min-inline-size: 0;
+  align-items: center;
+  border: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-sm);
+  background: hsl(var(--sara-color-bg-surface));
+}
+
+.chip[data-active] {
+  border-color: hsl(var(--sara-color-border-focus));
+  background: hsl(var(--sara-color-selection-bg));
+}
+
+/* Two short fields side by side, below each other on the phone. */
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* The answer to a save, under the row of its button. */
+.feedbackRow {
+  padding: var(--sara-space-2) var(--sara-space-4) var(--sara-space-3);
+}
+
+@media (width < 640px) {
+  .pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pair > * + * {
+    border-block-start: var(--sara-border-width-hairline) solid
+      hsl(var(--sara-color-border-divider));
+  }
+}
+
+/* The entries become blocks with an inset of their own on the phone: their text stays on the edge of the card head. */
+@media (width < 768px) {
+  .phoneEntries {
+    overflow: clip;
+  }
+
+  .phoneEntries > tbody {
+    margin-inline: calc(-1 * var(--sara-space-2));
+  }
+
+  /* Source and date on one line: the table scrolls sideways instead of growing in height. */
+  .phoneOneLine {
+    white-space: nowrap;
+  }
+}
+
+/* A row of the list that adds an entry: a 44 px target without making the row taller than its neighbours. */
+.addRow {
+  margin-block: calc(-1 * var(--sara-space-2));
+}
+
+/* What a save answered, under its card; empty it takes no room. */
+.answer > p {
+  margin-block-start: var(--sara-space-3);
+}
+
+/* Two actions of a form: at both ends of the line, on the phone below each other with one width. */
+.formActions {
+  display: flex;
+  min-inline-size: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sara-space-2) var(--sara-space-3);
+}
+
+@media (width < 640px) {
+  .formActions {
+    --sara-hit-neighbour-gap-block: var(--sara-space-2);
+
+    display: grid;
+    justify-content: start;
+  }
+}
+
+/* The column of every settings page (SettingsPageFrame), for pages with their own head. */
+.settingsColumn {
+  inline-size: 100%;
+  max-inline-size: calc(var(--sara-measure-content) + var(--sara-measure-side-rail));
+  margin-inline: auto;
+}
+
+/* A quiet sign that a slow read is still running. */
+.slowHint {
+  display: block;
+  inline-size: var(--sara-space-16);
+  margin-inline-end: auto;
+}
+
+/* Text inside a flush card keeps the inset of the card header. */
+.inset {
+  padding: var(--sara-space-3) var(--sara-space-4);
+}
+
+/* The column's own gap follows the page header. */
+.flushEnd {
+  margin-block-end: 0;
+}
+
+/* The same for a table that becomes a list on the phone. */
+@media (width >= 768px) {
+  .wideTableDesktop {
+    min-inline-size: var(--sara-measure-wide-content);
+  }
+}
+
+/* A badge below the text of a fold's head: full width for the text at every size. */
+.under {
+  display: block;
+  margin-block-start: var(--sara-space-1);
+}
+
+/* Technical names stay readable in a table with long neighbours. */
+.keyColumn {
+  min-inline-size: var(--sara-measure-popover-2xs);
+}
+
+.routeColumn {
+  min-inline-size: var(--sara-measure-popover-lg);
+}
+
+/* Seven columns of wrapping text: none may shrink to single letters. */
+.valueColumn {
+  min-inline-size: calc(2 * var(--sara-space-16));
+}
+
+/* An auto track, not minmax(0, 1fr): the cell must report the width of its longest word to the table. */
+.unitActionCell {
+  display: grid;
+  grid-template-columns: auto;
+  justify-content: start;
+  gap: var(--sara-space-1);
+}
+
+.unitActions {
+  --sara-hit-neighbour-gap-block: var(--sara-space-1);
+
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sara-space-1);
+}
+
+.unitActions > * {
+  flex: none;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+/* Several lines in a compact table row keep a little air above and below. */
+.cellRoom {
+  padding-block: var(--sara-space-2);
+}
+
+/* The model list on a phone: one block per model, the capabilities as name and value. */
+.modelList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.modelItem {
+  display: grid;
+  gap: var(--sara-space-2);
+  padding-block: var(--sara-space-3);
+}
+
+.modelItem + .modelItem {
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-divider));
+}
+
+.modelItem p,
+.modelFacts,
+.modelFacts dd {
+  margin: 0;
+}
+
+.modelFacts {
+  display: grid;
+  gap: var(--sara-space-1);
+}
+
+.modelFacts > div {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: var(--sara-space-2);
+}

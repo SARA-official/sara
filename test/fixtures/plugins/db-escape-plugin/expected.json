@@ -1,0 +1,21 @@
+{
+  "release_state": "test",
+  "dispatch": {
+    "dispatch_id": "00000000-0000-4000-8000-000000000105",
+    "status": "failed",
+    "retryable": false,
+    "attempts": 1,
+    "error": {
+      "code": "PLUGIN_CAPABILITY_DENIED",
+      "message": "Fixture storage request escaped the installation policy.",
+      "retryable": false
+    }
+  },
+  "assertions": [
+    "public_schema_denied",
+    "cross_installation_denied",
+    "multi_statement_denied",
+    "ddl_denied",
+    "set_role_denied"
+  ]
+}

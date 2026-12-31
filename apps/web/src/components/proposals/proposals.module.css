@@ -1,0 +1,42 @@
+.stack {
+  display: grid;
+  gap: var(--sara-space-4);
+  min-inline-size: 0;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sara-space-2);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sara-space-2);
+}
+
+.text,
+.quiet {
+  margin: 0;
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.quiet {
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.reading {
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-markdown-size);
+  line-height: var(--sara-text-markdown-line-height);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}

@@ -1,0 +1,1834 @@
+{
+  "schema": "sara.db-baseline.reference-seed-assertions.v1",
+  "component_id": "reference-seeds",
+  "sql_sha256": "5f6512c0142ee6270cc37db264072d378763ec40ad32e109f41ffe3bac0c95fe",
+  "provenance": [
+    {
+      "path": "apps/core/src/migrations/20260430_unified_object_metadata_ai_enrichment_core_v1.ts",
+      "sha256": "a59c7f77a3b7f7efaa8a3888da770a02f8621f87b0873f7cf97562ab7c92179c"
+    },
+    {
+      "path": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts",
+      "sha256": "6015ca3c0d66354c461b4d7d1b7e1c0dac51ed545627a3f90b57e4af50483ad9"
+    },
+    {
+      "path": "apps/core/src/migrations/20260508_object_intelligence_all_object_fields_v1.ts",
+      "sha256": "b35de8a7be9cccb4011b9c8fd15ba431834780116d184c76aeb5f61e18fb04a6"
+    },
+    {
+      "path": "apps/core/src/migrations/20260509_object_layer_all_object_finish_v1.ts",
+      "sha256": "296e57c5710c8b7ded19fa482ea3f5fbe34a3e77e44393c1ddf7687418d8ea88"
+    },
+    {
+      "path": "apps/core/src/migrations/20260509_object_layer_finalization_hardening_v1.ts",
+      "sha256": "edd11934bb1c6c8bf27b97abf1c50d84c6c1c8f2f00b9b62f94aaa04fc935346"
+    },
+    {
+      "path": "supabase/migrations/20260718100000_settings_workload_limits_wave.sql",
+      "sha256": "52190c7124830d6b452634977534263cfb34e57c40fcc2fd5eeae59649213b79"
+    },
+    {
+      "path": "supabase/migrations/20260722130000_ai_budget_price_seeds_v1.sql",
+      "sha256": "1c0a32bd6a3eea7cc48c0e0bf8efaeaa9ad4261713c5363572783862d0e2ac5b"
+    },
+    {
+      "path": "supabase/migrations/20260722190000_ai_budget_deepseek_prices_v2.sql",
+      "sha256": "5d96202f6faf6f452e6d64fb8761837ec65e4737d7b485f5009dd1b125a86347"
+    }
+  ],
+  "exclusions": [
+    "chat_source_space_registry",
+    "tool_catalog",
+    "plans_and_entitlements",
+    "tenant_bootstrap_data",
+    "credentials",
+    "users_and_memberships",
+    "customer_data",
+    "operational_ledgers",
+    "fixtures",
+    "historical_backfills",
+    "rollback_repairs"
+  ],
+  "catalog_consolidation": {
+    "object_enrichment_recipe": {
+      "source_tuple_count": 3,
+      "final_key_count": 3,
+      "overrides": []
+    },
+    "object_field_definition": {
+      "source_tuple_count": 167,
+      "final_key_count": 167,
+      "overrides": []
+    },
+    "object_schema_profile": {
+      "source_tuple_count": 20,
+      "final_key_count": 18,
+      "overrides": [
+        {
+          "key": "contact.identity.v1",
+          "previous_source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts",
+          "final_source": "apps/core/src/migrations/20260509_object_layer_all_object_finish_v1.ts"
+        },
+        {
+          "key": "company.identity.v1",
+          "previous_source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts",
+          "final_source": "apps/core/src/migrations/20260509_object_layer_all_object_finish_v1.ts"
+        }
+      ]
+    },
+    "relationship_type_definition": {
+      "source_tuple_count": 44,
+      "final_key_count": 39,
+      "overrides": [
+        {
+          "key": "attached_to",
+          "previous_source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts",
+          "final_source": "apps/core/src/migrations/20260509_object_layer_finalization_hardening_v1.ts"
+        },
+        {
+          "key": "attachment_of",
+          "previous_source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts",
+          "final_source": "apps/core/src/migrations/20260509_object_layer_finalization_hardening_v1.ts"
+        },
+        {
+          "key": "has_attachment",
+          "previous_source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts",
+          "final_source": "apps/core/src/migrations/20260509_object_layer_finalization_hardening_v1.ts"
+        },
+        {
+          "key": "linked_to",
+          "previous_source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts",
+          "final_source": "apps/core/src/migrations/20260509_object_layer_finalization_hardening_v1.ts"
+        },
+        {
+          "key": "has_attendee",
+          "previous_source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts",
+          "final_source": "apps/core/src/migrations/20260509_object_layer_finalization_hardening_v1.ts"
+        }
+      ]
+    },
+    "context_pack_recipe": {
+      "source_tuple_count": 15,
+      "final_key_count": 15,
+      "overrides": []
+    }
+  },
+  "tables": {
+    "platform_runtime_settings": {
+      "natural_key": "key",
+      "expected_count": 2,
+      "expected_keys": ["ai.workload_rollout", "chat_upload_limits"],
+      "payload_sha256": "2e1d80bdecab05e45081ce387616e8beb5efc5eb1bed3f77e7beec102fea86bd",
+      "rows": [
+        {
+          "key": "ai.workload_rollout",
+          "payload_sha256": "ecc6ea20bb6fe134511444623689f5c396406175ee9ec392b6bc3300040c2bbf",
+          "source": "supabase/migrations/20260718100000_settings_workload_limits_wave.sql"
+        },
+        {
+          "key": "chat_upload_limits",
+          "payload_sha256": "732fd9efd6cc99aefa983b574a6f2b4676b03d1c49c30950220e4a84acc2ab81",
+          "source": "supabase/migrations/20260718100000_settings_workload_limits_wave.sql"
+        }
+      ]
+    },
+    "ai_pricing_version": {
+      "natural_key": "immutable_price_key",
+      "expected_count": 32,
+      "expected_keys": [
+        "platform|anthropic|provider-control-plane|provider_control_plane|request_count|request|USD|2026-07-22T00:00:00.000Z|9999-12-31T23:59:59.000Z",
+        "platform|cohere|provider-control-plane|provider_control_plane|request_count|request|USD|2026-07-22T00:00:00.000Z|9999-12-31T23:59:59.000Z",
+        "platform|deepseek|deepseek-chat|deepseek_chat_completions|cached_input_tokens|token|USD|2026-07-22T00:00:00.000Z|2026-07-24T15:59:00.000Z",
+        "platform|deepseek|deepseek-chat|deepseek_chat_completions|input_tokens|token|USD|2026-07-22T00:00:00.000Z|2026-07-24T15:59:00.000Z",
+        "platform|deepseek|deepseek-chat|deepseek_chat_completions|output_tokens|token|USD|2026-07-22T00:00:00.000Z|2026-07-24T15:59:00.000Z",
+        "platform|deepseek|deepseek-chat|deepseek_chat_completions|usage_total|token|USD|2026-07-22T00:00:00.000Z|2026-07-24T15:59:00.000Z",
+        "platform|deepseek|deepseek-reasoner|deepseek_chat_completions|cached_input_tokens|token|USD|2026-07-22T00:00:00.000Z|2026-07-24T15:59:00.000Z",
+        "platform|deepseek|deepseek-reasoner|deepseek_chat_completions|input_tokens|token|USD|2026-07-22T00:00:00.000Z|2026-07-24T15:59:00.000Z",
+        "platform|deepseek|deepseek-reasoner|deepseek_chat_completions|output_tokens|token|USD|2026-07-22T00:00:00.000Z|2026-07-24T15:59:00.000Z",
+        "platform|deepseek|deepseek-reasoner|deepseek_chat_completions|usage_total|token|USD|2026-07-22T00:00:00.000Z|2026-07-24T15:59:00.000Z",
+        "platform|deepseek|deepseek-v4-flash|deepseek_chat_completions|cached_input_tokens|token|USD|2026-07-22T00:00:00.000Z|2026-07-24T15:59:00.000Z",
+        "platform|deepseek|deepseek-v4-flash|deepseek_chat_completions|cached_input_tokens|token|USD|2026-07-24T15:59:00.000Z|2026-08-24T15:59:00.000Z",
+        "platform|deepseek|deepseek-v4-flash|deepseek_chat_completions|input_tokens|token|USD|2026-07-22T00:00:00.000Z|2026-07-24T15:59:00.000Z",
+        "platform|deepseek|deepseek-v4-flash|deepseek_chat_completions|input_tokens|token|USD|2026-07-24T15:59:00.000Z|2026-08-24T15:59:00.000Z",
+        "platform|deepseek|deepseek-v4-flash|deepseek_chat_completions|output_tokens|token|USD|2026-07-22T00:00:00.000Z|2026-07-24T15:59:00.000Z",
+        "platform|deepseek|deepseek-v4-flash|deepseek_chat_completions|output_tokens|token|USD|2026-07-24T15:59:00.000Z|2026-08-24T15:59:00.000Z",
+        "platform|deepseek|deepseek-v4-flash|deepseek_chat_completions|usage_total|token|USD|2026-07-22T00:00:00.000Z|2026-07-24T15:59:00.000Z",
+        "platform|deepseek|deepseek-v4-flash|deepseek_chat_completions|usage_total|token|USD|2026-07-24T15:59:00.000Z|2026-08-24T15:59:00.000Z",
+        "platform|deepseek|deepseek-v4-pro|deepseek_chat_completions|cached_input_tokens|token|USD|2026-07-22T00:00:00.000Z|2026-07-24T15:59:00.000Z",
+        "platform|deepseek|deepseek-v4-pro|deepseek_chat_completions|cached_input_tokens|token|USD|2026-07-24T15:59:00.000Z|2026-08-24T15:59:00.000Z",
+        "platform|deepseek|deepseek-v4-pro|deepseek_chat_completions|input_tokens|token|USD|2026-07-22T00:00:00.000Z|2026-07-24T15:59:00.000Z",
+        "platform|deepseek|deepseek-v4-pro|deepseek_chat_completions|input_tokens|token|USD|2026-07-24T15:59:00.000Z|2026-08-24T15:59:00.000Z",
+        "platform|deepseek|deepseek-v4-pro|deepseek_chat_completions|output_tokens|token|USD|2026-07-22T00:00:00.000Z|2026-07-24T15:59:00.000Z",
+        "platform|deepseek|deepseek-v4-pro|deepseek_chat_completions|output_tokens|token|USD|2026-07-24T15:59:00.000Z|2026-08-24T15:59:00.000Z",
+        "platform|deepseek|deepseek-v4-pro|deepseek_chat_completions|usage_total|token|USD|2026-07-22T00:00:00.000Z|2026-07-24T15:59:00.000Z",
+        "platform|deepseek|deepseek-v4-pro|deepseek_chat_completions|usage_total|token|USD|2026-07-24T15:59:00.000Z|2026-08-24T15:59:00.000Z",
+        "platform|deepseek|provider-control-plane|provider_control_plane|request_count|request|USD|2026-07-22T00:00:00.000Z|9999-12-31T23:59:59.000Z",
+        "platform|groq|provider-control-plane|provider_control_plane|request_count|request|USD|2026-07-22T00:00:00.000Z|9999-12-31T23:59:59.000Z",
+        "platform|jina|provider-control-plane|provider_control_plane|request_count|request|USD|2026-07-22T00:00:00.000Z|9999-12-31T23:59:59.000Z",
+        "platform|openai|provider-control-plane|provider_control_plane|request_count|request|USD|2026-07-22T00:00:00.000Z|9999-12-31T23:59:59.000Z",
+        "platform|openrouter|provider-control-plane|provider_control_plane|request_count|request|USD|2026-07-22T00:00:00.000Z|9999-12-31T23:59:59.000Z",
+        "platform|zhipu|provider-control-plane|provider_control_plane|request_count|request|USD|2026-07-22T00:00:00.000Z|9999-12-31T23:59:59.000Z"
+      ],
+      "payload_sha256": "625608150b0b05b493f0c183c6d9b7e81b11a91a4344fbfd5be824a154b5a2d7",
+      "rows": [
+        {
+          "key": "platform|anthropic|provider-control-plane|provider_control_plane|request_count|request|USD|2026-07-22T00:00:00.000Z|9999-12-31T23:59:59.000Z",
+          "payload_sha256": "00b08e5e433f60655736c54dcfd2e123954a45a25097c978977c13953ebc7f7a",
+          "source": "supabase/migrations/20260722130000_ai_budget_price_seeds_v1.sql"
+        },
+        {
+          "key": "platform|cohere|provider-control-plane|provider_control_plane|request_count|request|USD|2026-07-22T00:00:00.000Z|9999-12-31T23:59:59.000Z",
+          "payload_sha256": "941f445776406301ad0721a323533be0847665951c44ce6764d6fe902414a44b",
+          "source": "supabase/migrations/20260722130000_ai_budget_price_seeds_v1.sql"
+        },
+        {
+          "key": "platform|deepseek|deepseek-chat|deepseek_chat_completions|cached_input_tokens|token|USD|2026-07-22T00:00:00.000Z|2026-07-24T15:59:00.000Z",
+          "payload_sha256": "4a295b8066a75d61d7311d4b44307480b4f7464ce30a971686530868b4a804d9",
+          "source": "supabase/migrations/20260722130000_ai_budget_price_seeds_v1.sql"
+        },
+        {
+          "key": "platform|deepseek|deepseek-chat|deepseek_chat_completions|input_tokens|token|USD|2026-07-22T00:00:00.000Z|2026-07-24T15:59:00.000Z",
+          "payload_sha256": "b32062cc4137d0e57cde331cdf6c5d7322d2c2877f2a77d995a70662230f4793",
+          "source": "supabase/migrations/20260722130000_ai_budget_price_seeds_v1.sql"
+        },
+        {
+          "key": "platform|deepseek|deepseek-chat|deepseek_chat_completions|output_tokens|token|USD|2026-07-22T00:00:00.000Z|2026-07-24T15:59:00.000Z",
+          "payload_sha256": "e8d8e2e2c08805c8d35eb1e8d15cf3a358797524e4529eaf87e8bfcfa31d6596",
+          "source": "supabase/migrations/20260722130000_ai_budget_price_seeds_v1.sql"
+        },
+        {
+          "key": "platform|deepseek|deepseek-chat|deepseek_chat_completions|usage_total|token|USD|2026-07-22T00:00:00.000Z|2026-07-24T15:59:00.000Z",
+          "payload_sha256": "ae01dd697ff2466718246dd24e7a5300c945aacaf858ec8711cceb2674ad0757",
+          "source": "supabase/migrations/20260722130000_ai_budget_price_seeds_v1.sql"
+        },
+        {
+          "key": "platform|deepseek|deepseek-reasoner|deepseek_chat_completions|cached_input_tokens|token|USD|2026-07-22T00:00:00.000Z|2026-07-24T15:59:00.000Z",
+          "payload_sha256": "0eae33e0af2cf23e94c47278f0132aa81a3d139fbc0121467a147e900c83094f",
+          "source": "supabase/migrations/20260722130000_ai_budget_price_seeds_v1.sql"
+        },
+        {
+          "key": "platform|deepseek|deepseek-reasoner|deepseek_chat_completions|input_tokens|token|USD|2026-07-22T00:00:00.000Z|2026-07-24T15:59:00.000Z",
+          "payload_sha256": "3b0f84fb54a6481194403730a9849e7507a68c2bc600fa36d5bfb1578965a904",
+          "source": "supabase/migrations/20260722130000_ai_budget_price_seeds_v1.sql"
+        },
+        {
+          "key": "platform|deepseek|deepseek-reasoner|deepseek_chat_completions|output_tokens|token|USD|2026-07-22T00:00:00.000Z|2026-07-24T15:59:00.000Z",
+          "payload_sha256": "ac34b6a1a406a27cf4bde28e536f858c236825964e431dedce710bf3b6d75496",
+          "source": "supabase/migrations/20260722130000_ai_budget_price_seeds_v1.sql"
+        },
+        {
+          "key": "platform|deepseek|deepseek-reasoner|deepseek_chat_completions|usage_total|token|USD|2026-07-22T00:00:00.000Z|2026-07-24T15:59:00.000Z",
+          "payload_sha256": "3661e0dcceaf50ff81dfe61daa41752bf4a0ce3aafa2908edbd590236b4efe28",
+          "source": "supabase/migrations/20260722130000_ai_budget_price_seeds_v1.sql"
+        },
+        {
+          "key": "platform|deepseek|deepseek-v4-flash|deepseek_chat_completions|cached_input_tokens|token|USD|2026-07-22T00:00:00.000Z|2026-07-24T15:59:00.000Z",
+          "payload_sha256": "1ec60efc0e8f61bdbecf0acc5f8048cbaee3238d245bdab02974cc8f468e6085",
+          "source": "supabase/migrations/20260722130000_ai_budget_price_seeds_v1.sql"
+        },
+        {
+          "key": "platform|deepseek|deepseek-v4-flash|deepseek_chat_completions|cached_input_tokens|token|USD|2026-07-24T15:59:00.000Z|2026-08-24T15:59:00.000Z",
+          "payload_sha256": "de921597894af461a8bfdb91ce4fe4235be0ed9024303c2727bfbdc2ca8bbb9a",
+          "source": "supabase/migrations/20260722190000_ai_budget_deepseek_prices_v2.sql"
+        },
+        {
+          "key": "platform|deepseek|deepseek-v4-flash|deepseek_chat_completions|input_tokens|token|USD|2026-07-22T00:00:00.000Z|2026-07-24T15:59:00.000Z",
+          "payload_sha256": "7ece939adf7cdbe950102ec30b73ae3a735b2d9345d35f78b6a07b46cda747eb",
+          "source": "supabase/migrations/20260722130000_ai_budget_price_seeds_v1.sql"
+        },
+        {
+          "key": "platform|deepseek|deepseek-v4-flash|deepseek_chat_completions|input_tokens|token|USD|2026-07-24T15:59:00.000Z|2026-08-24T15:59:00.000Z",
+          "payload_sha256": "f5bce4aa49fc60493cf2b2adf354418c12a73b3c0847955b127536e8f9bf0d1a",
+          "source": "supabase/migrations/20260722190000_ai_budget_deepseek_prices_v2.sql"
+        },
+        {
+          "key": "platform|deepseek|deepseek-v4-flash|deepseek_chat_completions|output_tokens|token|USD|2026-07-22T00:00:00.000Z|2026-07-24T15:59:00.000Z",
+          "payload_sha256": "8e6b56ffd2ccba44f44598a8ad7f64ad8892e3461640aa152f498129d2f186a1",
+          "source": "supabase/migrations/20260722130000_ai_budget_price_seeds_v1.sql"
+        },
+        {
+          "key": "platform|deepseek|deepseek-v4-flash|deepseek_chat_completions|output_tokens|token|USD|2026-07-24T15:59:00.000Z|2026-08-24T15:59:00.000Z",
+          "payload_sha256": "9f7b0cd0c4375618c41c51ccb4484bafcb5428825763c3ac567f1d251813d719",
+          "source": "supabase/migrations/20260722190000_ai_budget_deepseek_prices_v2.sql"
+        },
+        {
+          "key": "platform|deepseek|deepseek-v4-flash|deepseek_chat_completions|usage_total|token|USD|2026-07-22T00:00:00.000Z|2026-07-24T15:59:00.000Z",
+          "payload_sha256": "17e3cb8f4c0ec1b9172ed5768b4a01cea37bcdb8fcc0be465cf73e92ed035cf6",
+          "source": "supabase/migrations/20260722130000_ai_budget_price_seeds_v1.sql"
+        },
+        {
+          "key": "platform|deepseek|deepseek-v4-flash|deepseek_chat_completions|usage_total|token|USD|2026-07-24T15:59:00.000Z|2026-08-24T15:59:00.000Z",
+          "payload_sha256": "adbbd525aba1b55c96f8c453b38d544cb49f6467d56d1e9c321f13dc4ef5ce8a",
+          "source": "supabase/migrations/20260722190000_ai_budget_deepseek_prices_v2.sql"
+        },
+        {
+          "key": "platform|deepseek|deepseek-v4-pro|deepseek_chat_completions|cached_input_tokens|token|USD|2026-07-22T00:00:00.000Z|2026-07-24T15:59:00.000Z",
+          "payload_sha256": "f336faf0a637a3b828903fd3d3c17c3f0ab58ea5ae920d0cddd7a275bc03b8df",
+          "source": "supabase/migrations/20260722130000_ai_budget_price_seeds_v1.sql"
+        },
+        {
+          "key": "platform|deepseek|deepseek-v4-pro|deepseek_chat_completions|cached_input_tokens|token|USD|2026-07-24T15:59:00.000Z|2026-08-24T15:59:00.000Z",
+          "payload_sha256": "97d4f15ecb4c09350fed1cca1b057bfcbfe786a8ee69aac84119d2eccbac3544",
+          "source": "supabase/migrations/20260722190000_ai_budget_deepseek_prices_v2.sql"
+        },
+        {
+          "key": "platform|deepseek|deepseek-v4-pro|deepseek_chat_completions|input_tokens|token|USD|2026-07-22T00:00:00.000Z|2026-07-24T15:59:00.000Z",
+          "payload_sha256": "c75e42d74d6912e110c5e44e29532bbabdab72c749a27879591c42a3f2627870",
+          "source": "supabase/migrations/20260722130000_ai_budget_price_seeds_v1.sql"
+        },
+        {
+          "key": "platform|deepseek|deepseek-v4-pro|deepseek_chat_completions|input_tokens|token|USD|2026-07-24T15:59:00.000Z|2026-08-24T15:59:00.000Z",
+          "payload_sha256": "5bfd494d0b3e94b66353041dc1b281936da4eef9002bb92bd16ab5c57f59941e",
+          "source": "supabase/migrations/20260722190000_ai_budget_deepseek_prices_v2.sql"
+        },
+        {
+          "key": "platform|deepseek|deepseek-v4-pro|deepseek_chat_completions|output_tokens|token|USD|2026-07-22T00:00:00.000Z|2026-07-24T15:59:00.000Z",
+          "payload_sha256": "05f442a32060eebfa6de9dda9026b0cc50c194b6eb13e92b289ee6c85730a734",
+          "source": "supabase/migrations/20260722130000_ai_budget_price_seeds_v1.sql"
+        },
+        {
+          "key": "platform|deepseek|deepseek-v4-pro|deepseek_chat_completions|output_tokens|token|USD|2026-07-24T15:59:00.000Z|2026-08-24T15:59:00.000Z",
+          "payload_sha256": "cb709c2af04716f9130fd04c21e7dc317f3df4c7fb99917f43a075c0de8ce450",
+          "source": "supabase/migrations/20260722190000_ai_budget_deepseek_prices_v2.sql"
+        },
+        {
+          "key": "platform|deepseek|deepseek-v4-pro|deepseek_chat_completions|usage_total|token|USD|2026-07-22T00:00:00.000Z|2026-07-24T15:59:00.000Z",
+          "payload_sha256": "2296a00a1a617bc3366c44c156db9a55cdb59fbd6494724415aff214cf939681",
+          "source": "supabase/migrations/20260722130000_ai_budget_price_seeds_v1.sql"
+        },
+        {
+          "key": "platform|deepseek|deepseek-v4-pro|deepseek_chat_completions|usage_total|token|USD|2026-07-24T15:59:00.000Z|2026-08-24T15:59:00.000Z",
+          "payload_sha256": "55416137314670b743987e1a126aa80860cae4986b8f952265ec60049978682e",
+          "source": "supabase/migrations/20260722190000_ai_budget_deepseek_prices_v2.sql"
+        },
+        {
+          "key": "platform|deepseek|provider-control-plane|provider_control_plane|request_count|request|USD|2026-07-22T00:00:00.000Z|9999-12-31T23:59:59.000Z",
+          "payload_sha256": "0db7e6b929284a5985131ade20d58af05574e218fdc9e6cbfe2a63c587f2b0ac",
+          "source": "supabase/migrations/20260722130000_ai_budget_price_seeds_v1.sql"
+        },
+        {
+          "key": "platform|groq|provider-control-plane|provider_control_plane|request_count|request|USD|2026-07-22T00:00:00.000Z|9999-12-31T23:59:59.000Z",
+          "payload_sha256": "7b3e0ea68080626fb448c1a9044000896c01e126ddcccdd9320c38d0a00f65e1",
+          "source": "supabase/migrations/20260722130000_ai_budget_price_seeds_v1.sql"
+        },
+        {
+          "key": "platform|jina|provider-control-plane|provider_control_plane|request_count|request|USD|2026-07-22T00:00:00.000Z|9999-12-31T23:59:59.000Z",
+          "payload_sha256": "7878d8675b03db4023c222c75cd5c31e8da1725a457da2e15fa82916fe29f9c5",
+          "source": "supabase/migrations/20260722130000_ai_budget_price_seeds_v1.sql"
+        },
+        {
+          "key": "platform|openai|provider-control-plane|provider_control_plane|request_count|request|USD|2026-07-22T00:00:00.000Z|9999-12-31T23:59:59.000Z",
+          "payload_sha256": "c1723277b7edab23abcb87327637f372cd2922b6851aaed3e85952a371e68f92",
+          "source": "supabase/migrations/20260722130000_ai_budget_price_seeds_v1.sql"
+        },
+        {
+          "key": "platform|openrouter|provider-control-plane|provider_control_plane|request_count|request|USD|2026-07-22T00:00:00.000Z|9999-12-31T23:59:59.000Z",
+          "payload_sha256": "e846c5a3ca509883a595eceeab43d81ff5dc155e2c2d32e635b1d7a337f28535",
+          "source": "supabase/migrations/20260722130000_ai_budget_price_seeds_v1.sql"
+        },
+        {
+          "key": "platform|zhipu|provider-control-plane|provider_control_plane|request_count|request|USD|2026-07-22T00:00:00.000Z|9999-12-31T23:59:59.000Z",
+          "payload_sha256": "7e80a7619ed9851fa5140955cc015515ad848d071ace594a46f3cf45799e5170",
+          "source": "supabase/migrations/20260722130000_ai_budget_price_seeds_v1.sql"
+        }
+      ]
+    },
+    "object_enrichment_recipe": {
+      "natural_key": "recipe_key",
+      "expected_count": 3,
+      "expected_keys": [
+        "agentic.deep_object_review_v1",
+        "deterministic.object_ref_v1",
+        "light_llm.object_prepare_v1"
+      ],
+      "payload_sha256": "1c2f01bed23969a6e0198fc48d0542f3198b80e794aafebe80c020ff1856d414",
+      "rows": [
+        {
+          "key": "agentic.deep_object_review_v1",
+          "payload_sha256": "c481a1f42f7cded1f097bca5b9c8bf89ebcfa6c996b5f64ba62c1d534d0bc342",
+          "source": "apps/core/src/migrations/20260430_unified_object_metadata_ai_enrichment_core_v1.ts"
+        },
+        {
+          "key": "deterministic.object_ref_v1",
+          "payload_sha256": "316beebf6e05befce61b922b1647bf811e3bf4d485cfb61c8d2bc1133e8e7e19",
+          "source": "apps/core/src/migrations/20260430_unified_object_metadata_ai_enrichment_core_v1.ts"
+        },
+        {
+          "key": "light_llm.object_prepare_v1",
+          "payload_sha256": "233bc9b5819389f0005f245c648c6188bfd74ff6019d6fd4500c08884834d39a",
+          "source": "apps/core/src/migrations/20260430_unified_object_metadata_ai_enrichment_core_v1.ts"
+        }
+      ]
+    },
+    "object_field_definition": {
+      "natural_key": "field_key",
+      "expected_count": 167,
+      "expected_keys": [
+        "agent_todo.assigned_agent_id",
+        "agent_todo.dependency_count",
+        "agent_todo.description_present",
+        "agent_todo.run_id",
+        "agent_todo.run_status",
+        "agent_todo.status",
+        "asset.filename",
+        "asset.mime_type",
+        "asset.size_bytes",
+        "asset.text_exists",
+        "asset.text_quality",
+        "bank.account_holder",
+        "bank.bic",
+        "bank.iban",
+        "bank.name",
+        "calendar.attendee_count",
+        "calendar.calendar_id",
+        "calendar.conference_present",
+        "calendar.description_present",
+        "calendar.end_at",
+        "calendar.is_all_day",
+        "calendar.location_present",
+        "calendar.organizer_present",
+        "calendar.source_provider",
+        "calendar.start_at",
+        "calendar.status",
+        "company.contact_count",
+        "company.domain",
+        "company.industry",
+        "company.name",
+        "company.size",
+        "company.vat_id",
+        "company.website",
+        "contact.company_count",
+        "document.has_native_text",
+        "document.has_noisy_hidden_text",
+        "document.has_ocr_text",
+        "document.has_signature",
+        "document.page_count",
+        "document.subtype",
+        "document.title",
+        "document.type",
+        "email_thread.last_direction",
+        "email_thread.last_message_at",
+        "email_thread.message_count",
+        "email_thread.participant_count",
+        "email_thread.primary_counterparty_domain",
+        "email_thread.status",
+        "email_thread.subject",
+        "email_thread.waiting_on",
+        "email.cc_emails",
+        "email.direction",
+        "email.from_email",
+        "email.from_name",
+        "email.has_attachments",
+        "email.importance",
+        "email.is_auto_generated",
+        "email.language",
+        "email.received_at",
+        "email.recipient",
+        "email.sender",
+        "email.sent_at",
+        "email.subject",
+        "email.thread_subject",
+        "email.to_emails",
+        "initiative_deliverable.description_present",
+        "initiative_deliverable.due_date",
+        "initiative_deliverable.owner_agent_id",
+        "initiative_deliverable.owner_person_id",
+        "initiative_deliverable.status",
+        "initiative_deliverable.title",
+        "initiative_goal.current_value",
+        "initiative_goal.end_date",
+        "initiative_goal.has_next_move",
+        "initiative_goal.metric_id",
+        "initiative_goal.priority",
+        "initiative_goal.start_date",
+        "initiative_goal.status",
+        "initiative_goal.target_value",
+        "initiative_goal.title",
+        "initiative.code",
+        "initiative.deliverable_count",
+        "initiative.goal_count",
+        "initiative.has_definition",
+        "initiative.has_mission",
+        "initiative.lead_agent_id",
+        "initiative.name",
+        "initiative.owner_person_id",
+        "initiative.priority",
+        "initiative.risk_level",
+        "initiative.start_date",
+        "initiative.status",
+        "initiative.target_date",
+        "initiative.type",
+        "invoice.amount_due",
+        "invoice.currency",
+        "invoice.customer_email",
+        "invoice.customer_name",
+        "invoice.due_date",
+        "invoice.issue_date",
+        "invoice.number",
+        "invoice.payment_method",
+        "invoice.tax_reverse_charge",
+        "invoice.vendor_name",
+        "note.current_asset_id",
+        "note.folder_name",
+        "note.has_preview",
+        "note.link_count",
+        "note.pinned",
+        "note.status",
+        "note.word_count",
+        "object.created_at",
+        "object.language",
+        "object.semantic_type",
+        "object.source_kind",
+        "object.summary_short",
+        "object.title",
+        "object.updated_at",
+        "person.address",
+        "person.email",
+        "person.first_name",
+        "person.formality",
+        "person.full_name",
+        "person.last_name",
+        "person.linkedin_url",
+        "person.nickname",
+        "person.phone",
+        "person.preferred_language",
+        "person.social_insurance_number",
+        "proposal.accepted_at",
+        "proposal.actions_count",
+        "proposal.agent_id",
+        "proposal.auto_execute",
+        "proposal.contact_id",
+        "proposal.executed_at",
+        "proposal.final_text_present",
+        "proposal.project_id",
+        "proposal.status",
+        "proposal.summary_present",
+        "proposal.title",
+        "proposal.type",
+        "proposal.was_edited",
+        "refund.amount",
+        "refund.currency",
+        "refund.payout_type",
+        "refund.requested",
+        "signature.present",
+        "signature.signed_at",
+        "signature.signer",
+        "submission.number",
+        "submission.region",
+        "submission.submitted_at",
+        "task.assigned_agent_id",
+        "task.assignee_user_profile_id",
+        "task.company_id",
+        "task.contact_id",
+        "task.control_state",
+        "task.created_by_agent_id",
+        "task.created_by_user_profile_id",
+        "task.due_at",
+        "task.has_definition_of_done",
+        "task.has_description",
+        "task.has_next_action",
+        "task.parent_task_id",
+        "task.priority",
+        "task.status",
+        "task.waiting_for_object"
+      ],
+      "payload_sha256": "12932142a4e8418b1bb2f78662a98ce4ad27abd14b886a0b60b82eefe84c7cf3",
+      "rows": [
+        {
+          "key": "agent_todo.assigned_agent_id",
+          "payload_sha256": "dddf89d5d1e3023c42ce646a1b5fe6efdb812a93fa77fda6b62849c4976c0629",
+          "source": "apps/core/src/migrations/20260509_object_layer_all_object_finish_v1.ts"
+        },
+        {
+          "key": "agent_todo.dependency_count",
+          "payload_sha256": "3a9cd4ecb4ea8ea4d69e65e7c3db74c8f1e4541052c1dd2fd755096b7cc7bac5",
+          "source": "apps/core/src/migrations/20260509_object_layer_all_object_finish_v1.ts"
+        },
+        {
+          "key": "agent_todo.description_present",
+          "payload_sha256": "d084f61db96e1af3411c419754aa99d23e78a7f66c59ce53f34255ad08216b42",
+          "source": "apps/core/src/migrations/20260509_object_layer_all_object_finish_v1.ts"
+        },
+        {
+          "key": "agent_todo.run_id",
+          "payload_sha256": "e7e5ca5fea9159ba4ee393a0fe8c4a2a4f487e2013496a6540c58521c47adada",
+          "source": "apps/core/src/migrations/20260509_object_layer_all_object_finish_v1.ts"
+        },
+        {
+          "key": "agent_todo.run_status",
+          "payload_sha256": "db9bc7aeadcf698ffdc905785d7370c3473549a2a5d3c55fd413a398828fc789",
+          "source": "apps/core/src/migrations/20260509_object_layer_all_object_finish_v1.ts"
+        },
+        {
+          "key": "agent_todo.status",
+          "payload_sha256": "699b223f95a309e353aef8b6e4a9abad8d8486d1101a64491a348da805ea92c3",
+          "source": "apps/core/src/migrations/20260509_object_layer_all_object_finish_v1.ts"
+        },
+        {
+          "key": "asset.filename",
+          "payload_sha256": "03608ca06672651b309a787320a10336071622b501044ff3470a3d8f7d954c69",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "asset.mime_type",
+          "payload_sha256": "5a71e09eedce639321dfe4dda90819cc5ec96140619942b1f7c46ae49f1e6f33",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "asset.size_bytes",
+          "payload_sha256": "c4c404d6594798e498dad2dd1983e19ae27b8f10d2e3c744105e41009e804d2c",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "asset.text_exists",
+          "payload_sha256": "7134eec2cbeb168cef3753f49442c018a30d3ed99d1276cca33146f838269bfd",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "asset.text_quality",
+          "payload_sha256": "cc3b27a2ee586a19398c6fd14f788bab10db3c9b00eb0c4674252e1c1aaf23b5",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "bank.account_holder",
+          "payload_sha256": "5940a98c3d4bd02d4ab21a32da24b833120abf9d9f1b954671e36f6f4f0382bc",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "bank.bic",
+          "payload_sha256": "4f755ba23993a7be14baf3694f31f0f99f9daf17b29e7a54364b9f40648dd408",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "bank.iban",
+          "payload_sha256": "2197a17b925c7832be47250c8856e324483e83a6922c40f8269991f956077736",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "bank.name",
+          "payload_sha256": "03c89a488d320a61d114f81c7ea0f88ddec1acd38a4da3afd41185257a670fb7",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "calendar.attendee_count",
+          "payload_sha256": "cf371d40a8fca78d60695bd220d7e0c2d6f6e2a2417762a189b0386e43784b1a",
+          "source": "apps/core/src/migrations/20260508_object_intelligence_all_object_fields_v1.ts"
+        },
+        {
+          "key": "calendar.calendar_id",
+          "payload_sha256": "a79acbd5f1328f75522b1bdacbfcfc687e55d150e67d5496fcecdf0df308a512",
+          "source": "apps/core/src/migrations/20260508_object_intelligence_all_object_fields_v1.ts"
+        },
+        {
+          "key": "calendar.conference_present",
+          "payload_sha256": "804e02f3974c9bd741907e419d7b7a6a05b4adac52e0098ca7dd5a7075a81cf6",
+          "source": "apps/core/src/migrations/20260508_object_intelligence_all_object_fields_v1.ts"
+        },
+        {
+          "key": "calendar.description_present",
+          "payload_sha256": "0444dc42611088dd7c63d65446c9a70c741b329f910325ccb082f14ca35a0b53",
+          "source": "apps/core/src/migrations/20260508_object_intelligence_all_object_fields_v1.ts"
+        },
+        {
+          "key": "calendar.end_at",
+          "payload_sha256": "ac9f387f9b52f7fd4f8cca31d48612ecbd460260e0f99cccdba5916a842e43f9",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "calendar.is_all_day",
+          "payload_sha256": "d5d8c7a8db5247b66a601baebc860d8a7c9249413b8b4256f8cfc510726d404d",
+          "source": "apps/core/src/migrations/20260508_object_intelligence_all_object_fields_v1.ts"
+        },
+        {
+          "key": "calendar.location_present",
+          "payload_sha256": "fb2761dbb512613e2c6048ddfe85dba85e4f59f628a18428879e3a0e6a46294d",
+          "source": "apps/core/src/migrations/20260508_object_intelligence_all_object_fields_v1.ts"
+        },
+        {
+          "key": "calendar.organizer_present",
+          "payload_sha256": "c494f17a4d08e489f6f17d472df8ca4c0343e1619524b33585abc0a7b6787ed7",
+          "source": "apps/core/src/migrations/20260508_object_intelligence_all_object_fields_v1.ts"
+        },
+        {
+          "key": "calendar.source_provider",
+          "payload_sha256": "d84a2ae5d6f8f75dcffd343e634bbb40048f17d0851809f78ec69540f5ea5755",
+          "source": "apps/core/src/migrations/20260508_object_intelligence_all_object_fields_v1.ts"
+        },
+        {
+          "key": "calendar.start_at",
+          "payload_sha256": "59d6e0fdbaeff78d5f2c8137010baae09c801fd035dfa95670012bf02b8b01a8",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "calendar.status",
+          "payload_sha256": "736d1365898902252fd0127ebef3a1bf5689713ac64e392a9bac9790ab3825ac",
+          "source": "apps/core/src/migrations/20260508_object_intelligence_all_object_fields_v1.ts"
+        },
+        {
+          "key": "company.contact_count",
+          "payload_sha256": "4eefd3a7ecfa74371b2a80e47683bfbfbd29af3e3646e3ec2aa4ae94138cab0a",
+          "source": "apps/core/src/migrations/20260509_object_layer_all_object_finish_v1.ts"
+        },
+        {
+          "key": "company.domain",
+          "payload_sha256": "27b61f2cc2dcec5d87dffade3eae4db12ae921b516f5e91c5cba90c6d5f9d96e",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "company.industry",
+          "payload_sha256": "2f18c181723ea0fe65d09d9645f4162dc85a1588e252b25c4e46d8be823aa8c6",
+          "source": "apps/core/src/migrations/20260509_object_layer_all_object_finish_v1.ts"
+        },
+        {
+          "key": "company.name",
+          "payload_sha256": "c0c195d98cc80f71d1a12363b43b9015c1e863a4d6237f92030d9487f6175ee2",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "company.size",
+          "payload_sha256": "aff12f9b6f573b8ae6e3746a682a5d0a1c989e733fb72ecfc1bbfc2734e6b268",
+          "source": "apps/core/src/migrations/20260509_object_layer_all_object_finish_v1.ts"
+        },
+        {
+          "key": "company.vat_id",
+          "payload_sha256": "1ac0873207f3bc46412c8160a4c641a04dbe8e929eb4bb62b9b4285e918d3398",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "company.website",
+          "payload_sha256": "fa3e1d6e989c21d3dc166f674f23edbe0d7416aec2ead245aa5ce94fe1bbb4fb",
+          "source": "apps/core/src/migrations/20260509_object_layer_all_object_finish_v1.ts"
+        },
+        {
+          "key": "contact.company_count",
+          "payload_sha256": "b95a75834eaca1c8eed9866c5d938dc9c3b40d605d0edec06fbc97b558786167",
+          "source": "apps/core/src/migrations/20260509_object_layer_all_object_finish_v1.ts"
+        },
+        {
+          "key": "document.has_native_text",
+          "payload_sha256": "04d07f13ddc6b19becbc0e6ec3410833c31fabfcb28cd106733a0617bb1f8ed8",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "document.has_noisy_hidden_text",
+          "payload_sha256": "222b7a545e7c56e43eba2cd5092b2f1d41502aeceb708cba07094bc289900cce",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "document.has_ocr_text",
+          "payload_sha256": "68cc1396410e676d2084dd82ccb24109adf5dca925e7075845f5bcb8b18b0d03",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "document.has_signature",
+          "payload_sha256": "2c98d2399dc835e986ecf8dec96426b521e945984f63f8b2873c6680ad1af423",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "document.page_count",
+          "payload_sha256": "61ef1675fc22c5085c6a5da37c7685878a3594cb80d737494c2eff9d70e86235",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "document.subtype",
+          "payload_sha256": "4850614a6b2e61c0d84c727412b6e57674a75e58194865792de65304a83f7e56",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "document.title",
+          "payload_sha256": "d2f7e3362c963ff7fba6ce58d492fed26c6af9a010d6d0dc66bb55b8a661b53b",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "document.type",
+          "payload_sha256": "a3cd2d8c7984783c34df584e084deb2f74f13f6d3cdf30e3a5b5468d51eb2acf",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "email_thread.last_direction",
+          "payload_sha256": "7b72ef4f0165545d26d5e1947c8bca8746be085372029109fe9a7daab11e772d",
+          "source": "apps/core/src/migrations/20260508_object_intelligence_all_object_fields_v1.ts"
+        },
+        {
+          "key": "email_thread.last_message_at",
+          "payload_sha256": "b81166223be750eacfde54b0ed8dde6c5c8cb93edc39ebc25a4a06215cdfb48f",
+          "source": "apps/core/src/migrations/20260508_object_intelligence_all_object_fields_v1.ts"
+        },
+        {
+          "key": "email_thread.message_count",
+          "payload_sha256": "b76f3891b9c64750a47e9ac92b275ccece82a873ff92722bf68ac429ec99a47d",
+          "source": "apps/core/src/migrations/20260508_object_intelligence_all_object_fields_v1.ts"
+        },
+        {
+          "key": "email_thread.participant_count",
+          "payload_sha256": "dae3d91b9406e9e75d9893eb5734ca8400f5f067db30ede0042ceb81857e6fd0",
+          "source": "apps/core/src/migrations/20260508_object_intelligence_all_object_fields_v1.ts"
+        },
+        {
+          "key": "email_thread.primary_counterparty_domain",
+          "payload_sha256": "7ba41ae393ac2b3ed882ffd24aa1120021ed6e740365110e250df1e0ce1b0b6d",
+          "source": "apps/core/src/migrations/20260508_object_intelligence_all_object_fields_v1.ts"
+        },
+        {
+          "key": "email_thread.status",
+          "payload_sha256": "e827eb18e2b19a496384526d8b27e581eec5cf09522deaebc83451601c5aa85e",
+          "source": "apps/core/src/migrations/20260508_object_intelligence_all_object_fields_v1.ts"
+        },
+        {
+          "key": "email_thread.subject",
+          "payload_sha256": "e5fa3315883539371bca90068fe34d69525d71e58b378f8aa3795f61568cb231",
+          "source": "apps/core/src/migrations/20260508_object_intelligence_all_object_fields_v1.ts"
+        },
+        {
+          "key": "email_thread.waiting_on",
+          "payload_sha256": "2fd07c07a8a61de764b3bd3ee05ff04c7c4fb732f0702a3396ddf88c590f978d",
+          "source": "apps/core/src/migrations/20260508_object_intelligence_all_object_fields_v1.ts"
+        },
+        {
+          "key": "email.cc_emails",
+          "payload_sha256": "cdff7d8b05d08baa1167385976e5bd84675863e465bbe6309f356fd9320ce4b0",
+          "source": "apps/core/src/migrations/20260508_object_intelligence_all_object_fields_v1.ts"
+        },
+        {
+          "key": "email.direction",
+          "payload_sha256": "da1d7fc9d1c6368a5cda7cdd3862170938191e08e9be88a5b70edbdb8d85950e",
+          "source": "apps/core/src/migrations/20260508_object_intelligence_all_object_fields_v1.ts"
+        },
+        {
+          "key": "email.from_email",
+          "payload_sha256": "57b530ea072bc8e164440c2b8aa28e9577341fca8769479924ae21e3183417d2",
+          "source": "apps/core/src/migrations/20260508_object_intelligence_all_object_fields_v1.ts"
+        },
+        {
+          "key": "email.from_name",
+          "payload_sha256": "9a4d44bbe0b656ce5a1e5893ff415bbd7e8550f4dbfc8d818e2d642913b48fdb",
+          "source": "apps/core/src/migrations/20260508_object_intelligence_all_object_fields_v1.ts"
+        },
+        {
+          "key": "email.has_attachments",
+          "payload_sha256": "aa6e88e5ff6f79f444f5d528525a7bf9456894f37ed161ac2bae2229504fa5a0",
+          "source": "apps/core/src/migrations/20260508_object_intelligence_all_object_fields_v1.ts"
+        },
+        {
+          "key": "email.importance",
+          "payload_sha256": "d0fdc59edcc1fa629c6d6b70cf86cc57b56b8beedfb1d4c01f35acea873c5cf1",
+          "source": "apps/core/src/migrations/20260508_object_intelligence_all_object_fields_v1.ts"
+        },
+        {
+          "key": "email.is_auto_generated",
+          "payload_sha256": "8a7b3315ca42ec686cb488172b9d444a5ab79075b625c566f9bfa39bdf1b61da",
+          "source": "apps/core/src/migrations/20260508_object_intelligence_all_object_fields_v1.ts"
+        },
+        {
+          "key": "email.language",
+          "payload_sha256": "594d102907e8212b21fcff75b3729b513abd0461e5166c9e1b2bec16d40da5a6",
+          "source": "apps/core/src/migrations/20260508_object_intelligence_all_object_fields_v1.ts"
+        },
+        {
+          "key": "email.received_at",
+          "payload_sha256": "7e680a593948457a0c20e894da62903f394522cc6c71733fd1aea1d73010e305",
+          "source": "apps/core/src/migrations/20260508_object_intelligence_all_object_fields_v1.ts"
+        },
+        {
+          "key": "email.recipient",
+          "payload_sha256": "07ad7076bcbf69ddc612f69ceb025652ec3f32916d50632a80cb1ccdab21d8ff",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "email.sender",
+          "payload_sha256": "3783a8e66b1835ee0438c0b6907af365f363d2cc905e170e523745a67c43740f",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "email.sent_at",
+          "payload_sha256": "540023540bf699aeeba44cef8f401f0b9e59f4fb42b3147a3c07ed6cec1902ca",
+          "source": "apps/core/src/migrations/20260508_object_intelligence_all_object_fields_v1.ts"
+        },
+        {
+          "key": "email.subject",
+          "payload_sha256": "fab1356c8615b4eefe04f1a06055f948cd4675c71860365fbe62ca0ffeaff024",
+          "source": "apps/core/src/migrations/20260508_object_intelligence_all_object_fields_v1.ts"
+        },
+        {
+          "key": "email.thread_subject",
+          "payload_sha256": "f230787a4fdb65246853bd344d516501fc2964b996c7862897cd9f2399add4bd",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "email.to_emails",
+          "payload_sha256": "843b2b92c928895851398195bdb31db20f118ed2b7963231cf7860cc096d18bc",
+          "source": "apps/core/src/migrations/20260508_object_intelligence_all_object_fields_v1.ts"
+        },
+        {
+          "key": "initiative_deliverable.description_present",
+          "payload_sha256": "0ea500497a5c3b0905c916615bd23b98a2067e4c30c2e50d039b9a1d63dcf1f2",
+          "source": "apps/core/src/migrations/20260509_object_layer_all_object_finish_v1.ts"
+        },
+        {
+          "key": "initiative_deliverable.due_date",
+          "payload_sha256": "1b8aeea18742962a1d0705f0ff8828dbe0b4dcf25aaa66077c528ef7b5d20608",
+          "source": "apps/core/src/migrations/20260509_object_layer_all_object_finish_v1.ts"
+        },
+        {
+          "key": "initiative_deliverable.owner_agent_id",
+          "payload_sha256": "6b14185400267cbfaaa24d216181fc687ccdb1d6ffbcfe13946cc6d2df98d61e",
+          "source": "apps/core/src/migrations/20260509_object_layer_all_object_finish_v1.ts"
+        },
+        {
+          "key": "initiative_deliverable.owner_person_id",
+          "payload_sha256": "456504998de808f170088c01ff5245cd1a12cfa4d8238d38c7f713e51416ef7a",
+          "source": "apps/core/src/migrations/20260509_object_layer_all_object_finish_v1.ts"
+        },
+        {
+          "key": "initiative_deliverable.status",
+          "payload_sha256": "085b7407357fdc8141a2ac4a1d8015ab994df89e35192045b06cb5d706cb0d4b",
+          "source": "apps/core/src/migrations/20260509_object_layer_all_object_finish_v1.ts"
+        },
+        {
+          "key": "initiative_deliverable.title",
+          "payload_sha256": "ac7425c08c09b78e90f9760adc0dd1e0c52fec80e4076620cbe9dfa162d1a8e2",
+          "source": "apps/core/src/migrations/20260509_object_layer_all_object_finish_v1.ts"
+        },
+        {
+          "key": "initiative_goal.current_value",
+          "payload_sha256": "6532161137c85e1a45ca447f0c28d836de9caa5784e55ec43baf0417a526f019",
+          "source": "apps/core/src/migrations/20260509_object_layer_all_object_finish_v1.ts"
+        },
+        {
+          "key": "initiative_goal.end_date",
+          "payload_sha256": "36b9665d77560452623a6deda22d342c86729f00afa9918b95e6020842295489",
+          "source": "apps/core/src/migrations/20260509_object_layer_all_object_finish_v1.ts"
+        },
+        {
+          "key": "initiative_goal.has_next_move",
+          "payload_sha256": "f38ed46cdab677d3d30f8c6b7cdcf8f9ead03926d75671cf7f5e6eedf106f070",
+          "source": "apps/core/src/migrations/20260509_object_layer_all_object_finish_v1.ts"
+        },
+        {
+          "key": "initiative_goal.metric_id",
+          "payload_sha256": "23183a42fd0e7446f41845e2b623b97086f851a57e153e1c7f679fa38af56c71",
+          "source": "apps/core/src/migrations/20260509_object_layer_all_object_finish_v1.ts"
+        },
+        {
+          "key": "initiative_goal.priority",
+          "payload_sha256": "a04c8926e9e944b817b58de8155528e1bb98da5a7ff53303f620b9225656409c",
+          "source": "apps/core/src/migrations/20260509_object_layer_all_object_finish_v1.ts"
+        },
+        {
+          "key": "initiative_goal.start_date",
+          "payload_sha256": "8cf11b261376daa5638957b3674a01216049af0c12a402b3b3041676b6e596e9",
+          "source": "apps/core/src/migrations/20260509_object_layer_all_object_finish_v1.ts"
+        },
+        {
+          "key": "initiative_goal.status",
+          "payload_sha256": "bf7991310a6a7b4767608e841b98a7ea3933f784cd18f4d52a59e14363d348ae",
+          "source": "apps/core/src/migrations/20260509_object_layer_all_object_finish_v1.ts"
+        },
+        {
+          "key": "initiative_goal.target_value",
+          "payload_sha256": "f31b43af56a521bed074735341359a370c45d7eb2d138133b460b751d21cb9c2",
+          "source": "apps/core/src/migrations/20260509_object_layer_all_object_finish_v1.ts"
+        },
+        {
+          "key": "initiative_goal.title",
+          "payload_sha256": "eff12260772fe57a39c9b3b75fe7e186faa5deed88d5427955f5cb1caae4a23c",
+          "source": "apps/core/src/migrations/20260509_object_layer_all_object_finish_v1.ts"
+        },
+        {
+          "key": "initiative.code",
+          "payload_sha256": "c04ccd3612e7f4c4cfa9e44d52d65a567038b0133bd91dca49ad8f1175f62ba6",
+          "source": "apps/core/src/migrations/20260509_object_layer_all_object_finish_v1.ts"
+        },
+        {
+          "key": "initiative.deliverable_count",
+          "payload_sha256": "fb64831d2ffcaace5f7bd3b7b3480a872c960dfc95a19d77e394ccc40dde24b5",
+          "source": "apps/core/src/migrations/20260509_object_layer_all_object_finish_v1.ts"
+        },
+        {
+          "key": "initiative.goal_count",
+          "payload_sha256": "fe2da8636c473849f17153ceb4e22e82bd741dd4c55652cd3b36780f9a6c8ed4",
+          "source": "apps/core/src/migrations/20260509_object_layer_all_object_finish_v1.ts"
+        },
+        {
+          "key": "initiative.has_definition",
+          "payload_sha256": "52107ec08c80d16a1c6211c216088b6e67eec3a81a8b95c8800b6c783b704320",
+          "source": "apps/core/src/migrations/20260509_object_layer_all_object_finish_v1.ts"
+        },
+        {
+          "key": "initiative.has_mission",
+          "payload_sha256": "63120f6e748d363fb48fbb42cba8f99454f31d1549bcc7904d467ef2abcacbaf",
+          "source": "apps/core/src/migrations/20260509_object_layer_all_object_finish_v1.ts"
+        },
+        {
+          "key": "initiative.lead_agent_id",
+          "payload_sha256": "08663051c455c3befa005b4f8e50e82b5a8881c793e917b1438ec07feff0fba9",
+          "source": "apps/core/src/migrations/20260509_object_layer_all_object_finish_v1.ts"
+        },
+        {
+          "key": "initiative.name",
+          "payload_sha256": "0e5f648f63a0b9c3769f162f5340a2218046c71ad9957149109d71c6f18eeb17",
+          "source": "apps/core/src/migrations/20260509_object_layer_all_object_finish_v1.ts"
+        },
+        {
+          "key": "initiative.owner_person_id",
+          "payload_sha256": "d94f864087a38326be9fad340e4bd1c2fa260b47670b70d4c4e13308c5459a0d",
+          "source": "apps/core/src/migrations/20260509_object_layer_all_object_finish_v1.ts"
+        },
+        {
+          "key": "initiative.priority",
+          "payload_sha256": "55cbf03a2e4c3f60e111af2e96eba91a3f2aa91e9b49c4fbc3e807861c2cf9ee",
+          "source": "apps/core/src/migrations/20260509_object_layer_all_object_finish_v1.ts"
+        },
+        {
+          "key": "initiative.risk_level",
+          "payload_sha256": "87f6e2e0cf580de8a5c7163d052ff227b5f7cee4eb772531d67e9d62bf6f4e09",
+          "source": "apps/core/src/migrations/20260509_object_layer_all_object_finish_v1.ts"
+        },
+        {
+          "key": "initiative.start_date",
+          "payload_sha256": "e81529d0fcf51e079901ab35dd43925d4156fdd7e4593dc48328710a65ea7a72",
+          "source": "apps/core/src/migrations/20260509_object_layer_all_object_finish_v1.ts"
+        },
+        {
+          "key": "initiative.status",
+          "payload_sha256": "1802a0c70099ed5e4a142730b1ad291ebaa20980a16c7e3397820d2ae71819c4",
+          "source": "apps/core/src/migrations/20260509_object_layer_all_object_finish_v1.ts"
+        },
+        {
+          "key": "initiative.target_date",
+          "payload_sha256": "c5ff10bf21d903c312cd29e88ffe84207717e06eeaac891eaa7954a2cdf3378e",
+          "source": "apps/core/src/migrations/20260509_object_layer_all_object_finish_v1.ts"
+        },
+        {
+          "key": "initiative.type",
+          "payload_sha256": "c98945bcd6ec77831cfec8a3429f4123a5d23a44e8ed094de68af15ec7dfd36c",
+          "source": "apps/core/src/migrations/20260509_object_layer_all_object_finish_v1.ts"
+        },
+        {
+          "key": "invoice.amount_due",
+          "payload_sha256": "3761f25c0496b4f8eadab6af5d765dd3b5b09459bc5d0b3110df8dc3030a637f",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "invoice.currency",
+          "payload_sha256": "4eef904245704e37098a310d33600c8c5f57c981a70ccf5decc12724d3664349",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "invoice.customer_email",
+          "payload_sha256": "1801b9635c0977ec7170ffe67c62235d42528dac59c02b11ba299b0e8bd10a93",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "invoice.customer_name",
+          "payload_sha256": "7adfdff8931c289cacb8895f5cccbb697241d81649a25d1b8607fc5561a72ac7",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "invoice.due_date",
+          "payload_sha256": "da1ce1e077c50b4472d151310cae8bc1ae2aeb23049014c9b8dae9887241e810",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "invoice.issue_date",
+          "payload_sha256": "68ff2afa6a585013c2ce61cf70bbd1daec322fa9d4e83fb6e597630a44cd5aeb",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "invoice.number",
+          "payload_sha256": "69b963963586861dfbd5756efad2a9b7afce70f78f2472c71ea2ac1eda3b83f4",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "invoice.payment_method",
+          "payload_sha256": "a6765d822056f8f2cddc6e5215e866ac8846249a2cb3b478cbeac15be32c7eab",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "invoice.tax_reverse_charge",
+          "payload_sha256": "0f3e833c603d8fc80595a2e30b8940fb85630fcf29cb9ed3f257af58af2e3ba4",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "invoice.vendor_name",
+          "payload_sha256": "894974de15b1b4fc34617ed8d00873d3894b1ea6578dc41760c293a0bd9d7c13",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "note.current_asset_id",
+          "payload_sha256": "dcbb760229bc347deb01a55d1c088d7e790eac13ccb76b1a2a50e9dea135cfbf",
+          "source": "apps/core/src/migrations/20260508_object_intelligence_all_object_fields_v1.ts"
+        },
+        {
+          "key": "note.folder_name",
+          "payload_sha256": "91d7656cb909b2bb5c2fbd1457c46db47ed562934b8499f73ca070f677f3ba56",
+          "source": "apps/core/src/migrations/20260508_object_intelligence_all_object_fields_v1.ts"
+        },
+        {
+          "key": "note.has_preview",
+          "payload_sha256": "d00f68e879d206f44949549ae34e6720c9a018ea9dfb038824a0f43227a0d823",
+          "source": "apps/core/src/migrations/20260508_object_intelligence_all_object_fields_v1.ts"
+        },
+        {
+          "key": "note.link_count",
+          "payload_sha256": "49eda88f0388d81ed4142ca1a49adf7b506ba9fbf68a0f3b747e0a90863c9a55",
+          "source": "apps/core/src/migrations/20260508_object_intelligence_all_object_fields_v1.ts"
+        },
+        {
+          "key": "note.pinned",
+          "payload_sha256": "2d95683437d7027160daa78e6c5d4afae74fc71fef229dc059c3c7794b8a610d",
+          "source": "apps/core/src/migrations/20260508_object_intelligence_all_object_fields_v1.ts"
+        },
+        {
+          "key": "note.status",
+          "payload_sha256": "bd100f07f51c20d281071a42fa68d9c157bdbb68071e1e2b39fecd827512d9d6",
+          "source": "apps/core/src/migrations/20260508_object_intelligence_all_object_fields_v1.ts"
+        },
+        {
+          "key": "note.word_count",
+          "payload_sha256": "3e3f7e733fc529c7f024edf732d27a630a4d0df0190ff18b47ec704a8f6d6af2",
+          "source": "apps/core/src/migrations/20260508_object_intelligence_all_object_fields_v1.ts"
+        },
+        {
+          "key": "object.created_at",
+          "payload_sha256": "cf45db54ff9c1adec1f1213e271abcff63d1aec35f3069bae9da66a16749870d",
+          "source": "apps/core/src/migrations/20260508_object_intelligence_all_object_fields_v1.ts"
+        },
+        {
+          "key": "object.language",
+          "payload_sha256": "f1ba3a8141459cc4b979ae29efb1c25acbe161a58471450266ae8798494e291d",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "object.semantic_type",
+          "payload_sha256": "62de805a9f2e3b1a79a9d9cab080367cfce05d74851f0e92e9a776485a18cedb",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "object.source_kind",
+          "payload_sha256": "a632cac8da5d6f4a6a5adda43872adde495d9aa69c2c02f6eb07016633bff412",
+          "source": "apps/core/src/migrations/20260508_object_intelligence_all_object_fields_v1.ts"
+        },
+        {
+          "key": "object.summary_short",
+          "payload_sha256": "1653dc8ddfd0d65ffe81091500a8713a8419960dc9755bae8795cf8ae2c320d1",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "object.title",
+          "payload_sha256": "3c1f44cc0fc04b9b5942bdddde29cc9fca665476a903dad0814b64bbebf3c15c",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "object.updated_at",
+          "payload_sha256": "a81722d474f9166b0aad5a4c2afbeda81863004332af3c4192aa32ac064d6749",
+          "source": "apps/core/src/migrations/20260508_object_intelligence_all_object_fields_v1.ts"
+        },
+        {
+          "key": "person.address",
+          "payload_sha256": "2a8e3af116f4320842f256f0e92d1ef9b82b09bdf0f26260c31673c6fb919be8",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "person.email",
+          "payload_sha256": "e68e647ce87cafc09fa15252938f2785849de5ae69aa5f626cad919251328014",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "person.first_name",
+          "payload_sha256": "cfda77acb87f424f919387db61830bc6b0c5e152622dbb7fd0160a5baa0c3dd1",
+          "source": "apps/core/src/migrations/20260509_object_layer_all_object_finish_v1.ts"
+        },
+        {
+          "key": "person.formality",
+          "payload_sha256": "f66d72185f295fb4e1182a615f8062cb097baf17a3bfe1641081bba2e094cd0c",
+          "source": "apps/core/src/migrations/20260509_object_layer_all_object_finish_v1.ts"
+        },
+        {
+          "key": "person.full_name",
+          "payload_sha256": "c6150d8f00460c4379f9dd9b8911681cd7f0f1b05278d09bf3691824c9ed0884",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "person.last_name",
+          "payload_sha256": "d73ecd4d03d7fae1ae416fb1ed7c8e5e610e9d078162f3a910b22fdefe93fbbf",
+          "source": "apps/core/src/migrations/20260509_object_layer_all_object_finish_v1.ts"
+        },
+        {
+          "key": "person.linkedin_url",
+          "payload_sha256": "f045fafb83f90ceb11c9d788e1c417ea39542574161a819c46d0263962520b30",
+          "source": "apps/core/src/migrations/20260509_object_layer_all_object_finish_v1.ts"
+        },
+        {
+          "key": "person.nickname",
+          "payload_sha256": "0324c5b26693a6a54e26bde9dfdcff0ae05d5e199d33074b714aef436a2bd656",
+          "source": "apps/core/src/migrations/20260509_object_layer_all_object_finish_v1.ts"
+        },
+        {
+          "key": "person.phone",
+          "payload_sha256": "cb35d63a7dcecceec327bca950c91163fd7f53508397fbc82a28a4178526c789",
+          "source": "apps/core/src/migrations/20260509_object_layer_all_object_finish_v1.ts"
+        },
+        {
+          "key": "person.preferred_language",
+          "payload_sha256": "ebe0e55b600fc6593ab947c9216e96042dbff05c5be63bc505d585f97282fcfc",
+          "source": "apps/core/src/migrations/20260509_object_layer_all_object_finish_v1.ts"
+        },
+        {
+          "key": "person.social_insurance_number",
+          "payload_sha256": "76348e9f2f73087bc962d2510cdef8b5a8899d421ef61818349007904fc08eee",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "proposal.accepted_at",
+          "payload_sha256": "58e14576a0b7349d202b737d26b81bb2a5a29c90de7fd6db456deb154d37b334",
+          "source": "apps/core/src/migrations/20260509_object_layer_all_object_finish_v1.ts"
+        },
+        {
+          "key": "proposal.actions_count",
+          "payload_sha256": "13addadfd245de0ab5f1e57e3f35eb5c9fe7dda45cce7c16387af5e267d72914",
+          "source": "apps/core/src/migrations/20260509_object_layer_all_object_finish_v1.ts"
+        },
+        {
+          "key": "proposal.agent_id",
+          "payload_sha256": "ac83fb04e76208f93fc462e66bfcabb8a1dd8f5f84f3e34c8af286900e56c65b",
+          "source": "apps/core/src/migrations/20260509_object_layer_all_object_finish_v1.ts"
+        },
+        {
+          "key": "proposal.auto_execute",
+          "payload_sha256": "bc6a0b0c40d1c9bdafaef0775868eecfbe545f21a45a595afb4a4e4acb2cde41",
+          "source": "apps/core/src/migrations/20260509_object_layer_all_object_finish_v1.ts"
+        },
+        {
+          "key": "proposal.contact_id",
+          "payload_sha256": "af69afded2eed0d49ae3623a6fe3bc710f6b1d0de9aa96b0f18d417ec25bcaec",
+          "source": "apps/core/src/migrations/20260509_object_layer_all_object_finish_v1.ts"
+        },
+        {
+          "key": "proposal.executed_at",
+          "payload_sha256": "134297cd5d100350cada580f9ab9b74b8130fb184df82123720f76a3a8546665",
+          "source": "apps/core/src/migrations/20260509_object_layer_all_object_finish_v1.ts"
+        },
+        {
+          "key": "proposal.final_text_present",
+          "payload_sha256": "7ff2634510a4b2453d91520e5b68e5d3e67aca449c599e47de740d0d18e34949",
+          "source": "apps/core/src/migrations/20260509_object_layer_all_object_finish_v1.ts"
+        },
+        {
+          "key": "proposal.project_id",
+          "payload_sha256": "d0108df39da597cfa3f5cdb90e8ece7b0413d77810f6e2d8616e224dcc087da9",
+          "source": "apps/core/src/migrations/20260509_object_layer_all_object_finish_v1.ts"
+        },
+        {
+          "key": "proposal.status",
+          "payload_sha256": "e0ff79c27ff13149dc9ae6ec88acd9cbd16a22778fa2d9aa409a2d687d76d48b",
+          "source": "apps/core/src/migrations/20260509_object_layer_all_object_finish_v1.ts"
+        },
+        {
+          "key": "proposal.summary_present",
+          "payload_sha256": "fc180a0e9b303aad85969146fee31460a0edf1de39d9b078a94295cd37a6f570",
+          "source": "apps/core/src/migrations/20260509_object_layer_all_object_finish_v1.ts"
+        },
+        {
+          "key": "proposal.title",
+          "payload_sha256": "fce29564fb2badfc78d216578d1ac775605e23a1267b29b8efb05522e23b7d72",
+          "source": "apps/core/src/migrations/20260509_object_layer_all_object_finish_v1.ts"
+        },
+        {
+          "key": "proposal.type",
+          "payload_sha256": "a65cc605b303144526a6810cd3e7d12356c34e73a7922e4d84e74126ccefb29a",
+          "source": "apps/core/src/migrations/20260509_object_layer_all_object_finish_v1.ts"
+        },
+        {
+          "key": "proposal.was_edited",
+          "payload_sha256": "ec8beb2d0f7c15d0403fb5f5ea8cba64e9b9b0cf3fe0a6edfff0f284b8097d48",
+          "source": "apps/core/src/migrations/20260509_object_layer_all_object_finish_v1.ts"
+        },
+        {
+          "key": "refund.amount",
+          "payload_sha256": "4814d6cd3acbd7fa22551330294a9bf6f6088c58615128bee4574e6970f10498",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "refund.currency",
+          "payload_sha256": "f0fd3dd44ef88fe018a6e776a38f25b5a4ca67ca9d33a27889c960db84df67e1",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "refund.payout_type",
+          "payload_sha256": "7e1afa126aefc64db33a76193f4e7e85418dc3e13df0e9967fe605f2a11f49fc",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "refund.requested",
+          "payload_sha256": "0c082336a038870d148aba3350291a429045129906fac26ad19555b95bdf928f",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "signature.present",
+          "payload_sha256": "a258e0d58c3ea3747ec12b46857420fc93ef5683b6ea25bff805b8e8885b857b",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "signature.signed_at",
+          "payload_sha256": "15a859c3dcd31aaefc2d607f101bd4bf49dd41e7739b8781200ba4c0d5b490eb",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "signature.signer",
+          "payload_sha256": "ab746775856039408669eae9b39d2a28e38a2a362cf2138593a9f3cb8e62b581",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "submission.number",
+          "payload_sha256": "e7a447c09280bf7642be6a19d3db2274258a29e3ed6e9ba296864b0c33d9dcda",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "submission.region",
+          "payload_sha256": "8a0e075dbc56f0029f86ce9f52d91217aa6f6f333a806fd6ee138842797361bf",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "submission.submitted_at",
+          "payload_sha256": "c269dc119e2973e34027692769f83096f1502db09af3efd9f12ff4f67394f7c0",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "task.assigned_agent_id",
+          "payload_sha256": "cd295a91a1e7d177ec7009720c8f6cd41a625c3580150157f2ea73d15b950ccf",
+          "source": "apps/core/src/migrations/20260508_object_intelligence_all_object_fields_v1.ts"
+        },
+        {
+          "key": "task.assignee_user_profile_id",
+          "payload_sha256": "874ff8cf92baa7a13c2df79645f64efa5396a9c3a05725194800880f99177890",
+          "source": "apps/core/src/migrations/20260508_object_intelligence_all_object_fields_v1.ts"
+        },
+        {
+          "key": "task.company_id",
+          "payload_sha256": "ae2414a2ad863cf9d7a52a0e7556d024ed24b32181ab0a69ebedf043ef0b93e1",
+          "source": "apps/core/src/migrations/20260508_object_intelligence_all_object_fields_v1.ts"
+        },
+        {
+          "key": "task.contact_id",
+          "payload_sha256": "890181bbd5062314168ad700f4f3853c28dd9108080615f5f2408162fc347cb1",
+          "source": "apps/core/src/migrations/20260508_object_intelligence_all_object_fields_v1.ts"
+        },
+        {
+          "key": "task.control_state",
+          "payload_sha256": "7271d872eee20608dcd146f79f7b5c73a96316b9bc16d21c73477b3b17781e99",
+          "source": "apps/core/src/migrations/20260508_object_intelligence_all_object_fields_v1.ts"
+        },
+        {
+          "key": "task.created_by_agent_id",
+          "payload_sha256": "d07c63c61e7eab5b34d924d06bce21da7d0e6cd2a52d35a37e793f83894aedbd",
+          "source": "apps/core/src/migrations/20260508_object_intelligence_all_object_fields_v1.ts"
+        },
+        {
+          "key": "task.created_by_user_profile_id",
+          "payload_sha256": "3a792724670809191dd566dbe42addef9cad65e5b9a84801af5b2d87f38df3e1",
+          "source": "apps/core/src/migrations/20260508_object_intelligence_all_object_fields_v1.ts"
+        },
+        {
+          "key": "task.due_at",
+          "payload_sha256": "4ad92e851f054e10dd64cfaaf697a664888197c2b0ddc61d7cb48dbe092d25e2",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "task.has_definition_of_done",
+          "payload_sha256": "c9d4ceb44b32c45ee79cda15ee65a424b0f7b534efde466ba0110d153b744edb",
+          "source": "apps/core/src/migrations/20260508_object_intelligence_all_object_fields_v1.ts"
+        },
+        {
+          "key": "task.has_description",
+          "payload_sha256": "67e9617f274ffefab03d77f77db2b67fd94f94a582a12c2782ca7fad9f1e1788",
+          "source": "apps/core/src/migrations/20260508_object_intelligence_all_object_fields_v1.ts"
+        },
+        {
+          "key": "task.has_next_action",
+          "payload_sha256": "79ede36afd55a5c49fc5018c7e5848459aff1a0bee513544f55965c2b2585acc",
+          "source": "apps/core/src/migrations/20260508_object_intelligence_all_object_fields_v1.ts"
+        },
+        {
+          "key": "task.parent_task_id",
+          "payload_sha256": "3bc86bbdd4dd0200526aed2460cd22c5a1e5637963912e5483c0f13a88c08a0b",
+          "source": "apps/core/src/migrations/20260508_object_intelligence_all_object_fields_v1.ts"
+        },
+        {
+          "key": "task.priority",
+          "payload_sha256": "af2e4d38e1f252540c815b9a3cfa138140063b4a4a6074f8542cf5805fd30319",
+          "source": "apps/core/src/migrations/20260508_object_intelligence_all_object_fields_v1.ts"
+        },
+        {
+          "key": "task.status",
+          "payload_sha256": "11f4d274dc11a84e03b0a188d913c091615aa03950e305aceb5a6c1574ed98ec",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "task.waiting_for_object",
+          "payload_sha256": "db7c26173499023b7f328451eb48ffb7697e586c1a4ca1e85c580159c6a62025",
+          "source": "apps/core/src/migrations/20260508_object_intelligence_all_object_fields_v1.ts"
+        }
+      ]
+    },
+    "object_schema_profile": {
+      "natural_key": "profile_key",
+      "expected_count": 18,
+      "expected_keys": [
+        "agent_todo.execution.v1",
+        "asset.pdf.v1",
+        "calendar.meeting.v1",
+        "company.identity.v1",
+        "contact.identity.v1",
+        "document.contract.v1",
+        "document.form.v1",
+        "document.invoice.v1",
+        "document.receipt.v1",
+        "document.refund_request.v1",
+        "email.message.v1",
+        "email.thread.reply_enablement.v1",
+        "initiative_deliverable.execution.v1",
+        "initiative_goal.execution.v1",
+        "initiative.execution.v1",
+        "note.knowledge.v1",
+        "proposal.review.v1",
+        "task.execution.v1"
+      ],
+      "payload_sha256": "a30af120bda970d0eff0ff342d5fe59a5386a98b94d3bd066da3383b88d0ba06",
+      "rows": [
+        {
+          "key": "agent_todo.execution.v1",
+          "payload_sha256": "c77bc7b543ca48a26cc11663c8d3310c7070dd401390242e0e5dab8eb04a6aaf",
+          "source": "apps/core/src/migrations/20260509_object_layer_all_object_finish_v1.ts"
+        },
+        {
+          "key": "asset.pdf.v1",
+          "payload_sha256": "e98d3cf4ef5368d783a172f4353d00e734458ecbee226bf4722be20e22629044",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "calendar.meeting.v1",
+          "payload_sha256": "aea4ce7c3dbd4a2727ba9b331466d3712685202db2bc09c641853296e44554fb",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "company.identity.v1",
+          "payload_sha256": "f4572d528f63602058fad3fa989ee2eb91a782a1562560504f6e28ccdc25bc97",
+          "source": "apps/core/src/migrations/20260509_object_layer_all_object_finish_v1.ts"
+        },
+        {
+          "key": "contact.identity.v1",
+          "payload_sha256": "ca3787f75f06b396d11416cbbc4c8cf0284a393b8d5b88d818a3a61592719d85",
+          "source": "apps/core/src/migrations/20260509_object_layer_all_object_finish_v1.ts"
+        },
+        {
+          "key": "document.contract.v1",
+          "payload_sha256": "08b83ec48f1ad704748caf16bfe43dd732832954e1c8ab88b56f02dc089c9829",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "document.form.v1",
+          "payload_sha256": "6879442e62804759cc265e4a3dc7eabd36d679acf50a02bbbe3854530e7375c2",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "document.invoice.v1",
+          "payload_sha256": "575bb5906e8dbe557ee5463fada12580a0d84abc7970a510e0a56b2babcba88e",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "document.receipt.v1",
+          "payload_sha256": "70ed44e9d47dbed36a08e40db0c0a6108448f9d0eb66892d32c277cbfd39fa5e",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "document.refund_request.v1",
+          "payload_sha256": "6c68fc8cbc966dfff14ab10e75d58e9493aaec91aead4198c241d7d67abc4579",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "email.message.v1",
+          "payload_sha256": "c97e692515e30076472d086e20b8f046f6f83121282d26b381b44d718c189173",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "email.thread.reply_enablement.v1",
+          "payload_sha256": "96759537b44bf18eb219e51864176d40da19b49fe9a18459c8647862cbd2d37c",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "initiative_deliverable.execution.v1",
+          "payload_sha256": "b64c884f2d189ac26ab544395c43946a9b55b4860aa5dc90ddd561eecdec8376",
+          "source": "apps/core/src/migrations/20260509_object_layer_all_object_finish_v1.ts"
+        },
+        {
+          "key": "initiative_goal.execution.v1",
+          "payload_sha256": "1d26e24dd2feb392abf3130c54e5681c88350baabe2683a3f5de5dc23c78f4bf",
+          "source": "apps/core/src/migrations/20260509_object_layer_all_object_finish_v1.ts"
+        },
+        {
+          "key": "initiative.execution.v1",
+          "payload_sha256": "d710292b22565d2c26f8e3800cddbb22fc64ffff575519ffaef717dcf95c72f2",
+          "source": "apps/core/src/migrations/20260509_object_layer_all_object_finish_v1.ts"
+        },
+        {
+          "key": "note.knowledge.v1",
+          "payload_sha256": "8bb17c411a70d3622a2c21992a69221fb97cb00aea161dbd2e15ffe23d15be47",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "proposal.review.v1",
+          "payload_sha256": "2fb3aefcce1ae5413a03f4a22f5302d15c85ce63b10c981729b0d7b91ab9484c",
+          "source": "apps/core/src/migrations/20260509_object_layer_all_object_finish_v1.ts"
+        },
+        {
+          "key": "task.execution.v1",
+          "payload_sha256": "34aaf3c227ce51f6137f4da90cd8ea05e9443565a913ecace600170ebc62bb30",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        }
+      ]
+    },
+    "relationship_type_definition": {
+      "natural_key": "relationship_type",
+      "expected_count": 39,
+      "expected_keys": [
+        "assigned_to",
+        "attached_to",
+        "attachment_of",
+        "belongs_to",
+        "billed_to",
+        "blocked_by",
+        "blocks",
+        "concerns_company",
+        "concerns_person",
+        "concerns_project",
+        "contained_in",
+        "contains",
+        "created_by",
+        "derived_from",
+        "handled_by",
+        "has_action_item",
+        "has_attachment",
+        "has_attendee",
+        "has_commitment",
+        "has_decision",
+        "has_field",
+        "issued_by",
+        "linked_to",
+        "mentioned_by",
+        "mentions",
+        "owned_by",
+        "paid_by",
+        "paid_to",
+        "payout_to",
+        "received_from",
+        "related_to",
+        "sent_by",
+        "sent_to",
+        "signed_by",
+        "source_of",
+        "submitted_to",
+        "superseded_by",
+        "supersedes",
+        "supports_fact"
+      ],
+      "payload_sha256": "cdf59e30c78be6b2f125a91f9332a8b302c093d97bd185379f378f4d7d166831",
+      "rows": [
+        {
+          "key": "assigned_to",
+          "payload_sha256": "a8b7e8e255512dc3e99d4339f203a371c20626a7aec10ee0c03fd67342c553b8",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "attached_to",
+          "payload_sha256": "e3a3397b47b351a1f918f0f440ce9fb604f3eab70843e718838f6e2dd6fb902e",
+          "source": "apps/core/src/migrations/20260509_object_layer_finalization_hardening_v1.ts"
+        },
+        {
+          "key": "attachment_of",
+          "payload_sha256": "c867a4612df682da39c07d0d19036476d95c3f3e9bef12305787ca0dd1a99df7",
+          "source": "apps/core/src/migrations/20260509_object_layer_finalization_hardening_v1.ts"
+        },
+        {
+          "key": "belongs_to",
+          "payload_sha256": "0b41255b47112dc68b9aeebdbdec51e46b74d33b9517eae57b23e2d663dc1600",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "billed_to",
+          "payload_sha256": "929f3c7b58da65911b75c223b45b5ad5b84c392d36e4f248198d4a233bf218fa",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "blocked_by",
+          "payload_sha256": "d9d3f28767f06ba2896d7cf539c15cb5732dca3e194cc0b58b6ea303aedfa315",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "blocks",
+          "payload_sha256": "7093aa8c8cfedf2bc080677864968f5db617652b6d9876af8d517fb27ecc54db",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "concerns_company",
+          "payload_sha256": "6419e83217e02589cb854a82aba2e152024f2f5166f4ae6ba8411cff54396657",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "concerns_person",
+          "payload_sha256": "92803a78da7e5cede4d38cba44d716863222f772bf36da5a9cbe05f6a98c6b35",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "concerns_project",
+          "payload_sha256": "0f96fa80b4922222a3c98f0a2ac41d98f36116d6d268f2a535979e8c8e673190",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "contained_in",
+          "payload_sha256": "7ad0e98e6c99f3590c9b1ff9d5c5916d74ae7df75c16ba004739a588b80893c4",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "contains",
+          "payload_sha256": "63d242c7da88e9ebec05d26e377675fbbb48fc0d4527c3280da7b99a80c78bc2",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "created_by",
+          "payload_sha256": "afed1d4cd8b37808675a69d1f66060451a4d7dc3b5919c154d6a239c30164aae",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "derived_from",
+          "payload_sha256": "705a05e825ba85408ddd0e2137b29aed960f26c8b155805c46cd255246f8698a",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "handled_by",
+          "payload_sha256": "7f3a96682e047db5f3737e813b47c6fd6d16ffbcbe57d1054e00d9e2e6c7f060",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "has_action_item",
+          "payload_sha256": "512fca2735a203ee76cf8b74a03b05e7d70500740dcb74a79a7731325a61d709",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "has_attachment",
+          "payload_sha256": "fcbdde08aa60164bc83ce76d4fe405ea49f5ba2493e34f8a2d80ef268ef9370d",
+          "source": "apps/core/src/migrations/20260509_object_layer_finalization_hardening_v1.ts"
+        },
+        {
+          "key": "has_attendee",
+          "payload_sha256": "e205b7d1350a5bd71049155b449a97c061a2940544575312ccda3a7806d56a24",
+          "source": "apps/core/src/migrations/20260509_object_layer_finalization_hardening_v1.ts"
+        },
+        {
+          "key": "has_commitment",
+          "payload_sha256": "5cf860e9609c0dc8b2c4ca92b8249fcd7e9cf527d77fa574648c156a5abbb587",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "has_decision",
+          "payload_sha256": "07c539c8e1389ee61ec1315a91f09e5abe959163bd144b0e9d22ab5803b58066",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "has_field",
+          "payload_sha256": "a9950104e2480123f258f73037d1f4b01cd808504e6983378ea67178d0c47185",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "issued_by",
+          "payload_sha256": "d809f32c9c6e74610276b188a50e21fe38c6c558daf89c9660de218a98678bd1",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "linked_to",
+          "payload_sha256": "2fb7aa5d4039159b3315937d7207f140f17661321b8623e03c1b90a8c2a241fe",
+          "source": "apps/core/src/migrations/20260509_object_layer_finalization_hardening_v1.ts"
+        },
+        {
+          "key": "mentioned_by",
+          "payload_sha256": "039963bc800fde93438a9f1c0d21651dea250901399f9ae65e56ce94a5cb3b49",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "mentions",
+          "payload_sha256": "ce4e4c28897f07df4d7fdf4669630804fa46e434ae506d8c2b7c4f4cc76bc5c7",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "owned_by",
+          "payload_sha256": "e44acb969029edf83f9966a32e053aae75cd30bbc1b4570946bbdfcd0bfaee4f",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "paid_by",
+          "payload_sha256": "4bcc9493fca7353f8b4b3f6ae677dbc40a4786483405b43607903f3f8a892dd5",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "paid_to",
+          "payload_sha256": "8a5357160a4ccf3352e71ae60519d344a7ad9ed5acf47e0055ef8ae36007c93f",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "payout_to",
+          "payload_sha256": "e6fae484b2d5e405f71b6907f67e8f72db6e1ce057ca2dc6534e5f80554dd251",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "received_from",
+          "payload_sha256": "64320c68f4fbc8153e02170250f2d86b40608f9ba125798615ff0daaff08874a",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "related_to",
+          "payload_sha256": "9e07b8c187250308d06a598862690e99eb35a7bd23b4b6927b932e471b384aa8",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "sent_by",
+          "payload_sha256": "a5b221f80c3a7f31aa95127bf990c8400c4dfc6187e866722d305c67f16b4674",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "sent_to",
+          "payload_sha256": "061057d6136b8426f43a804933e0e6c4eda076e61d963cff313446a87894f4c1",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "signed_by",
+          "payload_sha256": "96032404a7e64f0252fb7fdbec8ea10301146bde53f0233ceeb0dce08e09a854",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "source_of",
+          "payload_sha256": "fbcc7c84a8c4f0e91a6e705938467c5cc6026540ba6b3abce2bdaafaa593bbdc",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "submitted_to",
+          "payload_sha256": "9bbde479b3935851b985b8c8fe02939a80e747048d624a0f30efd4805e811ba1",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "superseded_by",
+          "payload_sha256": "f50eff0b8d1c37eb87acd13334dc3a246ff6adb5d007cb0d7caab87352768e41",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "supersedes",
+          "payload_sha256": "28630bc7a11cfe39676af31e57aca5e4efac8ea3df39cfc7c55df211e40cb2d8",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "supports_fact",
+          "payload_sha256": "907faccc4182a519a7c86835ec88733ccb847155f9b0b660877695d03c5d1465",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        }
+      ]
+    },
+    "context_pack_recipe": {
+      "natural_key": "recipe_key",
+      "expected_count": 15,
+      "expected_keys": [
+        "agent_todo_execution_pack",
+        "answerability_pack",
+        "crm_identity_pack",
+        "document_exact_answer_pack",
+        "document_fact_extraction_pack",
+        "initiative_execution_pack",
+        "object_overview_pack",
+        "prompt_1_compiler_pack",
+        "prompt_1_gate_pack",
+        "prompt_2_enrichment_pack",
+        "proposal_review_pack",
+        "reply_enablement_pack",
+        "search_result_pack",
+        "task_execution_pack",
+        "ui_inspector_pack"
+      ],
+      "payload_sha256": "90ba1b3f4f15ca39466f6e019fec7c0fe8ff8e94fb8eaf373eaea71c59cc01b3",
+      "rows": [
+        {
+          "key": "agent_todo_execution_pack",
+          "payload_sha256": "2f2ef5f284f626fae5decef75a48a2aadb1143ba48993d5200a8c268d1087f70",
+          "source": "apps/core/src/migrations/20260509_object_layer_all_object_finish_v1.ts"
+        },
+        {
+          "key": "answerability_pack",
+          "payload_sha256": "2b0dc845dd781ba60e3d89f4e96135deb9ae1d10c61e2ed078582b5367ba03fc",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "crm_identity_pack",
+          "payload_sha256": "63cb8ca5ff90bc07b74c0e37e3c8afcb87539083091b2bb0c32735e40c614815",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "document_exact_answer_pack",
+          "payload_sha256": "a3f918a14a998d96652f5bf3250a0cf969a9eb7e0c474c5d0102a207c7e0af69",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "document_fact_extraction_pack",
+          "payload_sha256": "06ec813415ef8f7713e4504744d70d75dc0b7de4484c7edda0a94e46402bb5ef",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "initiative_execution_pack",
+          "payload_sha256": "75c630149eaee2433b47cd047ae18baa9b7dc97e7e388d08642e6cf6b7499458",
+          "source": "apps/core/src/migrations/20260509_object_layer_all_object_finish_v1.ts"
+        },
+        {
+          "key": "object_overview_pack",
+          "payload_sha256": "a4555ceb98b2f0e7d49ec1b7851443546c2d99c8703d6f52d8ccc43e4d3f296a",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "prompt_1_compiler_pack",
+          "payload_sha256": "4789f4a06264df6257b42b86ef2a18d83e3362e3ef605653ced4198cb30b2146",
+          "source": "apps/core/src/migrations/20260509_object_layer_finalization_hardening_v1.ts"
+        },
+        {
+          "key": "prompt_1_gate_pack",
+          "payload_sha256": "234f712e038814154b5e4e0c2a6e9cd16706fd5007249000ec8a06b352f3c6e4",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "prompt_2_enrichment_pack",
+          "payload_sha256": "973b6211598aaee2738eee811d7d75e837bdcba6f2ed7f44291fb7c69c5c1965",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "proposal_review_pack",
+          "payload_sha256": "13450c4a38d11cb513768404b475624e42060ef0588c90ee3178526692bcc177",
+          "source": "apps/core/src/migrations/20260509_object_layer_all_object_finish_v1.ts"
+        },
+        {
+          "key": "reply_enablement_pack",
+          "payload_sha256": "87e24d79b755448fc5dcb4ff33030aeda9adc77109a0e46b44d9f7e65f7a5d11",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "search_result_pack",
+          "payload_sha256": "a716d57160f1b7228a8bcd7fc8f85cc860403026b1209adf3c9a28b19e469314",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "task_execution_pack",
+          "payload_sha256": "35ec5860284a1525d97d09c0e49cf6c26bd0b1fb15c168147f730ecfb6d2d68e",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        },
+        {
+          "key": "ui_inspector_pack",
+          "payload_sha256": "481b1de93a5f0868b3f9a5bd291f6f8f2d0f0c62b300d935f895e2d6bd1b91ba",
+          "source": "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "schema": "sara.connector-definition.v1",
+  "connector_key": "hubspot",
+  "version": "1.0.0",
+  "profile": "managed",
+  "supported_owner_scopes": ["tenant", "user"],
+  "auth_profiles": [
+    {
+      "kind": "oauth2",
+      "provider_profile": "hubspot"
+    }
+  ],
+  "transport": {
+    "kind": "http_json",
+    "path_resolution": "origin_relative",
+    "require_https": true
+  },
+  "operations": {
+    "contact.list": {
+      "effect": "read",
+      "method": "GET",
+      "path": "/crm/v3/objects/contacts",
+      "path_parameters": [],
+      "query_parameters": ["limit", "after"],
+      "response_root_path": "results",
+      "pagination": {
+        "kind": "cursor",
+        "request_parameter": "after",
+        "response_cursor_path": "paging.next.after",
+        "cursor_absent_means_end": true,
+        "terminal_when": "cursor_is_null"
+      }
+    },
+    "contact.get": {
+      "effect": "read",
+      "method": "GET",
+      "path": "/crm/v3/objects/contacts/{id}",
+      "path_parameters": ["id"],
+      "query_parameters": [],
+      "response_root_path": null,
+      "pagination": {
+        "kind": "none"
+      }
+    }
+  },
+  "bindings": [
+    {
+      "capability_id": "crm.contact.search",
+      "capability_version": "1.0.0",
+      "operation": "contact.list",
+      "normalized_schema": "crm.contact.v1",
+      "field_maps": [
+        {
+          "field_key": "external_id",
+          "external_path": "id",
+          "value_type": "string"
+        },
+        {
+          "field_key": "title",
+          "external_path": "properties.firstname",
+          "value_type": "string"
+        }
+      ],
+      "filter_strategy": "scan_authorized_pages_then_filter",
+      "unsupported_filters": "reject"
+    },
+    {
+      "capability_id": "crm.contact.read",
+      "capability_version": "1.0.0",
+      "operation": "contact.get",
+      "normalized_schema": "crm.contact.v1",
+      "field_maps": [
+        {
+          "field_key": "external_id",
+          "external_path": "id",
+          "value_type": "string"
+        },
+        {
+          "field_key": "title",
+          "external_path": "properties.firstname",
+          "value_type": "string"
+        }
+      ],
+      "filter_strategy": "scan_authorized_pages_then_filter",
+      "unsupported_filters": "reject"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+.panel {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--sara-space-4);
+}
+
+.entry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sara-space-2) var(--sara-space-3);
+  padding: var(--sara-space-3) var(--sara-space-4);
+  border-block-end: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+}
+
+.value {
+  display: grid;
+  min-inline-size: 0;
+  justify-items: start;
+  gap: var(--sara-space-1);
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.entryActions {
+  --sara-hit-neighbour-gap-block: var(--sara-space-1);
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-1);
+}

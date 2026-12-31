@@ -1,0 +1,170 @@
+.title {
+  font: 600 1.625rem/1.25 var(--sara-font-artefact);
+  letter-spacing: -0.02em;
+  outline: none;
+}
+
+.intro,
+.hint,
+.footer,
+.account p {
+  color: hsl(var(--sara-color-text-muted));
+}
+
+.intro {
+  margin-block-start: var(--sara-space-2);
+}
+
+.form,
+.field,
+.actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.form {
+  margin-block-start: var(--sara-space-6);
+}
+
+.field {
+  gap: var(--sara-space-2);
+}
+
+.field + .field {
+  margin-block-start: var(--sara-space-4);
+}
+
+.skeleton {
+  display: grid;
+  align-content: space-between;
+  gap: var(--sara-space-6);
+  min-block-size: calc(var(--sara-space-24) * 5);
+}
+
+.fields {
+  display: grid;
+  gap: var(--sara-space-4);
+}
+
+.submit {
+  margin-block-start: var(--sara-space-5);
+}
+
+.rules {
+  display: grid;
+  gap: var(--sara-space-1);
+  margin: 0;
+  padding: 0;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  list-style: none;
+}
+
+.rules li {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+}
+
+.rules li[data-met] {
+  color: hsl(var(--sara-color-status-success-text));
+}
+
+.terms {
+  display: flex;
+  align-items: center;
+  margin-block: var(--sara-space-1) var(--sara-space-3);
+  /* The box is centred in its touch target; the target reaches over the edge, the box stands on it. */
+  margin-inline-start: calc((var(--sara-space-5) - var(--sara-control-height-lg)) / 2);
+  color: hsl(var(--sara-color-text-secondary));
+}
+
+/* 12 px between box and text: the free half of the touch target minus half a step. */
+.termsText {
+  min-inline-size: 0;
+  margin-inline-start: calc(-1 * var(--sara-space-1) / 2);
+  font-size: var(--sara-text-markdown-size);
+}
+
+/* The link runs in the sentence; its block padding keeps the touch height without moving a line. */
+.terms .termsText a {
+  display: inline;
+  padding-block: var(--sara-space-3);
+  font-size: inherit;
+}
+
+.error {
+  margin-block-end: var(--sara-space-4);
+}
+
+.forgot {
+  justify-self: start;
+  margin-block-end: var(--sara-space-2);
+}
+
+.hint {
+  margin-block-start: var(--sara-space-3);
+  font-size: var(--sara-text-body-large-size);
+  text-align: center;
+  text-wrap: pretty;
+}
+
+.back {
+  inline-size: 100%;
+  margin-block-start: var(--sara-space-2);
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  /* Half steps in this file keep the approved sign-in card (8ba3b096fc) to the pixel. */
+  column-gap: calc(var(--sara-space-2) + var(--sara-space-1) / 2);
+  font-size: var(--sara-text-markdown-size);
+  text-align: center;
+  margin-block-start: var(--sara-space-5);
+  padding-block-start: calc(var(--sara-space-2) + var(--sara-space-1) / 2);
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+}
+
+/* Text and link of the footer on one size at every width; the approved sign-in card keeps its own. */
+.footer.evenFooter a {
+  font-size: inherit;
+}
+
+.account {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--sara-space-3) + var(--sara-space-1) / 2);
+  margin-block: calc(var(--sara-space-5) + var(--sara-space-1) / 2) calc(var(--sara-space-6) + var(--sara-space-1) / 2);
+}
+
+.account strong {
+  font-weight: var(--sara-text-subsection-title-weight);
+}
+
+.account p {
+  font-size: var(--sara-text-markdown-size);
+}
+
+.actions {
+  gap: calc(var(--sara-space-2) + var(--sara-space-1) / 2);
+  margin-block-end: calc(-1 * var(--sara-space-2));
+}
+
+@media (max-width: 420px) {
+  .termsText {
+    font-size: var(--sara-text-body-large-size);
+  }
+
+  .footer {
+    font-size: var(--sara-text-body-large-size);
+  }
+}
+
+@media (max-height: 700px) {
+  .form {
+    margin-block-start: var(--sara-space-4);
+  }
+}

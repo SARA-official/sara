@@ -1,0 +1,109 @@
+/* Overview tab: the 2:1 page grid, plus the one-column order the spec asks for on narrow screens. */
+.grid {
+  min-width: 0;
+}
+.column {
+  min-width: 0;
+}
+.gap {
+  margin-top: var(--sara-space-3);
+}
+.small {
+  margin-top: var(--sara-space-2);
+  font-size: var(--sara-text-body-small-size);
+}
+.sourceNote {
+  font-size: var(--sara-text-body-small-size);
+  color: hsl(var(--sara-color-text-muted));
+}
+
+/* SARA's reasoning under an attention item: which rule, which message, since when. */
+.why {
+  grid-column: 2 / -1;
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+  color: hsl(var(--sara-color-text-muted));
+}
+
+.readyList {
+  display: grid;
+  gap: var(--sara-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.readyItem {
+  padding: var(--sara-space-3) var(--sara-space-4);
+  border-radius: var(--sara-radius-md);
+  background: hsl(var(--sara-color-bg-panel));
+}
+.readyTitle {
+  margin: 0;
+  font-size: var(--sara-text-body-size);
+  font-weight: var(--sara-text-body-strong-weight);
+  color: hsl(var(--sara-color-text-primary));
+}
+.readyDetail {
+  margin: var(--sara-space-1) 0 0;
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  color: hsl(var(--sara-color-text-secondary));
+}
+.readyActions {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-3);
+  margin-top: var(--sara-space-2);
+}
+
+/* A proposal opened in place, under the item it belongs to. */
+.proposal {
+  display: grid;
+  gap: var(--sara-space-3);
+  margin-top: var(--sara-space-3);
+  padding-top: var(--sara-space-3);
+  border-top: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default));
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+}
+.proposalHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sara-space-3);
+}
+.proposalText {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.proposalReject {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--sara-space-2);
+}
+
+/* Stand → what needs you → last emails → prepared → traffic → quick facts. */
+@container contact-detail (max-width: 940px) {
+  .column.column {
+    display: contents;
+  }
+  .stand {
+    order: 1;
+  }
+  .needs {
+    order: 2;
+  }
+  .last {
+    order: 3;
+  }
+  .ready {
+    order: 4;
+  }
+  .traffic {
+    order: 5;
+  }
+  .facts {
+    order: 6;
+  }
+}

@@ -1,0 +1,70 @@
+/* Placement and text colours of the data and privacy page. Rows and controls are canonical. */
+.danger {
+  color: hsl(var(--sara-color-status-danger-text));
+}
+
+.ready {
+  color: hsl(var(--sara-color-text-link));
+}
+
+.warning {
+  color: hsl(var(--sara-color-status-warning-text));
+}
+
+.loading,
+.included {
+  padding: var(--sara-space-3) var(--sara-space-4);
+}
+
+.actions,
+.confirmActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-2);
+}
+
+.actions {
+  justify-content: flex-end;
+}
+
+.bullets {
+  margin: 0;
+  padding-inline-start: var(--sara-space-5);
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  list-style: disc;
+}
+
+.confirm {
+  display: grid;
+  gap: var(--sara-space-4);
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+}
+
+.exportFirst {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-3);
+}
+
+.exportFirstText {
+  flex: 1 1 var(--sara-measure-popover-2xs);
+  min-inline-size: 0;
+}
+
+.field {
+  max-inline-size: var(--sara-measure-prose);
+}
+
+/* The checkbox brings a 44 px target around its box: pull it to the text edge of the fields. */
+.understood {
+  display: flex;
+  align-items: center;
+  margin-inline-start: calc(-1 * var(--sara-space-3));
+  color: hsl(var(--sara-color-text-primary));
+}

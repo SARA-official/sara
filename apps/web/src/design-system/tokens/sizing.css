@@ -1,0 +1,18 @@
+:root {
+  /* Inline micro button of a dense row (Boards v7 Stop / Resume, chip remove); fine pointers only. */
+  --sara-control-height-3xs: 20px;
+  /* The visible size of a small round control inside a dense band (toast close); hit area stays 44px. */
+  --sara-control-height-2xs: 26px;
+  --sara-control-height-xs: 28px;
+  --sara-control-height-sm: 32px;
+  --sara-control-height-md: 40px;
+  --sara-control-height-lg: 44px;
+  --sara-icon-size-xs: 12px;
+  --sara-icon-size-sm: 14px;
+  --sara-icon-size-md: 16px;
+  --sara-icon-size-lg: 18px;
+  /* An icon-only control in a header or toolbar band: the glyph is the whole label (decided 2026-10-02). */
+  --sara-icon-size-toolbar: 22px;
+  /* A state glyph that stands alone above a title (EmptyState), not one set inside a line of text. */
+  --sara-icon-size-xl: 28px;
+}

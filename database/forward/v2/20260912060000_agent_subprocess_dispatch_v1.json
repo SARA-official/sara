@@ -1,0 +1,41 @@
+{
+  "schema": "sara.db-forward-manifest-chain.v1",
+  "baseline_manifest_sha256": "1ea9b3446f0834a7ed619593f81ef9d221fa31c649b7671725e1cb973a4e6934",
+  "parent": {
+    "path": "database/forward/v2/20260912050000_agent_session_wait_v1.json",
+    "sha256": "7254da194d237231bc5c637fcbe75de79edf6564d49c88e80be67b9ad27b12ee"
+  },
+  "migration": {
+    "id": "20260912060000_agent_subprocess_dispatch_v1",
+    "path": "database/forward/migrations/20260912060000_agent_subprocess_dispatch_v1.sql",
+    "sha256": "51cf48fc55e8abf9d75a22fb2eb3bfceef06e505fdd82e24a31e798b22aee9c7",
+    "baseline_manifest_sha256": "1ea9b3446f0834a7ed619593f81ef9d221fa31c649b7671725e1cb973a4e6934",
+    "transaction_policy": "transactional",
+    "requires": ["20260912050000_agent_session_wait_v1"],
+    "purpose": "Add inactive same-employee subprocess dispatch storage and its reviewed fenced indexes",
+    "isolated_test_fixture": false
+  },
+  "schema_head": {
+    "schema": "sara.db-v2-schema-head.v1",
+    "public_security_inventory": {
+      "schema_acl": {
+        "count": 1,
+        "sha256": "d750ceed0f98f1b07d91ff2b77eda4eed5f1383299b4d62bcf9288afb6d8e62f"
+      },
+      "relations": {
+        "count": 479,
+        "sha256": "acb008c9374847d5e34c0afbce27ce400131360d7c29c5152aad0452633b43dc"
+      },
+      "policies": {
+        "count": 771,
+        "sha256": "d3e0f5727cb58414642bb49ca2ae8949893aaf9e6a0c1daeb4f7aad5f644a8e5"
+      },
+      "function_acls": {
+        "count": 295,
+        "sha256": "d6947a23c2bf05ccfaa3e54b7bb4d850f5192184c6e14a7de8524bdb9c7ae98e"
+      }
+    },
+    "expected_public_fk_constraints": 1158
+  },
+  "sha256": "04b822ddb02555a5f9daffd493c9cc1869215b32716039c4c2731bb42d13b89c"
+}

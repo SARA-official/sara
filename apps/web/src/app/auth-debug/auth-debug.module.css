@@ -1,0 +1,14 @@
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sara-space-6);
+  max-inline-size: var(--sara-measure-wide-content);
+  margin-inline: auto;
+  padding: var(--sara-space-8);
+}
+
+@media (width < 768px) {
+  .page {
+    padding: var(--sara-space-5) var(--sara-space-4);
+  }
+}

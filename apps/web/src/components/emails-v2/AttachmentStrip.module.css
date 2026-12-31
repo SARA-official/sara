@@ -1,0 +1,58 @@
+/* Attachment strip: soft hairline at the top and bottom only, no side borders, no box.
+   Height = 8 px block padding + 32 px chip row + 8 px block padding + 2 hairlines. */
+.strip {
+  min-width: 0;
+  padding-block: var(--sara-space-2);
+  border-block: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-behavior: smooth;
+  scroll-snap-type: x proximity;
+  scrollbar-width: none;
+}
+
+.strip::-webkit-scrollbar {
+  display: none;
+}
+
+.strip:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: calc(-1 * var(--sara-space-0-5));
+}
+
+.list {
+  display: flex;
+  gap: var(--sara-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  inline-size: max-content;
+}
+
+.item {
+  flex: none;
+  max-inline-size: var(--sara-measure-popover-md);
+  scroll-snap-align: start;
+}
+
+/* Name and size inside the button's label; the item caps the width so a long name ends in an ellipsis. */
+.chip {
+  display: flex;
+  min-inline-size: 0;
+  align-items: baseline;
+  gap: var(--sara-space-2);
+}
+
+.name {
+  font-weight: var(--sara-text-body-weight);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.size {
+  flex: none;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+}

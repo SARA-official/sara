@@ -1,0 +1,29 @@
+{
+  "release_state": "test",
+  "dispatch": {
+    "dispatch_id": "00000000-0000-4000-8000-000000000107",
+    "status": "succeeded",
+    "retryable": false,
+    "attempts": 1,
+    "result": {
+      "negative_cases": [
+        "serialized_origin",
+        "wrong_origin",
+        "wrong_source",
+        "nonce_replay",
+        "expired_session",
+        "revoked_session",
+        "binding_mismatch",
+        "token_in_url",
+        "allow_same_origin"
+      ]
+    },
+    "result_sha256": "5b3415c8cc056aa6511dd7f0f7f41924dc3671e86116c9974cd60f9ce2ce910d"
+  },
+  "assertions": [
+    "tokenless_asset_url",
+    "trusted_message_event_context",
+    "one_time_nonce",
+    "sandbox_excludes_allow_same_origin"
+  ]
+}

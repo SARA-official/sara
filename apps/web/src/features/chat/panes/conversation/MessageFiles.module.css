@@ -1,0 +1,326 @@
+/* The files of a sent turn (owner's choice 3A, 2026-12-30; dummy-bilder/index.html, variant "A Zeilen"): pictures
+   first (the design system's ImageRows), then one box as wide as the text with a row per file. */
+
+.files {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  min-inline-size: 0;
+}
+
+.box {
+  box-sizing: border-box;
+  min-inline-size: 0;
+  margin: 0;
+  border-radius: var(--sara-radius-md);
+  background: hsl(var(--sara-color-bg-surface));
+  /* The frame is a shadow, so the rows keep the dummy's insets from the box's own edge. */
+  box-shadow: inset 0 0 0 var(--sara-border-width-default) hsl(var(--sara-color-border-default));
+  padding: 0;
+  list-style: none;
+}
+
+.file {
+  --file-color: var(--sara-color-file-archive);
+  --file-glyph: 36px;
+  --file-inset: 10px;
+  /* Where the names begin: the inset, the glyph and the gap after it. */
+  --file-text-edge: calc(var(--file-inset) + var(--file-glyph) + var(--file-inset));
+
+  position: relative;
+  padding-block: 9px;
+  padding-inline: var(--file-inset) var(--sara-space-2);
+}
+
+.file[data-file-look='pdf'] {
+  --file-color: var(--sara-color-file-pdf);
+}
+
+.file[data-file-look='document'] {
+  --file-color: var(--sara-color-file-document);
+}
+
+.file[data-file-look='spreadsheet'] {
+  --file-color: var(--sara-color-file-spreadsheet);
+}
+
+.file[data-file-look='audio'] {
+  --file-color: var(--sara-color-text-link);
+}
+
+/* The line between two rows starts where the names start. */
+.file + .file::before {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: var(--file-text-edge) 0;
+  block-size: var(--sara-border-width-default);
+  background: hsl(var(--sara-color-border-default));
+  content: '';
+}
+
+.head {
+  --sara-hit-neighbour-gap: var(--sara-space-1);
+
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-1);
+  min-inline-size: 0;
+}
+
+.open {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--file-inset);
+  min-inline-size: 0;
+}
+
+.glyph {
+  display: grid;
+  flex: none;
+  inline-size: var(--file-glyph);
+  block-size: var(--file-glyph);
+  border-radius: var(--sara-radius-xs);
+  background: hsl(var(--file-color) / 13%);
+  color: hsl(var(--file-color));
+  place-items: center;
+}
+
+.body {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.name {
+  display: block;
+  overflow: hidden;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-large-size);
+  font-weight: var(--sara-text-label-weight);
+  line-height: var(--sara-text-body-large-line-height);
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The link's reach: the glyph and both lines. */
+.name::after {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--sara-radius-xs);
+  content: '';
+}
+
+.open:hover .name {
+  text-decoration: underline;
+}
+
+.name:focus-visible {
+  outline: none;
+}
+
+.name:focus-visible::after {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: var(--sara-space-0-5);
+}
+
+.meta {
+  display: block;
+  overflow: hidden;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-metadata-size);
+  /* Size and length are digits: the line does not shift as they change. */
+  font-variant-numeric: tabular-nums;
+  line-height: var(--sara-text-metadata-line-height);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.error {
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+  overflow-wrap: anywhere;
+}
+
+/* What a file still needs or offers, under its name. */
+.under {
+  /* The reach of the text actions ends where the name above and the row below begin. */
+  --sara-hit-neighbour-gap-block: var(--sara-space-2);
+
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sara-space-1);
+  padding-inline-start: calc(var(--file-glyph) + var(--file-inset));
+}
+
+.under:empty {
+  display: none;
+}
+
+/* In the full screen viewer: the name leads into Files, the quiet line carries the size and the retry. */
+.viewerName {
+  color: inherit;
+  text-decoration: none;
+}
+
+.viewerName:hover {
+  text-decoration: underline;
+}
+
+.viewerMeta {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sara-space-2);
+}
+
+/* Template choice before the start: label, select at the popover's width, the start button. */
+.choice {
+  display: grid;
+  gap: var(--sara-space-2);
+}
+
+.choice > button {
+  --sara-hit-neighbour-gap-block: var(--sara-space-2);
+}
+
+.choiceLabel {
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.choiceField,
+.choiceField button {
+  width: 100%;
+}
+
+/* ── The player line: clock, scrubber, length, rate, close ─────────────────────────────────────── */
+
+.player {
+  display: flex;
+  min-inline-size: 0;
+  align-items: center;
+  gap: var(--sara-space-2);
+  padding-block-start: var(--sara-space-1);
+}
+
+/* As wide as its longest reading so far, so the running digits do not push the scrubber. */
+.position {
+  flex-shrink: 0;
+  min-inline-size: 5ch;
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+  color: hsl(var(--sara-color-text-secondary));
+  font-variant-numeric: tabular-nums;
+}
+
+.total {
+  flex-shrink: 0;
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+  color: hsl(var(--sara-color-text-muted));
+  font-variant-numeric: tabular-nums;
+}
+
+/* 18px of hit area around a 3px line; the visual parts are absolutely positioned inside it, so the
+   row's height stays the play button's (dummy lines 279-284). */
+.track {
+  position: relative;
+  flex: 1 1 var(--sara-space-16);
+  min-inline-size: var(--sara-space-16);
+  block-size: var(--sara-control-height-3xs);
+  /* A finger that drags the scrubber seeks; the page underneath keeps its own scroll. Without
+     this the browser takes the gesture for scrolling and the seek never happens (U8 D2). */
+  touch-action: none;
+  cursor: pointer;
+}
+
+.track[aria-disabled='true'] {
+  cursor: default;
+}
+
+.trackBase,
+.trackFill {
+  position: absolute;
+  inset-block-start: var(--sara-space-2);
+  block-size: 3px;
+  border-radius: var(--sara-radius-2xs);
+}
+
+.trackBase {
+  inset-inline: 0;
+  background: hsl(var(--sara-color-border-default));
+}
+
+.trackFill {
+  inset-inline-start: 0;
+  background: hsl(var(--sara-color-agent-accent));
+}
+
+/* A gap the transcript left, in the warning surface/border pair the status tokens already carry
+   exactly (dummy line 283). The edge is an inset shadow, not a border, so the 9px stays 9px. */
+.gap {
+  position: absolute;
+  inset-block-start: 5px;
+  block-size: 9px;
+  border-radius: var(--sara-radius-2xs);
+  background: hsl(var(--sara-color-status-warning-bg));
+  box-shadow: inset 0 0 0 var(--sara-border-width-default)
+    hsl(var(--sara-color-status-warning-border));
+}
+
+/* ── The "⋯ mit dieser Aufnahme" menu (dummy lines 268, 292-302) ─────────────────────────────── */
+
+.menuLabel {
+  padding: var(--sara-space-2) var(--sara-space-2) var(--sara-space-1);
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+  font-weight: var(--sara-text-body-strong-weight);
+  color: hsl(var(--sara-color-text-muted));
+}
+
+.menuItemIcon {
+  display: inline-flex;
+  color: hsl(var(--sara-color-text-muted));
+}
+
+.menuItemBody {
+  display: block;
+  min-inline-size: 0;
+}
+
+.menuItemLabel {
+  display: block;
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.menuItemSub {
+  display: block;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+}
+
+.track:focus-visible {
+  border-radius: var(--sara-radius-2xs);
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: var(--sara-space-0-5);
+}
+
+/* ── The one quiet line under the composer (dummy line 1083, screenshot 246) ────────────────────
+   The running card lives in the thread; what stays under the composer is a single muted line in
+   the hint's own type, never a card and never fixed. ChatScreen mounts it, this stylesheet owns
+   the audio surface's geometry. */
+.runningLine {
+  margin: var(--sara-space-1) var(--sara-space-0-5) 0;
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+  color: hsl(var(--sara-color-text-muted));
+  font-variant-numeric: tabular-nums;
+}

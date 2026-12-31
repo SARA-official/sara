@@ -1,0 +1,338 @@
+/* Layout of the AI usage accounting. Placement and text roles only. */
+.section {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sara-space-4);
+  scroll-margin-block-start: var(--sara-space-4);
+}
+
+/* The panel stands in a wide admin page and in a narrow settings page: its own width decides, not the window. */
+.root {
+  container-type: inline-size;
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+}
+
+.editors,
+.periods {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sara-space-4);
+}
+
+@container (width < 1100px) {
+  .editors {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@container (width < 640px) {
+  .periods {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.heading {
+  display: grid;
+  gap: var(--sara-space-1);
+}
+
+.eyebrow {
+  margin: 0;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-eyebrow-size);
+  font-weight: var(--sara-text-eyebrow-weight);
+  letter-spacing: var(--sara-text-eyebrow-letter-spacing);
+  line-height: var(--sara-text-eyebrow-line-height);
+  text-transform: uppercase;
+}
+
+.columns,
+.tiles,
+.coverage,
+.fields,
+.filters {
+  display: grid;
+  gap: var(--sara-space-3);
+}
+
+.columns {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sara-space-4);
+}
+
+.tiles,
+.filters {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.coverage,
+.fields {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.coverage {
+  gap: var(--sara-space-6);
+}
+
+.filters,
+.fields {
+  align-items: end;
+}
+
+.stack,
+.tight,
+.entry,
+.editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--sara-space-2);
+}
+
+.tight {
+  gap: var(--sara-space-1);
+}
+
+/* Entries of one card: a hairline between them instead of a frame in the frame. */
+.entry + .entry {
+  padding-block-start: var(--sara-space-3);
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-divider));
+}
+
+.editor,
+.editorBody {
+  gap: var(--sara-space-3);
+}
+
+/* Two budgets side by side: head and form of both start on the same line, whatever the head says. */
+.periods > .editor {
+  grid-row: span 2;
+  grid-template-rows: subgrid;
+}
+
+.editorBody {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+}
+
+/* Half a card is too narrow for three fields: the choice with its long answers takes its own line. */
+.periods .fields {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.periods .fields > :last-child {
+  grid-column: 1 / -1;
+}
+
+.between,
+.row,
+.badges,
+.metaRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-1) var(--sara-space-2);
+}
+
+.between {
+  justify-content: space-between;
+}
+
+.strong,
+.muted,
+.meta,
+.metaBreak,
+.number,
+.error,
+.preview {
+  margin: 0;
+}
+
+.strong {
+  color: hsl(var(--sara-color-text-primary));
+  font-weight: var(--sara-text-body-strong-weight);
+}
+
+.muted {
+  color: hsl(var(--sara-color-text-secondary));
+}
+
+.number {
+  font-variant-numeric: tabular-nums;
+}
+
+.meta,
+.metaBreak,
+.metaBlock,
+.metaBreakBlock,
+.metaRow,
+.error {
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.metaRow {
+  gap: var(--sara-space-1) var(--sara-space-3);
+}
+
+.metaBlock,
+.metaBreakBlock {
+  display: block;
+}
+
+.metaBreak,
+.metaBreakBlock {
+  overflow-wrap: break-word;
+}
+
+.error {
+  color: hsl(var(--sara-color-status-danger-text));
+}
+
+.preview {
+  padding: var(--sara-space-2);
+  border-radius: var(--sara-radius-sm);
+  background: hsl(var(--sara-color-bg-surface-inset));
+  font-variant-numeric: tabular-nums;
+}
+
+.unknown {
+  display: grid;
+  gap: var(--sara-space-2);
+  color: hsl(var(--sara-color-text-secondary));
+}
+
+.mono {
+  font-family: var(--sara-text-code-family);
+  font-size: var(--sara-text-code-size);
+}
+
+.apply {
+  display: flex;
+  align-items: flex-end;
+}
+
+/* One block of the panel, and the target of a link to it. */
+.block {
+  min-inline-size: 0;
+  scroll-margin-block-start: var(--sara-space-4);
+}
+
+.line {
+  display: block;
+}
+
+/* On the settings page the titles stand above the cards, so the blocks need the distance of its groups. */
+.root[data-frame='settings'],
+.root[data-frame='settings'] > .section,
+.root[data-frame='settings'] .editors,
+.root[data-frame='settings'] .columns {
+  row-gap: var(--sara-density-section-gap);
+}
+
+/* The head over all blocks, in the type of a settings group. */
+.groupHead {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--sara-space-1) var(--sara-space-2);
+}
+
+.groupTitle,
+.groupDescription {
+  margin: 0;
+}
+
+/* One step above the titles of the blocks that belong to it. */
+.groupTitle {
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-subsection-title-size);
+  font-weight: var(--sara-text-subsection-title-weight);
+  line-height: var(--sara-text-subsection-title-line-height);
+}
+
+.groupDescription {
+  grid-column: 1 / -1;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+/* Smallest useful column widths; the table scrolls inside its card when they do not fit. */
+.colDate {
+  min-inline-size: calc(var(--sara-space-16) * 2);
+}
+
+.colName {
+  min-inline-size: calc(var(--sara-space-20) * 2);
+}
+
+.colText {
+  min-inline-size: var(--sara-measure-popover-2xs);
+}
+
+/*
+ * Columns of the breakdown: the head's own text holds each width, so all six stand beside each other in
+ * the settings frame. A narrower place scrolls the table sideways and the line above it says so.
+ */
+.colShort,
+.colMedium,
+.colWide {
+  display: inline-block;
+}
+
+.colShort {
+  min-inline-size: var(--sara-space-20);
+}
+
+.colMedium {
+  min-inline-size: var(--sara-space-24);
+}
+
+.colWide {
+  min-inline-size: calc(var(--sara-space-20) * 2);
+}
+
+.scrollHint {
+  display: none;
+  margin: 0;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+@container (width < 884px) {
+  .scrollHint {
+    display: block;
+  }
+}
+
+.alertAction {
+  margin-block-start: var(--sara-space-2);
+}
+
+@media (width < 1024px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tiles,
+  .filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (width < 768px) {
+  .groupHead {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .coverage,
+  .fields,
+  .filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

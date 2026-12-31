@@ -1,0 +1,422 @@
+{
+  "$comment": "This JSON Schema validates shape only; it does not enforce release-to-attestation identity equality. Structural acceptance requires the validator named by x-sara-semantic-validator. That semantic validation remains non-authoritative and does not establish release eligibility without authenticated Core transport and runtime-nominal Core authority.",
+  "$defs": {
+    "__schema0": {
+      "format": "uuid",
+      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+      "type": "string"
+    },
+    "__schema1": {
+      "maxLength": 100,
+      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+      "type": "string"
+    },
+    "__schema10": {
+      "additionalProperties": false,
+      "properties": {
+        "payload": {
+          "additionalProperties": false,
+          "properties": {
+            "bundle_sha256": {
+              "$ref": "#/$defs/__schema3"
+            },
+            "content_tree_sha256": {
+              "$ref": "#/$defs/__schema3"
+            },
+            "key_id": {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            "manifest_sha256": {
+              "$ref": "#/$defs/__schema3"
+            },
+            "plugin_slug": {
+              "$ref": "#/$defs/__schema1"
+            },
+            "plugin_version": {
+              "$ref": "#/$defs/__schema2"
+            },
+            "runtime_versions": {
+              "additionalProperties": false,
+              "properties": {
+                "bundle_signature_payload_version": {
+                  "$ref": "#/$defs/__schema11"
+                },
+                "capability_rpc_version": {
+                  "const": 1,
+                  "type": "number"
+                },
+                "contracts_version": {
+                  "const": 1,
+                  "type": "number"
+                },
+                "event_specversion": {
+                  "const": "1.0",
+                  "type": "string"
+                },
+                "runtime_api_version": {
+                  "const": 1,
+                  "type": "number"
+                },
+                "trigger_input_version": {
+                  "const": 1,
+                  "type": "number"
+                }
+              },
+              "readOnly": true,
+              "required": [
+                "contracts_version",
+                "runtime_api_version",
+                "capability_rpc_version",
+                "event_specversion",
+                "trigger_input_version",
+                "bundle_signature_payload_version"
+              ],
+              "type": "object"
+            },
+            "signature_algorithm": {
+              "const": "ed25519",
+              "type": "string"
+            },
+            "signature_context": {
+              "const": "sara.plugin-bundle.v1",
+              "type": "string"
+            },
+            "signature_payload_version": {
+              "$ref": "#/$defs/__schema11"
+            }
+          },
+          "readOnly": true,
+          "required": [
+            "signature_payload_version",
+            "signature_context",
+            "signature_algorithm",
+            "key_id",
+            "plugin_slug",
+            "plugin_version",
+            "manifest_sha256",
+            "content_tree_sha256",
+            "bundle_sha256",
+            "runtime_versions"
+          ],
+          "type": "object"
+        },
+        "payload_sha256": {
+          "$ref": "#/$defs/__schema3"
+        },
+        "signature_base64": {
+          "maxLength": 88,
+          "minLength": 88,
+          "pattern": "^[A-Za-z0-9+/]{85}[AQgw]==$",
+          "type": "string"
+        },
+        "signature_format": {
+          "const": "sara.detached-ed25519.v1",
+          "type": "string"
+        }
+      },
+      "readOnly": true,
+      "required": ["signature_format", "payload", "payload_sha256", "signature_base64"],
+      "type": "object"
+    },
+    "__schema11": {
+      "const": 1,
+      "type": "number"
+    },
+    "__schema12": {
+      "format": "date-time",
+      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+      "type": "string"
+    },
+    "__schema13": {
+      "additionalProperties": false,
+      "properties": {
+        "build_provenance_verified": {
+          "const": true,
+          "type": "boolean"
+        },
+        "bundle_integrity_verified": {
+          "const": true,
+          "type": "boolean"
+        },
+        "outcome": {
+          "const": "verified",
+          "type": "string"
+        },
+        "sbom_verified": {
+          "const": true,
+          "type": "boolean"
+        },
+        "signature_verified": {
+          "const": true,
+          "type": "boolean"
+        },
+        "trust_store": {
+          "additionalProperties": false,
+          "properties": {
+            "key_record_sha256": {
+              "$ref": "#/$defs/__schema3"
+            },
+            "revision": {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            "root_sha256": {
+              "$ref": "#/$defs/__schema3"
+            },
+            "store_id": {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": ["store_id", "revision", "root_sha256", "key_record_sha256"],
+          "type": "object"
+        },
+        "verified_at": {
+          "$ref": "#/$defs/__schema12"
+        }
+      },
+      "required": [
+        "outcome",
+        "verified_at",
+        "bundle_integrity_verified",
+        "signature_verified",
+        "sbom_verified",
+        "build_provenance_verified",
+        "trust_store"
+      ],
+      "type": "object"
+    },
+    "__schema14": {
+      "additionalProperties": false,
+      "properties": {
+        "atomic": {
+          "const": true,
+          "type": "boolean"
+        },
+        "atomic_switch_sha256": {
+          "$ref": "#/$defs/__schema3"
+        },
+        "immutable": {
+          "const": true,
+          "type": "boolean"
+        },
+        "in_place_mutation": {
+          "const": false,
+          "type": "boolean"
+        },
+        "publication_id": {
+          "$ref": "#/$defs/__schema0"
+        },
+        "published_at": {
+          "$ref": "#/$defs/__schema12"
+        },
+        "publisher_instance_id": {
+          "$ref": "#/$defs/__schema0"
+        },
+        "ui_content_root": {
+          "pattern": "^sha256\\/[a-f0-9]{64}$",
+          "type": "string"
+        },
+        "ui_content_sha256": {
+          "$ref": "#/$defs/__schema3"
+        }
+      },
+      "required": [
+        "ui_content_root",
+        "ui_content_sha256",
+        "immutable",
+        "atomic",
+        "in_place_mutation",
+        "publication_id",
+        "publisher_instance_id",
+        "published_at",
+        "atomic_switch_sha256"
+      ],
+      "type": "object"
+    },
+    "__schema2": {
+      "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$",
+      "type": "string"
+    },
+    "__schema3": {
+      "pattern": "^[a-f0-9]{64}$",
+      "type": "string"
+    },
+    "__schema4": {
+      "const": "released",
+      "type": "string"
+    },
+    "__schema5": {
+      "type": "null"
+    },
+    "__schema6": {
+      "additionalProperties": false,
+      "properties": {
+        "attestation_id": {
+          "$ref": "#/$defs/__schema0"
+        },
+        "attestation_type": {
+          "$ref": "#/$defs/__schema8"
+        },
+        "attestation_version": {
+          "$ref": "#/$defs/__schema7"
+        },
+        "build_report_sha256": {
+          "$ref": "#/$defs/__schema3"
+        },
+        "bundle_sha256": {
+          "$ref": "#/$defs/__schema3"
+        },
+        "content_tree_sha256": {
+          "$ref": "#/$defs/__schema3"
+        },
+        "detached_bundle_signature": {
+          "$ref": "#/$defs/__schema10"
+        },
+        "issuer": {
+          "$ref": "#/$defs/__schema9"
+        },
+        "issuer_instance_id": {
+          "$ref": "#/$defs/__schema0"
+        },
+        "manifest_sha256": {
+          "$ref": "#/$defs/__schema3"
+        },
+        "plugin_id": {
+          "$ref": "#/$defs/__schema0"
+        },
+        "plugin_slug": {
+          "$ref": "#/$defs/__schema1"
+        },
+        "plugin_version": {
+          "$ref": "#/$defs/__schema2"
+        },
+        "plugin_version_id": {
+          "$ref": "#/$defs/__schema0"
+        },
+        "produced_at": {
+          "$ref": "#/$defs/__schema12"
+        },
+        "publication": {
+          "$ref": "#/$defs/__schema14"
+        },
+        "publisher_signature_signed_at": {
+          "$ref": "#/$defs/__schema12"
+        },
+        "release_id": {
+          "$ref": "#/$defs/__schema0"
+        },
+        "sbom_sha256": {
+          "$ref": "#/$defs/__schema3"
+        },
+        "verification": {
+          "$ref": "#/$defs/__schema13"
+        }
+      },
+      "readOnly": true,
+      "required": [
+        "attestation_version",
+        "attestation_type",
+        "attestation_id",
+        "issuer",
+        "issuer_instance_id",
+        "release_id",
+        "plugin_id",
+        "plugin_version_id",
+        "plugin_slug",
+        "plugin_version",
+        "bundle_sha256",
+        "content_tree_sha256",
+        "manifest_sha256",
+        "sbom_sha256",
+        "build_report_sha256",
+        "detached_bundle_signature",
+        "publisher_signature_signed_at",
+        "verification",
+        "publication",
+        "produced_at"
+      ],
+      "type": "object"
+    },
+    "__schema7": {
+      "const": 1,
+      "type": "number"
+    },
+    "__schema8": {
+      "const": "sara.core.release-verification",
+      "type": "string"
+    },
+    "__schema9": {
+      "const": "sara-core",
+      "type": "string"
+    }
+  },
+  "$id": "https://getsara.pro/schemas/plugin-structural-release-eligibility-v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "bundle_sha256": {
+      "$ref": "#/$defs/__schema3"
+    },
+    "content_tree_sha256": {
+      "$ref": "#/$defs/__schema3"
+    },
+    "manifest_sha256": {
+      "$ref": "#/$defs/__schema3"
+    },
+    "plugin_id": {
+      "$ref": "#/$defs/__schema0"
+    },
+    "plugin_slug": {
+      "$ref": "#/$defs/__schema1"
+    },
+    "plugin_version": {
+      "$ref": "#/$defs/__schema2"
+    },
+    "plugin_version_id": {
+      "$ref": "#/$defs/__schema0"
+    },
+    "release_id": {
+      "$ref": "#/$defs/__schema0"
+    },
+    "revoked_at": {
+      "$ref": "#/$defs/__schema5"
+    },
+    "state": {
+      "$ref": "#/$defs/__schema4"
+    },
+    "verification_attestation": {
+      "$ref": "#/$defs/__schema6"
+    }
+  },
+  "readOnly": true,
+  "required": [
+    "release_id",
+    "plugin_id",
+    "plugin_version_id",
+    "plugin_slug",
+    "plugin_version",
+    "manifest_sha256",
+    "content_tree_sha256",
+    "bundle_sha256",
+    "state",
+    "revoked_at",
+    "verification_attestation"
+  ],
+  "title": "SARA Plugin Structural Release Eligibility v1",
+  "type": "object",
+  "x-sara-semantic-validator": {
+    "authenticated_core_transport_required": true,
+    "export": "hasStructurallyValidReleaseEligibility",
+    "json_schema_shape_only": true,
+    "package": "@sara/plugin-contracts",
+    "required_for_structural_acceptance": true,
+    "runtime_nominal_core_authority_required": true,
+    "semantic_validation_does_not_prove_release_authority": true,
+    "structural_only": true
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "shell": {
+    "title": "Help"
+  },
+  "scrollLabel": "SARA Help",
+  "landing": {
+    "eyebrow": "SARA Help",
+    "title": "How can I help?",
+    "description": "Find reliable answers for setting up SARA and working with it every day.",
+    "allTopics": "All topics"
+  },
+  "search": {
+    "label": "Search Help",
+    "placeholder": "What are you looking for?",
+    "resultsTitle": "Search results",
+    "count": "{count, plural, one {# article} other {# articles}}",
+    "emptyTitle": "No matching articles",
+    "emptyDescription": "Try another term or return to all topics.",
+    "clear": "Clear search"
+  },
+  "article": {
+    "breadcrumbLabel": "Help path",
+    "helpHome": "SARA Help",
+    "actionsLabel": "Related actions",
+    "related": "You may also find these useful"
+  },
+  "askSara": {
+    "eyebrow": "Ask SARA",
+    "title": "Just ask me",
+    "description": "I’m SARA. Ask me how something works or what to do next.",
+    "label": "Your question for SARA",
+    "placeholder": "What would you like help with?",
+    "hint": "I’ll open Chat and start working on your question right away.",
+    "submit": "Ask SARA",
+    "opening": "Opening Chat…"
+  },
+  "context": {
+    "openFor": "Help with {title}",
+    "panelLabel": "Contextual Help",
+    "eyebrow": "Help for this page",
+    "readArticle": "Read article",
+    "openHelp": "Open help",
+    "fallbackTitle": "Help",
+    "fallbackSummary": "This page has no article of its own yet. Help has all topics.",
+    "close": "Close Help",
+    "grabber": "Drag Help up or down"
+  }
+}

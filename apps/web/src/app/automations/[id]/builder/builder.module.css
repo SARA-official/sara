@@ -1,0 +1,657 @@
+/* Behavior builder: a full screen canvas with floating bars. Placement, canvas drawing and text roles;
+   buttons, fields, cards and badges come unchanged from the design system. */
+
+.root {
+  position: fixed;
+  inset: 0;
+  z-index: var(--sara-z-overlay);
+  background: hsl(var(--sara-color-bg-canvas));
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+}
+
+.standIn {
+  display: grid;
+  min-block-size: 100%;
+  place-items: center;
+  background: hsl(var(--sara-color-bg-canvas));
+  padding: var(--sara-space-6);
+}
+
+.unavailable {
+  display: grid;
+  max-inline-size: var(--sara-measure-prose);
+  gap: var(--sara-space-4);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sara-space-2);
+}
+
+/* ---- canvas ---- */
+
+.canvas {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  user-select: none;
+}
+
+.world {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  transform-origin: top left;
+}
+
+.edges {
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: visible;
+}
+
+.edge {
+  fill: none;
+  stroke: hsl(var(--sara-color-text-muted));
+  pointer-events: none;
+}
+
+.edge[data-state='visited'] {
+  stroke: hsl(var(--sara-color-status-success-icon));
+}
+
+.edge[data-state='active'],
+.edge[data-state='draft'] {
+  stroke: hsl(var(--sara-color-status-info-icon));
+  stroke-dasharray: 6 4;
+}
+
+.edge[data-state='selected'] {
+  stroke: hsl(var(--sara-color-action-primary));
+}
+
+.edgeHit {
+  fill: none;
+  stroke: transparent;
+  cursor: pointer;
+  pointer-events: stroke;
+}
+
+.edgeLabel {
+  fill: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-metadata-size);
+  pointer-events: none;
+  text-anchor: middle;
+}
+
+.node {
+  position: absolute;
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-strong));
+  border-radius: var(--sara-radius-xs);
+  background: hsl(var(--sara-color-bg-surface));
+  transition: border-color var(--sara-motion-fast) var(--sara-ease-standard);
+}
+
+.node[data-run='success'] {
+  border-color: hsl(var(--sara-color-status-success-icon));
+  background: hsl(var(--sara-color-status-success-bg));
+}
+
+.node[data-run='blocked'] {
+  border-color: hsl(var(--sara-color-status-warning-icon));
+  background: hsl(var(--sara-color-status-warning-bg));
+}
+
+.node[data-run='failed'],
+.node[data-run='error'] {
+  border-color: hsl(var(--sara-color-status-danger-icon));
+  background: hsl(var(--sara-color-status-danger-bg));
+}
+
+.node[data-run='skipped'] {
+  background: hsl(var(--sara-color-bg-surface-subtle));
+}
+
+.node[data-active] {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-status-info-icon));
+}
+
+.node[data-selected] {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-action-primary));
+}
+
+/* The colour is the user's own choice per node; without one it is a quiet surface. */
+.nodeHead {
+  --builder-node-mix: 100%;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sara-space-2);
+  border-block-end: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+  border-start-start-radius: inherit;
+  border-start-end-radius: inherit;
+  padding: var(--sara-space-1) var(--sara-space-2);
+  background: color-mix(
+    in srgb,
+    var(--builder-node-color, hsl(var(--sara-color-bg-surface-subtle))) var(--builder-node-mix),
+    hsl(var(--sara-color-bg-surface))
+  );
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+}
+
+/* A light colour chosen on a light canvas would swallow light text. */
+:global(.dark) .nodeHead {
+  --builder-node-mix: 25%;
+}
+
+.nodeBody {
+  padding: var(--sara-space-1) var(--sara-space-2);
+}
+
+.nodeTitle {
+  font-size: var(--sara-text-label-strong-size);
+  font-weight: var(--sara-text-label-strong-weight);
+  line-height: var(--sara-text-metadata-line-height);
+}
+
+.truncate {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.id {
+  flex: none;
+  color: hsl(var(--sara-color-text-muted));
+  font-family: var(--sara-text-code-family);
+}
+
+/* Connection points of the graph. They sit on the edge geometry, so their place comes from the canvas. */
+.handle {
+  position: absolute;
+  inline-size: var(--sara-space-3);
+  block-size: var(--sara-space-3);
+  border: 0;
+  border-radius: var(--sara-radius-pill);
+  padding: 0;
+  background: hsl(var(--sara-color-text-muted));
+  cursor: crosshair;
+}
+
+.handle[data-side='in'] {
+  inset-inline-start: calc(-0.5 * var(--sara-space-3));
+}
+
+.handle[data-side='out'] {
+  inset-inline-end: calc(-0.5 * var(--sara-space-3));
+  background: hsl(var(--sara-color-action-primary));
+}
+
+.handle[data-branch='true'] {
+  background: hsl(var(--sara-color-status-success-solid));
+}
+
+.handle[data-branch='false'] {
+  background: hsl(var(--sara-color-status-danger-solid));
+}
+
+.branchMark {
+  position: absolute;
+  inset-inline-end: var(--sara-space-2);
+  font-size: var(--sara-text-eyebrow-size);
+  font-weight: var(--sara-text-label-strong-weight);
+  line-height: var(--sara-text-eyebrow-line-height);
+  pointer-events: none;
+}
+
+.branchMark[data-branch='true'] {
+  color: hsl(var(--sara-color-status-success-text));
+}
+
+.branchMark[data-branch='false'] {
+  color: hsl(var(--sara-color-status-danger-text));
+}
+
+.dropZone {
+  position: absolute;
+  inset: var(--sara-space-2);
+  border: var(--sara-border-width-focus) dashed hsl(var(--sara-color-action-primary));
+  border-radius: var(--sara-radius-sm);
+  background: color-mix(in srgb, hsl(var(--sara-color-bg-drop-target)) 40%, transparent);
+  pointer-events: none;
+}
+
+.dragHint {
+  position: absolute;
+  z-index: var(--sara-z-overlay);
+  border: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-xs);
+  padding: var(--sara-space-1) var(--sara-space-2);
+  background: hsl(var(--sara-color-bg-surface));
+  font-size: var(--sara-text-body-small-size);
+  pointer-events: none;
+}
+
+/* ---- header ---- */
+
+.header {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  z-index: calc(var(--sara-z-sticky) + 1);
+  display: flex;
+  min-block-size: var(--sara-space-12);
+  align-items: center;
+  gap: var(--sara-space-2);
+  border-block-end: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+  padding-inline: var(--sara-space-3);
+  background: hsl(var(--sara-color-bg-surface));
+}
+
+.titleGroup {
+  display: flex;
+  min-inline-size: 0;
+  align-items: center;
+  gap: var(--sara-space-2);
+}
+
+.crumb {
+  flex: none;
+  color: hsl(var(--sara-color-text-secondary));
+  font-weight: var(--sara-text-label-strong-weight);
+}
+
+.name {
+  margin: 0;
+  font-size: var(--sara-text-window-title-size);
+  font-weight: var(--sara-text-window-title-weight);
+}
+
+.nameField {
+  inline-size: var(--sara-measure-popover-md);
+}
+
+.telemetry {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-small-size);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.headerEnd {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+  margin-inline-start: auto;
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-small-size);
+  white-space: nowrap;
+}
+
+.saveState {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+}
+
+/* ---- side panels ---- */
+
+.palette,
+.inspector {
+  position: absolute;
+  inset-block: var(--sara-space-12) 0;
+  z-index: var(--sara-z-sticky);
+  inline-size: 0;
+  overflow: hidden;
+  background: hsl(var(--sara-color-bg-panel));
+  transition: inline-size var(--sara-motion-enter) var(--sara-ease-standard);
+}
+
+.palette {
+  inset-inline-start: 0;
+}
+
+.inspector {
+  inset-inline-end: 0;
+}
+
+.palette:not([data-open]) {
+  visibility: hidden;
+}
+
+.palette[data-open] {
+  inline-size: var(--sara-measure-popover-md);
+  border-inline-end: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+}
+
+.inspector[data-open] {
+  inline-size: min(100%, calc(var(--sara-measure-popover-md) * 1.4));
+  border-inline-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+}
+
+.palettePanel {
+  display: flex;
+  inline-size: var(--sara-measure-popover-md);
+  block-size: 100%;
+  min-block-size: 0;
+  flex-direction: column;
+  gap: var(--sara-space-2);
+  padding-block-start: var(--sara-space-2);
+}
+
+.panelHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sara-space-2);
+}
+
+.panelTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+  margin: 0;
+  font-size: var(--sara-text-window-title-size);
+  font-weight: var(--sara-text-window-title-weight);
+}
+
+.paletteInset {
+  padding-inline: var(--sara-space-3);
+}
+
+.paletteList {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-block-size: 0;
+  flex: 1 1 auto;
+  align-content: start;
+  gap: var(--sara-space-3);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 var(--sara-space-3) var(--sara-space-3);
+}
+
+.paletteGroup {
+  margin: 0 0 var(--sara-space-1);
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-metadata-size);
+  font-weight: var(--sara-text-label-strong-weight);
+  line-height: var(--sara-text-metadata-line-height);
+}
+
+.paletteGroup::first-letter {
+  text-transform: uppercase;
+}
+
+.openPalette,
+.openInspector {
+  position: absolute;
+  inset-block-start: calc(var(--sara-space-12) + var(--sara-space-3));
+  z-index: calc(var(--sara-z-sticky) + 2);
+}
+
+.openPalette {
+  inset-inline-start: var(--sara-space-2);
+}
+
+.openInspector {
+  inset-inline-end: var(--sara-space-2);
+}
+
+.inspectorPanel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  block-size: 100%;
+  align-content: start;
+  gap: var(--sara-space-3);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--sara-space-2) var(--sara-space-3) var(--sara-space-4);
+}
+
+/* ---- inspector content ---- */
+
+.fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sara-space-3);
+  min-inline-size: 0;
+}
+
+.switchRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sara-space-3);
+}
+
+.text,
+.meta {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.text {
+  color: hsl(var(--sara-color-text-secondary));
+}
+
+.meta {
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.strong {
+  margin: 0;
+  font-weight: var(--sara-text-body-strong-weight);
+  overflow-wrap: anywhere;
+}
+
+.success {
+  color: hsl(var(--sara-color-status-success-text));
+}
+
+.warning {
+  color: hsl(var(--sara-color-status-warning-text));
+}
+
+.mono {
+  font-family: var(--sara-text-code-family);
+}
+
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-1) var(--sara-space-2);
+}
+
+.lineBetween {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sara-space-2);
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sara-space-3);
+  margin: 0;
+}
+
+.facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Dense list: one hairline between entries, no box around each. */
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rows > li {
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+  padding-block: var(--sara-space-2);
+}
+
+.rows > li:first-child {
+  border-block-start: 0;
+}
+
+.subheading {
+  margin: 0;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  font-weight: var(--sara-text-body-strong-weight);
+}
+
+.issues {
+  margin: 0;
+  padding-inline-start: var(--sara-space-4);
+  list-style: disc;
+}
+
+/* ---- action bar ---- */
+
+.actionBar {
+  position: absolute;
+  inset-block-start: var(--builder-bar-y);
+  inset-inline-start: var(--builder-bar-x);
+  z-index: calc(var(--sara-z-sticky) + 2);
+  display: grid;
+  inline-size: max-content;
+  max-inline-size: min(
+    calc(var(--sara-measure-wide-content) * 1.36),
+    calc(100vw - 2 * var(--sara-measure-popover-md))
+  );
+  gap: var(--sara-space-2);
+  border: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-lg);
+  padding: var(--sara-space-2);
+  background: hsl(var(--sara-color-bg-surface));
+  box-shadow: var(--sara-shadow-popover);
+  cursor: grab;
+}
+
+.actionRow,
+.header {
+  /* Touch: neighbouring buttons share the gap between them as reach. */
+  --sara-hit-neighbour-gap: var(--sara-space-2);
+}
+
+.actionRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--sara-space-2);
+}
+
+/* The empty space before it is where the mouse takes hold of the bar to move it. */
+.zoom {
+  --sara-hit-neighbour-gap: var(--sara-space-1);
+
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-1);
+  margin-inline-start: auto;
+  padding-inline-start: var(--sara-space-24);
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-small-size);
+  font-variant-numeric: tabular-nums;
+}
+
+.outcome {
+  display: grid;
+  gap: var(--sara-space-3);
+}
+
+/* Phone: the header wraps into two lines, the bar docks at the bottom over the full width. */
+@media (width < 768px) {
+  .root {
+    --builder-header: calc(var(--sara-space-20) + var(--sara-space-1));
+  }
+
+  /* The numbers of a run get their own line. */
+  .root:has(.telemetry) {
+    --builder-header: calc(var(--sara-space-24) + var(--sara-space-3));
+  }
+
+  .header {
+    block-size: var(--builder-header);
+    flex-wrap: wrap;
+    align-content: center;
+    gap: var(--sara-space-2);
+  }
+
+  .telemetry {
+    flex: 1 1 100%;
+    order: 1;
+    overflow-x: auto;
+  }
+
+  /* "Unsaved changes" over "Autosaved ...", so that the close button stays in the picture. */
+  .saveState {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+  }
+
+  /* The icon of the quiet button stands on the text edge of the title above. */
+  .refresh {
+    margin-inline-start: calc(-1 * var(--sara-space-3));
+  }
+
+  .titleGroup {
+    flex: 1 1 100%;
+  }
+
+  .palette,
+  .inspector {
+    inset-block-start: var(--builder-header);
+  }
+
+  .openPalette,
+  .openInspector {
+    inset-block-start: calc(var(--builder-header) + var(--sara-space-3));
+  }
+
+  .inspector[data-open] {
+    inline-size: 100%;
+  }
+
+  /* The bar stays on top of an open panel; the panel scrolls clear of it. */
+  .paletteList,
+  .inspectorPanel {
+    padding-block-end: calc(var(--sara-space-24) + var(--sara-space-6));
+  }
+
+  .actionBar {
+    inset-block: auto calc(var(--sara-space-2) + env(safe-area-inset-bottom, 0px));
+    inset-inline: var(--sara-space-2);
+    inline-size: auto;
+    max-inline-size: none;
+  }
+
+  .actionRow {
+    row-gap: var(--sara-space-3);
+  }
+
+  .zoom {
+    padding-inline-start: var(--sara-space-3);
+  }
+}

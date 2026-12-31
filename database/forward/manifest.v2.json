@@ -1,0 +1,17 @@
+{
+  "schema": "sara.db-forward-manifest.v1",
+  "baseline_manifest_sha256": "1ea9b3446f0834a7ed619593f81ef9d221fa31c649b7671725e1cb973a4e6934",
+  "migrations": [
+    {
+      "id": "20260729000000_asset_document_parent_candidate_index_match_v1",
+      "path": "database/forward/migrations/20260729000000_asset_document_parent_candidate_index_match_v1.sql",
+      "sha256": "f70920d83ef75e35e7f9aca9741d22bc1fca904d3df88ab2fbc329d997b11d29",
+      "baseline_manifest_sha256": "1ea9b3446f0834a7ed619593f81ef9d221fa31c649b7671725e1cb973a4e6934",
+      "transaction_policy": "transactional",
+      "requires": [],
+      "purpose": "Restore index-matching document text search in the document-parent candidate lookup",
+      "isolated_test_fixture": false
+    }
+  ],
+  "sha256": "145a3846d4e59ada923a1a5c9884b8da77bb964396a62cd8273375a054cccbe8"
+}

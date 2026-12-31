@@ -1,0 +1,78 @@
+/* Pictures without a cut (owner's choice 3A, 2026-12-30): each row fills the width, each picture keeps its shape. */
+.rows {
+  --image-gap: 6px;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--image-gap);
+  min-inline-size: 0;
+}
+
+.row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--image-gap);
+  min-inline-size: 0;
+}
+
+.tile {
+  position: relative;
+  display: block;
+  box-sizing: border-box;
+  flex: none;
+  /* The share of the row follows the shape, so all pictures of a row are equally high. A plain width, not `flex-grow`:
+     WebKit keeps the old height of a flexed box with an aspect ratio when the row changes (seen 2026-12-30). */
+  inline-size: calc((100% - var(--image-gaps) * var(--image-gap)) * var(--image-share));
+  aspect-ratio: var(--image-ratio);
+  overflow: hidden;
+  margin: 0;
+  border: 0;
+  border-radius: var(--sara-radius-md);
+  background: hsl(var(--sara-color-bg-panel));
+  padding: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* One picture: at most the text width and (by the inline max width) 400 px high. */
+.single {
+  inline-size: 100%;
+}
+
+.tile img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+/* A hairline inside the edge, so a white screenshot does not melt into the page. */
+.tile::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 var(--sara-border-width-default) hsl(var(--sara-color-text-primary) / 10%);
+  content: '';
+}
+
+.tile:active img {
+  filter: brightness(0.88);
+}
+
+.tile:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: var(--sara-space-0-5);
+}
+
+/* "+N" on the last place; the number counts the picture under it too. */
+.more {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  background: hsl(var(--sara-color-bg-canvas) / 58%);
+  color: hsl(var(--sara-color-text-primary));
+  font-size: 26px;
+  font-weight: 600;
+  line-height: 1;
+  place-items: center;
+}

@@ -1,0 +1,438 @@
+/* Flow A Calm (00-D §2.4 Rev 3): a 26px avatar and 12px gutter before the prose column. On a phone the
+   avatar grows with the screen; `ConversationPane` sets its size and the gutter for every row. */
+
+.root {
+  display: flex;
+  min-width: 0;
+  max-width: 100%;
+  gap: var(--sara-space-3);
+  padding-block-end: var(--sara-space-6);
+}
+.root[data-artifact-group-first='true'] {
+  position: relative;
+  padding-block-end: var(--sara-space-3);
+}
+
+.root[data-artifact-group-continuation='true'] > .avatarSlot {
+  visibility: hidden;
+}
+
+/* A system artifact joined to its answer follows that answer's prose column on every viewport. */
+.root[data-artifact-group-continuation='true'][data-author-kind='system'] > .column {
+  margin-inline-start: var(--chat-gutter, calc(var(--sara-control-height-2xs) + var(--sara-space-3)));
+}
+
+.root[data-cascade-reveal='true'] .column {
+  animation: chat-canonical-answer-in 700ms linear both;
+}
+
+.root[data-terminal-reveal='true'] .column {
+  animation: chat-terminal-outcome-in 200ms ease-out both;
+}
+
+@keyframes chat-canonical-answer-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes chat-terminal-outcome-in {
+  from {
+    opacity: 0.35;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* A timeline is part of this turn, not the next turn. Keep the footer's 44px action hit targets,
+   but remove the otherwise duplicated 24px inter-turn tail before the timeline's own inset. */
+.root[data-following-timeline='true'] {
+  padding-block-end: 0;
+}
+
+/* The avatar stays in the top line of the scroll area for as long as its message is there. The end of the
+   message pushes it out; `use-soft-avatars` lets its face step back on that way. */
+.avatarSlot {
+  position: sticky;
+  z-index: 1;
+  top: var(--sara-space-3);
+  display: flex;
+  flex: none;
+  align-self: flex-start;
+  margin-block-start: var(--sara-border-width-hairline);
+}
+
+.avatarFace {
+  position: relative;
+  display: flex;
+}
+
+.column {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--sara-space-2);
+}
+
+/* A system artifact has no avatar, but its card and timestamp align with the neighboring
+   message prose column at every width: one text edge for prose, card, timestamp and footer.
+   Reuse the existing avatar-plus-gutter measure without creating an avatar or changing the
+   system turn's outer geometry. */
+.root[data-artifact-turn='true'][data-author-kind='system'] {
+  gap: 0;
+}
+
+.root[data-artifact-turn='true'][data-author-kind='system'] > .column {
+  margin-inline-start: var(--chat-gutter, calc(var(--sara-control-height-2xs) + var(--sara-space-3)));
+}
+
+.body {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.plannerName {
+  margin: 0 0 var(--sara-space-1);
+  color: hsl(var(--sara-color-status-success-text));
+  font-family: var(--sara-text-label-strong-family);
+  font-size: var(--sara-text-label-strong-size);
+  font-weight: var(--sara-text-label-strong-weight);
+  line-height: var(--sara-text-label-strong-line-height);
+}
+
+/* Saved thoughts, opened from the message's menu: a quiet block above the answer. */
+.thinking {
+  min-width: 0;
+  margin-block-end: var(--sara-space-1);
+  padding-block: calc(var(--sara-space-1) / 2);
+  padding-inline-start: var(--sara-space-3);
+  border-inline-start: 2px solid hsl(var(--sara-color-border-strong));
+  color: hsl(var(--sara-color-text-muted));
+  animation: chat-thoughts-in 220ms ease-out;
+}
+
+/* Thoughts can be many screens long: their head stays in the top line beside the avatar, so they can be
+   closed from everywhere. */
+.thinkingHead {
+  position: sticky;
+  z-index: 1;
+  top: var(--sara-space-3);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sara-space-3);
+}
+
+/* The ground reaches up to the edge of the scroll area; below, the text fades out under it. */
+.thinkingHead::before {
+  position: absolute;
+  z-index: -1;
+  background: linear-gradient(to top, hsl(var(--sara-color-bg-canvas) / 0%), hsl(var(--sara-color-bg-canvas)) 6px);
+  content: '';
+  inset: calc(-1 * var(--sara-space-3)) 0 -6px;
+}
+
+.thinkingTitle {
+  margin: 0;
+  font-family: var(--sara-text-label-family);
+  font-size: max(12px, var(--sara-text-label-size));
+}
+
+.thinkingText {
+  /* The first line begins below the fade of the head. */
+  margin: 3px 0 0;
+  font-family: var(--sara-text-body-family);
+  font-size: max(12px, var(--sara-text-body-large-size));
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+@keyframes chat-thoughts-in {
+  from {
+    opacity: 0;
+    transform: translateY(calc(-1 * var(--sara-space-1)));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .thinking {
+    animation: none;
+  }
+}
+
+:global([data-reduced-motion='always']) .thinking {
+  animation: none;
+}
+
+/* A user turn reads a step larger than the agent's, which is what makes the ask stand out. */
+.humanUser .body {
+  color: hsl(var(--sara-color-text-primary));
+}
+
+/* Typed author modifiers are stable styling hooks even while assistant/system colours remain at
+   their existing base values. They must never be selected from prose or transcript position. */
+.saraAssistant {
+  --sara-chat-message-author: sara-assistant;
+}
+
+.system {
+  --sara-chat-message-author: system;
+}
+
+/* A turn taken out of context stays legible but stops looking live. */
+.root[data-in-context='false'] .body {
+  opacity: 0.65;
+}
+
+.excludedBodyRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--sara-density-hit-target);
+  align-items: center;
+}
+
+.disclosureControl {
+  display: grid;
+  grid-template: var(--sara-density-hit-target) / var(--sara-density-hit-target);
+  place-items: stretch;
+}
+
+.root[data-collapsed='true'] .body {
+  display: -webkit-box;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+}
+
+.webCaptures {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-2);
+}
+
+.artefacts {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-2);
+}
+
+.citations {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-2);
+  /* The link buttons carry their own inline inset: put their text on the prose edge. */
+  margin-inline-start: calc(-1 * var(--sara-space-3));
+}
+
+.citationList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sara-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sourceDetailsList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sourceDetailsItem {
+  display: grid;
+  grid-template-columns: var(--sara-space-8) minmax(0, 1fr);
+  gap: var(--sara-space-2);
+  padding: var(--sara-space-2) var(--sara-space-3);
+  border: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+  border-radius: var(--sara-radius-xs);
+  background: hsl(var(--sara-color-bg-surface-subtle));
+}
+
+.sourceOrdinal,
+.sourceMeta,
+.sourceExcerpt {
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+}
+
+.sourceOrdinal {
+  font-variant-numeric: tabular-nums;
+}
+
+.sourceDetailsBody {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--sara-space-1);
+}
+
+.sourceTitle,
+.sourceTitleButton {
+  width: fit-content;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: hsl(var(--sara-color-text-primary));
+  font: inherit;
+  font-size: var(--sara-text-body-small-size);
+  font-weight: var(--sara-text-label-strong-weight);
+  line-height: var(--sara-text-body-small-line-height);
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+
+.sourceTitle,
+.sourceTitleButton:hover {
+  color: hsl(var(--sara-color-human-attention));
+  cursor: pointer;
+}
+
+.sourceTitle:focus-visible,
+.sourceTitleButton:focus-visible {
+  border-radius: var(--sara-radius-2xs);
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: var(--sara-space-0-5);
+}
+
+.sourceExcerpt {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
+
+.excluded {
+  margin: 0;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+}
+
+/* The deterministic partial-read line under the answer's notes. Muted like the other metadata:
+   it is the turn saying what it did not read, not a decoration. */
+.readCoverage {
+  margin: 0;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+}
+
+/* The reason labels behind that line, one per backend code, each on its own line. */
+.readReasons {
+  display: block;
+  margin-block-start: var(--sara-space-1);
+}
+
+/* AU5 C13-a: what the verified-facts injection did on this turn. Same muted metadata voice as the
+   partial-read line above it — a disclosure, never a badge. Every line wraps, and the cell id (the
+   one long unbroken token here) breaks anywhere, so the block cannot push a 390px phone into a
+   horizontal scroll. */
+.atomicInjection {
+  margin-block-start: var(--sara-space-2);
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+}
+
+.atomicInjectionTitle {
+  margin: 0;
+  font-weight: var(--sara-text-label-strong-weight);
+}
+
+.atomicInjectionBody {
+  margin: 0;
+  max-inline-size: 100%;
+  overflow-wrap: break-word;
+}
+
+.atomicInjectionBody > span {
+  display: block;
+}
+
+.atomicInjectionCell {
+  overflow-wrap: anywhere;
+}
+
+/* More Info groups the existing disclosures without changing their column gaps or box styles. */
+.details {
+  display: contents;
+}
+
+.answerMetadata {
+  display: grid;
+  gap: var(--sara-space-1);
+  min-inline-size: 0;
+}
+
+.metadataLine,
+.time {
+  color: hsl(var(--sara-color-text-muted));
+  font-family: var(--sara-text-metadata-family);
+  font-size: var(--sara-text-metadata-size);
+  font-weight: var(--sara-text-metadata-weight);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--sara-text-metadata-line-height);
+}
+
+.metadataLine {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.answerControls,
+.answerVersionControls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-1);
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--sara-density-hit-target);
+}
+
+.primaryActions,
+.feedback {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-1);
+}
+
+.feedback {
+  flex: 0 0 calc(2 * var(--sara-density-hit-target) + var(--sara-space-1));
+  min-block-size: var(--sara-density-hit-target);
+  margin-inline-start: auto;
+}
+
+.time {
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root[data-cascade-reveal='true'] .column {
+    animation-duration: 200ms;
+  }
+}
+
+:global([data-reduced-motion='always']) .root[data-cascade-reveal='true'] .column {
+  animation-duration: 200ms;
+}

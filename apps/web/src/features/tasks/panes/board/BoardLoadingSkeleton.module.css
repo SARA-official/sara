@@ -1,0 +1,178 @@
+/*
+ * One loading shape for the board screen. Every box takes its size from the same tokens as the
+ * real screen (toolbar: TasksToolbar.module.css and TasksScreen.module.css; lanes:
+ * TaskBoardColumn.module.css and TaskBoard.module.css; card: TaskCard.module.css), so the real
+ * content fills in without a change of geometry. A block is a plain grid box that sizes the
+ * Skeleton primitive; the primitive itself is not restyled.
+ */
+
+.block {
+  display: grid;
+  min-inline-size: 0;
+}
+
+/* --- Toolbar strip -------------------------------------------------------------------------- */
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+  box-sizing: border-box;
+  inline-size: 100%;
+  block-size: calc(var(--sara-measure-toolbar-button) + var(--sara-space-6));
+  padding-inline: var(--sara-space-6);
+  background: hsl(var(--sara-color-bg-canvas));
+}
+
+/* The strip sits over the hidden real toolbar and takes exactly its box. */
+.overlay {
+  position: absolute;
+  inset: 0;
+  block-size: auto;
+}
+
+.toolbarBoard {
+  flex: 1 1 auto;
+  max-inline-size: calc(3 * var(--sara-space-16));
+  block-size: var(--sara-tasks-control-size);
+}
+
+.toolbarSpacer {
+  flex: 1 1 0;
+}
+
+.toolbarControl {
+  flex: 0 0 auto;
+  inline-size: calc(var(--sara-space-16) + var(--sara-space-2));
+  block-size: var(--sara-tasks-control-size);
+}
+
+.toolbarIcon {
+  flex: 0 0 auto;
+  inline-size: var(--sara-tasks-control-size);
+  block-size: var(--sara-tasks-control-size);
+}
+
+/* --- Lanes ---------------------------------------------------------------------------------- */
+
+.lanes {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sara-space-3);
+  padding-block-start: var(--sara-space-2);
+  min-inline-size: 0;
+  overflow: hidden;
+  container-type: inline-size;
+}
+
+.lane {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  gap: var(--sara-space-2);
+  inline-size: calc(3 * var(--sara-space-24));
+  padding-block-start: calc(var(--sara-space-1) / 2);
+}
+
+.laneHeader {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+  block-size: var(--sara-space-8);
+  padding-inline: calc(var(--sara-space-3) / 2) calc(var(--sara-space-1) / 2);
+}
+
+.laneLabel {
+  inline-size: calc(var(--sara-space-16) + var(--sara-space-4));
+  block-size: var(--sara-text-label-line-height);
+}
+
+.laneBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-2);
+  padding: calc(var(--sara-space-3) / 2);
+  border-radius: var(--sara-radius-lg);
+  background: hsl(var(--sara-color-bg-panel));
+}
+
+.card {
+  min-block-size: calc(var(--sara-space-16) + var(--sara-space-2));
+  grid-template-rows: 1fr;
+}
+
+.cardShort {
+  min-block-size: calc(var(--sara-space-8) + var(--sara-space-4));
+}
+
+/* --- List rows ------------------------------------------------------------------------------ */
+
+.rowsHead {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-3);
+  block-size: var(--sara-measure-table-head-compact);
+  padding-inline: var(--sara-measure-table-inset-start) var(--sara-measure-table-inset-end);
+}
+
+.rowHeadLabel {
+  flex: 0 0 var(--sara-space-20);
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-lg);
+  background: hsl(var(--sara-color-bg-surface));
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-3);
+  block-size: var(--sara-measure-table-row-compact);
+  padding-inline: var(--sara-measure-table-inset-start) var(--sara-measure-table-inset-end);
+}
+
+.row + .row {
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+}
+
+.rowMark {
+  flex: 0 0 var(--sara-space-4);
+}
+
+.rowTitle {
+  flex: 1 1 auto;
+  max-inline-size: var(--sara-measure-popover-2xl);
+}
+
+.rowCell {
+  flex: 0 0 var(--sara-space-20);
+  margin-inline-start: auto;
+}
+
+.rowCell + .rowCell {
+  margin-inline-start: 0;
+}
+
+@media (width < 768px) {
+  .rowCell + .rowCell {
+    display: none;
+  }
+
+  .toolbar {
+    block-size: var(--sara-density-hit-target);
+    padding-inline: var(--sara-space-4);
+  }
+
+  .overlay {
+    block-size: auto;
+  }
+
+  .lane {
+    inline-size: 85cqw;
+  }
+}

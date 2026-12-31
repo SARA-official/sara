@@ -1,0 +1,141 @@
+.list {
+  display: grid;
+  min-inline-size: 0;
+}
+
+.list:not([data-divider='none']) > .root + .root {
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+}
+
+.root {
+  display: flex;
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: var(--sara-space-12);
+  align-items: center;
+  gap: var(--sara-space-3);
+  border: 0;
+  /* The inline step of the sheet's title. */
+  padding: var(--sara-space-2) var(--sara-space-5);
+  padding-inline-start: calc(
+    var(--sara-space-5) + var(--sara-action-row-depth, 0) * (var(--sara-icon-size-lg) + var(--sara-space-2))
+  );
+  background: transparent;
+  color: hsl(var(--sara-color-text-primary));
+  cursor: pointer;
+  text-align: start;
+}
+
+.root:hover:not(:disabled) {
+  background: hsl(var(--sara-color-bg-hover));
+}
+
+.root:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: calc(-1 * var(--sara-border-width-focus));
+}
+
+.root:disabled {
+  color: hsl(var(--sara-color-text-muted));
+  cursor: not-allowed;
+}
+
+.root[data-tone='danger']:not(:disabled),
+.root[data-tone='danger']:not(:disabled) .leading {
+  color: hsl(var(--sara-color-status-danger-text));
+}
+
+.leading {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  color: hsl(var(--sara-color-text-secondary));
+}
+
+.root:disabled .leading {
+  color: hsl(var(--sara-color-text-muted));
+}
+
+.leading[data-frame] {
+  inline-size: calc(var(--sara-control-height-sm) + var(--sara-space-1));
+  block-size: calc(var(--sara-control-height-sm) + var(--sara-space-1));
+  border-radius: var(--sara-radius-md);
+  background: hsl(var(--sara-color-bg-surface-subtle));
+}
+
+.text {
+  display: grid;
+  min-inline-size: 0;
+  flex: 1 1 auto;
+}
+
+.label {
+  font-family: var(--sara-text-body-large-family, var(--sara-text-body-family));
+  font-size: var(--sara-text-body-large-size, var(--sara-text-body-size));
+  line-height: var(--sara-text-body-large-line-height, var(--sara-text-body-line-height));
+  overflow-wrap: anywhere;
+}
+
+.description {
+  color: hsl(var(--sara-color-text-secondary));
+  font-family: var(--sara-text-metadata-family);
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+}
+
+.trailing {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  font-family: var(--sara-text-metadata-family);
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+  color: hsl(var(--sara-color-text-secondary));
+}
+
+/* density="compact": the rows of a menu that is as high as its rows. The hover fill is a rounded chip, so the
+   list around it leaves 12 px and the text still stands on the 20 px edge of the sheet. */
+.root[data-density='compact'] {
+  min-block-size: var(--sara-measure-toolbar-button);
+  gap: var(--sara-space-2);
+  border-radius: var(--sara-radius-sm);
+  padding: var(--sara-space-1) var(--sara-space-2);
+}
+
+.root[data-density='compact'] .leading:not([data-frame]) {
+  color: hsl(var(--sara-color-text-muted));
+}
+
+.root[data-density='compact'] :is(.label, .trailing) {
+  font-family: var(--sara-text-label-family);
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-text-body-line-height);
+  font-variant-numeric: tabular-nums;
+}
+
+.root[data-density='compact'][data-tone='danger']:not(:disabled) .leading {
+  color: inherit;
+}
+
+/* The muted icon and the disabled text are the same grey: a step paler says that nothing happens here. */
+.root[data-density='compact']:disabled :is(.label, .leading) {
+  opacity: 0.6;
+}
+
+/* A finger leaves its hover where it tapped: the row that comes to stand there would look chosen. */
+@media (hover: none) {
+  .root[data-density='compact']:hover:not(:disabled, :active) {
+    background: transparent;
+  }
+}
+
+@media (width < 768px), (pointer: coarse) {
+  .root[data-density='compact'] {
+    min-block-size: var(--sara-density-hit-target);
+  }
+
+  .root[data-density='compact'] :is(.label, .trailing) {
+    font-family: var(--sara-text-markdown-family, var(--sara-text-body-family));
+    font-size: var(--sara-text-markdown-size);
+  }
+}

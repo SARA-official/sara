@@ -1,0 +1,1468 @@
+{
+  "count": 162,
+  "root": {
+    "segment": "",
+    "path": "/",
+    "dynamic": false,
+    "hasPage": true,
+    "clickable": true,
+    "children": [
+      {
+        "segment": "account",
+        "path": "/account",
+        "dynamic": false,
+        "hasPage": true,
+        "clickable": true,
+        "children": [
+          {
+            "segment": "connections",
+            "path": "/account/connections",
+            "dynamic": false,
+            "hasPage": true,
+            "clickable": true,
+            "children": []
+          },
+          {
+            "segment": "data",
+            "path": "/account/data",
+            "dynamic": false,
+            "hasPage": true,
+            "clickable": true,
+            "children": []
+          },
+          {
+            "segment": "notifications",
+            "path": "/account/notifications",
+            "dynamic": false,
+            "hasPage": true,
+            "clickable": true,
+            "children": []
+          },
+          {
+            "segment": "profile",
+            "path": "/account/profile",
+            "dynamic": false,
+            "hasPage": true,
+            "clickable": true,
+            "children": []
+          },
+          {
+            "segment": "security",
+            "path": "/account/security",
+            "dynamic": false,
+            "hasPage": true,
+            "clickable": true,
+            "children": []
+          }
+        ]
+      },
+      {
+        "segment": "admin",
+        "path": "/admin",
+        "dynamic": false,
+        "hasPage": true,
+        "clickable": true,
+        "children": [
+          {
+            "segment": "capabilities",
+            "path": "/admin/capabilities",
+            "dynamic": false,
+            "hasPage": true,
+            "clickable": true,
+            "children": []
+          },
+          {
+            "segment": "limits",
+            "path": "/admin/limits",
+            "dynamic": false,
+            "hasPage": true,
+            "clickable": true,
+            "children": []
+          },
+          {
+            "segment": "playground",
+            "path": "/admin/playground",
+            "dynamic": false,
+            "hasPage": true,
+            "clickable": true,
+            "children": []
+          },
+          {
+            "segment": "plugins",
+            "path": "/admin/plugins",
+            "dynamic": false,
+            "hasPage": true,
+            "clickable": true,
+            "children": []
+          },
+          {
+            "segment": "review",
+            "path": "/admin/review",
+            "dynamic": false,
+            "hasPage": true,
+            "clickable": true,
+            "children": []
+          },
+          {
+            "segment": "reviewers",
+            "path": "/admin/reviewers",
+            "dynamic": false,
+            "hasPage": true,
+            "clickable": true,
+            "children": []
+          },
+          {
+            "segment": "runtime",
+            "path": "/admin/runtime",
+            "dynamic": false,
+            "hasPage": true,
+            "clickable": true,
+            "children": [
+              {
+                "segment": "subprocesses",
+                "path": "/admin/runtime/subprocesses",
+                "dynamic": false,
+                "hasPage": false,
+                "clickable": false,
+                "children": [
+                  {
+                    "segment": "[id]",
+                    "path": "/admin/runtime/subprocesses/[id]",
+                    "dynamic": true,
+                    "hasPage": true,
+                    "clickable": false,
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "segment": "tenants",
+            "path": "/admin/tenants",
+            "dynamic": false,
+            "hasPage": true,
+            "clickable": true,
+            "children": [
+              {
+                "segment": "[id]",
+                "path": "/admin/tenants/[id]",
+                "dynamic": true,
+                "hasPage": true,
+                "clickable": false,
+                "children": []
+              },
+              {
+                "segment": "new",
+                "path": "/admin/tenants/new",
+                "dynamic": false,
+                "hasPage": true,
+                "clickable": true,
+                "children": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "segment": "ai-employees",
+        "path": "/ai-employees",
+        "dynamic": false,
+        "hasPage": true,
+        "clickable": true,
+        "children": []
+      },
+      {
+        "segment": "approvals",
+        "path": "/approvals",
+        "dynamic": false,
+        "hasPage": true,
+        "clickable": true,
+        "children": []
+      },
+      {
+        "segment": "auth-debug",
+        "path": "/auth-debug",
+        "dynamic": false,
+        "hasPage": true,
+        "clickable": true,
+        "children": []
+      },
+      {
+        "segment": "automations",
+        "path": "/automations",
+        "dynamic": false,
+        "hasPage": true,
+        "clickable": true,
+        "children": [
+          {
+            "segment": "[id]",
+            "path": "/automations/[id]",
+            "dynamic": true,
+            "hasPage": false,
+            "clickable": false,
+            "children": [
+              {
+                "segment": "builder",
+                "path": "/automations/[id]/builder",
+                "dynamic": false,
+                "hasPage": true,
+                "clickable": false,
+                "children": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "segment": "boards",
+        "path": "/boards",
+        "dynamic": false,
+        "hasPage": true,
+        "clickable": true,
+        "children": [
+          {
+            "segment": "[boardId]",
+            "path": "/boards/[boardId]",
+            "dynamic": true,
+            "hasPage": true,
+            "clickable": false,
+            "children": [
+              {
+                "segment": "records",
+                "path": "/boards/[boardId]/records",
+                "dynamic": false,
+                "hasPage": false,
+                "clickable": false,
+                "children": [
+                  {
+                    "segment": "[recordId]",
+                    "path": "/boards/[boardId]/records/[recordId]",
+                    "dynamic": true,
+                    "hasPage": true,
+                    "clickable": false,
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "segment": "query",
+            "path": "/boards/query",
+            "dynamic": false,
+            "hasPage": true,
+            "clickable": true,
+            "children": []
+          }
+        ]
+      },
+      {
+        "segment": "briefing",
+        "path": "/briefing",
+        "dynamic": false,
+        "hasPage": true,
+        "clickable": true,
+        "children": []
+      },
+      {
+        "segment": "calendar",
+        "path": "/calendar",
+        "dynamic": false,
+        "hasPage": true,
+        "clickable": true,
+        "children": []
+      },
+      {
+        "segment": "chat",
+        "path": "/chat",
+        "dynamic": false,
+        "hasPage": true,
+        "clickable": true,
+        "children": [
+          {
+            "segment": "[conversation]",
+            "path": "/chat/[conversation]",
+            "dynamic": true,
+            "hasPage": true,
+            "clickable": false,
+            "children": []
+          }
+        ]
+      },
+      {
+        "segment": "companies",
+        "path": "/companies",
+        "dynamic": false,
+        "hasPage": true,
+        "clickable": true,
+        "children": [
+          {
+            "segment": "[id]",
+            "path": "/companies/[id]",
+            "dynamic": true,
+            "hasPage": true,
+            "clickable": false,
+            "children": []
+          },
+          {
+            "segment": "new",
+            "path": "/companies/new",
+            "dynamic": false,
+            "hasPage": true,
+            "clickable": true,
+            "children": []
+          }
+        ]
+      },
+      {
+        "segment": "connectors",
+        "path": "/connectors",
+        "dynamic": false,
+        "hasPage": true,
+        "clickable": true,
+        "children": []
+      },
+      {
+        "segment": "contacts",
+        "path": "/contacts",
+        "dynamic": false,
+        "hasPage": true,
+        "clickable": true,
+        "children": [
+          {
+            "segment": "[id]",
+            "path": "/contacts/[id]",
+            "dynamic": true,
+            "hasPage": true,
+            "clickable": false,
+            "children": []
+          },
+          {
+            "segment": "import",
+            "path": "/contacts/import",
+            "dynamic": false,
+            "hasPage": true,
+            "clickable": true,
+            "children": []
+          },
+          {
+            "segment": "review",
+            "path": "/contacts/review",
+            "dynamic": false,
+            "hasPage": true,
+            "clickable": true,
+            "children": []
+          }
+        ]
+      },
+      {
+        "segment": "dam",
+        "path": "/dam",
+        "dynamic": false,
+        "hasPage": true,
+        "clickable": true,
+        "children": []
+      },
+      {
+        "segment": "dashboard",
+        "path": "/dashboard",
+        "dynamic": false,
+        "hasPage": true,
+        "clickable": true,
+        "children": [
+          {
+            "segment": "communication",
+            "path": "/dashboard/communication",
+            "dynamic": false,
+            "hasPage": true,
+            "clickable": true,
+            "children": []
+          }
+        ]
+      },
+      {
+        "segment": "decide",
+        "path": "/decide",
+        "dynamic": false,
+        "hasPage": true,
+        "clickable": true,
+        "children": []
+      },
+      {
+        "segment": "design-system",
+        "path": "/design-system",
+        "dynamic": false,
+        "hasPage": true,
+        "clickable": true,
+        "children": [
+          {
+            "segment": "object-wiki",
+            "path": "/design-system/object-wiki",
+            "dynamic": false,
+            "hasPage": true,
+            "clickable": true,
+            "children": []
+          }
+        ]
+      },
+      {
+        "segment": "email-debug",
+        "path": "/email-debug",
+        "dynamic": false,
+        "hasPage": true,
+        "clickable": true,
+        "children": []
+      },
+      {
+        "segment": "emails",
+        "path": "/emails",
+        "dynamic": false,
+        "hasPage": true,
+        "clickable": true,
+        "children": []
+      },
+      {
+        "segment": "emails-v2",
+        "path": "/emails-v2",
+        "dynamic": false,
+        "hasPage": true,
+        "clickable": true,
+        "children": []
+      },
+      {
+        "segment": "employees",
+        "path": "/employees",
+        "dynamic": false,
+        "hasPage": true,
+        "clickable": true,
+        "children": [
+          {
+            "segment": "[id]",
+            "path": "/employees/[id]",
+            "dynamic": true,
+            "hasPage": true,
+            "clickable": false,
+            "children": []
+          }
+        ]
+      },
+      {
+        "segment": "feed",
+        "path": "/feed",
+        "dynamic": false,
+        "hasPage": true,
+        "clickable": true,
+        "children": []
+      },
+      {
+        "segment": "forgot-password",
+        "path": "/forgot-password",
+        "dynamic": false,
+        "hasPage": true,
+        "clickable": true,
+        "children": []
+      },
+      {
+        "segment": "forum",
+        "path": "/forum",
+        "dynamic": false,
+        "hasPage": true,
+        "clickable": true,
+        "children": [
+          {
+            "segment": "new",
+            "path": "/forum/new",
+            "dynamic": false,
+            "hasPage": true,
+            "clickable": true,
+            "children": []
+          },
+          {
+            "segment": "thread",
+            "path": "/forum/thread",
+            "dynamic": false,
+            "hasPage": false,
+            "clickable": false,
+            "children": [
+              {
+                "segment": "[id]",
+                "path": "/forum/thread/[id]",
+                "dynamic": true,
+                "hasPage": true,
+                "clickable": false,
+                "children": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "segment": "governance",
+        "path": "/governance",
+        "dynamic": false,
+        "hasPage": false,
+        "clickable": false,
+        "children": [
+          {
+            "segment": "review",
+            "path": "/governance/review",
+            "dynamic": false,
+            "hasPage": true,
+            "clickable": true,
+            "children": []
+          }
+        ]
+      },
+      {
+        "segment": "hats",
+        "path": "/hats",
+        "dynamic": false,
+        "hasPage": true,
+        "clickable": true,
+        "children": [
+          {
+            "segment": "[id]",
+            "path": "/hats/[id]",
+            "dynamic": true,
+            "hasPage": true,
+            "clickable": false,
+            "children": [
+              {
+                "segment": "initiatives",
+                "path": "/hats/[id]/initiatives",
+                "dynamic": false,
+                "hasPage": true,
+                "clickable": false,
+                "children": [
+                  {
+                    "segment": "[initiativeId]",
+                    "path": "/hats/[id]/initiatives/[initiativeId]",
+                    "dynamic": true,
+                    "hasPage": true,
+                    "clickable": false,
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "segment": "snippets",
+                "path": "/hats/[id]/snippets",
+                "dynamic": false,
+                "hasPage": true,
+                "clickable": false,
+                "children": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "segment": "help",
+        "path": "/help",
+        "dynamic": false,
+        "hasPage": false,
+        "clickable": false,
+        "children": [
+          {
+            "segment": "[[...slug]]",
+            "path": "/help/[[...slug]]",
+            "dynamic": true,
+            "hasPage": true,
+            "clickable": false,
+            "children": []
+          }
+        ]
+      },
+      {
+        "segment": "inbox",
+        "path": "/inbox",
+        "dynamic": false,
+        "hasPage": true,
+        "clickable": true,
+        "children": []
+      },
+      {
+        "segment": "initiatives",
+        "path": "/initiatives",
+        "dynamic": false,
+        "hasPage": true,
+        "clickable": true,
+        "children": []
+      },
+      {
+        "segment": "launcher",
+        "path": "/launcher",
+        "dynamic": false,
+        "hasPage": true,
+        "clickable": true,
+        "children": []
+      },
+      {
+        "segment": "learnings",
+        "path": "/learnings",
+        "dynamic": false,
+        "hasPage": true,
+        "clickable": true,
+        "children": []
+      },
+      {
+        "segment": "login",
+        "path": "/login",
+        "dynamic": false,
+        "hasPage": true,
+        "clickable": true,
+        "children": []
+      },
+      {
+        "segment": "my-profile",
+        "path": "/my-profile",
+        "dynamic": false,
+        "hasPage": true,
+        "clickable": true,
+        "children": []
+      },
+      {
+        "segment": "notes",
+        "path": "/notes",
+        "dynamic": false,
+        "hasPage": true,
+        "clickable": true,
+        "children": [
+          {
+            "segment": "new",
+            "path": "/notes/new",
+            "dynamic": false,
+            "hasPage": true,
+            "clickable": true,
+            "children": []
+          }
+        ]
+      },
+      {
+        "segment": "notifications",
+        "path": "/notifications",
+        "dynamic": false,
+        "hasPage": true,
+        "clickable": true,
+        "children": []
+      },
+      {
+        "segment": "objects",
+        "path": "/objects",
+        "dynamic": false,
+        "hasPage": false,
+        "clickable": false,
+        "children": [
+          {
+            "segment": "[typeKey]",
+            "path": "/objects/[typeKey]",
+            "dynamic": true,
+            "hasPage": true,
+            "clickable": false,
+            "children": [
+              {
+                "segment": "[recordId]",
+                "path": "/objects/[typeKey]/[recordId]",
+                "dynamic": true,
+                "hasPage": true,
+                "clickable": false,
+                "children": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "segment": "operations",
+        "path": "/operations",
+        "dynamic": false,
+        "hasPage": true,
+        "clickable": true,
+        "children": [
+          {
+            "segment": "activity-intelligence",
+            "path": "/operations/activity-intelligence",
+            "dynamic": false,
+            "hasPage": true,
+            "clickable": true,
+            "children": []
+          },
+          {
+            "segment": "activity-overview",
+            "path": "/operations/activity-overview",
+            "dynamic": false,
+            "hasPage": true,
+            "clickable": true,
+            "children": []
+          },
+          {
+            "segment": "calendar",
+            "path": "/operations/calendar",
+            "dynamic": false,
+            "hasPage": true,
+            "clickable": true,
+            "children": []
+          },
+          {
+            "segment": "capabilities",
+            "path": "/operations/capabilities",
+            "dynamic": false,
+            "hasPage": true,
+            "clickable": true,
+            "children": []
+          },
+          {
+            "segment": "communication",
+            "path": "/operations/communication",
+            "dynamic": false,
+            "hasPage": true,
+            "clickable": true,
+            "children": [
+              {
+                "segment": "cohorts",
+                "path": "/operations/communication/cohorts",
+                "dynamic": false,
+                "hasPage": false,
+                "clickable": false,
+                "children": [
+                  {
+                    "segment": "[id]",
+                    "path": "/operations/communication/cohorts/[id]",
+                    "dynamic": true,
+                    "hasPage": true,
+                    "clickable": false,
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "segment": "threads",
+                "path": "/operations/communication/threads",
+                "dynamic": false,
+                "hasPage": false,
+                "clickable": false,
+                "children": [
+                  {
+                    "segment": "[id]",
+                    "path": "/operations/communication/threads/[id]",
+                    "dynamic": true,
+                    "hasPage": true,
+                    "clickable": false,
+                    "children": []
+                  }
+                ]
+              },
+              {
+                "segment": "workstreams",
+                "path": "/operations/communication/workstreams",
+                "dynamic": false,
+                "hasPage": false,
+                "clickable": false,
+                "children": [
+                  {
+                    "segment": "[id]",
+                    "path": "/operations/communication/workstreams/[id]",
+                    "dynamic": true,
+                    "hasPage": true,
+                    "clickable": false,
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "segment": "company-pulse",
+            "path": "/operations/company-pulse",
+            "dynamic": false,
+            "hasPage": true,
+            "clickable": true,
+            "children": []
+          },
+          {
+            "segment": "email-gate",
+            "path": "/operations/email-gate",
+            "dynamic": false,
+            "hasPage": true,
+            "clickable": true,
+            "children": []
+          },
+          {
+            "segment": "imports",
+            "path": "/operations/imports",
+            "dynamic": false,
+            "hasPage": true,
+            "clickable": true,
+            "children": []
+          },
+          {
+            "segment": "integrations",
+            "path": "/operations/integrations",
+            "dynamic": false,
+            "hasPage": true,
+            "clickable": true,
+            "children": []
+          },
+          {
+            "segment": "knowledge",
+            "path": "/operations/knowledge",
+            "dynamic": false,
+            "hasPage": true,
+            "clickable": true,
+            "children": []
+          },
+          {
+            "segment": "logs",
+            "path": "/operations/logs",
+            "dynamic": false,
+            "hasPage": true,
+            "clickable": true,
+            "children": []
+          },
+          {
+            "segment": "object-ai",
+            "path": "/operations/object-ai",
+            "dynamic": false,
+            "hasPage": true,
+            "clickable": true,
+            "children": []
+          },
+          {
+            "segment": "processes",
+            "path": "/operations/processes",
+            "dynamic": false,
+            "hasPage": true,
+            "clickable": true,
+            "children": []
+          },
+          {
+            "segment": "runs",
+            "path": "/operations/runs",
+            "dynamic": false,
+            "hasPage": false,
+            "clickable": false,
+            "children": [
+              {
+                "segment": "[id]",
+                "path": "/operations/runs/[id]",
+                "dynamic": true,
+                "hasPage": true,
+                "clickable": false,
+                "children": [
+                  {
+                    "segment": "capability-result",
+                    "path": "/operations/runs/[id]/capability-result",
+                    "dynamic": false,
+                    "hasPage": true,
+                    "clickable": false,
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "segment": "runtime",
+            "path": "/operations/runtime",
+            "dynamic": false,
+            "hasPage": true,
+            "clickable": true,
+            "children": [
+              {
+                "segment": "runs",
+                "path": "/operations/runtime/runs",
+                "dynamic": false,
+                "hasPage": true,
+                "clickable": true,
+                "children": []
+              },
+              {
+                "segment": "sessions",
+                "path": "/operations/runtime/sessions",
+                "dynamic": false,
+                "hasPage": true,
+                "clickable": true,
+                "children": []
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "segment": "pages",
+        "path": "/pages",
+        "dynamic": false,
+        "hasPage": false,
+        "clickable": false,
+        "children": [
+          {
+            "segment": "[pageRef]",
+            "path": "/pages/[pageRef]",
+            "dynamic": true,
+            "hasPage": true,
+            "clickable": false,
+            "children": []
+          }
+        ]
+      },
+      {
+        "segment": "plugins",
+        "path": "/plugins",
+        "dynamic": false,
+        "hasPage": false,
+        "clickable": false,
+        "children": [
+          {
+            "segment": "[installationId]",
+            "path": "/plugins/[installationId]",
+            "dynamic": true,
+            "hasPage": true,
+            "clickable": false,
+            "children": []
+          }
+        ]
+      },
+      {
+        "segment": "policies",
+        "path": "/policies",
+        "dynamic": false,
+        "hasPage": true,
+        "clickable": true,
+        "children": [
+          {
+            "segment": "[id]",
+            "path": "/policies/[id]",
+            "dynamic": true,
+            "hasPage": true,
+            "clickable": false,
+            "children": []
+          }
+        ]
+      },
+      {
+        "segment": "projects",
+        "path": "/projects",
+        "dynamic": false,
+        "hasPage": true,
+        "clickable": true,
+        "children": [
+          {
+            "segment": "[id]",
+            "path": "/projects/[id]",
+            "dynamic": true,
+            "hasPage": true,
+            "clickable": false,
+            "children": []
+          }
+        ]
+      },
+      {
+        "segment": "proposals",
+        "path": "/proposals",
+        "dynamic": false,
+        "hasPage": true,
+        "clickable": true,
+        "children": []
+      },
+      {
+        "segment": "rapid-review",
+        "path": "/rapid-review",
+        "dynamic": false,
+        "hasPage": true,
+        "clickable": true,
+        "children": []
+      },
+      {
+        "segment": "register",
+        "path": "/register",
+        "dynamic": false,
+        "hasPage": true,
+        "clickable": true,
+        "children": []
+      },
+      {
+        "segment": "reset-password",
+        "path": "/reset-password",
+        "dynamic": false,
+        "hasPage": true,
+        "clickable": true,
+        "children": []
+      },
+      {
+        "segment": "search",
+        "path": "/search",
+        "dynamic": false,
+        "hasPage": true,
+        "clickable": true,
+        "children": []
+      },
+      {
+        "segment": "settings",
+        "path": "/settings",
+        "dynamic": false,
+        "hasPage": true,
+        "clickable": true,
+        "children": [
+          {
+            "segment": "ai",
+            "path": "/settings/ai",
+            "dynamic": false,
+            "hasPage": true,
+            "clickable": true,
+            "children": [
+              {
+                "segment": "prompts",
+                "path": "/settings/ai/prompts",
+                "dynamic": false,
+                "hasPage": true,
+                "clickable": true,
+                "children": []
+              }
+            ]
+          },
+          {
+            "segment": "api-keys",
+            "path": "/settings/api-keys",
+            "dynamic": false,
+            "hasPage": true,
+            "clickable": true,
+            "children": []
+          },
+          {
+            "segment": "appearance",
+            "path": "/settings/appearance",
+            "dynamic": false,
+            "hasPage": true,
+            "clickable": true,
+            "children": []
+          },
+          {
+            "segment": "briefing",
+            "path": "/settings/briefing",
+            "dynamic": false,
+            "hasPage": true,
+            "clickable": true,
+            "children": []
+          },
+          {
+            "segment": "calendars",
+            "path": "/settings/calendars",
+            "dynamic": false,
+            "hasPage": true,
+            "clickable": true,
+            "children": []
+          },
+          {
+            "segment": "data",
+            "path": "/settings/data",
+            "dynamic": false,
+            "hasPage": true,
+            "clickable": true,
+            "children": []
+          },
+          {
+            "segment": "data-model",
+            "path": "/settings/data-model",
+            "dynamic": false,
+            "hasPage": true,
+            "clickable": true,
+            "children": []
+          },
+          {
+            "segment": "decisions",
+            "path": "/settings/decisions",
+            "dynamic": false,
+            "hasPage": true,
+            "clickable": true,
+            "children": []
+          },
+          {
+            "segment": "email-gate",
+            "path": "/settings/email-gate",
+            "dynamic": false,
+            "hasPage": true,
+            "clickable": true,
+            "children": []
+          },
+          {
+            "segment": "email-hidden",
+            "path": "/settings/email-hidden",
+            "dynamic": false,
+            "hasPage": true,
+            "clickable": true,
+            "children": []
+          },
+          {
+            "segment": "inbound-email",
+            "path": "/settings/inbound-email",
+            "dynamic": false,
+            "hasPage": true,
+            "clickable": true,
+            "children": [
+              {
+                "segment": "expert",
+                "path": "/settings/inbound-email/expert",
+                "dynamic": false,
+                "hasPage": true,
+                "clickable": true,
+                "children": []
+              },
+              {
+                "segment": "message",
+                "path": "/settings/inbound-email/message",
+                "dynamic": false,
+                "hasPage": true,
+                "clickable": true,
+                "children": []
+              },
+              {
+                "segment": "rules",
+                "path": "/settings/inbound-email/rules",
+                "dynamic": false,
+                "hasPage": true,
+                "clickable": true,
+                "children": []
+              }
+            ]
+          },
+          {
+            "segment": "integrations",
+            "path": "/settings/integrations",
+            "dynamic": false,
+            "hasPage": true,
+            "clickable": true,
+            "children": []
+          },
+          {
+            "segment": "mail-voice",
+            "path": "/settings/mail-voice",
+            "dynamic": false,
+            "hasPage": true,
+            "clickable": true,
+            "children": []
+          },
+          {
+            "segment": "memory",
+            "path": "/settings/memory",
+            "dynamic": false,
+            "hasPage": true,
+            "clickable": true,
+            "children": [
+              {
+                "segment": "chat_thread",
+                "path": "/settings/memory/chat_thread",
+                "dynamic": false,
+                "hasPage": true,
+                "clickable": true,
+                "children": []
+              },
+              {
+                "segment": "company",
+                "path": "/settings/memory/company",
+                "dynamic": false,
+                "hasPage": true,
+                "clickable": true,
+                "children": []
+              },
+              {
+                "segment": "contact",
+                "path": "/settings/memory/contact",
+                "dynamic": false,
+                "hasPage": true,
+                "clickable": true,
+                "children": []
+              },
+              {
+                "segment": "email_thread",
+                "path": "/settings/memory/email_thread",
+                "dynamic": false,
+                "hasPage": true,
+                "clickable": true,
+                "children": []
+              },
+              {
+                "segment": "initiative",
+                "path": "/settings/memory/initiative",
+                "dynamic": false,
+                "hasPage": true,
+                "clickable": true,
+                "children": []
+              },
+              {
+                "segment": "tenant",
+                "path": "/settings/memory/tenant",
+                "dynamic": false,
+                "hasPage": true,
+                "clickable": true,
+                "children": []
+              },
+              {
+                "segment": "user",
+                "path": "/settings/memory/user",
+                "dynamic": false,
+                "hasPage": true,
+                "clickable": true,
+                "children": []
+              }
+            ]
+          },
+          {
+            "segment": "modules",
+            "path": "/settings/modules",
+            "dynamic": false,
+            "hasPage": true,
+            "clickable": true,
+            "children": []
+          },
+          {
+            "segment": "notifications",
+            "path": "/settings/notifications",
+            "dynamic": false,
+            "hasPage": true,
+            "clickable": true,
+            "children": []
+          },
+          {
+            "segment": "plugins",
+            "path": "/settings/plugins",
+            "dynamic": false,
+            "hasPage": true,
+            "clickable": true,
+            "children": [
+              {
+                "segment": "[installationId]",
+                "path": "/settings/plugins/[installationId]",
+                "dynamic": true,
+                "hasPage": true,
+                "clickable": false,
+                "children": []
+              }
+            ]
+          },
+          {
+            "segment": "profile",
+            "path": "/settings/profile",
+            "dynamic": false,
+            "hasPage": true,
+            "clickable": true,
+            "children": []
+          },
+          {
+            "segment": "provider-credentials",
+            "path": "/settings/provider-credentials",
+            "dynamic": false,
+            "hasPage": true,
+            "clickable": true,
+            "children": []
+          },
+          {
+            "segment": "review",
+            "path": "/settings/review",
+            "dynamic": false,
+            "hasPage": true,
+            "clickable": true,
+            "children": []
+          },
+          {
+            "segment": "roles",
+            "path": "/settings/roles",
+            "dynamic": false,
+            "hasPage": true,
+            "clickable": true,
+            "children": []
+          },
+          {
+            "segment": "routes",
+            "path": "/settings/routes",
+            "dynamic": false,
+            "hasPage": true,
+            "clickable": true,
+            "children": []
+          },
+          {
+            "segment": "sara",
+            "path": "/settings/sara",
+            "dynamic": false,
+            "hasPage": true,
+            "clickable": true,
+            "children": [
+              {
+                "segment": "companion",
+                "path": "/settings/sara/companion",
+                "dynamic": false,
+                "hasPage": true,
+                "clickable": true,
+                "children": []
+              },
+              {
+                "segment": "proactive",
+                "path": "/settings/sara/proactive",
+                "dynamic": false,
+                "hasPage": true,
+                "clickable": true,
+                "children": []
+              }
+            ]
+          },
+          {
+            "segment": "sara-personality",
+            "path": "/settings/sara-personality",
+            "dynamic": false,
+            "hasPage": true,
+            "clickable": true,
+            "children": []
+          },
+          {
+            "segment": "search",
+            "path": "/settings/search",
+            "dynamic": false,
+            "hasPage": true,
+            "clickable": true,
+            "children": []
+          },
+          {
+            "segment": "security",
+            "path": "/settings/security",
+            "dynamic": false,
+            "hasPage": true,
+            "clickable": true,
+            "children": []
+          },
+          {
+            "segment": "semantic-memory",
+            "path": "/settings/semantic-memory",
+            "dynamic": false,
+            "hasPage": true,
+            "clickable": true,
+            "children": []
+          },
+          {
+            "segment": "system",
+            "path": "/settings/system",
+            "dynamic": false,
+            "hasPage": true,
+            "clickable": true,
+            "children": [
+              {
+                "segment": "runtime",
+                "path": "/settings/system/runtime",
+                "dynamic": false,
+                "hasPage": false,
+                "clickable": false,
+                "children": [
+                  {
+                    "segment": "prompt-builder",
+                    "path": "/settings/system/runtime/prompt-builder",
+                    "dynamic": false,
+                    "hasPage": true,
+                    "clickable": true,
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "segment": "wiki-editor",
+            "path": "/settings/wiki-editor",
+            "dynamic": false,
+            "hasPage": true,
+            "clickable": true,
+            "children": []
+          },
+          {
+            "segment": "work-items",
+            "path": "/settings/work-items",
+            "dynamic": false,
+            "hasPage": true,
+            "clickable": true,
+            "children": []
+          },
+          {
+            "segment": "workspace",
+            "path": "/settings/workspace",
+            "dynamic": false,
+            "hasPage": true,
+            "clickable": true,
+            "children": []
+          }
+        ]
+      },
+      {
+        "segment": "tasks",
+        "path": "/tasks",
+        "dynamic": false,
+        "hasPage": true,
+        "clickable": true,
+        "children": [
+          {
+            "segment": "[id]",
+            "path": "/tasks/[id]",
+            "dynamic": true,
+            "hasPage": true,
+            "clickable": false,
+            "children": []
+          },
+          {
+            "segment": "new",
+            "path": "/tasks/new",
+            "dynamic": false,
+            "hasPage": true,
+            "clickable": true,
+            "children": []
+          }
+        ]
+      },
+      {
+        "segment": "timeline",
+        "path": "/timeline",
+        "dynamic": false,
+        "hasPage": true,
+        "clickable": true,
+        "children": []
+      },
+      {
+        "segment": "today",
+        "path": "/today",
+        "dynamic": false,
+        "hasPage": true,
+        "clickable": true,
+        "children": []
+      },
+      {
+        "segment": "tools",
+        "path": "/tools",
+        "dynamic": false,
+        "hasPage": false,
+        "clickable": false,
+        "children": [
+          {
+            "segment": "youtube",
+            "path": "/tools/youtube",
+            "dynamic": false,
+            "hasPage": true,
+            "clickable": true,
+            "children": []
+          }
+        ]
+      },
+      {
+        "segment": "welcome",
+        "path": "/welcome",
+        "dynamic": false,
+        "hasPage": true,
+        "clickable": true,
+        "children": []
+      },
+      {
+        "segment": "work",
+        "path": "/work",
+        "dynamic": false,
+        "hasPage": true,
+        "clickable": true,
+        "children": []
+      }
+    ]
+  }
+}

@@ -1,0 +1,83 @@
+{
+  "schema": "sara.variant-b.ab-measurement-contract.v1",
+  "created_at": "2026-12-20T20:45:00+01:00",
+  "arms": [
+    { "id": "A", "label": "current_injection" },
+    { "id": "B", "label": "minimal_prompt_parallel_prewarm_on_demand" },
+    { "id": "C", "label": "minimal_prompt_without_prewarm" }
+  ],
+  "prompt_cases": ["b5-image", "5kw", "rule-agreement", "no-knowledge", "rules-could-match-changes"],
+  "runs_per_cell": {
+    "min": 3,
+    "max": 5,
+    "aggregation": ["median", "p90"],
+    "p90": "nearest-rank"
+  },
+  "accounts": {
+    "separate": ["test", "owner"]
+  },
+  "required_metrics": [
+    "first_llm_request_ms",
+    "request_bytes",
+    "input_tokens",
+    "cached_input_tokens",
+    "output_tokens",
+    "reasoning_tokens",
+    "prep_ms",
+    "warm_ms",
+    "tool_wait_ms",
+    "first_token_ms",
+    "first_text_ms",
+    "answer_ms",
+    "e2e_ms",
+    "main_calls",
+    "jev_calls",
+    "tool_calls",
+    "reads",
+    "read_duplicates",
+    "image_facts",
+    "rule1_ok",
+    "rules_used",
+    "agreements_used",
+    "rls_s83_noai_source_ok",
+    "s18_jev_receipts_ok"
+  ],
+  "metric_classification": {
+    "prompt_body_exclusion": "offline",
+    "on_demand_source_provenance": "offline",
+    "empty_display_not_absence": "offline",
+    "no_silent_fallback": "offline",
+    "cursor_full_access": "offline",
+    "rls_tenant_s83_noai_visibility_source_deleted_trash_revision": "offline",
+    "preparing_state": "offline",
+    "parallel_start_order": "offline",
+    "measurement_contract": "offline",
+    "main_calls": "live-testaccount",
+    "jev_calls": "live-testaccount",
+    "tool_calls": "live-testaccount",
+    "reads": "live-testaccount",
+    "read_duplicates": "live-testaccount",
+    "input_tokens": "live-testaccount",
+    "cached_input_tokens": "live-testaccount",
+    "output_tokens": "live-testaccount",
+    "reasoning_tokens": "live-testaccount",
+    "first_llm_request_ms": "live-testaccount",
+    "first_token_ms": "live-testaccount",
+    "first_text_ms": "live-testaccount",
+    "answer_ms": "live-testaccount",
+    "e2e_ms": "live-testaccount",
+    "prep_ms": "live-testaccount",
+    "warm_ms": "live-testaccount",
+    "tool_wait_ms": "live-testaccount",
+    "image_facts": "live-testaccount",
+    "rule1_ok": "live-testaccount",
+    "rules_used": "live-testaccount",
+    "agreements_used": "live-testaccount",
+    "rls_s83_noai_source_ok": "live-testaccount",
+    "s18_jev_receipts_ok": "live-testaccount"
+  },
+  "claims": {
+    "fifteen_seconds": false,
+    "hundred_percent": false
+  }
+}

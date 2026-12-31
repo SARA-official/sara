@@ -1,0 +1,12 @@
+{
+  "tool_calls": [
+    {
+      "id": "call_bad_1",
+      "type": "function",
+      "function": {
+        "name": "crm_contact_lookup_one",
+        "arguments": "{not-json"
+      }
+    }
+  ]
+}

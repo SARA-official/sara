@@ -1,0 +1,43 @@
+/* Layout of a property's choice list. The search field and the rows are canonical parts. */
+.editor {
+  display: grid;
+  gap: var(--sara-space-2);
+  inline-size: 100%;
+}
+
+.options {
+  display: grid;
+  max-block-size: min(var(--sara-measure-side-rail), 48vh);
+  gap: var(--sara-space-0-5);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.trailing {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+}
+
+.description {
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+  white-space: nowrap;
+}
+
+/* The tick's place is reserved, so choosing another value moves nothing. */
+.selected {
+  display: inline-flex;
+  justify-content: center;
+  inline-size: var(--sara-icon-size-sm);
+  color: hsl(var(--sara-color-text-link));
+}
+
+.empty {
+  margin: 0;
+  padding: var(--sara-space-2);
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}

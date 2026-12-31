@@ -1,0 +1,399 @@
+/* Keep pane geometry local: features/** is outside the Tailwind content scan. */
+.panes {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  flex: 1 1 0%;
+  overflow: hidden;
+}
+
+.settingsColumn {
+  display: contents;
+}
+
+.settings {
+  display: none;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  flex-direction: column;
+  background: hsl(var(--sara-color-bg-canvas));
+}
+
+.settingsOpen {
+  position: absolute;
+  inset-inline: 0;
+  top: var(--proactive-editor-top, 0px);
+  height: var(--proactive-editor-height, 100%);
+  z-index: var(--sara-z-overlay);
+  display: flex;
+}
+
+.chat {
+  position: relative;
+  display: flex;
+  min-height: 0;
+  min-width: 0;
+  flex: 1 1 0%;
+  flex-direction: column;
+}
+
+.chatHidden {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .panes {
+    flex-direction: row;
+  }
+
+  .settingsColumn {
+    display: flex;
+    min-width: 0;
+    min-height: 0;
+    flex: 0 0 var(--sara-measure-side-rail);
+    width: var(--sara-measure-side-rail);
+    flex-direction: column;
+    border-right: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+  }
+
+  .settings {
+    position: static;
+    height: auto;
+    z-index: auto;
+    display: flex;
+    flex: 1 1 0%;
+    width: 100%;
+  }
+
+  .settingsCollapsed {
+    flex-basis: var(--sara-control-height-lg);
+    width: var(--sara-control-height-lg);
+  }
+
+  .settingsCollapsed .settings,
+  .settingsCollapsed h1,
+  .settingsCollapsed .headerStatus {
+    display: none;
+  }
+
+  .settingsCollapsed .headerControls {
+    flex-direction: column;
+  }
+
+  .chat {
+    display: flex;
+  }
+
+  .screen .mobileControl {
+    display: none;
+  }
+}
+
+.header {
+  flex-shrink: 0;
+  min-width: 0;
+}
+
+.headerTop {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.headerTop h1 {
+  min-width: 0;
+  font-size: var(--sara-text-subsection-title-size);
+  font-weight: var(--sara-text-subsection-title-weight);
+}
+
+/* Keep the settings title and status aligned with the form fields. */
+.headerTop h1,
+.headerStatus {
+  margin-inline-start: var(--sara-space-4);
+}
+
+.headerControls {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+}
+
+.actionSlot {
+  display: inline-flex;
+  width: var(--sara-density-hit-target);
+  height: var(--sara-density-hit-target);
+  flex: 0 0 var(--sara-density-hit-target);
+  align-items: center;
+  justify-content: center;
+}
+
+.screen .disabledAction:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: calc(-1 * var(--sara-border-width-focus));
+  border-radius: var(--sara-radius-xs);
+}
+
+.screen .disabledAction {
+  display: inline-flex;
+  width: var(--sara-density-hit-target);
+  height: var(--sara-density-hit-target);
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  cursor: not-allowed;
+}
+
+.headerStatus,
+.hint {
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  font-weight: var(--sara-text-body-small-weight);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.settingsScroll {
+  min-height: 0;
+  flex: 1 1 0%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.settingsForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-4);
+  padding: var(--sara-space-4);
+  font-size: var(--sara-text-body-large-size);
+}
+
+.field,
+.disclosureBody {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--sara-space-2);
+}
+
+.fieldLabel {
+  font-weight: var(--sara-text-label-weight);
+}
+
+.fieldError {
+  color: hsl(var(--sara-color-status-danger-text));
+  font-size: var(--sara-text-body-small-size);
+}
+
+.activityOption,
+.toolOption {
+  display: flex;
+  min-height: var(--sara-control-height-lg);
+  align-items: center;
+  gap: var(--sara-space-2);
+  padding-block: var(--sara-space-0);
+
+  /* The info button beside a switch label sits on the label's middle. */
+  --sara-info-button-align: center;
+}
+
+.activityOption > :first-child,
+.toolOption > :first-child {
+  flex-shrink: 0;
+}
+
+.disclosureBody {
+  padding-block-end: var(--sara-space-3);
+  font-size: var(--sara-text-body-size);
+}
+
+.toolList {
+  display: flex;
+  flex-direction: column;
+}
+
+.toolRow {
+  border-bottom: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+}
+
+.saveBar {
+  display: grid;
+  flex-shrink: 0;
+  border-top: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+  padding: var(--sara-space-3) var(--sara-space-4);
+  background: hsl(var(--sara-color-bg-canvas));
+}
+
+.screen {
+  position: relative;
+  display: flex;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  flex: 1 1 0%;
+  flex-direction: column;
+  overflow: hidden;
+  background: hsl(var(--sara-color-bg-canvas));
+}
+
+.loading {
+  display: flex;
+  height: 100%;
+  min-height: 0;
+  flex-direction: column;
+}
+
+/* The shape of the settings column while the first answer is on its way. */
+.loadingBody {
+  display: grid;
+  width: min(100%, var(--sara-measure-side-rail));
+  gap: var(--sara-space-4);
+  padding: var(--sara-space-4);
+}
+
+.loadingField {
+  min-height: var(--sara-space-24);
+}
+
+.mobileControl {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+  padding: var(--sara-space-2) var(--sara-space-4);
+  font-size: var(--sara-text-subsection-title-size);
+  font-weight: var(--sara-text-subsection-title-weight);
+}
+
+.settingsScroll {
+  scroll-padding-block: var(--sara-space-3);
+}
+
+@media (max-width: 1023px) {
+  .panesWithSettings {
+    position: static;
+  }
+
+  .screen[data-settings-open='true'] > nav,
+  .screen[data-settings-open='true'] .header {
+    display: none;
+  }
+}
+
+.setupGuidance {
+  display: flex;
+  flex-shrink: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-3);
+  border-bottom: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+  padding: var(--sara-space-3) var(--sara-space-4);
+  font-size: var(--sara-text-body-large-size);
+}
+
+.setupGuidance > div {
+  min-width: var(--sara-measure-popover-2xs);
+  flex: 1 1 0%;
+}
+
+.setupGuidance h2 {
+  font-weight: var(--sara-text-body-strong-weight);
+}
+
+.setupGuidance p {
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+}
+
+.chatSurface {
+  min-height: 0;
+  min-width: 0;
+  flex: 1 1 0%;
+  overflow: hidden;
+}
+
+/* Phone with a floating footer (`--sara-footer-underlap`, AppFrame): the chat runs on behind it, its composer
+   stays above it. The settings are a layer above the footer with a save bar at their end, so while they are
+   open the screen ends on top of the footer. */
+@media (width < 768px) {
+  .screen {
+    height: calc(100% + var(--sara-footer-underlap, 0px));
+    margin-block-end: calc(-1 * var(--sara-footer-underlap, 0px));
+  }
+
+  .screen[data-settings-open='true'] {
+    --sara-footer-underlap: 0px;
+  }
+
+  .chatSurface {
+    padding-block-end: var(--sara-footer-underlap, 0px);
+  }
+}
+
+/* Match the Chat composer's mobile text-entry floor without reducing accessibility scaling. */
+@media (max-width: 1023px) {
+  .settings :is(input:not([type='checkbox']):not([type='radio']), select) {
+    font-size: max(16px, var(--sara-text-body-size));
+  }
+}
+
+/* Match the canonical 44px window band and the navigation's hat-context row. */
+.tabs {
+  display: flex;
+  height: var(--sara-measure-command-bar);
+  min-height: var(--sara-measure-command-bar);
+  flex-shrink: 0;
+  box-sizing: border-box;
+  align-items: center;
+  gap: var(--sara-space-5);
+  border-bottom: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+  padding-inline: var(--sara-space-4);
+}
+
+.tab {
+  border-bottom: var(--sara-border-width-focus) solid transparent;
+  font-size: var(--sara-text-label-strong-size);
+  font-weight: var(--sara-text-label-strong-weight);
+  display: inline-flex;
+  height: var(--sara-control-height-lg);
+  min-height: var(--sara-control-height-lg);
+  align-items: center;
+  padding-inline: var(--sara-space-0);
+  color: hsl(var(--sara-color-text-muted));
+}
+
+.tab:hover {
+  color: hsl(var(--sara-color-text-primary));
+}
+
+.tab:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: calc(-1 * var(--sara-border-width-focus));
+}
+
+.tab.activeTab {
+  border-bottom-color: hsl(var(--sara-color-action-primary));
+  color: hsl(var(--sara-color-text-link));
+}
+
+.fieldControl {
+  width: 100%;
+}
+
+/* Plain layout wrapper around a design-system control: the control fills it, the control itself gets no class. */
+.fieldWidth {
+  display: grid;
+  width: 100%;
+}
+
+@media (max-width: 1023px) {
+  .modelChoices input {
+    font-size: max(16px, var(--sara-text-body-size));
+  }
+}
+

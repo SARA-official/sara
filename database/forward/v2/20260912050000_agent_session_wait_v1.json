@@ -1,0 +1,41 @@
+{
+  "schema": "sara.db-forward-manifest-chain.v1",
+  "baseline_manifest_sha256": "1ea9b3446f0834a7ed619593f81ef9d221fa31c649b7671725e1cb973a4e6934",
+  "parent": {
+    "path": "database/forward/v2/20260912040000_agent_session_step_durability_v1.json",
+    "sha256": "617af2487618ee56bc11d2eb5af7d59e72d5a194b6ff00e2e2803d2e90d70b64"
+  },
+  "migration": {
+    "id": "20260912050000_agent_session_wait_v1",
+    "path": "database/forward/migrations/20260912050000_agent_session_wait_v1.sql",
+    "sha256": "2d43ce78548a2ff59e555466bd2e475e49af00435875cf6278ec5c2b67a9eac1",
+    "baseline_manifest_sha256": "1ea9b3446f0834a7ed619593f81ef9d221fa31c649b7671725e1cb973a4e6934",
+    "transaction_policy": "transactional",
+    "requires": ["20260912040000_agent_session_step_durability_v1"],
+    "purpose": "Add inactive durable agent-session wait and park storage with its reviewed indexes and tenant isolation",
+    "isolated_test_fixture": false
+  },
+  "schema_head": {
+    "schema": "sara.db-v2-schema-head.v1",
+    "public_security_inventory": {
+      "schema_acl": {
+        "count": 1,
+        "sha256": "d750ceed0f98f1b07d91ff2b77eda4eed5f1383299b4d62bcf9288afb6d8e62f"
+      },
+      "relations": {
+        "count": 478,
+        "sha256": "9c408911085e11697084603fe28c5882b876d616939912987f9c928f47b42452"
+      },
+      "policies": {
+        "count": 769,
+        "sha256": "2b9d182a7e1649592c837f8e5c206498b8e414cd4334feb19d80c1d66d330a79"
+      },
+      "function_acls": {
+        "count": 294,
+        "sha256": "4b8a5481e5a7aa3a2879e258fa779238ce8f6282059e28cddd14eebd158bf502"
+      }
+    },
+    "expected_public_fk_constraints": 1151
+  },
+  "sha256": "7254da194d237231bc5c637fcbe75de79edf6564d49c88e80be67b9ad27b12ee"
+}

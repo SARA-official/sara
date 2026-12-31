@@ -1,0 +1,884 @@
+/*
+ * Rows and tables of the three Work views: Todo's task rows, Flow's grid, Timeline's date list.
+ * Numbers: numbers.md, sections 3-5. Tracks, gaps and paddings are the reference's own.
+ */
+
+.listWrap[data-updating='true'] {
+  opacity: 0.6;
+}
+
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rows > li + li {
+  border-top: var(--sara-border-width-default) solid hsl(var(--sara-color-border-quiet));
+}
+
+/* The reference draws the rule above every date row, the first included (row = 64 + 1). */
+.rows > .dateRow:first-child {
+  border-top: var(--sara-border-width-default) solid hsl(var(--sara-color-border-quiet));
+}
+
+/* Todo: "Yours to do" — 45 px rows. */
+.taskRow {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+  min-height: var(--sara-control-height-lg);
+  padding: var(--sara-space-1) var(--sara-space-4) var(--sara-space-1) var(--sara-space-2);
+}
+
+.taskRow:hover,
+.dateRow:hover {
+  background: var(--work-head-bg);
+}
+
+.taskTitle {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-large-size);
+  font-weight: var(--sara-text-body-weight);
+  line-height: var(--sara-text-body-large-line-height);
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.taskTitle:hover,
+.rowTitle:hover {
+  color: hsl(var(--sara-color-text-link));
+}
+
+.taskTitle:focus-visible,
+.rowTitle:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: var(--sara-space-0-5);
+  border-radius: var(--sara-radius-2xs);
+}
+
+.taskMeta {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  margin-inline-start: var(--sara-space-3);
+  color: var(--work-text-meta, hsl(var(--sara-color-text-meta)));
+  font-size: var(--sara-text-body-small-size);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--sara-text-body-small-line-height);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.handOver.handOver {
+  margin-inline-start: var(--sara-space-2);
+}
+
+/* Timeline: "Dates you are held to" — 96 | 1fr | 168, gap 14, pad 12 16. */
+.dateRow {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) 168px;
+  align-items: center;
+  gap: var(--sara-space-3);
+  padding: var(--sara-space-3) var(--sara-space-4);
+}
+
+.dateDay {
+  display: block;
+  min-width: 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-label-strong-size);
+  font-weight: var(--sara-text-label-strong-weight);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--sara-text-metadata-line-height);
+  white-space: nowrap;
+}
+
+.dateDay > span {
+  display: block;
+}
+
+.dateDay[data-late='true'] {
+  color: hsl(var(--sara-color-text-change));
+}
+
+.dateLate {
+  padding-top: var(--sara-space-0-5);
+  font-size: var(--sara-text-metadata-size);
+  font-weight: var(--sara-text-metadata-weight);
+  line-height: var(--sara-text-metadata-line-height);
+}
+
+.rowMain {
+  display: block;
+  min-width: 0;
+}
+
+.rowTitle {
+  display: block;
+  overflow: hidden;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-size);
+  font-weight: var(--sara-text-label-weight);
+  line-height: var(--sara-text-body-line-height);
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rowSub {
+  display: block;
+  overflow: hidden;
+  padding-top: var(--sara-space-0-5);
+  color: var(--work-text-muted, hsl(var(--sara-color-text-muted)));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.person {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+  min-width: 0;
+}
+
+.dateRow .personName {
+  flex: 1 1 auto;
+}
+
+.personName {
+  min-width: 0;
+  overflow: hidden;
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-text-label-line-height);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.faceEmpty {
+  flex: 0 0 auto;
+  width: var(--sara-control-height-3xs);
+  height: var(--sara-control-height-3xs);
+  border: var(--sara-border-width-default) dashed hsl(var(--sara-color-border-strong));
+  border-radius: var(--sara-radius-pill);
+  background: hsl(var(--sara-color-bg-hover));
+}
+
+/* Flow: "Everything in flight" — 9 | 22 | 118 | 1fr | 168 | 120 | 168, gap 14. */
+.flowTable {
+  --work-flow-cols: 9px 22px 118px minmax(0, 1fr) 168px 120px 168px;
+}
+
+.flowHead,
+.flowRow {
+  display: grid;
+  grid-template-columns: var(--work-flow-cols);
+  align-items: center;
+  gap: var(--sara-space-3);
+}
+
+.flowHead {
+  min-height: var(--sara-control-height-md);
+  padding: var(--sara-space-2) var(--sara-space-4);
+  background: var(--work-head-bg);
+}
+
+.flowRow {
+  padding: var(--sara-space-3) var(--sara-space-4);
+  border-top: var(--sara-border-width-default) solid hsl(var(--sara-color-border-quiet));
+}
+
+.flowRow:hover,
+.gridRow:hover {
+  background: var(--work-head-bg);
+}
+
+.headCell {
+  display: block;
+  min-width: 0;
+  height: var(--sara-control-height-3xs);
+}
+
+.headLabel,
+.headCell,
+.runHead,
+.runHeadStart,
+.runHeadMid,
+.runHeadEnd {
+  color: var(--work-text-muted, hsl(var(--sara-color-text-muted)));
+  font-family: var(--sara-text-label-strong-family);
+  font-size: var(--sara-text-body-small-size);
+  font-weight: var(--sara-text-label-strong-weight);
+  line-height: var(--sara-text-body-large-line-height);
+  white-space: nowrap;
+}
+
+.headLabel {
+  min-width: 0;
+  overflow: hidden;
+  line-height: var(--sara-text-body-large-line-height);
+  text-overflow: ellipsis;
+}
+
+.headLabel[data-align='end'] {
+  text-align: end;
+}
+
+.runHead {
+  position: relative;
+  display: block;
+  height: var(--sara-control-height-3xs);
+}
+
+.runHeadStart {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+}
+
+.runHeadStart {
+  line-height: var(--sara-text-body-large-line-height);
+}
+
+.runHeadMid,
+.runHeadEnd {
+  position: absolute;
+  inset-block-start: 0;
+}
+
+.runHeadMid {
+  inset-inline-end: 42.9%;
+  padding-inline-end: var(--sara-space-1);
+  color: var(--work-text-meta, hsl(var(--sara-color-text-meta)));
+  font-variant-numeric: tabular-nums;
+}
+
+.runHeadEnd {
+  inset-inline-end: 0;
+}
+
+.runTickMid,
+.runTickEnd {
+  position: absolute;
+  inset-block-end: 0;
+  width: var(--sara-border-width-hairline);
+  height: var(--sara-space-1);
+}
+
+.runTickMid {
+  inset-inline-end: 42.9%;
+  background: hsl(var(--sara-color-border-default));
+}
+
+.runTickEnd {
+  inset-inline-end: 0;
+  background: hsl(var(--sara-color-border-strong));
+}
+
+.dotCell,
+.chipCell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Movement is not classified yet: a neutral ring, never a colour that would claim a state. */
+.stateDot {
+  width: var(--sara-space-2);
+  height: var(--sara-space-2);
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-strong));
+  border-radius: var(--sara-radius-pill);
+  cursor: help;
+}
+
+.stateDot[data-signal] {
+  border: 0;
+  cursor: default;
+}
+
+.stateDot[data-signal='unknownWait'] {
+  border: var(--sara-border-width-default) dashed hsl(var(--sara-color-text-change));
+}
+
+.stateDot[data-signal='onYou'] {
+  background: color-mix(
+    in srgb,
+    hsl(var(--sara-color-status-warning-bg)) 45%,
+    hsl(var(--sara-color-status-warning-text))
+  );
+}
+
+.stateDot[data-signal='notMoving'] {
+  background: hsl(var(--sara-color-action-destructive));
+}
+
+.stateDot[data-signal='onSomeoneElse'] {
+  background: color-mix(
+    in srgb,
+    hsl(var(--sara-color-status-warning-text)) 70%,
+    hsl(var(--sara-color-action-destructive))
+  );
+}
+
+.stateDot[data-signal='moving'] {
+  background: hsl(var(--sara-color-agent-accent));
+}
+
+.companyChip,
+.companyChipEmpty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--sara-control-height-3xs);
+  height: var(--sara-control-height-3xs);
+  border-radius: var(--sara-radius-2xs);
+}
+
+.companyChip {
+  background: hsl(var(--sara-color-bg-inverse));
+  color: hsl(var(--sara-color-text-inverse));
+  font-size: var(--sara-text-eyebrow-size);
+  font-weight: var(--sara-text-body-strong-weight);
+  letter-spacing: 0.02em;
+  line-height: 1;
+}
+
+.companyChipEmpty {
+  border: var(--sara-border-width-default) dashed hsl(var(--sara-color-border-strong));
+}
+
+.company {
+  min-width: 0;
+  overflow: hidden;
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-label-size);
+  font-weight: var(--sara-text-label-weight);
+  line-height: var(--sara-text-metadata-line-height);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.company[data-quiet='true'],
+.personName[data-quiet='true'] {
+  color: var(--work-text-meta, hsl(var(--sara-color-text-meta)));
+  font-weight: var(--sara-text-body-weight);
+}
+
+.titleLine {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sara-space-2);
+  min-width: 0;
+}
+
+.kindTag {
+  flex: 0 0 auto;
+  color: var(--work-text-muted, hsl(var(--sara-color-text-muted)));
+  font-size: var(--sara-text-eyebrow-size);
+  font-weight: var(--sara-text-body-strong-weight);
+  letter-spacing: var(--sara-text-eyebrow-letter-spacing);
+  line-height: var(--sara-text-eyebrow-line-height);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.run {
+  position: relative;
+  display: block;
+  height: 29px;
+}
+
+.runGuideStart,
+.runGuideMid {
+  position: absolute;
+  inset-block-start: 0;
+  width: var(--sara-border-width-hairline);
+  height: 15px;
+  background: hsl(var(--sara-color-bg-panel));
+}
+
+.runGuideStart {
+  inset-inline-end: 85.7%;
+}
+
+.runGuideMid {
+  inset-inline-end: 42.9%;
+}
+
+.runBar {
+  position: absolute;
+  inset-block-start: var(--sara-space-1);
+  inset-inline-end: 0;
+  height: 7px;
+  border-radius: var(--sara-radius-pill);
+  background: hsl(var(--sara-color-border-default));
+}
+
+.runTail {
+  position: absolute;
+  inset-block-start: var(--sara-space-1);
+  inset-inline-end: 0;
+  height: 7px;
+  border-radius: var(--sara-radius-pill);
+  background: hsl(var(--sara-color-agent-accent));
+}
+
+.runTail[data-tone='change'] {
+  background: hsl(var(--sara-color-text-change));
+}
+
+.runQuiet[data-tone='change'],
+.runText:has(.runQuiet[data-tone='change']) {
+  color: hsl(var(--sara-color-text-change));
+}
+
+.runText {
+  position: absolute;
+  inset-block-start: 15px;
+  inset-inline-end: 0;
+  color: var(--work-text-muted, hsl(var(--sara-color-text-muted)));
+  font-size: var(--sara-text-metadata-size);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--sara-text-metadata-line-height);
+  white-space: nowrap;
+}
+
+.flowRow .person {
+  gap: var(--sara-space-2);
+}
+
+.next {
+  display: block;
+  min-width: 0;
+}
+
+.nextLine,
+.nextDetail {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nextLine {
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-text-label-line-height);
+}
+
+.nextDetail {
+  color: var(--work-text-muted, hsl(var(--sara-color-text-muted)));
+  font-size: var(--sara-text-body-small-size);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.nextDetail[data-tone='change'] {
+  color: hsl(var(--sara-color-text-change));
+}
+
+.groupHead {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sara-space-2);
+  padding: var(--sara-space-4) 0 var(--sara-space-2);
+}
+
+.groupHead:first-child {
+  padding-top: 0;
+}
+
+/* Generic grid table (routines, active work, closed). */
+.gridHead,
+.gridRow {
+  display: grid;
+  grid-template-columns: var(--work-cols);
+  align-items: center;
+  gap: var(--sara-space-3);
+}
+
+.gridHead {
+  padding: var(--sara-space-2) var(--sara-space-4);
+  background: var(--work-head-bg);
+}
+
+.gridHead .headLabel {
+  line-height: var(--sara-space-3);
+}
+
+.closedIcon {
+  display: inline-flex;
+  color: hsl(var(--sara-color-agent-accent));
+}
+
+.closedIcon[data-tone='quiet'] {
+  color: var(--work-text-meta, hsl(var(--sara-color-text-meta)));
+}
+
+.gridCell > .kindTag {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.gridRow {
+  padding: var(--sara-space-3) var(--sara-space-4);
+  border-top: var(--sara-border-width-default) solid hsl(var(--sara-color-border-quiet));
+}
+
+.gridCell {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--work-text-muted, hsl(var(--sara-color-text-muted)));
+  font-size: var(--sara-text-label-size);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--sara-text-label-line-height);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gridCell[data-align='end'] {
+  text-align: end;
+}
+
+.gridCell[data-tone='title'] {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-3);
+  color: hsl(var(--sara-color-text-primary));
+}
+
+.gridCell[data-tone='title'] a {
+  min-width: 0;
+  overflow: hidden;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-size);
+  font-weight: var(--sara-text-label-weight);
+  line-height: var(--sara-text-body-line-height);
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gridCell[data-tone='title'] a:hover {
+  color: hsl(var(--sara-color-text-link));
+}
+
+.rowDot {
+  flex: 0 0 auto;
+  width: var(--sara-space-2);
+  height: var(--sara-space-2);
+  border-radius: var(--sara-radius-pill);
+  background: hsl(var(--sara-color-border-strong));
+}
+
+.rowDot[data-tone='on'] {
+  background: hsl(var(--sara-color-agent-accent));
+}
+
+.rowDot[data-tone='warn'] {
+  background: hsl(var(--sara-color-text-change));
+}
+
+.cadence {
+  display: block;
+  min-width: 0;
+}
+
+.cadenceWords {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cycle {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+  min-width: 0;
+}
+
+.cycleTrack {
+  flex: 1 1 auto;
+  height: var(--sara-space-1);
+  border-radius: var(--sara-radius-pill);
+  background: hsl(var(--sara-color-border-quiet));
+}
+
+.closedSection {
+  margin-top: var(--sara-space-6);
+}
+
+/* Schedule and run history inside a routine's peek. */
+.history {
+  display: grid;
+  gap: var(--sara-space-2);
+  padding-top: var(--sara-space-2);
+}
+
+.history > button {
+  --sara-hit-neighbour-gap-block: var(--sara-space-2);
+}
+
+.history > button {
+  justify-self: start;
+}
+
+.historyLine {
+  margin: 0;
+  color: var(--work-text-muted, hsl(var(--sara-color-text-muted)));
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-text-label-line-height);
+}
+
+.historyViewport {
+  max-height: 18rem;
+  overflow-y: auto;
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-quiet));
+  border-radius: var(--sara-radius-md);
+}
+
+.historyViewport:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: var(--sara-space-0-5);
+}
+
+.historyList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.historyList > li {
+  padding: var(--sara-space-2) var(--sara-space-3);
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-text-label-line-height);
+}
+
+.historyList > li + li {
+  border-top: var(--sara-border-width-default) solid hsl(var(--sara-color-border-quiet));
+}
+
+@media (max-width: 700px) {
+  .taskRow {
+    flex-wrap: wrap;
+    padding-block: var(--sara-space-2);
+  }
+
+  .taskTitle {
+    flex-basis: calc(100% - 70px);
+    white-space: normal;
+  }
+
+  .taskMeta {
+    order: 4;
+    flex-basis: 100%;
+    margin-inline-start: var(--sara-space-8);
+    white-space: normal;
+  }
+
+  .dateRow {
+    grid-template-columns: 64px minmax(0, 1fr);
+    row-gap: var(--sara-space-2);
+  }
+
+  .dateRow > .person {
+    grid-column: 2;
+  }
+
+  .rowTitle,
+  .rowSub {
+    white-space: normal;
+  }
+
+  .flowHead,
+  .gridHead {
+    display: none;
+  }
+
+  .flowRow {
+    grid-template-columns: 9px 22px minmax(0, 1fr);
+    row-gap: var(--sara-space-2);
+    column-gap: var(--sara-space-2);
+    padding: var(--sara-space-3);
+  }
+
+  .flowRow > .rowMain,
+  .flowRow > .run,
+  .flowRow > .person,
+  .flowRow > .next {
+    grid-column: 3;
+  }
+
+  .titleLine {
+    flex-wrap: wrap;
+    row-gap: var(--sara-space-0-5);
+  }
+
+  .run {
+    height: 31px;
+  }
+
+  .runGuideStart,
+  .runGuideMid {
+    display: none;
+  }
+
+  .runBar {
+    inset-inline: 0 auto;
+    max-width: 100%;
+  }
+
+  .runText {
+    inset-block-start: 17px;
+    inset-inline: 0 auto;
+  }
+
+  .gridRow {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sara-space-1);
+    padding: var(--sara-space-3);
+  }
+
+  .gridCell {
+    white-space: normal;
+  }
+
+  .gridCell[data-align='end'] {
+    text-align: start;
+  }
+
+  .gridCell[data-label]:not([data-tone='title'])::before {
+    content: attr(data-label) ': ';
+    color: var(--work-text-meta, hsl(var(--sara-color-text-meta)));
+  }
+}
+
+.grid {
+  min-width: 0;
+}
+
+/* Nothing is cut off (project rule 1): text that does not fit its track wraps instead of ending
+   in an ellipsis. Rows grow with their content. Remove when a design supplies another answer for
+   over-long values. */
+.taskTitle,
+.taskMeta,
+.rowTitle,
+.rowSub,
+.personName,
+.company,
+.nextLine,
+.nextDetail,
+.gridCell,
+.gridCell > .kindTag,
+.gridCell[data-tone='title'] a,
+.cadenceWords {
+  overflow: visible;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+  white-space: normal;
+}
+
+/* A long word in a narrow track is hyphenated where the language allows, not cut mid-syllable. */
+.company,
+.personName,
+.gridCell {
+  hyphens: auto;
+}
+
+.headLabel {
+  overflow: visible;
+  text-overflow: clip;
+}
+
+/* Dark theme, finding F24: --sara-color-text-meta measures 2.80:1 on the canvas and 2.27:1 on a
+   raised surface, too dim for text that carries information. /work reads its quiet text through
+   two local aliases that fall back to the shared tokens, so light is unchanged; in dark the
+   aliases point one step up the same shared scale (muted 5.28 / 4.67 on canvas / surface,
+   secondary 7.39 on raised). No new colour values. Remove when the dark meta token itself
+   reaches 4.5:1. */
+:global(.dark) .form {
+  --work-text-meta: hsl(var(--sara-color-text-secondary));
+  --work-text-muted: hsl(var(--sara-color-text-secondary));
+}
+
+/* Routine form in the sheet: placement only, the fields bring their own look. */
+.form {
+  display: grid;
+  gap: var(--sara-space-4);
+  min-width: 0;
+}
+
+.field {
+  display: grid;
+  gap: var(--sara-space-1);
+  min-width: 0;
+}
+
+.fieldLabel {
+  padding: 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-label-size);
+  font-weight: var(--sara-text-label-weight);
+  line-height: var(--sara-text-label-line-height);
+}
+
+.fieldNote {
+  margin: 0;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.checkRow {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+  min-height: var(--sara-control-height-xs);
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+}
+
+.weekdays {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--sara-space-4);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.buttonRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sara-space-2);
+}
+
+.cycle[data-cycle='gescheitert'],
+.missed {
+  color: hsl(var(--sara-color-status-danger-text));
+}
+
+.cycle[data-cycle='gescheitert'] > .cycleTrack {
+  background: hsl(var(--sara-color-status-danger-solid));
+}
+
+.cycle[data-cycle='gelaufen'] > .cycleTrack {
+  background: hsl(var(--sara-color-status-success-solid));
+}
+
+.rowSub[data-full='true'] {
+  overflow: visible;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}

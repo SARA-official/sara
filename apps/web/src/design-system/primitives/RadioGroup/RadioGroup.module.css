@@ -1,0 +1,148 @@
+.root {
+  position: relative;
+  display: grid;
+  gap: var(--sara-density-row-gap);
+  color: hsl(var(--sara-color-text-primary));
+}
+
+.item {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--sara-control-height-lg);
+  height: var(--sara-control-height-lg);
+  flex: 0 0 auto;
+  padding: var(--sara-space-0);
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default) / 0);
+  border-radius: var(--sara-radius-pill);
+  color: hsl(var(--sara-color-action-primary));
+  background: none;
+  cursor: pointer;
+}
+
+.item::before {
+  position: absolute;
+  width: var(--sara-space-5);
+  height: var(--sara-space-5);
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-strong));
+  border-radius: var(--sara-radius-pill);
+  background: hsl(var(--sara-color-bg-surface));
+  content: '';
+  transition:
+    background-color var(--sara-motion-fast) var(--sara-ease-standard),
+    border-color var(--sara-motion-fast) var(--sara-ease-standard);
+}
+
+.item:hover::before {
+  border-color: hsl(var(--sara-color-action-primary-hover));
+}
+
+.item[data-state='checked']::before {
+  border-width: var(--sara-border-width-focus);
+  border-color: hsl(var(--sara-color-action-primary));
+}
+
+/* The ring hugs the 20px circle, not the 44px hit area: 20 + 2 * (2px ring + 4px offset) = 32px outside. */
+.item:focus-visible {
+  outline: none;
+}
+
+.item:focus-visible::before {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: var(--sara-space-1);
+}
+
+.root[data-visual-state='invalid'] .item::before {
+  border-color: hsl(var(--sara-color-status-danger-border));
+  border-style: double;
+}
+
+.item:disabled {
+  cursor: not-allowed;
+}
+
+.root[data-visual-state='disabled'] .item::before {
+  border-style: dashed;
+}
+
+.root[data-visual-state='loading'] .item {
+  cursor: progress;
+}
+
+.root[data-visual-state='loading'] .item::before {
+  border-color: hsl(var(--sara-color-action-primary));
+  border-style: solid;
+  background: hsl(var(--sara-color-bg-surface));
+}
+
+.indicator {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--sara-space-5);
+  height: var(--sara-space-5);
+}
+
+.dot {
+  width: var(--sara-space-2);
+  height: var(--sara-space-2);
+  border-radius: var(--sara-radius-pill);
+  background: currentColor;
+}
+
+.groupStateIcon {
+  position: absolute;
+  top: var(--sara-space-0);
+  right: var(--sara-space-0);
+  color: hsl(var(--sara-color-status-danger-text));
+}
+
+.root[data-visual-state='loading'] .groupStateIcon {
+  color: hsl(var(--sara-color-action-primary));
+  animation: sara-radio-group-spin var(--sara-motion-spinner) var(--sara-ease-standard) infinite;
+}
+
+.previewFieldset {
+  display: grid;
+  gap: var(--sara-density-row-gap);
+  padding: var(--sara-space-4);
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-quiet));
+  border-radius: var(--sara-radius-md);
+  color: hsl(var(--sara-color-text-primary));
+}
+
+.previewGrid {
+  display: grid;
+  gap: var(--sara-density-section-gap);
+}
+
+.previewLegend {
+  padding: 0 var(--sara-space-1);
+  letter-spacing: var(--sara-reading-letter-spacing);
+  word-spacing: var(--sara-reading-word-spacing);
+}
+
+.previewRow {
+  display: flex;
+  align-items: center;
+  column-gap: calc(var(--sara-space-2) * var(--sara-density-factor));
+}
+
+.previewLabel {
+  letter-spacing: var(--sara-reading-letter-spacing);
+  word-spacing: var(--sara-reading-word-spacing);
+}
+
+@keyframes sara-radio-group-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+/* flush: the 44 px box is pulled out of the layout, what is painted stands on the edge. */
+.item[data-flush] {
+  margin: calc((var(--sara-space-5) - var(--sara-control-height-lg)) / 2);
+}

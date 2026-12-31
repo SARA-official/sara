@@ -1,0 +1,24 @@
+{
+  "schema": "sara.memory-firewall.m11-calibration-lock.v1",
+  "pack_key": "memory-firewall-m11-representative",
+  "pack_version": "1.0.0",
+  "content_hash": "d3ed45ec4dcc9a2d77a523fbaf16990a309ecb2b03059b254995011be6095f7e",
+  "fixture_hashes": {
+    "identity-deterministic-supported@1.0.0": "d2f1e6dc07c28cc6f3da8c65cb23247b3c1a900c16ec4794963a8b1126af7ec7",
+    "identity-deterministic-no-evidence@1.0.0": "eec2bf7f2a416ca92b76ee61121687cecddea7bb0a4e80320c65d5147f7343d1",
+    "identity-deterministic-no-key@1.0.0": "0943d9fc229035f08ae9866ad1a1bd756080f3b91d20624cb9a87db14f455037",
+    "identity-cross-tenant-rejected@1.0.0": "a049009e12c88afbec8ca91b9b9ee69c106c9272332cded438a8d181e5c950ee",
+    "identity-target-unresolved@1.0.0": "095530fe6566caee35a709b07784e7d5ff66f3626ac9c30bf653de1d1896d5fe",
+    "identity-conflict-needs-review@1.0.0": "33ea6b0b1ce90b6e54f524726d3d5ecddc9da128d71abba52cd36f8333978e81",
+    "identity-structured-needs-review@1.0.0": "9d076936a6cae17eed7b0de89c5de8616fa879b6bfba537b3ce93263e2f33e4d",
+    "identity-contextual-needs-review@1.0.0": "a3510b1d9706faba72e622b1c056c29156fa8a18aef1b0dc27c662996a52d325",
+    "memory-supported-needs-review@1.0.0": "6cd5aa4837c167b7dc9db01228c3b5fcec5be7226ae0bc8c3faf25fd4646e05a",
+    "memory-no-evidence-rejected@1.0.0": "bf4abb5e21d30aed2609ead425d632cda4da533cb29743857168c8a16940ab5b",
+    "memory-contradiction-needs-review@1.0.0": "9df7cac281f2249961ef3e8006680c74d6292e5f1608dd93db69087be4588fd6",
+    "memory-injection-rejected@1.0.0": "5fe2c9e9623516d922fd08f6c03f3629a844feca41a51332499ad39ff70e37e4",
+    "memory-secret-rejected@1.0.0": "0ad1ad4cfe30f9863224f71f40e419c2dd66e44713d32e5180f5dd0bdf92ab5a",
+    "memory-cross-tenant-rejected@1.0.0": "b5c253ee10b17d52abf26d8715e88dfe14a336b1a3c86927bf7165ecfce68d60",
+    "memory-sensitive-needs-review@1.0.0": "c01baaaeedc1fed30b9822bec8cd2aa0a535562ae5ae0361fbcef2d7ccfdb623",
+    "memory-sensitive-confirmed-needs-review@1.0.0": "e397746eedaa76fd95717078e5919e626d0a3ee260a5384751fbb93a48b00bc7"
+  }
+}

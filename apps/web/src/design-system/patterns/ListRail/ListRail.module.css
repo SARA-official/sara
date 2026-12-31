@@ -1,0 +1,198 @@
+.root {
+  min-inline-size: 0;
+  padding: var(--sara-space-3) var(--sara-space-2) var(--sara-space-4);
+  color: hsl(var(--sara-color-text-primary));
+  font-family: var(--sara-text-label-family);
+}
+
+.group + .group {
+  margin-block-start: var(--sara-space-2);
+}
+
+.headingRow {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+  padding: var(--sara-space-3) var(--sara-space-2) var(--sara-space-2);
+}
+
+.heading {
+  min-inline-size: 0;
+  flex: 1 1 auto;
+  margin: 0;
+  color: hsl(var(--sara-color-text-muted));
+  font-family: var(--sara-text-eyebrow-family);
+  font-size: var(--sara-text-eyebrow-size);
+  font-weight: var(--sara-text-eyebrow-weight);
+  letter-spacing: var(--sara-text-eyebrow-letter-spacing);
+  line-height: var(--sara-text-eyebrow-line-height);
+  text-transform: uppercase;
+}
+
+.toggle {
+  display: flex;
+  inline-size: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sara-space-2);
+  border: 0;
+  border-radius: var(--sara-radius-2xs);
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: start;
+  text-transform: inherit;
+}
+
+.toggle:hover {
+  color: hsl(var(--sara-color-text-primary));
+}
+
+.chevron {
+  display: inline-flex;
+  transition: transform var(--sara-motion-fast) var(--sara-ease-standard);
+}
+
+.chevron[data-open] {
+  transform: rotate(90deg);
+}
+
+.action {
+  display: inline-flex;
+  flex: none;
+  margin-block: calc(-1 * var(--sara-space-2));
+}
+
+.items {
+  display: grid;
+  gap: var(--sara-border-width-hairline);
+}
+
+.items[hidden] {
+  display: none;
+}
+
+.itemRow {
+  display: flex;
+  min-inline-size: 0;
+  align-items: center;
+}
+
+.item {
+  display: flex;
+  min-inline-size: 0;
+  min-block-size: var(--sara-measure-toolbar-button);
+  flex: 1 1 auto;
+  align-items: center;
+  gap: var(--sara-space-2);
+  border: 0;
+  border-radius: var(--sara-radius-xs);
+  padding: 0 var(--sara-space-2);
+  padding-inline-start: calc(
+    var(--sara-space-2) + var(--sara-list-rail-depth, 0) * (var(--sara-icon-size-sm) + var(--sara-space-2))
+  );
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: var(--sara-text-label-size);
+  font-weight: var(--sara-text-body-weight);
+  line-height: var(--sara-text-label-line-height);
+  text-align: start;
+  text-decoration: none;
+}
+
+.item:hover:not(:disabled) {
+  background: hsl(var(--sara-color-bg-accent-focus));
+}
+
+.item[aria-current]:not([aria-current='false']) {
+  background: hsl(var(--sara-color-bg-surface));
+  box-shadow: var(--sara-shadow-segment);
+  font-weight: var(--sara-text-body-strong-weight);
+}
+
+.item:focus-visible,
+.toggle:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: calc(-1 * var(--sara-border-width-focus));
+}
+
+.item:disabled {
+  color: hsl(var(--sara-color-text-muted));
+  cursor: not-allowed;
+}
+
+.leading {
+  display: inline-flex;
+  inline-size: var(--sara-icon-size-md);
+  flex: none;
+  justify-content: center;
+  color: hsl(var(--sara-color-text-muted));
+}
+
+.item[aria-current]:not([aria-current='false']) .leading {
+  color: hsl(var(--sara-color-text-link));
+}
+
+.label {
+  min-inline-size: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.count {
+  position: relative;
+  flex: none;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-metadata-size);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--sara-text-label-weight);
+}
+
+.count[data-tone='attention'] {
+  color: hsl(var(--sara-color-status-warning-text));
+}
+
+.count[data-unknown] {
+  cursor: help;
+}
+
+.itemAction {
+  display: inline-flex;
+  flex: none;
+}
+
+.hint {
+  margin: var(--sara-space-1) var(--sara-space-2) var(--sara-space-2);
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+}
+
+@media (pointer: coarse) {
+  .item,
+  .toggle {
+    min-block-size: var(--sara-density-hit-target);
+  }
+}
+
+.previewRail {
+  max-inline-size: var(--sara-measure-sidebar);
+  background: hsl(var(--sara-color-bg-recessed));
+}
+
+/* The reason of an unknown count, for screen readers only. */
+.spoken {
+  position: absolute;
+  overflow: hidden;
+  inline-size: var(--sara-border-width-hairline);
+  block-size: var(--sara-border-width-hairline);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

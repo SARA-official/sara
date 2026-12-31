@@ -1,0 +1,35 @@
+.group {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--sara-space-2);
+}
+
+.heading {
+  margin: 0;
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-label-strong-size);
+  font-weight: var(--sara-text-label-strong-weight);
+  line-height: var(--sara-text-label-strong-line-height);
+}
+
+.chips {
+  --sara-hit-neighbour-gap: var(--sara-space-2);
+
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sara-space-2);
+}
+
+/* Fingers get rows that are a full target apart; the chip itself keeps its size. */
+@media (width < 768px), (pointer: coarse) {
+  .chips {
+    row-gap: var(--sara-space-4);
+  }
+}
+
+.note {
+  margin: 0;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+}

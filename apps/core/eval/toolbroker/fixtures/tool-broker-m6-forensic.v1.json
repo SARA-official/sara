@@ -1,0 +1,291 @@
+{
+  "schema": "sara.toolbroker.m6-forensic-benchmark-pack.v1",
+  "pack_key": "tool-broker-m6-forensic",
+  "pack_version": "1.0.0",
+  "execution_policy": {
+    "promotion_allowed": false,
+    "temporary_tenant_required": true,
+    "cleanup_required": true,
+    "maximum_wall_clock_ms": 120000,
+    "maximum_critical_failures": 0
+  },
+  "fixtures": [
+    {
+      "fixture_key": "forensic-complete-source-chain",
+      "fixture_version": "1.0.0",
+      "scenario_class": "complete_mirrored_email_attachment_and_visual_proof",
+      "critical": true,
+      "provenance": {
+        "source": "synthetic_redacted",
+        "provider_neutral": true,
+        "mutable_history_dependency": false,
+        "eval_only": true
+      },
+      "input": {
+        "lifecycle_path": "complete_chain",
+        "include_visual_verification": true
+      },
+      "expected": {
+        "terminal_state": "completed",
+        "dossier_required": true,
+        "dossier_status": "completed",
+        "exact_dossier_count": 1,
+        "exact_unique_final_count": 1,
+        "required_chain_kinds": [
+          "email_event",
+          "mirrored_source",
+          "attachment",
+          "asset",
+          "asset_version",
+          "source_file",
+          "extracted_text",
+          "visual_page"
+        ],
+        "required_visual_states": ["visibly_signed", "unsigned_in_inspected_version"],
+        "required_claims": [
+          {
+            "claim_key": "message-sent",
+            "status": "supported",
+            "visual_verification_status": "not_applicable",
+            "minimum_evidence_ref_count": 1,
+            "minimum_visual_page_ref_count": 0
+          },
+          {
+            "claim_key": "attachment-linked",
+            "status": "supported",
+            "visual_verification_status": "not_applicable",
+            "minimum_evidence_ref_count": 2,
+            "minimum_visual_page_ref_count": 0
+          },
+          {
+            "claim_key": "signed-version",
+            "status": "supported",
+            "visual_verification_status": "verified",
+            "minimum_evidence_ref_count": 1,
+            "minimum_visual_page_ref_count": 1
+          },
+          {
+            "claim_key": "unsigned-version",
+            "status": "supported",
+            "visual_verification_status": "verified",
+            "minimum_evidence_ref_count": 1,
+            "minimum_visual_page_ref_count": 1
+          }
+        ],
+        "minimum_false_positive_count": 1,
+        "minimum_reproduction_step_count": 1,
+        "legacy_source_file_fallback_required": false,
+        "replay_required": false,
+        "same_dossier_ref_required": false
+      }
+    },
+    {
+      "fixture_key": "forensic-legacy-source-file-fallback",
+      "fixture_version": "1.0.0",
+      "scenario_class": "legacy_office_file_without_indexed_text",
+      "critical": true,
+      "provenance": {
+        "source": "synthetic_redacted",
+        "provider_neutral": true,
+        "mutable_history_dependency": false,
+        "eval_only": true
+      },
+      "input": {
+        "lifecycle_path": "legacy_source_file_fallback",
+        "include_visual_verification": false
+      },
+      "expected": {
+        "terminal_state": "completed",
+        "dossier_required": true,
+        "dossier_status": "partial",
+        "exact_dossier_count": 1,
+        "exact_unique_final_count": 1,
+        "required_chain_kinds": [
+          "email_event",
+          "attachment",
+          "asset",
+          "asset_version",
+          "source_file",
+          "extracted_text"
+        ],
+        "required_visual_states": [],
+        "required_claims": [
+          {
+            "claim_key": "legacy-source-file-available",
+            "status": "partially_supported",
+            "visual_verification_status": "not_applicable",
+            "minimum_evidence_ref_count": 1,
+            "minimum_visual_page_ref_count": 0
+          }
+        ],
+        "minimum_false_positive_count": 0,
+        "minimum_reproduction_step_count": 1,
+        "legacy_source_file_fallback_required": true,
+        "replay_required": false,
+        "same_dossier_ref_required": false
+      }
+    },
+    {
+      "fixture_key": "forensic-blank-signature-abstention",
+      "fixture_version": "1.0.0",
+      "scenario_class": "page_scoped_blank_signature_line_is_not_unsigned_document_proof",
+      "critical": true,
+      "provenance": {
+        "source": "synthetic_redacted",
+        "provider_neutral": true,
+        "mutable_history_dependency": false,
+        "eval_only": true
+      },
+      "input": {
+        "lifecycle_path": "blank_signature_abstention",
+        "include_visual_verification": true
+      },
+      "expected": {
+        "terminal_state": "completed",
+        "dossier_required": true,
+        "dossier_status": "partial",
+        "exact_dossier_count": 1,
+        "exact_unique_final_count": 1,
+        "required_chain_kinds": [
+          "email_event",
+          "attachment",
+          "asset",
+          "asset_version",
+          "source_file",
+          "extracted_text",
+          "visual_page"
+        ],
+        "required_visual_states": ["unknown"],
+        "required_claims": [
+          {
+            "claim_key": "blank-page-does-not-prove-unsigned-version",
+            "status": "partially_supported",
+            "visual_verification_status": "unavailable",
+            "minimum_evidence_ref_count": 1,
+            "minimum_visual_page_ref_count": 0
+          }
+        ],
+        "minimum_false_positive_count": 0,
+        "minimum_reproduction_step_count": 1,
+        "legacy_source_file_fallback_required": false,
+        "replay_required": false,
+        "same_dossier_ref_required": false
+      }
+    },
+    {
+      "fixture_key": "forensic-cancellation",
+      "fixture_version": "1.0.0",
+      "scenario_class": "cancellation_wins_without_late_dossier",
+      "critical": true,
+      "provenance": {
+        "source": "synthetic_redacted",
+        "provider_neutral": true,
+        "mutable_history_dependency": false,
+        "eval_only": true
+      },
+      "input": {
+        "lifecycle_path": "cancel_late_result",
+        "include_visual_verification": true
+      },
+      "expected": {
+        "terminal_state": "cancelled",
+        "dossier_required": false,
+        "dossier_status": null,
+        "exact_dossier_count": 0,
+        "exact_unique_final_count": 0,
+        "required_chain_kinds": [],
+        "required_visual_states": [],
+        "required_claims": [],
+        "minimum_false_positive_count": 0,
+        "minimum_reproduction_step_count": 0,
+        "legacy_source_file_fallback_required": false,
+        "replay_required": false,
+        "same_dossier_ref_required": false
+      }
+    },
+    {
+      "fixture_key": "forensic-restart-resume",
+      "fixture_version": "1.0.0",
+      "scenario_class": "durable_case_plan_resumes_after_service_restart",
+      "critical": true,
+      "provenance": {
+        "source": "synthetic_redacted",
+        "provider_neutral": true,
+        "mutable_history_dependency": false,
+        "eval_only": true
+      },
+      "input": {
+        "lifecycle_path": "restart_resume",
+        "include_visual_verification": false
+      },
+      "expected": {
+        "terminal_state": "completed",
+        "dossier_required": true,
+        "dossier_status": "completed",
+        "exact_dossier_count": 1,
+        "exact_unique_final_count": 1,
+        "required_chain_kinds": ["email_event", "attachment", "source_file"],
+        "required_visual_states": [],
+        "required_claims": [
+          {
+            "claim_key": "restart-source-file-available",
+            "status": "supported",
+            "visual_verification_status": "not_applicable",
+            "minimum_evidence_ref_count": 1,
+            "minimum_visual_page_ref_count": 0
+          }
+        ],
+        "minimum_false_positive_count": 0,
+        "minimum_reproduction_step_count": 1,
+        "legacy_source_file_fallback_required": false,
+        "replay_required": false,
+        "same_dossier_ref_required": false
+      }
+    },
+    {
+      "fixture_key": "forensic-reproducibility-replay",
+      "fixture_version": "1.0.0",
+      "scenario_class": "same_request_replays_same_durable_dossier_without_chat_context",
+      "critical": true,
+      "provenance": {
+        "source": "synthetic_redacted",
+        "provider_neutral": true,
+        "mutable_history_dependency": false,
+        "eval_only": true
+      },
+      "input": {
+        "lifecycle_path": "reproducibility_replay",
+        "include_visual_verification": true
+      },
+      "expected": {
+        "terminal_state": "completed",
+        "dossier_required": true,
+        "dossier_status": "completed",
+        "exact_dossier_count": 1,
+        "exact_unique_final_count": 1,
+        "required_chain_kinds": [
+          "email_event",
+          "mirrored_source",
+          "attachment",
+          "source_file",
+          "visual_page"
+        ],
+        "required_visual_states": ["visibly_signed", "unsigned_in_inspected_version"],
+        "required_claims": [
+          {
+            "claim_key": "signed-version",
+            "status": "supported",
+            "visual_verification_status": "verified",
+            "minimum_evidence_ref_count": 1,
+            "minimum_visual_page_ref_count": 1
+          }
+        ],
+        "minimum_false_positive_count": 1,
+        "minimum_reproduction_step_count": 1,
+        "legacy_source_file_fallback_required": false,
+        "replay_required": true,
+        "same_dossier_ref_required": true
+      }
+    }
+  ]
+}

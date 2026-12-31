@@ -1,0 +1,116 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-3);
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sara-space-3);
+}
+
+.error,
+.sessionError {
+  margin: 0;
+  color: hsl(var(--sara-color-status-danger-text));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.sessionError {
+  padding: var(--sara-space-3) var(--sara-space-4);
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--sara-space-2);
+}
+
+.rules {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  gap: var(--sara-space-2) var(--sara-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rule {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sara-space-1);
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.rule[data-met] {
+  color: hsl(var(--sara-color-status-success-text));
+}
+
+.sessions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-density-row-gap);
+  margin: 0;
+  padding: var(--sara-space-3) var(--sara-space-4);
+  list-style: none;
+}
+
+.session {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-2) var(--sara-space-3);
+}
+
+.sessionIcon {
+  display: inline-flex;
+  width: var(--sara-control-height-sm);
+  height: var(--sara-control-height-sm);
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--sara-radius-sm);
+  color: hsl(var(--sara-color-text-secondary));
+  background: hsl(var(--sara-color-bg-surface-subtle));
+}
+
+.sessionText {
+  flex: 1 1 calc(var(--sara-space-20) * 2);
+  min-width: 0;
+}
+
+.sessionName {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-1) var(--sara-space-2);
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-size);
+  font-weight: var(--sara-text-label-weight);
+  line-height: var(--sara-text-body-line-height);
+}
+
+.sessionMeta {
+  display: block;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+@media (min-width: 768px) {
+  .rules {
+    flex: 1 1 var(--sara-measure-sidebar);
+  }
+
+  .fields {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

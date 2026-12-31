@@ -1,0 +1,16 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  block-size: 100%;
+  inline-size: 100%;
+  min-height: 0;
+  min-width: 0;
+}
+.conversation {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+.conversation :global([data-sara-chat-drop-zone]) {
+  padding-inline: var(--sara-space-4);
+}

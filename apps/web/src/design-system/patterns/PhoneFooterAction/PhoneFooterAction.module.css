@@ -1,0 +1,69 @@
+/* The cell of the chat, mail, notes and tasks footers, one to one: 44 x 44, no fill in any state. */
+.root {
+  display: grid;
+  inline-size: var(--sara-control-height-lg);
+  block-size: var(--sara-control-height-lg);
+  flex: none;
+  place-items: center;
+  border: 0;
+  border-radius: var(--sara-radius-pill);
+  padding: 0;
+  background: transparent;
+  color: hsl(var(--sara-color-text-primary));
+  cursor: pointer;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.root[aria-current]:not([aria-current='false']) {
+  color: var(--sara-phone-footer-accent-text, hsl(var(--sara-color-action-primary)));
+}
+
+.root:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+
+.root:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: var(--sara-space-0-5);
+}
+
+.disc {
+  display: grid;
+  inline-size: calc(var(--sara-control-height-sm) + var(--sara-space-1));
+  block-size: calc(var(--sara-control-height-sm) + var(--sara-space-1));
+  place-items: center;
+  border-radius: var(--sara-radius-pill);
+  background: var(--sara-phone-footer-accent, hsl(var(--sara-color-action-primary)));
+  color: var(--sara-phone-footer-accent-ink, hsl(var(--sara-color-action-primary-text)));
+}
+
+.glyph {
+  position: relative;
+  display: inline-flex;
+}
+
+.badge {
+  position: absolute;
+  inset-block-start: calc(-1 * var(--sara-space-2));
+  inset-inline-end: calc(-1 * var(--sara-space-2));
+  min-inline-size: var(--sara-space-4);
+  block-size: var(--sara-space-4);
+  border-radius: var(--sara-radius-pill);
+  padding-inline: var(--sara-space-1);
+  background: hsl(var(--sara-color-action-primary));
+  color: hsl(var(--sara-color-action-primary-text));
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-space-4);
+  pointer-events: none;
+  text-align: center;
+}
+
+.previewBar {
+  display: inline-flex;
+  gap: var(--sara-space-2);
+  border-radius: var(--sara-radius-pill);
+  padding-inline: var(--sara-space-2);
+  background: hsl(var(--sara-color-bg-surface));
+}

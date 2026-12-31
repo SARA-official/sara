@@ -1,0 +1,23 @@
+{
+  "name": "@sara/db",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./generated": "./src/generated/index.ts"
+  },
+  "scripts": {
+    "db:generate": "kysely-codegen",
+    "db:migrate": "node ../../scripts/db-v1/cli.mjs migrate",
+    "supabase:stop": "supabase stop",
+    "supabase:status": "supabase status"
+  },
+  "dependencies": {
+    "kysely": "^0.28.10",
+    "pg": "^8.17.2"
+  },
+  "devDependencies": {
+    "kysely-codegen": "^0.19.0",
+    "typescript": "^5.7.3"
+  }
+}

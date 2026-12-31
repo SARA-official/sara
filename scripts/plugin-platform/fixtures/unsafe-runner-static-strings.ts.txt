@@ -1,0 +1,41 @@
+import encodedSource from 'file:///workspace/apps/plugin-runner/%73rc/environment.ts'
+export { encodedSource as encodedBuild } from 'file:///workspace/apps/plugin-runner/%64ist/fault.js'
+
+const encodedDynamic = import('file:///workspace/apps/plugin-runner/%74est/protocol.test.ts')
+const encodedRequire = require('file:///workspace/apps/plugin-runner/%73rc/protocol.ts')
+
+import { createRequire } from 'node:module'
+
+const localRequire = createRequire(import.meta.url)
+const encodedCreateRequire = localRequire(
+  'file:///workspace/apps/plugin-runner/%64ist/supervisor.js'
+)
+const encodedWrapper = __bundler_load__(
+  'file:///workspace/apps/plugin-runner/%74est/brokers/helpers.ts'
+)
+
+const packagePrefix = '@sara/plugin-'
+const runnerHead = `run${'n'}`
+const runnerTail = 'e' + 'r/src/protocol'
+const concatAuthority = packagePrefix.concat(runnerHead).concat(runnerTail)
+const concatenatedPackageLoad = customLoad(concatAuthority)
+
+const filesystemPrefix = '/workspace/apps/plugin-'
+const concatenatedFilesystemLoad = customLoad(
+  filesystemPrefix['concat']('runner/', `d${'ist'}`, '/protocol.js')
+)
+
+declare const runtimeSegment: string
+const unresolvedPackage = '@sara/plugin-'.concat(runtimeSegment, 'runner/src/ports')
+const unresolvedPackageLoad = customLoad(unresolvedPackage)
+const unresolvedFilesystem = `/workspace/apps/plugin-${runtimeSegment}runner/test/brokers/helpers`
+const unresolvedFilesystemLoad = require(unresolvedFilesystem)
+
+void encodedDynamic
+void encodedRequire
+void encodedCreateRequire
+void encodedWrapper
+void concatenatedPackageLoad
+void concatenatedFilesystemLoad
+void unresolvedPackageLoad
+void unresolvedFilesystemLoad

@@ -1,0 +1,444 @@
+/* Operator pages: placement and text roles only. Colours, sizes and radii come from tokens. */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-4);
+  min-inline-size: 0;
+  /* Reaches the same right edge as the wide pages at 1440, then stays readable. */
+  max-inline-size: calc(var(--sara-measure-wide-content) * 1.7);
+  padding: var(--sara-space-4) var(--sara-space-4) var(--sara-space-10);
+}
+
+.pageWide {
+  max-inline-size: calc(var(--sara-measure-wide-content) * 2.2);
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-2);
+  min-inline-size: 0;
+}
+
+.stackTight {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-1);
+  min-inline-size: 0;
+}
+
+.stackLoose {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-4);
+  min-inline-size: 0;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-2);
+  min-inline-size: 0;
+}
+
+.rowBetween {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sara-space-2);
+  min-inline-size: 0;
+}
+
+.rowEnd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--sara-space-2);
+}
+
+/* One line that never wraps: a long id shortens, the badge keeps its place. */
+.lineCenter,
+.rowLink {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+  min-inline-size: 0;
+}
+
+/* The whole line opens the target, not only its text. */
+.rowLink {
+  padding-block: var(--sara-space-2);
+}
+
+.rows > li:has(> .rowLink) {
+  padding-block: 0;
+}
+
+.rowLink:hover {
+  background: hsl(var(--sara-color-bg-hover));
+}
+
+.lineTop {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sara-space-2);
+  min-inline-size: 0;
+}
+
+.grid2,
+.grid3,
+.columns2,
+.formGrid,
+.filterGrid,
+.cockpit {
+  display: grid;
+  gap: var(--sara-space-3);
+  min-inline-size: 0;
+}
+
+.grid2 > *,
+.grid3 > *,
+.cockpit > * {
+  min-inline-size: 0;
+}
+
+/* Two parts of one list: no gap between them while they are stacked. */
+.columns2 {
+  gap: 0 var(--sara-space-4);
+  align-items: start;
+}
+
+.columns2 > * {
+  min-inline-size: 0;
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sara-space-3);
+}
+
+.helpLabel {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-1);
+  min-inline-size: 0;
+}
+
+/* The info control beside a field label must not make the label line taller. */
+.labelInfo {
+  display: inline-flex;
+  margin-block: calc(-1 * var(--sara-space-2));
+}
+
+.infoBody {
+  margin: var(--sara-space-2) 0 0;
+  white-space: pre-line;
+}
+
+/* ---- text roles ---- */
+
+.text {
+  margin: 0;
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  overflow-wrap: anywhere;
+}
+
+.strong {
+  margin: 0;
+  min-inline-size: 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-strong-size);
+  font-weight: var(--sara-text-body-strong-weight);
+  line-height: var(--sara-text-body-strong-line-height);
+  overflow-wrap: anywhere;
+}
+
+/* The name of a control that is no single form field; same role as the canonical Label. */
+.fieldLabel {
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-label-size);
+  font-weight: var(--sara-text-label-weight);
+  line-height: var(--sara-text-label-line-height);
+}
+
+/* Running text in dense lists. */
+.small {
+  margin: 0;
+  min-inline-size: 0;
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  margin: 0;
+  min-inline-size: 0;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+  overflow-wrap: anywhere;
+}
+
+.mono {
+  font-family: var(--sara-text-code-family);
+}
+
+.danger {
+  color: hsl(var(--sara-color-status-danger-text));
+}
+
+.link {
+  color: hsl(var(--sara-color-text-link));
+  text-decoration: underline;
+  text-underline-offset: var(--sara-space-0-5);
+}
+
+.truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.grow {
+  flex: 1 1 0;
+  min-inline-size: 0;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+/* Machine words ("needs_input") in sentence case. */
+.capitalize {
+  display: inline-block;
+}
+
+.capitalize::first-letter {
+  text-transform: uppercase;
+}
+
+/* Keeps a prose column readable when the table scrolls inside itself. */
+.statusCell {
+  min-inline-size: calc(var(--sara-space-20) * 2);
+  max-inline-size: var(--sara-measure-popover-md);
+  overflow-wrap: anywhere;
+}
+
+.statusCell code {
+  display: block;
+}
+
+.list {
+  margin: 0;
+  padding-inline-start: var(--sara-space-5);
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  list-style: disc;
+}
+
+/* The task of a run, in the reader's own words. */
+.goal {
+  margin: 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-large-size);
+  line-height: var(--sara-text-body-large-line-height);
+  overflow-wrap: anywhere;
+}
+
+/* Dense list: one hairline between entries, no box around each. */
+.rows {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rows > li {
+  padding-block: var(--sara-space-2);
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+}
+
+.rows > li:first-child {
+  border-block-start: 0;
+}
+
+.rows:empty {
+  display: none;
+}
+
+/* Short "name: value" facts in columns. */
+.facts {
+  display: grid;
+  gap: var(--sara-space-2) var(--sara-space-4);
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+}
+
+.facts > * {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.factsSmall {
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+/* ---- measured values ---- */
+
+.metricGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sara-space-2);
+}
+
+/* ---- runtime cockpit ---- */
+
+.sessionList {
+  display: flex;
+  flex-direction: column;
+  max-block-size: 70vh;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+}
+
+.sessionList > li {
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+}
+
+.sessionList > li:first-child {
+  border-block-start: 0;
+}
+
+/* The picked session is the whole entry, its debug line included; fill and bar continue those of the row. */
+.sessionList > li[data-selected] {
+  border-radius: var(--sara-radius-sm);
+  background: hsl(var(--sara-color-bg-row-selected));
+  box-shadow: inset calc(var(--sara-space-0-5) * 1.5) 0 hsl(var(--sara-color-action-primary));
+}
+
+/* The debug ids unfold below their row, on the text edge of the row and inside its bottom inset. */
+.sessionDebug {
+  position: relative;
+  margin-block-start: calc(-1 * var(--sara-space-2));
+  padding-inline: var(--sara-space-4);
+}
+
+/* A disclosure with its explanation at the end of the same line. */
+.disclosureLine {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--sara-space-3);
+}
+
+.idLine {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 var(--sara-space-2);
+  min-inline-size: 0;
+}
+
+.idGrid,
+.overview {
+  display: grid;
+  gap: var(--sara-space-3);
+  min-inline-size: 0;
+}
+
+/* Event ledger: event and object wrap inside a fixed width, the payload takes all the rest of the window. */
+.eventCell,
+.objectCell {
+  inline-size: calc(var(--sara-space-20) * 2);
+  overflow-wrap: anywhere;
+}
+
+.metadataCell {
+  min-inline-size: var(--sara-measure-popover-xl);
+}
+
+@media (min-width: 768px) {
+  .page {
+    padding: var(--sara-space-6) var(--sara-space-6) var(--sara-space-10);
+  }
+
+  .filters {
+    grid-template-columns: repeat(auto-fit, minmax(var(--sara-measure-popover-2xs), max-content));
+  }
+
+  .grid2,
+  .columns2,
+  .idGrid,
+  .formGrid[data-columns='2'],
+  .filterGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .grid3,
+  .formGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .formGrid[data-columns='4'] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .facts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .facts[data-columns='4'] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .span2 {
+    grid-column: span 2;
+  }
+
+  .metricGrid[data-columns='3'] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .metricGrid[data-columns='4'] {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .metricGrid[data-columns='5'] {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1280px) {
+  .filterGrid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .cockpit {
+    grid-template-columns: var(--sara-measure-side-rail) minmax(0, 1fr);
+    align-items: start;
+    gap: var(--sara-space-4);
+  }
+}
+
+@media (min-width: 1536px) {
+  .overview {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+}

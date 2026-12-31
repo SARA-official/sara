@@ -1,0 +1,72 @@
+import { createRequire } from 'node:module'
+import * as nodeModule from 'node:module'
+import { resolve } from 'node:path'
+
+const joinedTarget = ['../../plugin-', 'runner/src/protocol'].join('')
+const joinedAuthority = import(joinedTarget)
+
+const shadowedPrefix = '../../plugin-'
+function unrelatedShadow() {
+  const shadowedPrefix = './ordinary-'
+  return shadowedPrefix
+}
+const shadowedTarget = shadowedPrefix + 'runner/src/supervisor'
+const shadowedAuthority = customLoad(shadowedTarget)
+
+const [packagePrefix, packageTail] = ['@sara/plugin-', 'runner/src/ports']
+const destructuredAuthority = require(packagePrefix + packageTail)
+
+const computedKey = 'prefix'
+const computedParts = {
+  prefix: '../../../apps/plugin-',
+  tail: 'runner/dist/fault.js',
+}
+const computedAuthority = __bundler_load__(computedParts[computedKey] + computedParts.tail)
+
+const resolvedTarget = resolve('apps', 'plugin-runner', 'dist', 'supervisor.js')
+const resolvedAuthority = import(resolvedTarget)
+
+const binaryAuthority = customLoad('../../plugin-' + 'runner/src/fault')
+const templateAuthority = __webpack_require__(`@sara/plugin-runner/src/${'ports'}`)
+const concatAuthority = loadRunnerModule('@sara/plugin-'.concat('runner/src/attestation'))
+const taggedAuthority = import(String.raw`../../plugin-runner/src/protocol`)
+
+const localRequire = createRequire(import.meta.url)
+const createRequireTarget = '../../../apps/plugin-runner/dist/node-process.js'
+const createRequireAuthority = localRequire(createRequireTarget)
+
+const requireAlias = require
+const requireAliasTarget = '../../../apps/plugin-runner/dist/protocol.js'
+const requireAliasAuthority = requireAlias(requireAliasTarget)
+
+const moduleRequireTarget = '@sara/plugin-runner/src/environment'
+const moduleRequireAuthority = module.require(moduleRequireTarget)
+
+const { createRequire: destructuredCreateRequire } = nodeModule
+const destructuredRequire = destructuredCreateRequire(import.meta.url)
+const destructuredCreateRequireTarget = '../../../apps/plugin-runner/dist/supervisor.js'
+const destructuredCreateRequireAuthority = destructuredRequire(destructuredCreateRequireTarget)
+
+const customLoaderAlias = customLoad
+const customLoaderAliasTarget = '@sara/plugin-runner/src/sensitive-values'
+const customLoaderAliasAuthority = customLoaderAlias(customLoaderAliasTarget)
+
+const boundRequireTarget = '@sara/plugin-runner/src/clock'
+const boundRequireAuthority = require.bind(null)(boundRequireTarget)
+
+void joinedAuthority
+void unrelatedShadow
+void shadowedAuthority
+void destructuredAuthority
+void computedAuthority
+void resolvedAuthority
+void binaryAuthority
+void templateAuthority
+void concatAuthority
+void taggedAuthority
+void createRequireAuthority
+void requireAliasAuthority
+void moduleRequireAuthority
+void destructuredCreateRequireAuthority
+void customLoaderAliasAuthority
+void boundRequireAuthority

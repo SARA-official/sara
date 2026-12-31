@@ -1,0 +1,80 @@
+/* /settings/calendars: placement and type roles; every control is an unchanged design-system part. */
+/* The accounts are settings groups and keep the distance of the groups. */
+.groups {
+  min-inline-size: 0;
+}
+
+.rows {
+  display: grid;
+  min-inline-size: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.rows {
+  gap: var(--sara-space-3);
+}
+
+.account,
+.head {
+  display: flex;
+  min-inline-size: 0;
+  align-items: center;
+  gap: var(--sara-space-3);
+}
+
+.account {
+  gap: var(--sara-space-2);
+  overflow-wrap: anywhere;
+}
+
+.brand {
+  flex: none;
+  block-size: var(--sara-icon-size-md);
+  inline-size: var(--sara-icon-size-md);
+}
+
+/* The calendar's own colour is data; this is the stand-in when the provider sent none. */
+.dot {
+  flex: none;
+  border-radius: var(--sara-radius-pill);
+  background: hsl(var(--sara-color-text-meta));
+  block-size: var(--sara-space-3);
+  inline-size: var(--sara-space-3);
+}
+
+.name {
+  min-inline-size: 0;
+  flex: 1 1 auto;
+  overflow-wrap: anywhere;
+  font-size: var(--sara-text-body-strong-size);
+  font-weight: var(--sara-text-body-strong-weight);
+  line-height: var(--sara-text-body-strong-line-height);
+}
+
+.fields {
+  display: grid;
+  align-items: start;
+  gap: var(--sara-space-3);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--sara-measure-popover-lg)), 1fr));
+}
+
+.weight {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--sara-space-1);
+}
+
+.meta {
+  margin: 0;
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+/* Same role as the canonical Label; the segmented control names itself, so no label element points at it. */
+.fieldLabel {
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-label-size);
+  font-weight: var(--sara-text-label-weight);
+  line-height: var(--sara-text-label-line-height);
+}

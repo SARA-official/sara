@@ -1,0 +1,538 @@
+/*
+ * Settings > Integrations > Mail, Calendar & Chat: account list (redesign 2026-11-09).
+ * Every measure below is a design-system token. The two fixed status/action columns are written as
+ * multiples of tokens (see the grid) so that all rows line up; the media-query widths are the only
+ * literal lengths (media queries cannot read custom properties): 840px = status columns fit beside
+ * the title, 640px = the two-column group layout.
+ */
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-2);
+  margin-block-end: var(--sara-space-3);
+}
+
+.toolbarHeader {
+  display: flex;
+  min-inline-size: 0;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-2);
+}
+
+.toolbarActions {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+  margin-inline-start: auto;
+}
+
+/* The archive list under the accounts loads on its own: same inset as a row, same divider. */
+.archives:not(:empty) {
+  border-block-start: var(--sara-border-width-default) solid hsl(var(--sara-color-border-quiet));
+}
+
+.archives > :global([aria-hidden='true']) {
+  inline-size: calc(100% - 2 * var(--sara-space-4));
+  margin: var(--sara-space-3) var(--sara-space-4);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.account {
+  position: relative;
+  border-block-start: var(--sara-border-width-default) solid hsl(var(--sara-color-border-quiet));
+}
+
+.account:first-child {
+  border-block-start: 0;
+}
+
+.summary {
+  list-style: none;
+  cursor: pointer;
+}
+
+.summary::-webkit-details-marker {
+  display: none;
+}
+
+.summary:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: calc(-1 * var(--sara-border-width-focus));
+}
+
+/* Row: icon | who | status | action | (i) | chevron. Height 60 = 12 + 36 (title 20 + provider 16) + 12. */
+.row {
+  display: grid;
+  grid-template-columns:
+    var(--sara-control-height-sm) minmax(0, 1fr) auto auto var(--sara-density-hit-target)
+    var(--sara-icon-size-md);
+  grid-template-areas: 'ico who state act info chev';
+  align-items: center;
+  column-gap: var(--sara-space-3);
+  min-block-size: calc(
+    2 * var(--sara-space-3) + var(--sara-text-body-strong-line-height) +
+      var(--sara-text-metadata-line-height)
+  );
+  padding: var(--sara-space-3) var(--sara-space-4);
+}
+
+.row:hover {
+  background: hsl(var(--sara-color-bg-surface-subtle));
+}
+
+@media (min-width: 840px) {
+  .row {
+    /* status 208 = 5 x space-10 + space-2, action 128 = 2 x space-10 + space-12, one line for the reconnect button */
+    grid-template-columns:
+      var(--sara-control-height-sm) minmax(0, 1fr)
+      calc(5 * var(--sara-space-10) + var(--sara-space-2))
+      calc(2 * var(--sara-space-10) + var(--sara-space-12))
+      var(--sara-density-hit-target) var(--sara-icon-size-md);
+  }
+
+  .action {
+    justify-self: end;
+  }
+}
+
+@media (max-width: 639px) {
+  .row {
+    grid-template-columns:
+      var(--sara-control-height-sm) minmax(0, 1fr) var(--sara-density-hit-target)
+      var(--sara-icon-size-md);
+    grid-template-areas:
+      'ico who info chev'
+      '. state state state'
+      '. act act act';
+    row-gap: var(--sara-space-2);
+  }
+
+  .action:empty {
+    display: none;
+  }
+
+  /* Without an action there is no third line, so no gap for it either. */
+  .row:has(> .action:empty) {
+    grid-template-areas:
+      'ico who info chev'
+      '. state state state';
+  }
+}
+
+.icon {
+  display: grid;
+  grid-area: ico;
+  place-items: center;
+  inline-size: var(--sara-control-height-sm);
+  block-size: var(--sara-control-height-sm);
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-xs);
+  background: hsl(var(--sara-color-bg-surface));
+  color: hsl(var(--sara-color-text-muted));
+}
+
+.who {
+  grid-area: who;
+  min-inline-size: 0;
+}
+
+.address {
+  display: block;
+  overflow-wrap: anywhere;
+  font-size: var(--sara-text-body-strong-size);
+  font-weight: var(--sara-text-body-strong-weight);
+  line-height: var(--sara-text-body-strong-line-height);
+}
+
+.provider {
+  display: block;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+}
+
+.state {
+  display: inline-flex;
+  grid-area: state;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-1) var(--sara-space-2);
+}
+
+.time {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sara-space-1);
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-metadata-size);
+  font-weight: var(--sara-text-metadata-weight);
+  line-height: var(--sara-text-metadata-line-height);
+  font-variant-numeric: tabular-nums;
+}
+
+.action {
+  grid-area: act;
+}
+
+.info {
+  display: inline-flex;
+  grid-area: info;
+  justify-self: center;
+}
+
+.chevron {
+  grid-area: chev;
+  color: hsl(var(--sara-color-text-muted));
+  transition: transform var(--sara-motion-fast) var(--sara-ease-standard);
+}
+
+details[open] > .summary .chevron {
+  transform: rotate(180deg);
+}
+
+/* Facts inside the canonical information popover. */
+.infoBody {
+  display: grid;
+  gap: var(--sara-space-3);
+}
+
+.infoTitle {
+  margin: 0;
+  font-size: var(--sara-text-label-strong-size);
+  font-weight: var(--sara-text-label-strong-weight);
+  line-height: var(--sara-text-label-strong-line-height);
+  overflow-wrap: anywhere;
+}
+
+.infoText {
+  margin: 0;
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+}
+
+.infoText + .infoText {
+  margin-block-start: var(--sara-space-2);
+}
+
+.infoReason {
+  margin: 0;
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-text-label-line-height);
+}
+
+.infoList {
+  display: grid;
+  grid-template-columns: calc(4 * var(--sara-space-8)) minmax(0, 1fr);
+  gap: var(--sara-space-2) var(--sara-space-3);
+  margin: 0;
+}
+
+.infoList dt {
+  padding-block-start: calc(var(--sara-space-1) / 2);
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+}
+
+.infoList dd {
+  margin: 0;
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-text-label-line-height);
+  overflow-wrap: anywhere;
+}
+
+/* Expanded panel */
+.panel {
+  padding: var(--sara-space-2) var(--sara-space-4) var(--sara-space-4);
+  border-block-start: var(--sara-border-width-default) solid hsl(var(--sara-color-border-quiet));
+  background: hsl(var(--sara-color-bg-surface-inset));
+}
+
+/* Group: label column 160 = 4 x space-10 */
+.group {
+  display: grid;
+  grid-template-columns: calc(4 * var(--sara-space-10)) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--sara-space-4);
+  padding-block: var(--sara-space-4);
+  border-block-start: var(--sara-border-width-default) solid hsl(var(--sara-color-border-quiet));
+}
+
+.group:first-child {
+  border-block-start: 0;
+}
+
+@media (max-width: 639px) {
+  .group {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sara-space-2);
+  }
+}
+
+.groupTitle {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  font-size: var(--sara-text-label-strong-size);
+  font-weight: var(--sara-text-label-strong-weight);
+  line-height: var(--sara-text-label-strong-line-height);
+}
+
+/* Help (i) next to a group title: pull the 44 px hit area back so the title row keeps its height. */
+.groupHelp {
+  margin-block: calc(-1 * var(--sara-space-3));
+  margin-inline-start: var(--sara-space-1);
+}
+
+.groupBody {
+  display: flex;
+  min-inline-size: 0;
+  flex-direction: column;
+  gap: var(--sara-space-3);
+}
+
+/* The help of a switch belongs to it. */
+.switchRow + .hint {
+  margin-block-start: calc(-1 * var(--sara-space-3));
+}
+
+/* The first line of a group stands on the line of its title. */
+.groupBody > .switchRow:first-child {
+  margin-block-start: calc(-1 * var(--sara-space-3));
+}
+
+.groupBody > .folders:first-child {
+  margin-block-start: calc(-1 * var(--sara-space-1));
+}
+
+.line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-2) var(--sara-space-3);
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-1);
+}
+
+.selectField {
+  min-inline-size: var(--sara-measure-popover-2xs);
+}
+
+.numberField {
+  inline-size: var(--sara-space-24);
+}
+
+@media (max-width: 639px) {
+  .field,
+  .selectField,
+  .numberField {
+    inline-size: 100%;
+    min-inline-size: 0;
+  }
+
+  .line > button {
+    flex: 1 1 auto;
+  }
+}
+
+.switchRow {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+  min-block-size: var(--sara-control-height-lg);
+}
+
+/* Switch rows are 44 px targets already: no extra gap between them. */
+.switchRow + .switchRow {
+  margin-block-start: calc(-1 * var(--sara-space-3));
+}
+
+.switchRow label {
+  flex: 1;
+}
+
+.folders {
+  display: flex;
+  flex-direction: column;
+}
+
+.folderRow {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sara-space-4);
+  padding-block: var(--sara-space-1);
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-text-label-line-height);
+}
+
+.folderName {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.folderName span {
+  color: hsl(var(--sara-color-text-muted));
+}
+
+.folderCount {
+  flex: none;
+  color: hsl(var(--sara-color-text-muted));
+  font-variant-numeric: tabular-nums;
+}
+
+.hint {
+  margin: 0;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+}
+
+/* Danger zone: separated by a line and distance from everything else. */
+.danger {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sara-space-4);
+  margin-block-start: var(--sara-space-2);
+  padding-block-start: var(--sara-space-4);
+  border-block-start: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default));
+}
+
+.dangerText {
+  max-inline-size: 44ch;
+  margin: 0;
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-text-label-line-height);
+}
+
+.dangerText strong {
+  display: block;
+  color: hsl(var(--sara-color-text-primary));
+  font-weight: var(--sara-text-label-strong-weight);
+}
+
+@media (max-width: 639px) {
+  .danger > button {
+    inline-size: 100%;
+  }
+}
+
+.testData {
+  margin-block-start: var(--sara-space-3);
+}
+
+/* Telegram row content */
+.telegramBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-3);
+}
+
+/* IMAP dialog */
+.dialogFields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sara-space-3);
+}
+
+@media (max-width: 639px) {
+  .dialogFields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.dialogStack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-3);
+}
+
+/* The info button sits in a column flex: an icon-only button is square (aspect-ratio 1), so stretching it to the
+   column width made it as tall as the dialog is wide. A wrapper that does not stretch keeps it at its own size. */
+.dialogInfo {
+  display: flex;
+  align-self: flex-start;
+}
+
+.infoPair {
+  display: contents;
+}
+
+/*
+ * Overview tab (decided 2026-11-09: keep this look). Its own light row, never the detail row above:
+ * mark | address and provider | state; on a narrow card the state goes under the address.
+ */
+.overview > * + * {
+  border-block-start: var(--sara-border-width-default) solid hsl(var(--sara-color-border-quiet));
+}
+
+.overviewRow {
+  display: grid;
+  grid-template-columns: var(--sara-control-height-sm) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--sara-space-1) var(--sara-space-3);
+  padding: var(--sara-space-3) var(--sara-space-4);
+  color: hsl(var(--sara-color-text-primary));
+  text-decoration: none;
+}
+
+.overviewRow:hover {
+  background: hsl(var(--sara-color-bg-surface-subtle));
+}
+
+.overviewRow:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: calc(-1 * var(--sara-border-width-focus));
+}
+
+.overviewBody {
+  padding: 0 var(--sara-space-4) var(--sara-space-3);
+}
+
+.overviewBody:empty {
+  display: none;
+}
+
+.overviewAction {
+  margin-block-start: var(--sara-space-2);
+}
+
+.overviewAdd {
+  display: flex;
+  min-block-size: var(--sara-density-hit-target);
+  gap: var(--sara-space-2);
+  padding-block: 0;
+  color: hsl(var(--sara-color-text-link));
+  font-size: var(--sara-text-body-size);
+  font-weight: var(--sara-text-label-weight);
+  line-height: var(--sara-text-body-line-height);
+}
+
+.overviewRow .overviewMark {
+  color: hsl(var(--sara-color-text-primary));
+}
+
+@media (max-width: 639px) {
+  .overviewRow {
+    grid-template-columns: var(--sara-control-height-sm) minmax(0, 1fr);
+  }
+
+  .overviewState {
+    grid-column: 2;
+  }
+}

@@ -1,0 +1,28 @@
+/* Under the board's title row. Reference: "Part of ..." line, then a description of two lines.
+   Both lines read 13/18 muted; the inset is the board's 24px so the text shares the title's left edge. */
+
+.intro {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-0-5);
+  min-inline-size: 0;
+  padding-block: var(--sara-space-2) 0;
+  padding-inline: var(--sara-space-6);
+}
+
+.partOf,
+.description {
+  margin: 0;
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  color: hsl(var(--sara-color-text-muted));
+  overflow-wrap: anywhere;
+}
+
+.description {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  max-inline-size: calc(var(--sara-space-24) * 10);
+}

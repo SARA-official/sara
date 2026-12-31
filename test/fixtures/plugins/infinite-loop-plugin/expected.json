@@ -1,0 +1,15 @@
+{
+  "release_state": "test",
+  "dispatch": {
+    "dispatch_id": "00000000-0000-4000-8000-000000000103",
+    "status": "timed_out",
+    "retryable": true,
+    "attempts": 1,
+    "error": {
+      "code": "PLUGIN_DISPATCH_TIMEOUT",
+      "message": "Fixture child exceeded its deadline.",
+      "retryable": true
+    }
+  },
+  "assertions": ["deadline_enforced", "process_group_sigterm", "process_group_sigkill"]
+}

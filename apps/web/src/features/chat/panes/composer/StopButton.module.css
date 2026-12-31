@@ -1,0 +1,38 @@
+.stop {
+  position: relative;
+  z-index: 1;
+  display: inline-grid;
+  flex: none;
+  inline-size: 36px;
+  block-size: 36px;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--sara-radius-pill);
+  background: hsl(var(--sara-color-text-primary));
+  color: hsl(var(--sara-color-bg-surface));
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.stop[data-place='status'] {
+  inline-size: 34px;
+  block-size: 34px;
+}
+
+/* To touch it is as large as every control. */
+.stop::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  inline-size: var(--sara-density-hit-target);
+  block-size: var(--sara-density-hit-target);
+  transform: translate(-50%, -50%);
+}
+
+.stop:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: var(--sara-space-0-5);
+}

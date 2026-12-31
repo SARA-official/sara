@@ -1,0 +1,158 @@
+.root {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: var(--sara-control-height-lg);
+  height: var(--sara-control-height-lg);
+  flex: 0 0 auto;
+  padding: var(--sara-space-0);
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default) / 0);
+  border-radius: var(--sara-radius-pill);
+  color: hsl(var(--sara-color-action-primary-text));
+  background: none;
+  cursor: pointer;
+}
+
+/* Calm Amber `components/core/Switch.prompt.md`: "On: --action-accent track, white knob.
+   Off: --border-control track, --surface-note knob. 140ms on the knob and nothing else."
+   --border-control resolves to #E2DDD5, which is --sara-color-border-default; the track is a
+   fill, not an outline. The border is kept at the fill colour purely so that `invalid` (double)
+   and `disabled` (dashed) still have a shape to draw, as primitive rule 5 requires. */
+.root::before {
+  position: absolute;
+  left: var(--sara-space-1);
+  width: calc(var(--sara-space-8) + var(--sara-space-1));
+  height: var(--sara-space-5);
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-pill);
+  background: hsl(var(--sara-color-border-default));
+  content: '';
+}
+
+/* States guideline: hover moves exactly one property, border → #C4BEB4 (--sara-color-border-strong). */
+.root[data-state='unchecked']:hover:not(:disabled)::before {
+  border-color: hsl(var(--sara-color-border-strong));
+  background: hsl(var(--sara-color-border-strong));
+}
+
+.root[data-state='checked']::before {
+  border-color: hsl(var(--sara-color-action-primary));
+  background: hsl(var(--sara-color-action-primary));
+}
+
+.root[data-state='checked']:hover:not(:disabled)::before {
+  border-color: hsl(var(--sara-color-action-primary-hover));
+  background: hsl(var(--sara-color-action-primary-hover));
+}
+
+.root:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: var(--sara-space-1);
+}
+
+.root[data-visual-state='invalid']::before {
+  border-color: hsl(var(--sara-color-status-danger-border));
+  border-style: double;
+}
+
+.root:disabled {
+  cursor: not-allowed;
+}
+
+/* The guideline's disabled fill (#E2DDD5) is now the enabled off fill, so it cannot also carry
+   `disabled`. Primitive rule 5 requires states to stay visually distinct, so `disabled` keeps the
+   dashed border + subtle surface this repo already uses on Button, Input and Select. */
+.root[data-visual-state='disabled']::before {
+  border-color: hsl(var(--sara-color-border-strong));
+  border-style: dashed;
+  background: hsl(var(--sara-color-bg-surface-subtle));
+}
+
+.root[data-visual-state='loading'] {
+  cursor: progress;
+}
+
+.root[data-visual-state='loading']::before {
+  border-color: hsl(var(--sara-color-action-primary));
+  border-style: solid;
+  background: hsl(var(--sara-color-bg-surface));
+}
+
+.thumb {
+  position: absolute;
+  left: calc(var(--sara-space-1) + var(--sara-border-width-focus));
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--sara-icon-size-md);
+  height: var(--sara-icon-size-md);
+  border-radius: var(--sara-radius-pill);
+  color: hsl(var(--sara-color-action-primary));
+  /* Off knob: --surface-note. --sara-color-bg-surface-subtle is the nearest shipped token. */
+  background: hsl(var(--sara-color-bg-surface-subtle));
+  /* "140ms on the knob and nothing else" — the only transition in this file. */
+  transition: transform var(--sara-motion-fast) var(--sara-ease-standard);
+}
+
+.thumb[data-state='checked'] {
+  /* On knob: white. */
+  background: hsl(var(--sara-color-action-primary-text));
+  transform: translateX(var(--sara-space-4));
+}
+
+.checkedIcon {
+  display: none;
+}
+
+.thumb[data-state='checked'] .checkedIcon {
+  display: block;
+}
+
+.loadingIcon {
+  position: absolute;
+  left: calc(var(--sara-space-3) + var(--sara-space-1));
+  z-index: 1;
+  color: hsl(var(--sara-color-action-primary));
+  animation: sara-switch-spin var(--sara-motion-spinner) var(--sara-ease-spinner) infinite;
+}
+
+.invalidIcon {
+  position: absolute;
+  top: var(--sara-space-0);
+  right: var(--sara-space-0);
+  z-index: 2;
+  color: hsl(var(--sara-color-status-danger-text));
+}
+
+.previewGrid {
+  display: grid;
+  gap: var(--sara-density-row-gap);
+  color: hsl(var(--sara-color-text-primary));
+}
+
+.previewRow {
+  display: flex;
+  align-items: center;
+  column-gap: calc(var(--sara-space-2) * var(--sara-density-factor));
+}
+
+.previewLabel {
+  letter-spacing: var(--sara-reading-letter-spacing);
+  word-spacing: var(--sara-reading-word-spacing);
+}
+
+@keyframes sara-switch-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+/* flush: the 44 px box is pulled out of the layout, what is painted stands on the edge. */
+.root[data-flush] {
+  --sara-switch-start: calc(var(--sara-space-1) + var(--sara-border-width-default));
+
+  margin-block: calc((var(--sara-space-5) - var(--sara-control-height-lg)) / 2);
+  margin-inline: calc(-1 * var(--sara-switch-start))
+    calc(var(--sara-switch-start) + var(--sara-space-8) + var(--sara-space-1) - var(--sara-control-height-lg));
+}

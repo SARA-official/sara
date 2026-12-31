@@ -1,0 +1,210 @@
+/* Handover form and receipts. Receipt row: the reference's "Handed over" row, 47 + rule. */
+
+.field {
+  width: 100%;
+}
+
+.field button {
+  width: 100%;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+}
+
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 104px minmax(0, 1fr) auto 140px 56px auto;
+  align-items: center;
+  gap: var(--sara-space-3);
+  min-height: var(--sara-control-height-lg);
+  padding: var(--sara-space-1) var(--sara-space-4);
+}
+
+.row + .row {
+  border-top: var(--sara-border-width-default) solid hsl(var(--sara-color-border-quiet));
+}
+
+.kind {
+  color: var(--work-text-muted, hsl(var(--sara-color-text-muted)));
+  font-size: var(--sara-text-eyebrow-size);
+  font-weight: var(--sara-text-body-strong-weight);
+  letter-spacing: var(--sara-text-eyebrow-letter-spacing);
+  text-transform: uppercase;
+  overflow-wrap: anywhere;
+}
+
+.main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.title {
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-large-size);
+  line-height: var(--sara-text-body-large-line-height);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+a.title:hover {
+  color: hsl(var(--sara-color-text-link));
+}
+
+.title[data-quiet='true'] {
+  color: var(--work-text-muted, hsl(var(--sara-color-text-muted)));
+}
+
+.note {
+  display: grid;
+  justify-items: start;
+  overflow-wrap: anywhere;
+  color: var(--work-text-meta, hsl(var(--sara-color-text-meta)));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.state {
+  color: hsl(var(--sara-color-text-link));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+  white-space: nowrap;
+}
+
+.state[data-quiet='true'] {
+  color: var(--work-text-muted, hsl(var(--sara-color-text-muted)));
+}
+
+.person {
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-text-label-line-height);
+  overflow-wrap: anywhere;
+}
+
+.date {
+  color: var(--work-text-meta, hsl(var(--sara-color-text-meta)));
+  font-size: var(--sara-text-body-small-size);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--sara-text-body-small-line-height);
+  text-align: end;
+  white-space: nowrap;
+}
+
+.stateText {
+  white-space: normal;
+}
+
+.check {
+  display: inline-flex;
+  flex: 0 0 auto;
+  visibility: hidden;
+}
+
+.check[data-selected='true'] {
+  visibility: visible;
+}
+
+.optionText {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Attachment rows reuse the form's own row tokens: label size and 19 px line of the popover
+   text, the popover's 4 px list gap, DS checkbox. No reference geometry exists for them. */
+.attachmentBlock {
+  display: grid;
+  gap: var(--sara-space-2);
+}
+
+.attachmentHead {
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-label-size);
+  font-weight: var(--sara-text-label-weight);
+  line-height: var(--sara-text-label-line-height);
+}
+
+.attachments {
+  display: grid;
+  gap: var(--sara-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.attachment {
+  min-width: 0;
+}
+
+.attachmentLabel {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: start;
+  gap: var(--sara-space-2);
+  min-height: var(--sara-control-height-xs);
+  cursor: pointer;
+}
+
+.attachmentLabel[data-inert='true'] {
+  cursor: default;
+}
+
+.attachmentText {
+  display: grid;
+  min-width: 0;
+}
+
+.attachmentName {
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-text-label-line-height);
+  overflow-wrap: anywhere;
+}
+
+.attachmentMeta {
+  color: var(--work-text-muted, hsl(var(--sara-color-text-muted)));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+/* The design-system ghost button, pulled left by its own inline padding so its label starts on
+   the note's text edge. */
+.shareLater {
+  justify-self: start;
+  margin-inline-start: calc(-1 * var(--sara-space-2));
+}
+
+@media (max-width: 700px) {
+  .row {
+    --sara-hit-neighbour-gap-block: var(--sara-space-1);
+
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: var(--sara-space-1);
+    padding: var(--sara-space-2) var(--sara-space-3);
+  }
+
+  .kind,
+  .main,
+  .state,
+  .person {
+    grid-column: 1;
+  }
+
+  .title {
+    white-space: normal;
+  }
+
+  .date {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}

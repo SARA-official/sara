@@ -1,0 +1,34 @@
+/* Layer 3 mobile sheet overlay contract. The exact alpha is part of the approved design source. */
+:root {
+  --sara-sheet-scrim: rgba(26, 29, 33, 0.32);
+}
+
+/* The phone footer drawer rises over the page: in the dark themes the page is already dark, so the scrim
+   has to be much stronger for the drawer to stand out. */
+:root {
+  --sara-footer-scrim: var(--sara-sheet-scrim);
+}
+
+:root.dark {
+  --sara-footer-scrim: rgba(0, 0, 0, 0.62);
+}
+
+
+/* canon-g: the light scrim behind a floating SideDrawer (the page stays readable). */
+:root {
+  --sara-side-drawer-scrim: rgba(26, 29, 33, 0.1);
+}
+
+:root.dark {
+  --sara-side-drawer-scrim: rgba(0, 0, 0, 0.36);
+}
+
+/* Dialog, Sheet and AlertDialog. The inverse colour is light in the dark themes and would brighten the page
+   behind the dialog, so they darken with black instead. */
+:root {
+  --sara-dialog-scrim: hsl(var(--sara-color-bg-inverse) / 48%);
+}
+
+:root.dark {
+  --sara-dialog-scrim: rgba(0, 0, 0, 0.62);
+}

@@ -1,0 +1,559 @@
+/*
+ * Settings > Integrations and /connectors: placement and rows. Appearance of buttons, fields, cards, tabs and
+ * badges belongs to the design system; this file only lays them out. Every value is a token.
+ */
+
+.tabLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+}
+
+.tabCount {
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-metadata-size);
+  font-weight: var(--sara-text-metadata-weight);
+  font-variant-numeric: tabular-nums;
+}
+
+.panel:focus-visible {
+  outline: none;
+}
+
+.overview {
+  display: grid;
+  gap: var(--sara-space-4);
+}
+
+@media (min-width: 1280px) {
+  .overview {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.stack {
+  display: grid;
+  gap: var(--sara-space-6);
+  min-inline-size: 0;
+}
+
+.stackTight {
+  display: grid;
+  gap: var(--sara-space-4);
+  min-inline-size: 0;
+}
+
+.stack > [hidden],
+.stackTight > [hidden],
+.overview > [hidden] {
+  display: none;
+}
+
+.section {
+  margin-block-start: var(--sara-space-6);
+}
+
+.notice {
+  margin-block-start: var(--sara-space-4);
+}
+
+.anchor {
+  scroll-margin-block-start: var(--sara-space-24);
+}
+
+/* Section head above a card: title, badge, info on one line. */
+.sectionHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-1) var(--sara-space-2);
+  margin-block-end: var(--sara-space-3);
+}
+
+.sectionTitle {
+  margin: 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-large-size);
+  font-weight: var(--sara-text-body-strong-weight);
+  line-height: var(--sara-text-body-large-line-height);
+}
+
+/* Title and badge of a fold; the badge wraps under the title, the description keeps the full width.
+   The size of a large card title, one step above the 14 px sections inside the open card. */
+.foldTitle {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-1) var(--sara-space-2);
+  font-size: var(--sara-text-subsection-title-size);
+  font-weight: var(--sara-text-subsection-title-weight);
+  line-height: var(--sara-text-subsection-title-line-height);
+}
+
+.sectionText {
+  max-inline-size: var(--sara-measure-content);
+  margin: 0;
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-text-label-line-height);
+}
+
+.sectionHead .sectionText {
+  flex-basis: 100%;
+}
+
+/* Head with an action at the right edge. */
+.headRow {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sara-space-4);
+}
+
+/* A frameless icon button at the end of a line: its glyph, not its box, ends on the edge. */
+.edgeButton {
+  margin-inline-end: calc((var(--sara-icon-size-sm) - var(--sara-control-height-sm)) / 2);
+}
+
+.headText {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--sara-space-1);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sara-space-3);
+}
+
+.search {
+  inline-size: var(--sara-measure-popover-md);
+  max-inline-size: 100%;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-2);
+  --sara-hit-neighbour-gap: var(--sara-space-2);
+}
+
+.actionsEnd {
+  justify-content: flex-end;
+}
+
+/* Head of an overview card: icon | title and one line | action. */
+.cardHead {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sara-space-3);
+  padding: var(--sara-space-3) var(--sara-space-4);
+  border-block-end: var(--sara-border-width-default) solid hsl(var(--sara-color-border-quiet));
+}
+
+.cardHead + .row {
+  border-block-start: 0;
+}
+
+.cardHead > svg {
+  flex: none;
+  margin-block-start: var(--sara-space-0-5);
+  color: hsl(var(--sara-color-text-link));
+}
+
+.cardHeadText {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+/* Side by side, the heads of neighbour cards have one height: two lines of text, also when one is enough. */
+@media (min-width: 1280px) {
+  .cardHeadText > .rowDetail {
+    min-block-size: calc(2 * var(--sara-text-body-small-line-height));
+  }
+}
+
+.stateEnd {
+  flex: none;
+}
+
+/* List row inside a flush card: mark | name and detail | state | chevron. */
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-3);
+  min-block-size: calc(var(--sara-density-hit-target) + var(--sara-space-4));
+  padding: var(--sara-space-3) var(--sara-space-4);
+  border-block-start: var(--sara-border-width-default) solid hsl(var(--sara-color-border-quiet));
+  color: hsl(var(--sara-color-text-primary));
+  text-decoration: none;
+}
+
+.row:first-child {
+  border-block-start: 0;
+}
+
+.rowWrap {
+  flex-wrap: wrap;
+}
+
+a.row:hover {
+  background: hsl(var(--sara-color-bg-surface-subtle));
+}
+
+a.row:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: calc(-1 * var(--sara-border-width-focus));
+}
+
+.rowText {
+  flex: 1 1 0;
+  min-inline-size: 0;
+}
+
+/* Keeps a readable width; the actions beside it wrap below on a narrow screen. */
+.rowTextWide {
+  flex: 1 1 var(--sara-measure-popover-2xs);
+  min-inline-size: 0;
+}
+
+.rowTitle {
+  display: block;
+  margin: 0;
+  font-size: var(--sara-text-body-size);
+  font-weight: var(--sara-text-label-weight);
+  line-height: var(--sara-text-body-line-height);
+  overflow-wrap: anywhere;
+}
+
+.rowTitle small {
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: inherit;
+  font-weight: var(--sara-text-body-weight);
+}
+
+.rowDetail {
+  display: block;
+  margin: 0;
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+  overflow-wrap: anywhere;
+}
+
+.oneLine {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rowState {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--sara-space-2);
+  margin-inline-start: auto;
+}
+
+.rowIcon {
+  display: inline-flex;
+  flex: none;
+  color: hsl(var(--sara-color-text-muted));
+}
+
+/* 32 px mark: brand logo, provider initials or a registry icon. */
+.mark {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--sara-control-height-sm);
+  block-size: var(--sara-control-height-sm);
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-xs);
+  background: hsl(var(--sara-color-bg-surface));
+  color: hsl(var(--sara-color-text-link));
+}
+
+.markSmall {
+  inline-size: var(--sara-control-height-xs);
+  block-size: var(--sara-control-height-xs);
+}
+
+.markText {
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-eyebrow-size);
+  font-weight: var(--sara-text-label-strong-weight);
+}
+
+.markText img {
+  object-fit: contain;
+}
+
+.brand {
+  inline-size: var(--sara-space-5);
+  block-size: var(--sara-space-5);
+}
+
+.brandSmall {
+  inline-size: var(--sara-icon-size-md);
+  block-size: var(--sara-icon-size-md);
+}
+
+.menuBrand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+}
+
+/* Content inset of a flush card. */
+.inset {
+  padding: var(--sara-space-4);
+}
+
+.insetRow {
+  padding: var(--sara-space-3) var(--sara-space-4);
+  border-block-start: var(--sara-border-width-default) solid hsl(var(--sara-color-border-quiet));
+}
+
+/* Plugin tiles. */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(var(--sara-measure-popover-sm), 100%), 1fr));
+  gap: var(--sara-space-3);
+}
+
+.tile {
+  display: grid;
+  gap: var(--sara-space-3);
+  align-content: space-between;
+  block-size: 100%;
+  color: hsl(var(--sara-color-text-primary));
+  text-decoration: none;
+}
+
+.tileHead {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-3);
+}
+
+.tileFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sara-space-2);
+}
+
+.clamp {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* "Your tool is not here": one quiet line with an action. */
+.hintCard {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-3);
+}
+
+@media (max-width: 639px) {
+  .hintCard {
+    align-items: flex-start;
+  }
+}
+
+.hintBody {
+  display: flex;
+  min-inline-size: 0;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-3);
+}
+
+.hintCard strong {
+  color: hsl(var(--sara-color-text-primary));
+  font-weight: var(--sara-text-label-weight);
+}
+
+/* Setting row: icon, title and text left, control right; stacked on the phone. */
+.settingRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sara-space-3) var(--sara-space-6);
+  padding: var(--sara-space-3) var(--sara-space-4);
+  border-block-start: var(--sara-border-width-default) solid hsl(var(--sara-color-border-quiet));
+}
+
+.settingRow:first-child {
+  border-block-start: 0;
+}
+
+.settingText {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sara-space-3);
+  min-inline-size: 0;
+}
+
+.settingText > svg {
+  flex: none;
+  margin-block-start: var(--sara-space-0-5);
+  color: hsl(var(--sara-color-text-secondary));
+}
+
+.settingControl {
+  flex: none;
+  inline-size: var(--sara-measure-popover-lg);
+}
+
+.danger {
+  color: hsl(var(--sara-color-status-danger-text));
+}
+
+.warn {
+  color: hsl(var(--sara-color-status-warning-text));
+}
+
+@media (max-width: 639px) {
+  .settingRow {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .settingControl {
+    inline-size: 100%;
+  }
+}
+
+/* Forms: two equal columns, one on the phone. Top aligned: a field with a help text must not stretch its neighbours. */
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--sara-measure-popover-xl)), 1fr));
+  align-items: start;
+  gap: var(--sara-space-4);
+}
+
+.fields > * {
+  min-inline-size: 0;
+}
+
+.fieldStack {
+  display: grid;
+  align-content: start;
+  gap: var(--sara-space-1);
+}
+
+.inlineSelect {
+  flex: none;
+}
+
+.fieldWide {
+  grid-column: 1 / -1;
+}
+
+.form {
+  display: grid;
+  gap: var(--sara-space-4);
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sara-space-2) var(--sara-space-6);
+  margin: 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.meta > div {
+  min-inline-size: 0;
+}
+
+.meta dt {
+  color: hsl(var(--sara-color-text-secondary));
+}
+
+.meta dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+  color: hsl(var(--sara-color-text-link));
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-text-label-line-height);
+  text-decoration: none;
+  text-underline-offset: var(--sara-space-1);
+}
+
+@media (max-width: 767px) {
+  .link {
+    min-block-size: var(--sara-density-hit-target);
+  }
+}
+
+.link:hover {
+  text-decoration: underline;
+}
+
+/* Link inside a sentence of any tone. */
+.inlineLink {
+  text-decoration: underline;
+  text-underline-offset: var(--sara-space-1);
+}
+
+.footer {
+  padding-block-start: var(--sara-space-3);
+  border-block-start: var(--sara-border-width-default) solid hsl(var(--sara-color-border-quiet));
+}
+
+/* Loading: the skeleton takes the row, not the card edge. */
+.skeletonRow {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-3);
+  min-block-size: calc(var(--sara-density-hit-target) + var(--sara-space-4));
+  padding: var(--sara-space-3) var(--sara-space-4);
+  border-block-start: var(--sara-border-width-default) solid hsl(var(--sara-color-border-quiet));
+}
+
+.skeletonRow:first-child {
+  border-block-start: 0;
+}
+
+.skeletonMark {
+  flex: none;
+  inline-size: var(--sara-control-height-sm);
+}
+
+.skeletonLines {
+  display: grid;
+  flex: 1;
+  gap: var(--sara-space-1);
+}
+
+.skeletonTitle {
+  max-inline-size: var(--sara-measure-popover-2xs);
+}
+
+.skeletonDetail {
+  max-inline-size: calc(var(--sara-measure-popover-2xs) / 2);
+}
+
+.skeletonState {
+  flex: none;
+  inline-size: var(--sara-space-24);
+}

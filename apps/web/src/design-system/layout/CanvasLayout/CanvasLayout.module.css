@@ -1,0 +1,108 @@
+.root {
+  position: relative;
+  display: grid;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  grid-template-columns: minmax(0, 1fr);
+  overflow: hidden;
+  background: hsl(var(--sara-color-bg-canvas));
+}
+
+.root[data-has-inspector='true'] {
+  grid-template-columns: minmax(0, 1fr) var(--sara-measure-sources-rail);
+}
+
+.canvas,
+.inspector {
+  min-width: 0;
+  min-height: 0;
+  scroll-padding-block: var(--sara-space-16);
+}
+
+.canvas {
+  position: relative;
+  overflow: hidden;
+  overscroll-behavior: contain;
+  touch-action: none;
+}
+
+.inspector {
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-inline-start: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default));
+  background: hsl(var(--sara-color-bg-surface));
+}
+
+.canvas:focus-visible,
+.inspector:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: calc(-1 * var(--sara-border-width-focus));
+}
+
+/*
+ * Same responsive contract as SplitLayout's secondary pane: a fixed sources-rail column at every
+ * width leaves ~110px of canvas at 390. Between 768 and 1439 the inspector overlays the canvas;
+ * below 768 the column collapses entirely and the canvas takes the full width.
+ */
+@media (width < 1440px) and (width >= 768px) {
+  .root[data-has-inspector='true'] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .inspector {
+    position: absolute;
+    z-index: var(--sara-z-sources-rail-overlay);
+    inset-block: 0;
+    inset-inline-end: 0;
+    width: var(--sara-measure-sources-rail);
+    box-shadow: var(--sara-shadow-sources-rail-overlay);
+  }
+}
+
+/*
+ * Below 768 the inspector column collapses: the canvas keeps the full width and the inspector
+ * stacks beneath it as a bounded region. CanvasLayout renders the inspector inline at every
+ * width, so it is stacked rather than moved into a sheet the way SplitLayout does.
+ */
+@media (width < 768px) {
+  .root[data-has-inspector='true'] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+
+  .inspector {
+    max-block-size: 40dvh;
+    border-inline-start: 0;
+    border-block-start: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default));
+  }
+}
+
+.previewFrame {
+  height: calc(var(--sara-space-24) * 4);
+  overflow: hidden;
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-lg);
+}
+
+.previewCanvas {
+  position: absolute;
+  inset: var(--sara-space-6);
+  display: grid;
+  place-items: center;
+  border: var(--sara-border-width-default) dashed hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-lg);
+  color: hsl(var(--sara-color-text-primary));
+}
+
+.previewInspector {
+  display: grid;
+  gap: var(--sara-space-3);
+  padding: var(--sara-space-6);
+  color: hsl(var(--sara-color-text-primary));
+}
+
+.previewInspector > * {
+  margin: 0;
+}

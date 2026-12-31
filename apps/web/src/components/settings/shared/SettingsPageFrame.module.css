@@ -1,0 +1,44 @@
+/* The one content column of every settings page: 600 + 320 px, centred right of the rail. */
+.page {
+  display: flex;
+  width: 100%;
+  max-width: calc(var(--sara-measure-content) + var(--sara-measure-side-rail));
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--sara-density-section-gap);
+  margin-inline: auto;
+}
+
+/* Block layout on purpose: blocks that still bring a bottom margin collapse into the same distance. */
+.content > * + * {
+  margin-block-start: var(--sara-density-section-gap);
+}
+
+.content:empty {
+  display: none;
+}
+
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-2) var(--sara-space-3);
+}
+
+.noticeText {
+  flex: 1 1 calc(var(--sara-space-20) * 2);
+  min-width: 0;
+}
+
+.skeletonLabel {
+  width: 40%;
+}
+
+.skeletonHint {
+  width: 65%;
+  margin-block-start: var(--sara-space-1);
+}
+
+.skeletonControl {
+  width: var(--sara-space-12);
+}

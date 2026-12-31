@@ -1,0 +1,334 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+repo_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd -P)"
+
+fail() { printf '%s\n' "$1" >&2; exit 1; }
+
+command="${1:-}"
+usage='Usage: scripts/foss/start {configure|fresh|build|up|down|onboarding|update|backup|restore|reset-password|mail-filter|authorize-provider|migrate|core|web|worker|gateway}'
+export SARA_FOSS_STATE_DIR="${SARA_FOSS_STATE_DIR:-${XDG_STATE_HOME:-$HOME/.local/state}/sara-foss}"
+
+# `configure` stores the settings of an installation in two files. A variable that is already set wins.
+load_settings() {
+  local again='' file line name
+  [[ "$1" != --again ]] || { again=1; shift; }
+  for file in "$@"; do
+    [[ -r "$SARA_FOSS_STATE_DIR/$file" ]] || continue
+    while IFS= read -r line || [[ -n "$line" ]]; do
+      name="${line%%=*}"
+      [[ "$line" == *=* && "$name" =~ ^[A-Z][A-Z0-9_]*$ ]] || continue
+      [[ -z "$again" && -n "${!name+set}" ]] || export "$name=${line#*=}"
+    done < "$SARA_FOSS_STATE_DIR/$file"
+  done
+}
+load_settings install.env
+# The administrator's connection is for the commands that look after the database, never for the running programs.
+case "$command" in
+  configure|fresh|migrate|update|backup|restore|authorize-provider|close-access) load_settings admin.env ;;
+esac
+if [[ "$command" == configure ]]; then
+  export SARA_DEPLOYMENT_MODE="${SARA_DEPLOYMENT_MODE:-foss}" SARA_FOSS_PROFILE="${SARA_FOSS_PROFILE:-regular}"
+  [[ -z "${2:-}" || -e "$SARA_FOSS_STATE_DIR/install.env" ]] || export PUBLIC_URL="${2%/}"
+elif [[ "$command" == restore ]]; then
+  export SARA_DEPLOYMENT_MODE="${SARA_DEPLOYMENT_MODE:-foss}" SARA_FOSS_PROFILE="${SARA_FOSS_PROFILE:-regular}"
+fi
+profile="${SARA_FOSS_PROFILE:-disposable}"
+[[ "$profile" == disposable || "$profile" == regular ]] || fail 'Set SARA_FOSS_PROFILE to disposable or regular.'
+if [[ "$command" == authorize-local-provider ]]; then
+  [[ "$#" == 4 ]] || fail 'Usage: scripts/foss/start authorize-local-provider <base-url> <pinned-ips> <expires-at>'
+  [[ "$profile" == disposable ]] || fail 'Use authorize-provider for a regular FOSS installation.'
+elif [[ "$command" == authorize-provider ]]; then
+  [[ "$profile" == regular && "$#" == 5 ]] || fail 'Usage: SARA_FOSS_PROFILE=regular scripts/foss/start authorize-provider {local|custom} <base-url> <pinned-ips> <expires-at>'
+elif [[ "$command" == onboarding ]]; then
+  [[ "$#" == 1 || ( "$#" == 2 && "$2" == --recover ) ]] ||
+    fail 'Usage: scripts/foss/start onboarding [--recover]'
+elif [[ "$command" == mail-filter ]]; then
+  [[ "$#" == 1 || ( "$#" == 2 && ( "$2" == status || "$2" == stop ) ) ]] ||
+    fail 'Usage: scripts/foss/start mail-filter [status|stop]'
+elif [[ "$command" == reset-password ]]; then
+  [[ "$#" == 2 ]] || fail 'Usage: scripts/foss/start reset-password <email>. The command asks for the new password itself.'
+elif [[ "$command" == configure ]]; then
+  [[ "$#" -le 2 ]] || fail 'Usage: scripts/foss/start configure [https://<your address>]'
+elif [[ "$command" == backup ]]; then
+  [[ "$#" -le 2 ]] || fail 'Usage: scripts/foss/start backup [<new folder>]'
+elif [[ "$command" == restore ]]; then
+  [[ "$#" == 2 || ( "$#" == 3 && "$2" == --replace ) ]] || fail 'Usage: scripts/foss/start restore [--replace] <backup folder>'
+elif [[ "$command" == update ]]; then
+  [[ "$#" -le 2 ]] || fail 'Usage: scripts/foss/start update [<folder of the running version>]'
+else
+  [[ "$#" == 1 ]] || fail "$usage"
+fi
+
+[[ "${SARA_DEPLOYMENT_MODE:-}" == foss ]] ||
+  fail 'This installation has no configuration yet. Run scripts/foss/start configure first, or set SARA_DEPLOYMENT_MODE=foss and the other variables of the guide yourself.'
+[[ "${SARA_RUNTIME_ENVIRONMENT:-}" != demo && "${SARA_RUNTIME_ENVIRONMENT:-}" != production ]] ||
+  fail 'This command is reserved for the isolated FOSS installation.'
+
+# Next and Core normally load local dotenv files. Use the operator's explicit
+# installation environment from a clean checkout, never one of those files.
+for directory in "$repo_root" "$repo_root/apps/core" "$repo_root/apps/web"; do
+  for file in "$directory/.env" "$directory/.env.local" "$directory/.env.production" "$directory/.env.production.local"; do
+    [[ ! -e "$file" && ! -L "$file" ]] || fail 'Run from a clean, dedicated checkout without local dotenv files.'
+  done
+done
+
+export NODE_ENV=production
+export SARA_FOSS_WEB_PORT="${SARA_FOSS_WEB_PORT:-33110}"
+export SARA_FOSS_CORE_PORT="${SARA_FOSS_CORE_PORT:-33111}"
+export SARA_FOSS_WEB_UPSTREAM_PORT="${SARA_FOSS_WEB_UPSTREAM_PORT:-33112}"
+export PUBLIC_URL="${PUBLIC_URL:-http://127.0.0.1:$SARA_FOSS_WEB_PORT}"
+export NEXT_PUBLIC_SUPABASE_URL="${NEXT_PUBLIC_SUPABASE_URL:-$PUBLIC_URL}"
+export NEXT_PUBLIC_API_URL="${NEXT_PUBLIC_API_URL:-$PUBLIC_URL}"
+export SARA_FOSS_PROFILE="$profile"
+[[ "$SARA_FOSS_STATE_DIR" == /* && "$SARA_FOSS_STATE_DIR/" != "$repo_root/"* ]] ||
+  fail 'SARA_FOSS_STATE_DIR must be an absolute path outside the checkout.'
+
+node --input-type=module - "$command" <<'JS'
+const names = ['PUBLIC_URL', 'APP_PUBLIC_URL', 'NEXT_PUBLIC_APP_URL', 'SUPABASE_URL', 'DATABASE_URL', 'REDIS_URL',
+  'PLATFORM_ADMIN_DATABASE_URL', 'SARA_DB_V1_DATABASE_URL', 'NEXT_PUBLIC_SUPABASE_URL',
+  'NEXT_PUBLIC_API_URL', 'API_URL', 'SARA_CORE_API_URL', 'SARA_FOSS_PROVIDER_POLICY_DATABASE_URL']
+const hosted = new Set(['getsara.pro', 'app.getsara.pro', 'api.getsara.pro', 'demo.getsara.pro',
+  'board.getsara.pro', 'dev.getsara.pro', 'legacy.getsara.pro'])
+for (const name of names) {
+  const value = process.env[name]
+  if (!value) continue
+  let url
+  try { url = new URL(value) } catch { throw new Error(`${name} must be a URL.`) }
+  if (hosted.has(url.hostname.toLowerCase()) || url.hostname.toLowerCase().endsWith('.getsara.pro'))
+    throw new Error(`${name} points to a hosted SARA environment.`)
+  if ((process.env.SARA_FOSS_PROFILE === 'regular' || process.argv[2] === 'onboarding') && ['DATABASE_URL', 'PLATFORM_ADMIN_DATABASE_URL',
+    'SARA_DB_V1_DATABASE_URL', 'SARA_FOSS_PROVIDER_POLICY_DATABASE_URL'].includes(name) &&
+      [54322, 55322].includes(Number(url.port))) throw new Error(`${name} uses a reserved hosted database port.`)
+  if (name === 'PUBLIC_URL' && (url.href !== `${url.origin}/` ||
+      (url.protocol !== 'https:' &&
+       !(url.protocol === 'http:' && ['localhost', '127.0.0.1', '[::1]'].includes(url.hostname))))) {
+    throw new Error('PUBLIC_URL must be the installation HTTPS origin or a loopback HTTP origin.')
+  }
+}
+if (['onboarding', 'core', 'worker'].includes(process.argv[2])) {
+  for (const name of ['DATABASE_URL', 'PLATFORM_ADMIN_DATABASE_URL']) {
+    if (!process.env[name]) throw new Error(`Set ${name} in the shell that runs "start ${process.argv[2]}".`)
+  }
+  const runtime = new URL(process.env.DATABASE_URL)
+  const issuer = new URL(process.env.PLATFORM_ADMIN_DATABASE_URL)
+  if (![runtime, issuer].every(url => ['postgres:', 'postgresql:'].includes(url.protocol) &&
+      url.hostname && url.username && url.pathname.length > 1 && !url.hash) ||
+      issuer.hostname !== runtime.hostname || (issuer.port || '5432') !== (runtime.port || '5432') ||
+      decodeURIComponent(issuer.pathname) !== decodeURIComponent(runtime.pathname) ||
+      decodeURIComponent(issuer.username) === decodeURIComponent(runtime.username)) {
+    throw new Error('Use separate runtime and issuer database roles on the same private installation database.')
+  }
+}
+const ports = [process.env.SARA_FOSS_WEB_PORT, process.env.SARA_FOSS_CORE_PORT, process.env.SARA_FOSS_WEB_UPSTREAM_PORT]
+if (ports.some(value => !/^\d{1,5}$/u.test(value) || Number(value) < 1024 || Number(value) > 65535 ||
+      [3000, 3001, 3010, 3011, 3040, 3041].includes(Number(value))) || new Set(ports.map(Number)).size !== ports.length) {
+  throw new Error('Choose distinct, non-hosted listener ports.')
+}
+JS
+
+# The functions of this installation, see switches.conf. A variable that is already set wins.
+apply_switches() {
+  local process name value _
+  while IFS='|' read -r process name value _; do
+    process="${process// /}" name="${name// /}" value="${value// /}"
+    [[ "$process" == all || "$process" == "$1" ]] || continue
+    [[ -n "${!name+set}" ]] || export "$name=$value"
+  done < "$repo_root/scripts/foss/switches.conf"
+}
+
+# Keys that only this installation knows. They are created once, and Core and the worker share them.
+use_generated_keys() {
+  local name file new
+  (umask 077; mkdir -p "$SARA_FOSS_STATE_DIR/keys")
+  for name in BOARDS_CURSOR_SECRET SESSION_SECRET CONTACTS_SELECTION_SECRET CONTACTS_MERGE_SECRET \
+    ATOMIC_UNIT_FINGERPRINT_KEK_V1 ATOMIC_UNIT_PROJECTION_HASH_KEY; do
+    [[ -z "${!name:-}" ]] || continue
+    file="$SARA_FOSS_STATE_DIR/keys/$name"
+    if [[ ! -s "$file" ]]; then
+      new="$(umask 077; mktemp "$file.XXXXXX")"
+      openssl rand -hex 32 > "$new"
+      # Core and the worker may start at the same moment. The first file stays.
+      ln "$new" "$file" 2>/dev/null || true
+      rm -f "$new"
+    fi
+    export "$name=$(<"$file")"
+  done
+}
+
+# What `configure` and `backup` store of an installation that runs from exported variables.
+# shellcheck disable=SC2034
+installation_variables=(SARA_DEPLOYMENT_MODE SARA_FOSS_PROFILE PUBLIC_URL SARA_FOSS_WEB_PORT SARA_FOSS_CORE_PORT SARA_FOSS_WEB_UPSTREAM_PORT
+  SUPABASE_URL SUPABASE_ANON_KEY NEXT_PUBLIC_SUPABASE_ANON_KEY SUPABASE_SERVICE_ROLE_KEY SUPABASE_JWT_ISSUER SUPABASE_JWT_SECRET
+  SUPABASE_JWKS_URL SARA_AUTH_LEGACY_HS256_ENABLED DATABASE_URL PLATFORM_ADMIN_DATABASE_URL REDIS_URL
+  GENERAL_ENCRYPTION_KEYRING_FILE API_KEY_ENCRYPTION_KEYRING_FILE)
+# shellcheck disable=SC2034
+administrator_variables=(SARA_DB_V1_DATABASE_URL SARA_DB_V1_EXPECT_DATABASE SARA_DB_V1_EXPECT_ROLE SARA_DB_V1_EXPECT_SERVER_PORT)
+# shellcheck source=scripts/foss/host.sh
+source "$repo_root/scripts/foss/host.sh"
+
+no_mail_filter='The spam filter (Rspamd) is not installed. SARA then recognises spam only by a few words. Add it at any time: scripts/foss/start mail-filter'
+
+# The worker says it, because the worker is what scans the mail.
+use_mail_filter() {
+  local installed="$SARA_FOSS_STATE_DIR/mail-filter/installed"
+  if [[ -z "${EMAIL_TRIAGE_RSPAMD_ENABLED:-}" && -s "$installed" ]]; then
+    export EMAIL_TRIAGE_RSPAMD_ENABLED=true
+    export EMAIL_TRIAGE_RSPAMD_URL="${EMAIL_TRIAGE_RSPAMD_URL:-http://127.0.0.1:$(<"$installed")}"
+    if [[ "$1" == worker ]]; then
+      local port
+      port="$(<"$installed")"
+      SARA_FOSS_MAIL_FILTER_PORT="$port" "$repo_root/scripts/foss/mail-filter.sh" status || true
+      export EMAIL_TRIAGE_RSPAMD_CONTROLLER_URL="http://127.0.0.1:$((port + 1))"
+      export EMAIL_TRIAGE_RSPAMD_CONTROLLER_PASSWORD="$(<"$SARA_FOSS_STATE_DIR/mail-filter/controller.password")"
+    fi
+  elif [[ -z "${EMAIL_TRIAGE_RSPAMD_ENABLED:-}" ]]; then
+    export EMAIL_TRIAGE_RSPAMD_ENABLED=false
+    [[ "$1" != worker ]] || printf '%s\n' "$no_mail_filter" >&2
+  fi
+}
+
+cd "$repo_root"
+running="$(running_folder)"
+if [[ -n "$running" && ! "$command" =~ ^(update|up|build|migrate)$ && "$running" != "$repo_root" ]]; then
+  printf 'Note: SARA runs from another folder: %s\n' "$running" >&2
+fi
+case "$command" in
+  configure) address="${2:-}"; configure "${address%/}" ;;
+  up) start_sara ;;
+  down) stop_sara; say 'SARA is stopped. The database and the other services keep running.' ;;
+  backup) make_backup "$(realpath -m -- "${2:-${SARA_FOSS_BACKUP_DIR:-$HOME/sara-backups}/$(date -u +%Y%m%dT%H%M%SZ)}")" ;;
+  restore) shift; restore "$@" ;;
+  update) update "${2:-}" ;;
+  close-access) find_containers; close_access && say 'No temporary access is left in the database.' ;;
+  fresh|migrate)
+    if [[ "$profile" == regular ]]; then
+      # The first schema goes only into an empty database. Later migrations use the shared checks.
+      class=shared; [[ "$1" == migrate ]] || class=self-hosted
+      export SARA_DB_V1_TARGET_CLASS="${SARA_DB_V1_TARGET_CLASS:-$class}"
+      [[ "$SARA_DB_V1_TARGET_CLASS" == "$class" ]] || fail "Set SARA_DB_V1_TARGET_CLASS=$class for $1, or leave it unset."
+    else
+      [[ "${SARA_DB_V1_TARGET_CLASS:-}" == disposable ]] || fail 'Select an isolated disposable Schema V1 target.'
+    fi
+    if [[ "$1" == migrate && "$profile" == regular && -z "${SARA_DB_V1_MUTATION_AUTHORIZATION:-}" ]]; then migrate_database; exit; fi
+    [[ "$1" == fresh && "$profile" == regular ]] || exec pnpm "db:$1"
+    # Ask before the long part, install after it.
+    answer="${SARA_FOSS_MAIL_FILTER:-}"
+    if [[ -z "$answer" && -t 0 && -t 1 ]]; then
+      printf '%s\n' 'SARA checks incoming mail with the spam filter Rspamd. It runs on this server in Docker.' \
+        'It asks public block lists on the internet about senders and links and compares checksums of mails.'
+      read -r -p 'Install the spam filter? [Y/n] ' answer || answer=no
+      answer="${answer:-yes}"
+    fi
+    case "${answer,,}" in
+      y|yes|j|ja) answer=yes ;;
+      n|no|nein) answer=no ;;
+      '') ;;
+      *) fail 'Set SARA_FOSS_MAIL_FILTER to yes or no.' ;;
+    esac
+    if own_services; then
+      # REST reloads after every migration and can block one, so it pauses.
+      compose stop rest
+      pnpm db:fresh
+      set_login_passwords
+      ensure_avatar_bucket
+      compose start rest
+    else pnpm db:fresh; fi
+    if [[ "$answer" == yes ]]; then
+      "$repo_root/scripts/foss/mail-filter.sh" || fail "The database is ready. $no_mail_filter"
+    else
+      printf '%s\n' "$no_mail_filter"
+      [[ -n "$answer" ]] || printf '%s\n' 'There was no terminal to ask in. A scripted installation sets SARA_FOSS_MAIL_FILTER=yes or no.'
+    fi
+    ;;
+  mail-filter) shift; exec "$repo_root/scripts/foss/mail-filter.sh" "$@" ;;
+  # Same switch as every hosted SARA build: the type check of the web part runs separately.
+  build)
+    unset PLATFORM_ADMIN_DATABASE_URL
+    export SARA_DEPLOY_SKIP_TYPECHECK=1
+    # The web build rewrites these two generated files. Put them back, also after an interrupted build, so that the
+    # revision still counts as exactly this commit (/health, migrate and update check that).
+    put_back_generated() { git restore -- apps/web/src/lib/generated/route-tree.json apps/web/next-env.d.ts; }
+    put_back_generated
+    trap put_back_generated EXIT
+    trap 'exit 130' INT TERM HUP
+    # Pass the Next.js flag only to Web. The other workspace builds use their own tools.
+    pnpm build --filter='!@sara/web' && pnpm -C apps/web build --webpack || fail 'The build failed, the reason is above. If this server ran out of memory (dmesg shows it), stop SARA first with "scripts/foss/start down" or add swap space.'
+    put_back_generated
+    pnpm -C apps/core exec tsx src/scripts/write-runtime-build-metadata.ts
+    # Core reads these files only if nobody but their owner can change them and they belong to one group. Ubuntu
+    # lets the group write by default, and "newgrp docker" gives new files another group.
+    release_files=(. apps/core/dist/runtime-build-metadata.json scripts/db-v1/expected-history.generated.json database/schema-v1/{manifest.json,*.sql})
+    chgrp --reference=. "${release_files[@]}"
+    chmod go-w "${release_files[@]}"
+    # The address is part of the web build. `up` compares it.
+    printf '%s\n' "$PUBLIC_URL" > apps/web/.next/sara-public-url
+    ;;
+  onboarding)
+    shift
+    printf '%s\n' 'Starting. This takes up to two minutes.' >&2
+    exec pnpm -C apps/core exec tsx src/scripts/issue-welcome-setup-token.ts "$@" ;;
+  reset-password)
+    [[ -n "${SUPABASE_URL:-}" && -n "${SUPABASE_SERVICE_ROLE_KEY:-}" ]] ||
+      fail 'Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY of this installation, as for "start core".'
+    [[ -t 0 && -t 1 ]] || fail 'Run this command in a terminal, it asks for the new password there. Over SSH use ssh -t.'
+    printf '%s\n' 'Starting. Wait for the question before you type.'
+    # Until the question appears, the terminal would show what is typed.
+    terminal="$(stty -g)"
+    trap 'stty "$terminal"' EXIT
+    trap 'exit 130' INT TERM HUP
+    stty -echo
+    pnpm -C apps/core exec tsx src/scripts/reset-foss-password.ts "$2"
+    ;;
+  authorize-local-provider) exec node scripts/foss/authorize-local-provider.mjs "$2" "$3" "$4" ;;
+  authorize-provider)
+    if [[ -z "${SARA_DB_V1_EXPECT_SYSTEM_IDENTIFIER:-}" ]]; then
+      settings="$(node scripts/foss/migration-target.mjs)" || fail 'The database did not answer.'
+      while IFS= read -r line; do export "${line?}"; done <<<"$settings"
+      export SARA_FOSS_PROVIDER_POLICY_DATABASE_URL="${SARA_FOSS_PROVIDER_POLICY_DATABASE_URL:-$SARA_DB_V1_DATABASE_URL}"
+    fi
+    exec node scripts/foss/authorize-local-provider.mjs --regular "$2" "$3" "$4" "$5" ;;
+  # Core and the worker open a second, small pool with the platform login (decided 28.12.2026).
+  core)
+    apply_switches core; use_generated_keys; use_mail_filter core
+    # Core refuses its default "*" in production. The only browser origin here is the installation's own.
+    export CORS_ORIGIN="${CORS_ORIGIN:-$PUBLIC_URL}"
+    # A loopback installation has no TLS listener that Core could redirect to.
+    [[ "$PUBLIC_URL" == https://* ]] || export HTTPS_ENFORCED="${HTTPS_ENFORCED:-false}"
+    export SARA_BUILD_METADATA_PATH="$repo_root/apps/core/dist/runtime-build-metadata.json"
+    export CAPABILITY_ARTIFACT_DIR="${CAPABILITY_ARTIFACT_DIR:-$SARA_FOSS_STATE_DIR/artifacts}"
+    # The budget protection admits a model call only from a named process.
+    export SARA_PROCESS_NAME=sara-core-foss
+    export SARA_RUNTIME_ENVIRONMENT=dev SARA_CORE_API_ONLY=true HOST=127.0.0.1 PORT="$SARA_FOSS_CORE_PORT"
+    exec pnpm -C apps/core exec node dist/index.js
+    ;;
+  web)
+    unset PLATFORM_ADMIN_DATABASE_URL
+    export SARA_CORE_API_URL="http://127.0.0.1:$SARA_FOSS_CORE_PORT"
+    # Web checks each session at the public address. With a certificate authority of your own, Node has to know what
+    # this server trusts. From Node.js 22.19, older ones ignore it.
+    export NODE_USE_SYSTEM_CA="${NODE_USE_SYSTEM_CA:-1}"
+    exec pnpm -C apps/web exec next start --hostname 127.0.0.1 --port "$SARA_FOSS_WEB_UPSTREAM_PORT"
+    ;;
+  worker)
+    # The worker bundle sits one folder below the build metadata and does not find it by itself.
+    export SARA_BUILD_METADATA_PATH="$repo_root/apps/core/dist/runtime-build-metadata.json"
+    export CAPABILITY_ARTIFACT_DIR="${CAPABILITY_ARTIFACT_DIR:-$SARA_FOSS_STATE_DIR/artifacts}"
+    apply_switches worker; use_generated_keys; use_mail_filter worker
+    export SARA_RUNTIME_ENVIRONMENT=dev SARA_PROCESS_NAME=sara-core-worker-dev-isolated
+    export SARA_WORKER_RELEASE_CHANNEL=dev SARA_WORKER_LEGACY_GLOBAL_COMPATIBILITY_ENABLED=false
+    export SARA_PRODUCTION_WORKER_CUTOVER_ENABLED=false
+    exec pnpm -C apps/core exec node dist/workers/cli.js
+    ;;
+  gateway)
+    unset PLATFORM_ADMIN_DATABASE_URL
+    [[ -n "${SUPABASE_URL:-}" ]] || fail 'Set SUPABASE_URL to the isolated Auth gateway.'
+    case "$PUBLIC_URL" in
+      'http://[::1]'*) export SARA_FOSS_GATEWAY_BIND='bind [::1]' ;;
+      http://*) export SARA_FOSS_GATEWAY_BIND='bind 127.0.0.1' ;;
+      *) unset SARA_FOSS_GATEWAY_BIND ;;
+    esac
+    exec caddy run --config scripts/foss/Caddyfile --adapter caddyfile
+    ;;
+  *) fail "$usage" ;;
+esac

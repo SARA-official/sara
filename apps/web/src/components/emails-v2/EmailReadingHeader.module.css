@@ -1,0 +1,250 @@
+/* Reading pane header. Positioning only; every control is an unchanged design-system primitive. */
+.root {
+  container-type: inline-size;
+  container-name: reading-header;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-3);
+  min-width: 0;
+  padding: var(--sara-space-4) var(--sara-space-6) 0;
+}
+
+.titleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--sara-space-3);
+  min-width: 0;
+}
+
+.title {
+  flex: 1 1 var(--sara-space-24);
+  /* The longest word keeps its width: when the controls would squeeze it, they drop to their own line instead
+     of the word breaking in the middle. A string with no break point at all may still break, as the last resort. */
+  min-inline-size: min-content;
+  max-inline-size: 100%;
+  margin: 0;
+  /* 21 px / 650, one step above the page title role: the subject breaks exactly where it did before. */
+  font-size: calc(var(--sara-text-page-title-size) * 1.05);
+  line-height: var(--sara-text-page-title-line-height);
+  font-weight: 650;
+  color: hsl(var(--sara-color-text-primary));
+  overflow-wrap: break-word;
+  hyphens: none;
+  /* No balancing: the subject fills the line up to the controls, so closed, hover and pinned lay it out alike
+     (width = row - controls - gap; the hover bar overlays and takes none of it). */
+}
+
+/* Ellipsis toggle + action bar + reply. Never wraps internally; on a narrow pane the whole group drops to its own line. */
+.controls {
+  display: flex;
+  flex: none;
+  align-items: flex-start;
+  gap: var(--sara-space-2);
+  margin-inline-start: auto;
+}
+
+/* The bar sits left of the ellipsis button (row-reverse keeps the button first in tab order, so keyboard focus
+   on it opens the bar). Closed: width 0. Hover: opens over the subject without taking space, so nothing reflows
+   and the subject never wraps differently. Pinned: in flow, the subject wraps around it. Opening runs at
+   --bar-open; closing takes 1.5 times as long. */
+.fold {
+  --bar-open: var(--sara-motion-enter);
+  --bar-close: calc(var(--sara-motion-enter) * 1.5);
+  /* Six icon buttons (control height sm), five gaps, one trailing gap. */
+  --bar-width: calc(var(--sara-control-height-sm) * 6 + var(--sara-space-1) * 6);
+
+  position: relative;
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: flex-start;
+}
+
+.bar {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--sara-space-1);
+  inline-size: 0;
+  /* Closed is fully collapsed: the trailing gap is padding, so it exists only while open (border-box would
+     otherwise keep it as a sliver next to the toggle). */
+  padding-inline-end: 0;
+  overflow: hidden;
+  visibility: hidden;
+  background: hsl(var(--sara-color-bg-surface));
+  border-block-end: var(--sara-border-width-hairline) solid transparent;
+}
+
+.fold[data-motion] .bar {
+  transition:
+    inline-size var(--bar-close) var(--sara-ease-standard),
+    padding-inline-end var(--bar-close) var(--sara-ease-standard),
+    border-color var(--bar-close) var(--sara-ease-standard),
+    visibility 0s linear var(--bar-close);
+}
+
+.fold[data-open] .bar {
+  inline-size: var(--bar-width);
+  padding-inline-end: var(--sara-space-1);
+  visibility: visible;
+}
+
+.fold[data-motion][data-open] .bar {
+  transition:
+    inline-size var(--bar-open) var(--sara-ease-standard),
+    padding-inline-end var(--bar-open) var(--sara-ease-standard),
+    border-color var(--bar-open) var(--sara-ease-standard),
+    visibility 0s linear 0s;
+}
+
+.fold[data-pinned] .bar,
+.fold[data-bordered] .bar {
+  position: static;
+}
+
+.fold[data-bordered] .bar {
+  border-block-end-color: hsl(var(--sara-color-border-divider));
+}
+
+/* Narrow pane (phone drawer): an open bar takes its own row under the subject, never over it. */
+@container reading-header (max-width: 519px) {
+  .controls:has(.fold[data-open]) {
+    flex-basis: 100%;
+    justify-content: flex-end;
+  }
+  .fold[data-open] .bar {
+    position: static;
+  }
+}
+
+/* Tasten-Chip for the reply shortcut: teal tint, lighter weight and lighter hue than the label. */
+.kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-inline-size: var(--sara-space-5);
+  block-size: var(--sara-space-5);
+  margin-inline-start: var(--sara-space-2);
+  padding-inline: var(--sara-space-1);
+  border-radius: var(--sara-radius-xs);
+  font-family: inherit;
+  font-size: var(--sara-text-metadata-size);
+  line-height: 1;
+  font-weight: var(--sara-text-label-weight);
+  color: color-mix(in srgb, hsl(var(--sara-color-text-link)) 75%, hsl(var(--sara-color-bg-surface)));
+  background: color-mix(in srgb, hsl(var(--sara-color-action-primary)) 10%, transparent);
+}
+
+.senderRow {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-3);
+  min-width: 0;
+}
+
+.senderText {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--sara-text-body-large-size);
+  line-height: var(--sara-text-body-large-line-height);
+  font-weight: var(--sara-text-body-strong-weight);
+  color: hsl(var(--sara-color-text-primary));
+}
+
+/* The address sits under the name and truncates on its own line. */
+.address {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  color: hsl(var(--sara-color-text-muted));
+}
+
+/* The date never truncates and never wraps; its format steps down by container width. */
+.date {
+  flex: none;
+  align-self: flex-start;
+  white-space: nowrap;
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  color: hsl(var(--sara-color-text-muted));
+  font-variant-numeric: tabular-nums;
+}
+
+.dateStep {
+  display: none;
+}
+
+.dateStep[data-step='0'] {
+  display: inline;
+}
+
+@container reading-header (max-width: 519px) {
+  .dateStep[data-step='0'] {
+    display: none;
+  }
+  .dateStep[data-step='1'] {
+    display: inline;
+  }
+}
+
+@container reading-header (max-width: 419px) {
+  .dateStep[data-step='1'] {
+    display: none;
+  }
+  .dateStep[data-step='2'] {
+    display: inline;
+  }
+}
+
+@container reading-header (max-width: 319px) {
+  .dateStep[data-step='2'] {
+    display: none;
+  }
+  .dateStep[data-step='3'] {
+    display: inline;
+  }
+}
+
+.disabledTrigger {
+  display: inline-flex;
+}
+
+/* Phone reading drawer: subject one step smaller and clamped (2 lines, 3 while the action bar is open) so a long
+   subject never eats the drawer; the full subject stays in the title attribute. Sender block on the phone type floor. */
+.root[data-phone] .title {
+  font-size: var(--sara-text-section-title-size);
+  line-height: var(--sara-space-6);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+
+.root[data-phone][data-bar-open] .title {
+  -webkit-line-clamp: 3;
+}
+
+.root[data-phone] .name {
+  font-size: var(--sara-text-chat-reply-size);
+}
+
+.root[data-phone] .address,
+.root[data-phone] .date {
+  /* 14 px: the secondary step of the phone type floor. */
+  font-size: var(--sara-text-body-small-size);
+}

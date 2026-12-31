@@ -1,0 +1,106 @@
+/* SARA card: three zones. Container-query driven; panel fill, no outline, radius 14. */
+.root {
+  container-type: inline-size;
+  container-name: sara-card;
+  min-width: 0;
+  border-radius: var(--sara-radius-lg);
+  /* The global sidebar navigation's rail token: a quiet fill instead of an outline. */
+  background: hsl(var(--sara-color-bg-panel));
+  color: hsl(var(--sara-color-text-primary));
+  overflow: hidden;
+}
+
+.zone {
+  /* Compact like Alert density="compact": 8 px block, 12 px inline. */
+  padding: var(--sara-space-2) var(--sara-space-3);
+  min-width: 0;
+}
+
+.zone + .zone {
+  border-top: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-2);
+}
+
+.mark {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sara-space-1);
+  font-size: var(--sara-text-body-strong-size);
+  line-height: var(--sara-text-body-strong-line-height);
+  font-weight: var(--sara-text-body-strong-weight);
+  color: hsl(var(--sara-color-text-secondary));
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-2);
+  min-width: 0;
+}
+
+.change {
+  margin-inline-start: auto;
+}
+
+.summary {
+  margin: 0;
+  font-size: var(--sara-text-body-large-size);
+  line-height: calc(var(--sara-space-5) + var(--sara-space-0-5)); /* 22 px, reading text */
+  color: hsl(var(--sara-color-text-primary));
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.suggestion {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sara-space-2);
+}
+
+.suggestionText {
+  margin: 0;
+  min-width: 0;
+  font-size: var(--sara-text-body-large-size);
+  line-height: calc(var(--sara-space-5) + var(--sara-space-0-5)); /* 22 px, reading text */
+  color: hsl(var(--sara-color-text-primary));
+  overflow-wrap: anywhere;
+}
+
+@container sara-card (min-width: 520px) {
+  .suggestion {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--sara-space-4);
+  }
+  .suggestion .suggestionText {
+    flex: 1 1 0;
+  }
+}
+
+@container sara-card (max-width: 419px) {
+  .change {
+    margin-inline-start: 0;
+    flex-basis: 100%;
+  }
+}
+
+@media (max-width: 759px) {
+  .mark {
+    font-size: var(--sara-text-label-size);
+  }
+
+  .summary,
+  .suggestionText {
+    font-size: var(--sara-text-markdown-size);
+    line-height: var(--sara-text-markdown-line-height);
+  }
+}

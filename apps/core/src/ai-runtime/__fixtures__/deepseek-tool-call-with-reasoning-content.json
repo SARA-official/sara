@@ -1,0 +1,32 @@
+{
+  "id": "deepseek_123",
+  "model": "deepseek-v4-flash",
+  "choices": [
+    {
+      "finish_reason": "tool_calls",
+      "message": {
+        "role": "assistant",
+        "content": "",
+        "reasoning_content": "internal reasoning content placeholder",
+        "tool_calls": [
+          {
+            "id": "call_deepseek_1",
+            "type": "function",
+            "function": {
+              "name": "calendar_event_lookup_many",
+              "arguments": "{\"intent\":\"overview\"}"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "usage": {
+    "prompt_tokens": 20,
+    "completion_tokens": 8,
+    "completion_tokens_details": {
+      "reasoning_tokens": 4
+    },
+    "total_tokens": 28
+  }
+}

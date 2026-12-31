@@ -1,0 +1,72 @@
+/* The amber decision band of the phone's day card. */
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-2);
+  padding: var(--sara-space-3);
+  border: var(--sara-border-width-hairline) solid hsl(var(--sara-color-status-warning-border));
+  border-radius: var(--sara-radius-lg);
+  background: hsl(var(--sara-color-status-warning-bg));
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-2);
+}
+
+.badge {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.title {
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-large-size);
+  font-weight: var(--sara-text-label-strong-weight);
+  line-height: var(--sara-text-body-large-line-height);
+}
+
+.hint {
+  margin: 0;
+  padding-block-end: var(--sara-space-1);
+  color: hsl(var(--sara-color-status-warning-text));
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-text-label-line-height);
+}
+
+.over {
+  padding-inline-start: var(--sara-space-2);
+  color: hsl(var(--sara-color-status-warning-text));
+  font-size: var(--sara-text-label-size);
+  font-weight: var(--sara-text-label-weight);
+}
+
+.panel,
+.choices {
+  display: flex;
+  flex-direction: column;
+}
+
+.panel {
+  gap: var(--sara-space-3);
+}
+
+.choices {
+  gap: var(--sara-space-2);
+}
+
+.result {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+  color: hsl(var(--sara-color-text-link));
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-text-label-line-height);
+}
+
+.result > span {
+  flex: 1;
+  min-width: 0;
+}

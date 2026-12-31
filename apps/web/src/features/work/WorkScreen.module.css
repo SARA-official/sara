@@ -1,0 +1,152 @@
+/*
+ * Route frame, filter controls and the peek. The three views take their geometry from
+ * WorkUi.module.css and WorkLists.module.css.
+ */
+
+.screen {
+  min-height: 100%;
+  color: hsl(var(--sara-color-text-primary));
+  font-family: var(--sara-font-interface);
+  background: hsl(var(--sara-color-bg-canvas));
+}
+
+/* The root adds no box of its own, so the workspace layout stays the route's direct frame. */
+.viewTabsRoot {
+  display: contents;
+}
+
+.viewPanel {
+  min-height: 100%;
+}
+
+.viewPanel:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: calc(-1 * var(--sara-border-width-focus));
+}
+
+.srOnly {
+  position: absolute;
+  width: var(--sara-border-width-hairline);
+  height: var(--sara-border-width-hairline);
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Filter controls, shown inside the band's filter popover and the Todo section's filter. */
+.flowControlMenu {
+  display: grid;
+  gap: var(--sara-space-3);
+  min-width: 0;
+}
+
+.taskFilters {
+  display: grid;
+  gap: var(--sara-space-2);
+  min-width: 0;
+}
+
+.taskFilters > button {
+  --sara-hit-neighbour-gap-block: var(--sara-space-2);
+}
+
+.selectFilter,
+.assigneeFilter {
+  width: 100%;
+  min-width: 0;
+}
+
+.filterScope {
+  color: var(--work-text-meta, hsl(var(--sara-color-text-meta)));
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+}
+
+.groupByControl {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--sara-space-3);
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-label-size);
+}
+
+.flowControlActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-2);
+}
+
+/* Peek. */
+.flowPeekBody {
+  display: grid;
+  align-content: start;
+  gap: var(--sara-space-4);
+}
+
+.flowPeekFacts {
+  display: grid;
+  gap: var(--sara-space-3);
+  margin: 0;
+}
+
+.flowPeekFacts > div {
+  display: grid;
+  gap: var(--sara-space-1);
+  min-width: 0;
+}
+
+.flowPeekFacts dt {
+  color: var(--work-text-muted, hsl(var(--sara-color-text-muted)));
+  font-size: var(--sara-text-eyebrow-size);
+  font-weight: var(--sara-text-eyebrow-weight);
+  letter-spacing: var(--sara-text-eyebrow-letter-spacing);
+  text-transform: uppercase;
+}
+
+.flowPeekFacts dd {
+  min-width: 0;
+  margin: 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+  overflow-wrap: anywhere;
+}
+
+.flowPeekActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sara-space-2);
+  padding-block-start: var(--sara-space-3);
+  border-block-start: var(--sara-border-width-default) solid hsl(var(--sara-color-border-quiet));
+}
+
+.flowPeekTitle {
+  overflow-wrap: anywhere;
+}
+
+.flowPeekDescription {
+  margin: 0;
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+/* Dark theme, finding F24: --sara-color-text-meta measures 2.80:1 on the canvas and 2.27:1 on a
+   raised surface, too dim for text that carries information. /work reads its quiet text through
+   two local aliases that fall back to the shared tokens, so light is unchanged; in dark the
+   aliases point one step up the same shared scale (muted 5.28 / 4.67 on canvas / surface,
+   secondary 7.39 on raised). No new colour values. Remove when the dark meta token itself
+   reaches 4.5:1. */
+:global(.dark) .screen {
+  --work-text-meta: hsl(var(--sara-color-text-muted));
+}
+
+:global(.dark) .flowPeekBody {
+  --work-text-meta: hsl(var(--sara-color-text-secondary));
+  --work-text-muted: hsl(var(--sara-color-text-secondary));
+}

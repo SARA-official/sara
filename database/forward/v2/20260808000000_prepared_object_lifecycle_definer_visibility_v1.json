@@ -1,0 +1,41 @@
+{
+  "schema": "sara.db-forward-manifest-chain.v1",
+  "baseline_manifest_sha256": "1ea9b3446f0834a7ed619593f81ef9d221fa31c649b7671725e1cb973a4e6934",
+  "parent": {
+    "path": "database/forward/v2/20260807000000_add_user_preferences_ui_locale.json",
+    "sha256": "28228489e4635bb72e864f2c57f65dc8d96a37e976815d5b4d48e6f76b982db8"
+  },
+  "migration": {
+    "id": "20260808000000_prepared_object_lifecycle_definer_visibility_v1",
+    "path": "database/forward/migrations/20260808000000_prepared_object_lifecycle_definer_visibility_v1.sql",
+    "sha256": "b1a6297334fc7b09c1f3c550887ec2a0fc282802f9ed327e5b83264f3c70c7f2",
+    "baseline_manifest_sha256": "1ea9b3446f0834a7ed619593f81ef9d221fa31c649b7671725e1cb973a4e6934",
+    "transaction_policy": "transactional",
+    "requires": ["20260807000000_add_user_preferences_ui_locale"],
+    "purpose": "Grant the NOLOGIN migration owner exact tenant-fenced trigger-only visibility for prepared object lifecycle invalidation",
+    "isolated_test_fixture": false
+  },
+  "schema_head": {
+    "schema": "sara.db-v2-schema-head.v1",
+    "public_security_inventory": {
+      "schema_acl": {
+        "count": 1,
+        "sha256": "d750ceed0f98f1b07d91ff2b77eda4eed5f1383299b4d62bcf9288afb6d8e62f"
+      },
+      "relations": {
+        "count": 474,
+        "sha256": "233bcceb1cad7b30091b6c8acd4730a03471b56fbe0d95cf92ea5ae27ae9c497"
+      },
+      "policies": {
+        "count": 765,
+        "sha256": "a180ca85f837168c40c0d795ad61571d9763a5d73d5bcf32bc01b992b202e2b0"
+      },
+      "function_acls": {
+        "count": 291,
+        "sha256": "ff02cc828dd7d4ba39ddabf7e7b398cf94ef03b42ebd44abcb5fdb0a26e60927"
+      }
+    },
+    "expected_public_fk_constraints": 1140
+  },
+  "sha256": "102e4eef83f4f01f3923156b6b796d8659f8162d7c48a7ad070234bd8e575a8c"
+}

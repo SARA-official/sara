@@ -1,0 +1,16 @@
+{
+  "$comment": "Scope input for check:i18n, check:copy, check:boundaries, check:tokens. Owned by the Orchestrator after Gate G1. Agents propose additions in their completion report; they never edit this file.",
+  "migratedDirectories": [
+    "apps/web/src/design-system",
+    "apps/web/src/i18n",
+    "apps/web/src/features/chat",
+    "apps/web/src/app/chat",
+    "apps/web/src/features/tasks",
+    "apps/web/src/app/tasks",
+    "apps/web/src/features/start",
+    "apps/web/src/app/help",
+    "apps/web/src/features/help",
+    "apps/web/src/components/calendar",
+    "apps/web/src/lib/calendar"
+  ]
+}

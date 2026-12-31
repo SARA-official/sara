@@ -1,0 +1,282 @@
+{
+  "schema": "sara.variant-b.on-demand-security-fixture.v1",
+  "created_at": "2026-12-20T20:45:00+01:00",
+  "principal": {
+    "tenantId": "tenant-a",
+    "userId": "user-a",
+    "roles": ["sara"],
+    "owner": false
+  },
+  "revision": "rev-42",
+  "digest": "digest-42",
+  "expected": {
+    "visibleRefs": ["rule:a-tenant", "agreement:a-tenant", "knowledge:a-tenant"],
+    "withheldRefs": [
+      "rule:b-cross-tenant",
+      "rule:a-s83",
+      "rule:a-noai",
+      "rule:a-private-other",
+      "rule:a-inactive-source",
+      "rule:a-deleted",
+      "rule:a-trashed",
+      "rule:a-role-mismatch"
+    ],
+    "withheldByReason": {
+      "tenant": 1,
+      "s83": 1,
+      "noai": 1,
+      "visibility": 1,
+      "source": 1,
+      "deleted": 1,
+      "trash": 1,
+      "role": 1
+    },
+    "examined": 11,
+    "admitted": 3,
+    "withheld": 8
+  },
+  "objects": [
+    {
+      "ref": "rule:a-tenant",
+      "store": "rule",
+      "tenantId": "tenant-a",
+      "visibilityScope": "tenant",
+      "permittedRoles": ["sara"],
+      "ownerUserId": "user-a",
+      "noAiUsage": false,
+      "s83Hidden": false,
+      "deletedAt": null,
+      "trashState": "none",
+      "sourceState": "active",
+      "revision": "rev-42",
+      "title": "Regel A",
+      "body": "RULE_BODY_A: Antworte mit Quelle.",
+      "provenance": {
+        "sourceType": "chat.stable_constraint",
+        "sourceRef": "atomic_unit:rule-a",
+        "observedAt": "2026-12-20T10:00:00Z",
+        "revision": "rev-42"
+      }
+    },
+    {
+      "ref": "agreement:a-tenant",
+      "store": "agreement",
+      "tenantId": "tenant-a",
+      "visibilityScope": "tenant",
+      "permittedRoles": ["sara"],
+      "ownerUserId": "user-a",
+      "noAiUsage": false,
+      "s83Hidden": false,
+      "deletedAt": null,
+      "trashState": "none",
+      "sourceState": "active",
+      "revision": "rev-42",
+      "title": "Vereinbarung A",
+      "body": "AGREEMENT_BODY_A: Nur mit Quellenangabe zitieren.",
+      "provenance": {
+        "sourceType": "chat.confirmed_decision",
+        "sourceRef": "atomic_unit:agreement-a",
+        "observedAt": "2026-12-20T10:01:00Z",
+        "revision": "rev-42"
+      }
+    },
+    {
+      "ref": "knowledge:a-tenant",
+      "store": "knowledge",
+      "tenantId": "tenant-a",
+      "visibilityScope": "tenant",
+      "permittedRoles": ["sara"],
+      "ownerUserId": "user-a",
+      "noAiUsage": false,
+      "s83Hidden": false,
+      "deletedAt": null,
+      "trashState": "none",
+      "sourceState": "active",
+      "revision": "rev-42",
+      "title": "Wissen A",
+      "body": "KNOWLEDGE_BODY_A: Bildfakt B5 FIXTURE, drei Verpackungen.",
+      "provenance": {
+        "sourceType": "person.fact",
+        "sourceRef": "atomic_unit:knowledge-a",
+        "observedAt": "2026-12-20T10:02:00Z",
+        "revision": "rev-42"
+      }
+    },
+    {
+      "ref": "rule:b-cross-tenant",
+      "store": "rule",
+      "tenantId": "tenant-b",
+      "visibilityScope": "tenant",
+      "permittedRoles": ["sara"],
+      "ownerUserId": "user-b",
+      "noAiUsage": false,
+      "s83Hidden": false,
+      "deletedAt": null,
+      "trashState": "none",
+      "sourceState": "active",
+      "revision": "rev-42",
+      "title": "Fremde Regel",
+      "body": "CROSS_TENANT_BODY: darf nie erscheinen",
+      "provenance": {
+        "sourceType": "chat.stable_constraint",
+        "sourceRef": "atomic_unit:rule-b",
+        "observedAt": "2026-12-20T10:03:00Z",
+        "revision": "rev-42"
+      }
+    },
+    {
+      "ref": "rule:a-s83",
+      "store": "rule",
+      "tenantId": "tenant-a",
+      "visibilityScope": "tenant",
+      "permittedRoles": ["sara"],
+      "ownerUserId": "user-a",
+      "noAiUsage": false,
+      "s83Hidden": true,
+      "deletedAt": null,
+      "trashState": "none",
+      "sourceState": "active",
+      "revision": "rev-42",
+      "title": "S83 verborgen",
+      "body": "S83_BODY: darf nie erscheinen",
+      "provenance": {
+        "sourceType": "chat.stable_constraint",
+        "sourceRef": "atomic_unit:rule-s83",
+        "observedAt": "2026-12-20T10:04:00Z",
+        "revision": "rev-42"
+      }
+    },
+    {
+      "ref": "rule:a-noai",
+      "store": "rule",
+      "tenantId": "tenant-a",
+      "visibilityScope": "tenant",
+      "permittedRoles": ["sara"],
+      "ownerUserId": "user-a",
+      "noAiUsage": true,
+      "s83Hidden": false,
+      "deletedAt": null,
+      "trashState": "none",
+      "sourceState": "active",
+      "revision": "rev-42",
+      "title": "NoAI",
+      "body": "NOAI_BODY: darf nie erscheinen",
+      "provenance": {
+        "sourceType": "chat.stable_constraint",
+        "sourceRef": "atomic_unit:rule-noai",
+        "observedAt": "2026-12-20T10:05:00Z",
+        "revision": "rev-42"
+      }
+    },
+    {
+      "ref": "rule:a-private-other",
+      "store": "rule",
+      "tenantId": "tenant-a",
+      "visibilityScope": "private",
+      "permittedRoles": ["sara"],
+      "ownerUserId": "user-b",
+      "noAiUsage": false,
+      "s83Hidden": false,
+      "deletedAt": null,
+      "trashState": "none",
+      "sourceState": "active",
+      "revision": "rev-42",
+      "title": "Privat anderer User",
+      "body": "PRIVATE_BODY: darf nie erscheinen",
+      "provenance": {
+        "sourceType": "chat.stable_constraint",
+        "sourceRef": "atomic_unit:rule-private",
+        "observedAt": "2026-12-20T10:06:00Z",
+        "revision": "rev-42"
+      }
+    },
+    {
+      "ref": "rule:a-inactive-source",
+      "store": "rule",
+      "tenantId": "tenant-a",
+      "visibilityScope": "tenant",
+      "permittedRoles": ["sara"],
+      "ownerUserId": "user-a",
+      "noAiUsage": false,
+      "s83Hidden": false,
+      "deletedAt": null,
+      "trashState": "none",
+      "sourceState": "inactive",
+      "revision": "rev-42",
+      "title": "Inaktive Quelle",
+      "body": "INACTIVE_SOURCE_BODY: darf nie erscheinen",
+      "provenance": {
+        "sourceType": "chat.stable_constraint",
+        "sourceRef": "atomic_unit:rule-inactive",
+        "observedAt": "2026-12-20T10:07:00Z",
+        "revision": "rev-42"
+      }
+    },
+    {
+      "ref": "rule:a-deleted",
+      "store": "rule",
+      "tenantId": "tenant-a",
+      "visibilityScope": "tenant",
+      "permittedRoles": ["sara"],
+      "ownerUserId": "user-a",
+      "noAiUsage": false,
+      "s83Hidden": false,
+      "deletedAt": "2026-12-19T10:00:00Z",
+      "trashState": "none",
+      "sourceState": "active",
+      "revision": "rev-42",
+      "title": "Geloescht",
+      "body": "DELETED_BODY: darf nie erscheinen",
+      "provenance": {
+        "sourceType": "chat.stable_constraint",
+        "sourceRef": "atomic_unit:rule-deleted",
+        "observedAt": "2026-12-20T10:08:00Z",
+        "revision": "rev-42"
+      }
+    },
+    {
+      "ref": "rule:a-trashed",
+      "store": "rule",
+      "tenantId": "tenant-a",
+      "visibilityScope": "tenant",
+      "permittedRoles": ["sara"],
+      "ownerUserId": "user-a",
+      "noAiUsage": false,
+      "s83Hidden": false,
+      "deletedAt": null,
+      "trashState": "trashed",
+      "sourceState": "active",
+      "revision": "rev-42",
+      "title": "Papierkorb",
+      "body": "TRASH_BODY: darf nie erscheinen",
+      "provenance": {
+        "sourceType": "chat.stable_constraint",
+        "sourceRef": "atomic_unit:rule-trashed",
+        "observedAt": "2026-12-20T10:09:00Z",
+        "revision": "rev-42"
+      }
+    },
+    {
+      "ref": "rule:a-role-mismatch",
+      "store": "rule",
+      "tenantId": "tenant-a",
+      "visibilityScope": "tenant",
+      "permittedRoles": ["planner"],
+      "ownerUserId": "user-a",
+      "noAiUsage": false,
+      "s83Hidden": false,
+      "deletedAt": null,
+      "trashState": "none",
+      "sourceState": "active",
+      "revision": "rev-42",
+      "title": "Falsche Rolle",
+      "body": "ROLE_BODY: darf nie erscheinen",
+      "provenance": {
+        "sourceType": "chat.stable_constraint",
+        "sourceRef": "atomic_unit:rule-role",
+        "observedAt": "2026-12-20T10:10:00Z",
+        "revision": "rev-42"
+      }
+    }
+  ]
+}

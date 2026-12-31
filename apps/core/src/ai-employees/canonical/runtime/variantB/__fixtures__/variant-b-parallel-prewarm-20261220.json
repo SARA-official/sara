@@ -1,0 +1,13 @@
+{
+  "schema": "sara.variant-b.parallel-prewarm-fixture.v1",
+  "created_at": "2026-12-20T20:45:00+01:00",
+  "turn_id": "turn-b5-fixture",
+  "prewarm_states": ["preparing", "ready", "stale", "evicted", "outage"],
+  "expected_contract": {
+    "main_starts_without_waiting_for_prewarm": true,
+    "tool_read_during_preparing": "preparing",
+    "tool_read_during_outage": "outage",
+    "silent_empty_on_error": false,
+    "stale_cursor_after_revision_change": true
+  }
+}

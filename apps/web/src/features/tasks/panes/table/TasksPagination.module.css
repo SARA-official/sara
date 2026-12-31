@@ -1,0 +1,16 @@
+/* The pager: two canonical arrow buttons around a tabular position. */
+.pagination {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+  flex-shrink: 0;
+}
+
+.position {
+  color: hsl(var(--sara-color-text-muted));
+  font-family: var(--sara-text-metadata-family);
+  font-size: var(--sara-text-metadata-size);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--sara-text-metadata-line-height);
+  white-space: nowrap;
+}

@@ -1,0 +1,414 @@
+/*
+ * Timeline (v7 prototype lines 1188-1247). Numbers: card radius 12, border #E7E3DD; label column
+ * 300 (phone 160); head 52 with week ticks 11.5/600 at top 7 and a 26px day strip (20px number
+ * circle, 10.5/500, today teal 700); group row 36 on #FBFAF8, label 12.5/600, meta 11.5/400; task
+ * row 36, label 12.5/400 with an 18-20px avatar at inset 22; bar 16 high, radius 5, top 10, label
+ * 11.5/400 at bar end + 8 (overdue 600 amber); today line 2px at 55%; week grid line every 7 days;
+ * legend 11.5 with 14x8 swatches, the note right-aligned in meta colour. Every colour is a token.
+ */
+
+.root {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  font-family: var(--sara-font-interface);
+  color: hsl(var(--sara-color-text-task-title));
+}
+
+.scroll {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow: auto;
+  border: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-lg);
+  background: hsl(var(--sara-color-bg-surface));
+}
+
+.scroll:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: var(--sara-space-0-5);
+}
+
+.canvas {
+  --tl-label-width: calc(var(--sara-measure-popover-lg) + var(--sara-space-2));
+  /* One row: a compact ListRow and its air, as dense on the phone as on a desktop. */
+  --tl-row: calc(var(--sara-control-height-sm) + var(--sara-space-1));
+  --tl-bar: var(--sara-space-4);
+  display: block;
+  min-inline-size: 100%;
+  inline-size: calc(var(--tl-label-width) + var(--tl-track-width));
+}
+
+.head {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: var(--sara-z-sticky);
+  display: grid;
+  grid-template-columns: var(--tl-label-width) var(--tl-track-width);
+  background: hsl(var(--sara-color-bg-surface));
+  border-block-end: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+}
+
+.corner,
+.groupCell,
+.rowLabel {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: var(--sara-z-content);
+  box-sizing: border-box;
+  border-inline-end: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-divider));
+}
+
+.corner {
+  display: flex;
+  align-items: flex-end;
+  padding: 0 var(--sara-space-4) var(--sara-space-2);
+  background: hsl(var(--sara-color-bg-surface));
+  font-size: var(--sara-text-body-small-size);
+  font-weight: var(--sara-text-body-strong-weight);
+  color: hsl(var(--sara-color-text-muted));
+}
+
+.axis {
+  position: relative;
+  block-size: calc(var(--sara-space-12) + var(--sara-space-1));
+}
+
+.tick {
+  position: absolute;
+  inset-block-start: var(--sara-space-2);
+  padding-inline-start: var(--sara-space-2);
+  border-inline-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+  font-size: var(--sara-text-body-small-size);
+  font-weight: var(--sara-text-body-strong-weight);
+  line-height: var(--sara-text-body-small-line-height);
+  color: hsl(var(--sara-color-text-secondary));
+  white-space: nowrap;
+}
+
+.days {
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-end: 0;
+  display: flex;
+}
+
+.day {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--tl-day-width);
+  block-size: var(--sara-control-height-2xs);
+}
+
+.day[data-weekend] {
+  background: hsl(var(--sara-color-bg-surface-subtle));
+}
+
+.dayNum {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--sara-control-height-3xs);
+  block-size: var(--sara-control-height-3xs);
+  border-radius: var(--sara-radius-pill);
+  font-size: var(--sara-text-eyebrow-size);
+  font-weight: var(--sara-text-label-weight);
+  font-variant-numeric: tabular-nums;
+  color: hsl(var(--sara-color-text-muted));
+}
+
+.day[data-weekend] .dayNum {
+  color: hsl(var(--sara-color-text-meta));
+}
+
+.dayNum[data-today] {
+  background: hsl(var(--sara-color-action-primary));
+  color: hsl(var(--sara-color-action-primary-text));
+  font-weight: var(--sara-text-body-strong-weight);
+}
+
+/* The today line: 2px, agent teal at 55%, through every group and task row (not through the head,
+   where the teal day circle marks it). */
+.track::after {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: var(--tl-today-x);
+  inline-size: var(--sara-space-0-5);
+  background: hsl(var(--sara-color-agent-accent));
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.group {
+  display: block;
+}
+
+.groupHead,
+.row {
+  display: grid;
+  grid-template-columns: var(--tl-label-width) var(--tl-track-width);
+  block-size: var(--tl-row);
+}
+
+.groupHead {
+  background: hsl(var(--sara-color-bg-surface-inset));
+  border-block-end: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-divider));
+}
+
+.groupCell > [data-pending-slot] {
+  flex-shrink: 0;
+}
+
+.groupCell {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+  min-inline-size: 0;
+  padding: 0 var(--sara-space-4);
+  background: hsl(var(--sara-color-bg-surface-inset));
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-text-label-line-height);
+}
+
+.groupLabel {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--sara-text-label-size);
+  font-weight: var(--sara-text-body-strong-weight);
+}
+
+.groupMeta {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--sara-text-body-small-size);
+  font-variant-numeric: tabular-nums;
+  color: hsl(var(--sara-color-text-muted));
+  white-space: nowrap;
+}
+
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  border-block-end: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+}
+
+.row:hover,
+.row:hover .rowLabel {
+  background: hsl(var(--sara-color-bg-surface-inset));
+}
+
+.rowLabel {
+  --tl-row-indent: var(--sara-space-3);
+
+  display: flex;
+  /* The row button fills the cell, so the whole label opens the task. */
+  align-items: stretch;
+  min-inline-size: 0;
+  background: hsl(var(--sara-color-bg-surface));
+}
+
+.rowLead {
+  display: inline-flex;
+  padding-inline-start: var(--tl-row-indent);
+}
+
+.bar:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: calc(-1 * var(--sara-space-0-5));
+}
+
+.rowTitle {
+  font-size: var(--sara-text-label-size);
+}
+
+.rowTitle[data-first] {
+  padding-inline-start: var(--tl-row-indent);
+}
+
+.rowTitle[data-closed] {
+  color: hsl(var(--sara-color-text-meta));
+  text-decoration: line-through;
+}
+
+.track {
+  position: relative;
+  overflow: hidden;
+  background-image: linear-gradient(to right, hsl(var(--sara-color-border-quiet)) var(--sara-border-width-hairline), transparent var(--sara-border-width-hairline));
+  background-size: calc(var(--tl-day-width) * 7) 100%;
+}
+
+.groupHead .track {
+  background-image: linear-gradient(to right, hsl(var(--sara-color-border-divider)) var(--sara-border-width-hairline), transparent var(--sara-border-width-hairline));
+}
+
+/* One bar: an optional pending start slot (Core has no start date yet) and the solid segment. */
+.barGroup {
+  position: absolute;
+  inset-block-start: calc((var(--tl-row) - var(--tl-bar)) / 2);
+  display: flex;
+  block-size: var(--tl-bar);
+}
+
+/* Quiet: only the dashed outline of the unknown start segment; its words are the tooltip and the
+   accessible name, not text on every bar (owner feedback 2b: the boxes read as noise). */
+.startSlot {
+  flex: 1 1 auto;
+  box-sizing: border-box;
+  min-inline-size: 0;
+  block-size: var(--tl-bar);
+  border: var(--sara-border-width-hairline) dashed hsl(var(--sara-color-status-warning-text));
+  border-inline-end: 0;
+  border-start-start-radius: var(--sara-radius-2xs);
+  border-end-start-radius: var(--sara-radius-2xs);
+}
+
+/* A milestone with a name but no date: the diamond's slot, just right of today. */
+.diamondSlot {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: calc(var(--tl-today-x) + var(--sara-space-2));
+  display: flex;
+  align-items: center;
+  font-size: var(--sara-text-eyebrow-size);
+}
+
+.bar {
+  flex: 1 0 auto;
+  min-inline-size: var(--tl-bar);
+  block-size: var(--tl-bar);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--sara-radius-2xs);
+  background: hsl(var(--sara-color-border-default));
+  box-shadow: inset 0 0 0 var(--sara-border-width-hairline) hsl(var(--sara-color-border-quiet));
+  cursor: pointer;
+}
+
+.startSlot + .bar {
+  flex: 0 0 calc(var(--tl-day-width) - var(--sara-tasks-control-gap));
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+
+.barLabel {
+  position: absolute;
+  inset-block-start: calc((var(--tl-row) - var(--sara-text-body-small-line-height)) / 2);
+  font-size: var(--sara-text-body-small-size);
+  font-weight: var(--sara-text-body-small-weight);
+  line-height: var(--sara-text-body-small-line-height);
+  color: hsl(var(--sara-color-text-secondary));
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.barLabel[data-overdue] {
+  color: hsl(var(--sara-color-human-attention));
+  font-weight: var(--sara-text-body-strong-weight);
+}
+
+/* v7 bar colours per status: backlog #E2DDD5, to do #D9D3C9, in progress #0FB9A8, review #F4C430,
+   done #CDEDE8 (teal at 22%), cancelled #EDE9E3. */
+.bar[data-status='backlog'],
+.swatch[data-status='backlog'] {
+  background: hsl(var(--sara-color-border-default));
+}
+.bar[data-status='todo'],
+.swatch[data-status='todo'] {
+  background: hsl(var(--sara-color-border-strong) / 0.65);
+}
+.bar[data-status='in_progress'],
+.swatch[data-status='in_progress'] {
+  background: hsl(var(--sara-color-agent-accent));
+}
+.bar[data-status='review'],
+.swatch[data-status='review'] {
+  background: hsl(var(--sara-color-workflow-review));
+}
+.bar[data-status='done'],
+.swatch[data-status='done'] {
+  background: hsl(var(--sara-color-agent-accent) / 0.22);
+}
+.bar[data-status='cancelled'],
+.swatch[data-status='cancelled'] {
+  background: hsl(var(--sara-color-border-divider));
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-4);
+  padding: var(--sara-space-3) var(--sara-space-1) 0;
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+  color: hsl(var(--sara-color-text-muted));
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+}
+
+.swatch {
+  inline-size: var(--sara-icon-size-sm);
+  block-size: var(--sara-space-2);
+  border-radius: var(--sara-radius-2xs);
+  box-shadow: inset 0 0 0 var(--sara-border-width-hairline) hsl(var(--sara-color-border-quiet));
+}
+
+.note {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sara-space-1) var(--sara-space-3);
+  margin: 0 0 0 auto;
+  color: hsl(var(--sara-color-text-meta));
+  font-variant-numeric: tabular-nums;
+}
+
+@media (width < 768px) {
+  .canvas {
+    --tl-label-width: calc(2 * var(--sara-space-20));
+  }
+  .rowLabel {
+    --tl-row-indent: 0px;
+  }
+  .groupCell {
+    padding-inline: var(--sara-space-2);
+  }
+  .note {
+    margin-inline-start: 0;
+  }
+}
+
+/* Under a finger ListRow is 44px high. The cell keeps the row's height and cuts the button to it, so the
+   rows stay dense and no label opens its neighbour. */
+@media (pointer: coarse) {
+  .rowLabel {
+    align-items: center;
+    block-size: var(--tl-row);
+    overflow: clip;
+  }
+}

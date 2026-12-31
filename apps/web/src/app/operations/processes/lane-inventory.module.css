@@ -1,0 +1,24 @@
+.content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sara-space-3);
+}
+
+.heading {
+  font-size: var(--sara-text-subsection-title-size);
+  font-weight: var(--sara-text-subsection-title-weight);
+  line-height: var(--sara-text-subsection-title-line-height);
+}
+
+.detail {
+  display: block;
+  font-size: var(--sara-text-body-small-size);
+  font-weight: var(--sara-text-body-small-weight);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.source {
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-large-size);
+  line-height: var(--sara-text-body-large-line-height);
+}

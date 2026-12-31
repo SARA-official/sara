@@ -1,0 +1,141 @@
+.root {
+  --alert-pad: var(--sara-space-4);
+  --alert-first-line: var(--sara-text-body-line-height);
+
+  position: relative;
+  display: block;
+  inline-size: 100%;
+  box-sizing: border-box;
+  padding: var(--alert-pad);
+  border: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-lg);
+  font-family: var(--sara-text-body-family);
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  color: hsl(var(--sara-color-text-primary));
+  background: hsl(var(--sara-color-bg-surface));
+  overflow-wrap: anywhere;
+}
+
+.info {
+  color: hsl(var(--sara-color-status-info-text));
+  border-color: hsl(var(--sara-color-status-info-border));
+  background: hsl(var(--sara-color-status-info-bg));
+}
+
+.success {
+  color: hsl(var(--sara-color-status-success-text));
+  border-color: hsl(var(--sara-color-status-success-border));
+  background: hsl(var(--sara-color-status-success-bg));
+}
+
+.warning {
+  color: hsl(var(--sara-color-status-warning-text));
+  border-color: hsl(var(--sara-color-status-warning-border));
+  background: hsl(var(--sara-color-status-warning-bg));
+}
+
+/* Soft amber: the warning tint of the amber chips without a visible frame (the border stays, transparent,
+   so box size equals the framed tones). Quieter than `warning`. */
+.amber {
+  color: hsl(var(--sara-color-status-warning-text));
+  border-color: transparent;
+  background: hsl(var(--sara-color-status-warning-bg));
+}
+
+.danger {
+  color: hsl(var(--sara-color-status-danger-text));
+  border-color: hsl(var(--sara-color-status-danger-border));
+  background: hsl(var(--sara-color-status-danger-bg));
+}
+
+/* Icon: the `icon` prop and a legacy svg child share one slot at the start edge. Its middle is the middle of the
+   box while the content is one line, also beside a 32 px button; from the second line on it is the middle of the
+   first line. (100% is the height of the box: above one control height the factor pushes the value to the first line.) */
+.icon,
+.root > svg {
+  --alert-line-middle: calc(var(--alert-pad) + var(--alert-first-line) / 2);
+
+  position: absolute;
+  inset-block-start: max(
+    var(--alert-line-middle),
+    min(50%, var(--alert-line-middle) + (2 * var(--alert-pad) + var(--sara-control-height-sm) + var(--sara-border-width-hairline) - 100%) * 99)
+  );
+  inset-inline-start: var(--sara-space-4);
+  translate: 0 -50%;
+  flex: none;
+  color: inherit;
+}
+
+/* Icon colour per tone (status icon role, >= 3:1 light / 4.5:1 dark). Text stays in the text role. */
+:is(.info, .success, .warning, .amber, .danger) > .icon,
+:is(.info, .success, .warning, .amber, .danger) > svg {
+  color: hsl(var(--alert-icon-color));
+}
+
+.info { --alert-icon-color: var(--sara-color-status-info-icon); }
+.success { --alert-icon-color: var(--sara-color-status-success-icon); }
+.warning { --alert-icon-color: var(--sara-color-status-warning-icon); }
+.amber { --alert-icon-color: var(--sara-color-status-warning-icon); }
+.danger { --alert-icon-color: var(--sara-color-status-danger-icon); }
+
+.root:has(> .icon + .description) {
+  --alert-first-line: var(--sara-text-body-small-line-height);
+}
+
+.root:has(> .icon) > :not(.icon),
+.root > svg ~ * {
+  padding-inline-start: calc(var(--sara-icon-size-md) + var(--sara-space-3));
+}
+
+.title {
+  margin: 0;
+  font-weight: var(--sara-text-body-strong-weight);
+}
+
+.description {
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.description p {
+  line-height: var(--sara-text-body-line-height);
+}
+
+.title + .description {
+  margin-block-start: var(--sara-space-1);
+}
+
+/* Compact density: a one-line notice. One flex row, text and any trailing action centred on the row's middle; the
+   icon follows the rule above. Padding space-2 block / space-3 inline. */
+.compact {
+  --alert-pad: var(--sara-space-2);
+
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-3);
+  padding: var(--sara-space-2) var(--sara-space-3);
+}
+
+.compact:has(> .icon) {
+  padding-inline-start: calc(2 * var(--sara-space-3) + var(--sara-icon-size-md));
+}
+
+.compact > .icon {
+  inset-inline-start: var(--sara-space-3);
+}
+
+.compact > svg:not(.icon) {
+  position: static;
+  translate: none;
+}
+
+.compact:has(> .icon) > :not(.icon),
+.compact > svg ~ * {
+  padding-inline-start: 0;
+}
+
+.compact > :not(.icon):not(svg) {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}

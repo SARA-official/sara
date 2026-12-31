@@ -1,0 +1,177 @@
+.editor {
+  display: grid;
+  gap: var(--sara-space-3);
+  padding-bottom: var(--sara-space-2);
+}
+.group {
+  display: grid;
+  gap: var(--sara-space-2);
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.legend {
+  padding: 0;
+  margin-block-end: var(--sara-space-1);
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-label-strong-size);
+  font-weight: var(--sara-text-label-strong-weight);
+  line-height: var(--sara-text-label-strong-line-height);
+}
+.attachment,
+.inline {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  overflow-wrap: anywhere;
+}
+.senderDefault {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-2);
+}
+.failure {
+  color: hsl(var(--sara-color-status-danger-text));
+  font-size: var(--sara-text-body-size);
+}
+.hint {
+  margin: 0;
+  font-size: var(--sara-text-body-size);
+  color: hsl(var(--sara-color-text-muted));
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sara-space-2);
+  justify-content: flex-end;
+}
+.actions[data-align='start'] {
+  justify-content: flex-start;
+}
+.draftList,
+.delivery {
+  display: grid;
+  gap: var(--sara-space-2);
+  border: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+  border-radius: var(--sara-radius-xs);
+  padding: var(--sara-space-2);
+  background: hsl(var(--sara-color-bg-panel));
+}
+.draftList ul,
+.candidateList {
+  display: grid;
+  gap: var(--sara-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.draftList li,
+.candidateList li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sara-space-2);
+  min-width: 0;
+}
+.draftList li > span,
+.candidateList li > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--sara-text-body-large-size);
+}
+.deliveryState {
+  margin: 0;
+  font-weight: var(--sara-text-body-strong-weight);
+}
+.deliveryState[data-state='delivery_unknown'],
+.deliveryState[data-state='failed'] {
+  color: hsl(var(--sara-color-status-danger-text));
+}
+.picker,
+.pickerPanel {
+  display: grid;
+  gap: var(--sara-space-2);
+}
+.reconcile,
+.retryAnyway {
+  display: grid;
+  gap: var(--sara-space-3);
+  min-inline-size: 0;
+  margin: 0;
+  padding: var(--sara-space-3) 0 0;
+  border: 0;
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+}
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sara-space-3);
+}
+/* Hold-window countdown (prototype .cmp-bar: 4px, 2px radius, 1s linear). The fill width is the
+   remaining share of the window; it is drawn with a transform, so the style attribute carries no colour or size. */
+.countdownBar {
+  height: var(--sara-space-1);
+  margin-block-start: var(--sara-space-3);
+  overflow: hidden;
+  border-radius: calc(var(--sara-space-1) / 2);
+  background: hsl(var(--sara-color-border-quiet));
+}
+.countdownBar > i {
+  display: block;
+  height: 100%;
+  background: hsl(var(--sara-color-action-primary));
+  transform-origin: left;
+  transition: transform 1s linear;
+}
+@media (prefers-reduced-motion: reduce) {
+  .countdownBar > i {
+    transition: none;
+  }
+}
+/* bare: inside the mail composer's own state card (prototype .cmp-state). */
+.delivery[data-bare='true'] {
+  gap: var(--sara-space-1);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.delivery[data-bare='true'] .deliveryState {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+  font-size: var(--sara-text-window-title-size);
+  font-weight: var(--sara-text-window-title-weight);
+}
+.delivery[data-bare='true'] .deliveryState[data-state='delivery_unknown'] {
+  color: hsl(var(--sara-color-status-warning-text));
+}
+.delivery[data-bare='true'] .deliveryState[data-state='sent'] {
+  color: hsl(var(--sara-color-text-link));
+}
+.delivery[data-bare='true'] .hint,
+.delivery[data-bare='true'] p:not(.deliveryState) {
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-text-label-line-height);
+}
+.delivery[data-bare='true'] .actions {
+  justify-content: flex-start;
+  margin-top: var(--sara-space-2);
+}
+@media (max-width: 639px) {
+  .actions {
+    justify-content: stretch;
+  }
+  .actions > * {
+    flex: 1 1 42%;
+  }
+  .draftList li,
+  .candidateList li {
+    flex-wrap: wrap;
+  }
+}

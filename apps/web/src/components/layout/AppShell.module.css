@@ -1,0 +1,18 @@
+/* The one page scroller of the routes that bring none of their own. */
+.routeScroll {
+  block-size: 100%;
+  min-block-size: 0;
+  min-inline-size: 0;
+  overflow-y: auto;
+}
+
+/* Phone with a floating footer: the page scrolls on underneath it (`--sara-footer-underlap`, AppFrame). The
+   padding brings the last row above the footer and keeps everything that sticks to the bottom there. */
+@media (width < 768px) {
+  .routeScroll {
+    block-size: calc(100% + var(--sara-footer-underlap, 0px));
+    margin-block-end: calc(-1 * var(--sara-footer-underlap, 0px));
+    padding-block-end: var(--sara-footer-underlap, 0px);
+    scroll-padding-block-end: var(--sara-footer-underlap, 0px);
+  }
+}

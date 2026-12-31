@@ -1,0 +1,109 @@
+.root {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  gap: var(--sara-space-1);
+  border: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-pill);
+  font-family: var(--sara-text-label-family);
+  font-weight: var(--sara-text-label-weight);
+  /*
+   * `overflow-wrap: anywhere` used to live here. In a narrow container it breaks *inside* a word,
+   * one letter per line ("Not / confi / gure / d" in a 96px table column) — a status chip shredded
+   * into a column of letters. A badge may wrap between words when it has to; it must never break
+   * a word apart. `normal` is the explicit statement of that, not just the absence of the old rule.
+   */
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+.label {
+  min-width: 0;
+  white-space: normal;
+}
+
+.icon {
+  display: inline-flex;
+  flex: none;
+}
+
+/*
+ * A badge takes its baseline from its glyph; one without a glyph takes it from its text, a pixel or two
+ * lower. Where both stand side by side, the one without gets an empty box as high as the glyph, so the
+ * two share one baseline. A badge alone keeps the baseline of what it shows.
+ */
+:has(> .root > .icon) > .root:not(:has(> .icon))::before {
+  content: '';
+  height: var(--sara-icon-size-xs);
+  margin-inline-end: calc(-1 * var(--sara-space-1));
+}
+
+.primary {
+  border-color: hsl(var(--sara-color-border-strong));
+}
+
+.secondary {
+  background: hsl(var(--sara-color-bg-surface));
+}
+
+.ghost {
+  border-color: transparent;
+  background: transparent;
+}
+
+.dangerVariant {
+  border-color: hsl(var(--sara-color-status-danger-border));
+}
+
+.xs {
+  padding: var(--sara-space-0) var(--sara-space-2);
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+}
+
+.sm {
+  padding: var(--sara-space-1) var(--sara-space-2);
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-text-label-line-height);
+}
+
+.md {
+  padding: var(--sara-space-1) var(--sara-space-3);
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+}
+
+.lg {
+  padding: var(--sara-space-2) var(--sara-space-4);
+  font-size: var(--sara-text-subsection-title-size);
+  line-height: var(--sara-text-subsection-title-line-height);
+}
+
+.neutral {
+  color: hsl(var(--sara-color-text-secondary));
+  background: hsl(var(--sara-color-bg-surface-subtle));
+}
+
+.info {
+  color: hsl(var(--sara-color-status-info-text));
+  border-color: hsl(var(--sara-color-status-info-border));
+  background: hsl(var(--sara-color-status-info-bg));
+}
+
+.success {
+  color: hsl(var(--sara-color-status-success-text));
+  border-color: hsl(var(--sara-color-status-success-border));
+  background: hsl(var(--sara-color-status-success-bg));
+}
+
+.warning {
+  color: hsl(var(--sara-color-status-warning-text));
+  border-color: hsl(var(--sara-color-status-warning-border));
+  background: hsl(var(--sara-color-status-warning-bg));
+}
+
+.danger {
+  color: hsl(var(--sara-color-status-danger-text));
+  border-color: hsl(var(--sara-color-status-danger-border));
+  background: hsl(var(--sara-color-status-danger-bg));
+}

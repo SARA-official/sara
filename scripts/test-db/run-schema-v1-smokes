@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+: "${TEST_DATABASE_URL:?TEST_DATABASE_URL is required}"
+: "${SARA_TEST_ADMIN_DATABASE_URL:?SARA_TEST_ADMIN_DATABASE_URL is required}"
+: "${SARA_TEST_DATABASE_IDENTITY:?SARA_TEST_DATABASE_IDENTITY is required}"
+
+export SARA_INTEGRATION_TESTS='1'
+export SARA_INTEGRATION_RUNTIME_ROLE='sara_app'
+export SARA_AUTH_LEGACY_HS256_ENABLED='true'
+
+node scripts/test-db/assert-test-identity-contract.mjs
+node scripts/test-db/prove-baseline-ownership.mjs
+node --test scripts/db-v1/plugin-platform-w1b-control-plane-migration.test.mjs
+node --test scripts/db-v1/plugin-plat106-grants-migration.test.mjs
+node --test scripts/db-v1/plugin-m9-installation-migration-ledger.test.mjs
+node --test scripts/db-v1/verify-boards-either-owner.test.mjs
+node --test scripts/db-v1/verify-runtime-boundary-contact-table.test.mjs
+node --test scripts/db-v1/register-epoch-exit-status.test.mjs
+
+pnpm test:integration:core -- \
+  src/tests/security/auth-registration-invitation.integration.spec.ts \
+  src/tests/security/tenant-authorization-routes.integration.spec.ts \
+  src/tests/boards/brd5-board-view-saved-config-migration.integration.spec.ts \
+  src/tests/boards/board-primary-entity-type-migration.integration.spec.ts \
+  src/services/atomic-units/AtomicUnitRepresentationStore.integration.test.ts \
+  src/ai-employees/canonical/subprocess/late-result/schemaMigration.integration.test.ts
+
+NODE_ENV='test' pnpm exec tsx scripts/test-db/schema-v1-board-smoke.ts
+NODE_ENV='test' pnpm exec tsx scripts/test-db/schema-v1-agent-coordination-message-delivery-smoke.ts
+NODE_ENV='test' pnpm exec tsx scripts/test-db/schema-v1-board-value-revisions-smoke.ts
+NODE_ENV='test' pnpm exec tsx scripts/test-db/schema-v1-board-primary-entity-type-smoke.ts
+NODE_ENV='test' pnpm exec tsx scripts/test-db/schema-v1-board-membership-statistics-smoke.ts
+NODE_ENV='test' pnpm exec tsx scripts/test-db/schema-v1-board-contact-membership-smoke.ts
+NODE_ENV='test' pnpm exec tsx scripts/test-db/schema-v1-board-record-version-smoke.ts
+NODE_ENV='test' pnpm exec tsx scripts/test-db/schema-v1-artifact-smoke.ts

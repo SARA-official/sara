@@ -1,0 +1,41 @@
+{
+  "schema": "sara.db-forward-manifest-chain.v1",
+  "baseline_manifest_sha256": "1ea9b3446f0834a7ed619593f81ef9d221fa31c649b7671725e1cb973a4e6934",
+  "parent": {
+    "path": "database/forward/v2/20260802020000_semantic_source_prepared_work_v1.json",
+    "sha256": "4948b25ca7a26a7d4467fd6bdc540b3d484c8d8c986ad660d4be071451a3fe3f"
+  },
+  "migration": {
+    "id": "20260807000000_add_user_preferences_ui_locale",
+    "path": "database/forward/migrations/20260807000000_add_user_preferences_ui_locale.sql",
+    "sha256": "01a85fd1e097bf33c3b9ab3424d3873870fc3a7093810f9d7171e1c0ba1d3f86",
+    "baseline_manifest_sha256": "1ea9b3446f0834a7ed619593f81ef9d221fa31c649b7671725e1cb973a4e6934",
+    "transaction_policy": "transactional",
+    "requires": ["20260802020000_semantic_source_prepared_work_v1"],
+    "purpose": "Persist a deterministic user interface locale while atomically adopting the two forced-RLS preference relations into governed migration ownership",
+    "isolated_test_fixture": false
+  },
+  "schema_head": {
+    "schema": "sara.db-v2-schema-head.v1",
+    "public_security_inventory": {
+      "schema_acl": {
+        "count": 1,
+        "sha256": "d750ceed0f98f1b07d91ff2b77eda4eed5f1383299b4d62bcf9288afb6d8e62f"
+      },
+      "relations": {
+        "count": 474,
+        "sha256": "a8978132c2d06f6c7383b2d9fb2f4cd81e094996945d086d866e8bcfdae8cc10"
+      },
+      "policies": {
+        "count": 730,
+        "sha256": "72c751ed87692bf7223c2d3e24e088664ac19227f8e88ebb0ca20c77b409296f"
+      },
+      "function_acls": {
+        "count": 291,
+        "sha256": "5ae0dcfafa3a1a28184a21d901155acc36eb32a8e33f2b19696fce2d501cd4b4"
+      }
+    },
+    "expected_public_fk_constraints": 1140
+  },
+  "sha256": "28228489e4635bb72e864f2c57f65dc8d96a37e976815d5b4d48e6f76b982db8"
+}

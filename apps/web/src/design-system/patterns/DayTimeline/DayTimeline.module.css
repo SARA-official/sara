@@ -1,0 +1,134 @@
+.root {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--sara-space-12) minmax(0, 1fr);
+  block-size: calc(var(--day-hours) * var(--sara-space-6));
+  min-width: 0;
+}
+
+.hours {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hour {
+  position: absolute;
+  inset-inline-start: 0;
+  transform: translateY(-50%);
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-metadata-size);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.lane {
+  position: relative;
+  border-inline-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+  background-image: repeating-linear-gradient(
+    to bottom,
+    hsl(var(--sara-color-border-quiet)) 0 var(--sara-border-width-hairline),
+    transparent var(--sara-border-width-hairline) var(--sara-space-6)
+  );
+}
+
+.event,
+.free {
+  position: absolute;
+  inset-inline: var(--sara-space-1);
+  display: flex;
+  min-width: 0;
+  border-radius: var(--sara-radius-2xs);
+}
+
+.event {
+  align-items: center;
+  gap: var(--sara-space-2);
+  padding: 0 var(--sara-space-2);
+  background: hsl(var(--today-timeline-bar, var(--sara-color-bg-hover)));
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-label-size);
+}
+
+.done {
+  color: hsl(var(--sara-color-text-secondary));
+}
+
+.declined {
+  color: hsl(var(--sara-color-text-muted));
+  opacity: 0.7;
+}
+
+.declined .eventLabel {
+  text-decoration: line-through;
+}
+
+.eventLead {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.eventTag {
+  flex-shrink: 0;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-metadata-size);
+}
+
+.eventLabel {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.free {
+  flex-direction: column;
+  justify-content: center;
+  padding: 0 var(--sara-space-2);
+  border: var(--sara-border-width-hairline) dashed hsl(var(--sara-color-agent-accent));
+  background: hsl(var(--sara-color-bg-drop-target));
+  color: hsl(var(--sara-color-text-link));
+}
+
+.freeTitle {
+  font-size: var(--sara-text-body-small-size);
+  font-weight: var(--sara-text-label-strong-weight);
+}
+
+.freeHint {
+  font-size: var(--sara-text-metadata-size);
+}
+
+.now {
+  position: absolute;
+  inset-inline: calc(-1 * var(--sara-space-1)) 0;
+  block-size: 0;
+  border-block-start: 2px solid hsl(var(--sara-color-text-change));
+}
+
+.now::before {
+  position: absolute;
+  inset-block-start: calc(-1 * var(--sara-space-1) - 1px);
+  inset-inline-start: 0;
+  inline-size: var(--sara-space-2);
+  block-size: var(--sara-space-2);
+  border-radius: var(--sara-radius-pill);
+  background: hsl(var(--sara-color-text-change));
+  content: '';
+}
+
+.nowLabel {
+  position: absolute;
+  inset-block-end: var(--sara-space-1);
+  inset-inline-end: 0;
+  color: hsl(var(--sara-color-text-change));
+  font-size: var(--sara-text-metadata-size);
+  font-weight: var(--sara-text-label-strong-weight);
+  white-space: nowrap;
+}
+
+/* At the top of the lane the label stands under its line; above it would run into the card's heading. */
+.now[data-edge='start'] .nowLabel {
+  inset-block: var(--sara-space-1) auto;
+}

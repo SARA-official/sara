@@ -1,0 +1,220 @@
+/* Placement only: every surface and control comes from the design system. */
+.page {
+  display: grid;
+  gap: var(--sara-space-6);
+  width: 100%;
+  max-inline-size: 77.5rem;
+  margin-inline: auto;
+  padding: var(--sara-space-6) var(--sara-space-4) var(--sara-space-12);
+}
+
+.headerBadges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sara-space-2);
+  margin-block-start: var(--sara-space-2);
+}
+
+.page > *,
+.sections > * {
+  min-inline-size: 0;
+}
+
+.sections {
+  display: grid;
+  gap: var(--sara-space-8);
+}
+
+.sections > button {
+  justify-self: start;
+}
+
+/* One topic: what it is for at the left, its cards at the right; stacked below the wide layout. */
+.section {
+  display: grid;
+  gap: var(--sara-space-3) var(--sara-space-6);
+}
+
+.intro {
+  display: grid;
+  align-content: start;
+  gap: var(--sara-space-1);
+}
+
+.introTitle {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+  margin: 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-section-title-size);
+  font-weight: var(--sara-text-section-title-weight);
+  line-height: var(--sara-text-section-title-line-height);
+}
+
+.introText {
+  margin: 0;
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.sectionBody {
+  display: grid;
+  gap: var(--sara-space-4);
+  min-inline-size: 0;
+}
+
+.sectionBody > * {
+  min-inline-size: 0;
+}
+
+.nameRow {
+  display: none;
+}
+
+.nameRowPhone {
+  display: grid;
+  gap: var(--sara-space-2);
+}
+
+.nameRowNarrowFirst,
+.nameRowNarrowLast,
+.personRow,
+.linkRow,
+.controlAction,
+.runFilters,
+.listFilters,
+.addRow {
+  display: grid;
+  gap: var(--sara-space-2);
+  min-inline-size: 0;
+}
+
+.addRow > button {
+  --sara-hit-neighbour-gap-block: var(--sara-space-2);
+}
+
+.nameRowNarrowFirst {
+  grid-template-columns: minmax(0, 3fr) minmax(0, 7fr);
+}
+
+.nameRowNarrowLast {
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+}
+
+/* A row action sits at the field's lower edge, also when the field carries a label. */
+.linkRow,
+.controlAction,
+.runFilters,
+.listFilters,
+.addRow {
+  align-items: end;
+}
+
+.linkRow,
+.addRow {
+  align-items: center;
+}
+
+/* A field name with its add button: the button keeps its label on one line. */
+.labelRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--sara-space-2);
+}
+
+.linkRow > button,
+.controlAction > *:nth-child(2),
+.runFilters > button,
+.listFilters > button,
+.addRow > button {
+  justify-self: end;
+}
+
+.mergeRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--sara-space-1);
+}
+
+.rowActions {
+  display: grid;
+  gap: var(--sara-space-1);
+  min-inline-size: 16rem;
+}
+
+.candidateName {
+  display: grid;
+  gap: var(--sara-space-1);
+  min-inline-size: 14rem;
+}
+
+/* Under a finger the field and the button are 44 px tall: they keep off the lines of their row. */
+@media (width < 768px), (pointer: coarse) {
+  .candidateName {
+    padding-block: var(--sara-space-2);
+  }
+}
+
+/* The field draws its own calendar button. */
+.dateInput::-webkit-calendar-picker-indicator {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .nameRow {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) minmax(0, 2fr) minmax(0, 1fr);
+    gap: var(--sara-space-2);
+  }
+
+  .nameRowPhone {
+    display: none;
+  }
+
+  .personRow {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2fr);
+  }
+
+  .linkRow {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr) auto;
+  }
+
+  .controlAction {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .runFilters {
+    grid-template-columns: minmax(0, 11rem) minmax(0, 1fr) minmax(0, 11rem) auto;
+  }
+
+  .listFilters {
+    grid-template-columns: minmax(0, 10rem) minmax(0, 1fr) auto;
+  }
+
+  .addRow {
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+  }
+
+  .addRow > button {
+    justify-self: start;
+  }
+}
+
+@media (min-width: 1280px) {
+  .section {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 3fr);
+  }
+}
+
+/* A long pick list scrolls inside itself. */
+.scrollList {
+  display: grid;
+  gap: var(--sara-space-1);
+  max-block-size: 11rem;
+  overflow: auto;
+}

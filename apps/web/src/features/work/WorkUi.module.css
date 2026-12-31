@@ -1,0 +1,312 @@
+/*
+ * Shared geometry for the three Work views. Every number here is one row of
+ * internal notes; colours are design-system tokens only.
+ */
+
+.column {
+  /* One content column for Todo, Flow and Timeline: 1160 outer, 22 / 20 / 40. */
+  --work-card-radius: calc(var(--sara-radius-lg) + var(--sara-border-width-hairline));
+  --work-head-bg: color-mix(
+    in srgb,
+    hsl(var(--sara-color-bg-surface)) 55%,
+    hsl(var(--sara-color-bg-canvas))
+  );
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: var(--sara-space-5) var(--sara-space-5) var(--sara-space-10);
+  color: hsl(var(--sara-color-text-primary));
+}
+
+.column *,
+.column *::before,
+.column *::after {
+  box-sizing: border-box;
+}
+
+/* Section header: dot · EYEBROW · count · sentence, on one line. ---------------------------- */
+
+.sectionHead {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+  min-width: 0;
+  margin: 0;
+  padding: var(--sara-space-8) 0 var(--sara-space-2);
+}
+
+.sectionHead[data-spacing='flow'] {
+  padding: var(--sara-space-8) 0 var(--sara-space-2);
+}
+
+.sectionHead[data-spacing='dates'] {
+  align-items: baseline;
+  gap: var(--sara-space-2);
+  padding: var(--sara-space-6) 0 var(--sara-space-2);
+}
+
+.sectionHead[data-first='true'] {
+  padding-top: 0;
+}
+
+.sectionDot {
+  flex: 0 0 auto;
+  width: var(--sara-space-2);
+  height: var(--sara-space-2);
+  margin-right: var(--sara-border-width-hairline);
+  border: var(--sara-space-0-5) solid hsl(var(--sara-color-border-strong));
+  border-radius: var(--sara-radius-pill);
+}
+
+.sectionDot[data-tone='teal'] {
+  border-color: hsl(var(--sara-color-agent-accent));
+}
+
+.sectionDot[data-tone='solid'] {
+  border-color: hsl(var(--sara-color-text-muted));
+  background: hsl(var(--sara-color-text-muted));
+}
+
+.sectionDot[data-tone='tealSolid'] {
+  border-color: hsl(var(--sara-color-agent-accent));
+  background: hsl(var(--sara-color-agent-accent));
+}
+
+.sectionLabel {
+  flex: 0 0 auto;
+  margin: 0;
+  color: var(--work-text-muted, hsl(var(--sara-color-text-muted)));
+  font-family: var(--sara-text-eyebrow-family);
+  font-size: var(--sara-text-eyebrow-size);
+  font-weight: var(--sara-text-eyebrow-weight);
+  line-height: var(--sara-text-eyebrow-line-height);
+  letter-spacing: var(--sara-text-eyebrow-letter-spacing);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.sectionCount {
+  flex: 0 0 auto;
+  color: var(--work-text-meta, hsl(var(--sara-color-text-meta)));
+  font-size: var(--sara-text-metadata-size);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--sara-text-metadata-line-height);
+}
+
+.sectionHint {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  margin: 0;
+  color: var(--work-text-meta, hsl(var(--sara-color-text-meta)));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sectionHint[data-align='end'] {
+  text-align: end;
+}
+
+.sectionTools {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--sara-space-2);
+  margin-inline-start: auto;
+}
+
+.foldHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-1) var(--sara-space-2);
+  min-width: 0;
+  font-weight: var(--sara-text-body-weight);
+}
+
+/* Cards ------------------------------------------------------------------------------------ */
+
+.card {
+  min-width: 0;
+  overflow: hidden;
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--work-card-radius);
+  background: hsl(var(--sara-color-bg-surface));
+}
+
+.cardList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.note {
+  margin: 0;
+  padding: var(--sara-space-2) var(--sara-space-0-5) 0;
+  color: var(--work-text-meta, hsl(var(--sara-color-text-meta)));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.pager {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-3);
+  padding: var(--sara-space-2) var(--sara-space-0-5) 0;
+  color: var(--work-text-muted, hsl(var(--sara-color-text-muted)));
+  font-size: var(--sara-text-body-small-size);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.pager > span:first-child {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.pagerButtons {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--sara-space-1);
+}
+
+.unknown {
+  color: var(--work-text-meta, hsl(var(--sara-color-text-meta)));
+  cursor: help;
+}
+
+.srOnly {
+  position: absolute;
+  width: var(--sara-border-width-hairline);
+  height: var(--sara-border-width-hairline);
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.popoverBody {
+  display: grid;
+  gap: var(--sara-space-2);
+  min-width: 0;
+}
+
+.popoverTitle {
+  margin: 0;
+  color: var(--work-text-muted, hsl(var(--sara-color-text-muted)));
+  font-size: var(--sara-text-eyebrow-size);
+  font-weight: var(--sara-text-eyebrow-weight);
+  letter-spacing: var(--sara-text-eyebrow-letter-spacing);
+  text-transform: uppercase;
+}
+
+.popoverText {
+  margin: 0;
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-text-label-line-height);
+  text-wrap: pretty;
+}
+
+.popoverText[data-quiet='true'] {
+  color: var(--work-text-muted, hsl(var(--sara-color-text-muted)));
+}
+
+.popoverList {
+  display: grid;
+  gap: var(--sara-space-1);
+  margin: 0;
+  padding: 0 0 0 var(--sara-space-4);
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-text-label-line-height);
+}
+
+@media (max-width: 700px) {
+  .column {
+    padding: var(--sara-space-4) var(--sara-space-4) var(--sara-space-10);
+  }
+
+  .sectionHead {
+    flex-wrap: wrap;
+    row-gap: var(--sara-space-1);
+  }
+
+  .sectionHint {
+    flex-basis: 100%;
+    white-space: normal;
+  }
+
+  .sectionHint[data-align='end'] {
+    text-align: start;
+  }
+
+  .sectionTools {
+    flex-basis: 100%;
+    flex-wrap: wrap;
+    margin-inline-start: 0;
+  }
+}
+
+/* Dark theme, finding F24: --sara-color-text-meta measures 2.80:1 on the canvas and 2.27:1 on a
+   raised surface, too dim for text that carries information. /work reads its quiet text through
+   two local aliases that fall back to the shared tokens, so light is unchanged; in dark the
+   aliases point one step up the same shared scale (muted 5.28 / 4.67 on canvas / surface,
+   secondary 7.39 on raised). No new colour values. Remove when the dark meta token itself
+   reaches 4.5:1. */
+:global(.dark) .popoverBody {
+  --work-text-meta: hsl(var(--sara-color-text-secondary));
+  --work-text-muted: hsl(var(--sara-color-text-secondary));
+}
+
+/* Loading: rows in the shape of a list card. */
+.loading {
+  min-width: 0;
+  overflow: hidden;
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--work-card-radius, var(--sara-radius-lg));
+  background: hsl(var(--sara-color-bg-surface));
+}
+
+.loadingRow {
+  display: grid;
+  gap: var(--sara-space-2);
+  padding: var(--sara-space-3) var(--sara-space-4);
+}
+
+.loadingRow + .loadingRow {
+  border-top: var(--sara-border-width-default) solid hsl(var(--sara-color-border-quiet));
+}
+
+.loadingTitle {
+  display: block;
+  width: 45%;
+}
+
+.loadingMeta {
+  display: block;
+  width: 20%;
+}
+
+.fold {
+  margin-top: var(--sara-space-2);
+}
+
+/* Test records are a side matter: the closed line stays quieter than the cards above it. */
+.foldLabel {
+  color: var(--work-text-muted, hsl(var(--sara-color-text-muted)));
+  font-size: var(--sara-text-body-small-size);
+  font-weight: var(--sara-text-body-weight);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.disclosure {
+  margin-top: var(--sara-space-2);
+}

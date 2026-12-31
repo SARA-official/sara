@@ -1,0 +1,377 @@
+{
+  "title": "Today",
+  "greeting": {
+    "morning": "Good morning, {name}.",
+    "afternoon": "Good afternoon, {name}.",
+    "evening": "Good evening, {name}."
+  },
+  "day": {
+    "occurrences": "{count, plural, one {One event at {first}} other {# events · first start {first} · last start {last}}}",
+    "seriesTimeline": "The timeline shows the first event in this group. Open all events in Calendar.",
+    "status": { "open": "open", "tentative": "maybe", "declined": "declined" },
+    "appointmentCount": "{count, plural, one {# appointment} other {# appointments}}",
+    "allDay": "All day",
+    "untitled": "Untitled event",
+    "inCalendars": "in {count} calendars",
+    "showFollowingWeek": "Show next week",
+    "hideFollowingWeek": "Hide next week",
+    "title": "Today",
+    "nextDays": "Next days",
+    "calendar": "Calendar",
+    "now": "Now {time}",
+    "overlap": "Overlap",
+    "blockFocus": "Block it for focus",
+    "suggested": "Suggested",
+    "held": "Held",
+    "heldNote": "Held until {time}. Only what is on fire gets through.",
+    "hidden": "{count, plural, one {# hidden event today} other {# hidden events today}} · Manage visibility",
+    "hiddenOverlap": "{count, plural, one {# hidden event may overlap} other {# hidden events may overlap}}",
+    "noEvents": "No appointments today",
+    "nextAppointment": "Next appointment: {title}"
+  },
+  "sections": {
+    "call": {
+      "title": "Needs your call",
+      "description": "Nothing here moves until you decide"
+    },
+    "fix": {
+      "title": "A correction",
+      "description": "Something I got wrong"
+    },
+    "prep": {
+      "title": "Prepared for you",
+      "description": "Research done, next step ready"
+    },
+    "know": {
+      "title": "Worth knowing",
+      "description": "No decision needed"
+    },
+    "done": {
+      "title": "Done",
+      "description": "Confirmed results"
+    }
+  },
+  "showMore": "Show {count} more",
+  "loadMoreFailed": "The remaining entries could not be loaded.",
+  "loadFailed": "Today could not be loaded.",
+  "retry": "Try again",
+  "showLess": "Show less",
+  "openDecisions": "All decisions",
+  "basis": {
+    "confirmed": "Confirmed",
+    "assumption": "Assumption",
+    "unchecked": "Not checked"
+  },
+  "item": {
+    "keepInQuestion": "keep as is",
+    "keepAsIs": "Keep as is",
+    "kept": "Answer saved. Everything stays as it is.",
+    "keepFailed": "Could not save your answer. Check the current question and try again.",
+    "discuss": "Discuss with SARA",
+    "discussRequest": "Help me decide by explaining the consequences of each option.",
+    "cleanup": "Review cleanup with SARA",
+    "cleanupRequest": "Please assess “{option}”. Which events and people would be affected? Show me the steps without changing the calendar.",
+    "organizer": "Request a draft message",
+    "organizerRequest": "Please draft a message for “{option}”. Show me the draft here without sending it or changing the calendar.",
+    "discussOption": "Review “{option}” with SARA",
+    "optionRequest": "Please discuss “{option}” and its consequences with me. Take no action yet.",
+    "options": "Options",
+    "detailsSources": "Details · {count, plural, one {# source} other {# sources}}",
+    "more": "More actions",
+    "laterAt": "Later · {date}, {time}",
+    "laterUnset": "Later · Working hours not set",
+    "toSara": "To SARA",
+    "referenceHeading": "# New reference:",
+    "referenceTitle": "## Title: {title}",
+    "referenceLine": "{label}: {text}",
+    "deadline": "Deadline",
+    "deadlineStatus": { "missing": "not established", "ambiguous": "ambiguous" },
+    "kinds": {
+      "decision": "Decision",
+      "information": "Information",
+      "warning": "Warning",
+      "task": "Task"
+    },
+    "openTask": "Open task",
+    "openCalendar": "Open in calendar",
+    "openIntegrations": "Open integrations",
+    "openSource": "Open",
+    "openMailNamed": "Open email “{name}”",
+    "subscriptionSearchIncomplete": "The search for related emails is incomplete.",
+    "referenceFailed": "The reference could not be opened in chat.",
+    "factCheck": {
+      "status": {
+        "belegt": "Supported",
+        "schwaecher_belegt": "Weakly supported",
+        "unbelegt": "Not supported",
+        "nicht_geprueft": "Not yet checked"
+      },
+      "certainty": {
+        "confirmed": "confirmed",
+        "reported_by_third_party": "reported by a third party",
+        "likely_or_suspected": "likely or suspected",
+        "possible": "possible",
+        "not_stated": "not stated"
+      },
+      "sourceCertainty": "Source certainty: {certainty}",
+      "sourceSays": "The source says: {quote}",
+      "serverAssignmentNotEvidenced": "Server assignment not supported"
+    },
+    "sources": "Sources · {count}",
+    "proposal": "Next step",
+    "stillOpen": "Still open",
+    "overlapChoices": "What moves?",
+    "expected": "Expected",
+    "whyShown": "Why here",
+    "details": "Details",
+    "done": "Done",
+    "hide": "Hide",
+    "later": "Later",
+    "discussInChat": "Discuss in chat",
+    "answerContext": "About “{title}”:"
+  },
+  "atHand": {
+    "title": "At hand",
+    "leftOff": "Where you left off",
+    "continue": "Continue",
+    "seeIt": "See it",
+    "recent": "Recent",
+    "recentCount": "{shown} of {total} shown",
+    "fullHistory": "Full history",
+    "tasks": "Tasks",
+    "tasksOpen": "{count} open",
+    "allTasks": "All tasks · {count}",
+    "allTasksUncounted": "All tasks",
+    "thisWeek": "This week",
+    "priorities": "{count} priorities",
+    "priorityDone": "{done} of {total}",
+    "next": "Next: {text}",
+    "markDone": "Mark complete",
+    "markOpen": "Mark as open",
+    "show": "Show At hand",
+    "hide": "Hide this column",
+    "hint": "At hand: your day, tasks, where you left off",
+    "resize": "Resize the column",
+    "resizeReset": "Drag to resize, double-click to reset"
+  },
+  "composer": {
+    "placeholder": "Ask, or say what you want to get done today",
+    "send": "Send",
+    "show": "Bring the message field back",
+    "phonePlaceholder": "Ask something",
+    "hide": "Hide the message field",
+    "palette": "Everything: files, skills, model"
+  },
+  "index": {
+    "label": "Jump to",
+    "call": "to decide",
+    "fix": "{count, plural, one {correction} other {corrections}}",
+    "prep": "prepared",
+    "know": "worth knowing",
+    "work": "running",
+    "done": "done"
+  },
+  "learned": {
+    "title": "What I learned",
+    "description": "Facts I picked up. Confirm before I rely on them",
+    "from": "From {source}",
+    "confirm": "Confirm",
+    "correct": "Correct",
+    "hide": "Hide",
+    "confirmed": "Confirmed",
+    "undo": "Undo",
+    "retract": "Retract",
+    "retractTitle": "Retract this entry?",
+    "retractDescription": "I will stop using it. The history is kept; nothing is deleted.",
+    "retractCancel": "Cancel"
+  },
+  "work": {
+    "failed": "Failed",
+    "title": "SARA at work",
+    "description": "Lands in Done when it is finished",
+    "nothingElse": "Nothing else is running.",
+    "sheetTitle": "SARA at work",
+    "bucket": {
+      "running": "Running now",
+      "since_last_visit": "Since your last visit",
+      "earlier": "Earlier"
+    }
+  },
+  "balance": "{total} on today · {call} to decide · {fix} correction · {prep} prepared · {know} worth knowing · {done} done",
+  "setup": {
+    "saas": {
+      "mailbox": {
+        "title": "Connect your mailbox",
+        "description": "Then I can show you here which emails and appointments matter today.",
+        "action": "Connect"
+      },
+      "setup": {
+        "title": "Continue setup",
+        "description": "I still have a few questions for you.",
+        "action": "Continue"
+      }
+    },
+    "foss": {
+      "mailbox": {
+        "title": "Connect your mailbox",
+        "description": "Your installation is running. With your mailbox I can show you here what matters today.",
+        "action": "Connect"
+      },
+      "setup": {
+        "title": "Finish setting up your installation",
+        "description": "Some steps for your installation are still open.",
+        "action": "Continue"
+      }
+    },
+    "dismiss": "Hide this note",
+    "dismissFailed": "The note could not be hidden. Please try again."
+  },
+  "closeDay": "Done for today",
+  "evening": {
+    "title": "Done for today, {name}.",
+    "doneToday": "Done today",
+    "carriedOver": "Carried over",
+    "tomorrow": "Tomorrow",
+    "reopen": "Reopen the day",
+    "titleUnnamed": "Good evening."
+  },
+  "done": {
+    "expand": "Show details",
+    "collapse": "Collapse"
+  },
+  "footer": {
+    "label": "Today navigation",
+    "chat": "Chat with SARA",
+    "chatShort": "SARA",
+    "switch": "Switch view",
+    "brief": "Brief",
+    "menu": "Menu",
+    "menuLabel": "Open menu",
+    "closeSheet": "Close"
+  },
+  "band": {
+    "badge": "Your call",
+    "title": "{count, plural, one {One overlap} other {# overlaps}}",
+    "sorted": "Sorted",
+    "hint": "Pick what moves and I get other times ready. Nothing is cancelled.",
+    "result": "{day} · {choice}",
+    "undo": "Undo",
+    "ignore": "Ignore this overlap"
+  },
+  "acted": {
+    "done": "Marked as done.",
+    "later": "Saved for later.",
+    "hide": "Card hidden.",
+    "undoFailed": "The action could not be undone.",
+    "result": "Done: {action}",
+    "undo": "Undo",
+    "toast": "{title} · {action}",
+    "failed": "Your feedback could not be confirmed."
+  },
+  "focus": {
+    "band": "Focus until {time} · only what is on fire",
+    "end": "End"
+  },
+  "mail": {
+    "line": "Sync with your {provider} account is disrupted.",
+    "impact": "Until it is fixed, new mail from this account does not reach me, so the brief can miss things.",
+    "fix": "Go to integrations",
+    "unknownProvider": "Mail"
+  },
+  "stand": {
+    "prepare": "Prepare overview",
+    "noModel": "SARA needs a connected model for the overview. Choose one in Automations.",
+    "preparingOverview": "Preparing overview…",
+    "requestFailed": "Could not request the overview.",
+    "overviewFailed": "SARA could not prepare the latest overview.",
+    "introUnavailable": "No valid introduction has been saved yet.",
+    "editionAt": "As of {date}, {time} (Vienna).",
+    "label": "Freshness",
+    "asOf": "As of {time}",
+    "refreshing": "As of {date}, {time} · updating",
+    "stale": "older version",
+    "pending": "Being prepared",
+    "unavailable": "Not available",
+    "languageUnknown": "The language of the entries is not stored, so nothing is hidden.",
+    "languageUnknownCount": "The language of {count} entries is not stored, so nothing is hidden.",
+    "taskDigests": "{count} task summaries are not listed here",
+    "workExcluded": "{count} internal or test runs are not listed here",
+    "originUnknown": "The origin of {count} entries is unknown",
+    "sourcesUnresolved": "{count} sources could not be resolved",
+    "sourcesUnsupported": "{count} sources (e.g. receipts or artifacts) are not shown yet",
+    "deferral": {
+      "dayRuns": "The configured number of automatic Today editions for today has been reached.",
+      "dayTokens": "The daily Today token limit has been reached.",
+      "dayCost": "The daily Today cost limit has been reached.",
+      "usageUnknown": "Usage from a previous edition has not yet been established.",
+      "load": "The automatic edition is waiting because the system is busy.",
+      "minimumGap": "The minimum interval since the previous edition has not yet passed.",
+      "changesPending": "The automatic edition is still waiting for the latest changes.",
+      "publicationRefused": "The last edition could not be published because sources or permissions changed during processing; it will be checked again on the next attempt.",
+      "inputSize": "The current sources exceed the configured input limit.",
+      "providerQuota": "The model provider is not allowing another edition right now.",
+      "providerBudget": "The model provider budget is temporarily exhausted.",
+      "retryAt": "Earliest automatic start: {date}, {time} (Vienna); a new edition appears after successful processing.",
+      "dueNextCycle": "The next check cycle evaluates the start against current conditions.",
+      "startUnknown": "The next automatic start depends on the current conditions; its time is not yet known.",
+      "afterDayReset": "Automatic editions are possible again after the daily reset at 00:00 (Vienna), during your working hours.",
+      "afterInputChange": "The next edition is possible once the source volume and input setting fit.",
+      "afterProvider": "The next edition is possible once the model provider accepts requests again.",
+      "afterLoad": "The next automatic edition follows once capacity is available again.",
+      "afterUsage": "The next automatic attempt follows once usage has been established.",
+      "nextCycle": "The start will be reassessed in the next automatic check."
+    }
+  },
+  "greetingUnnamed": {
+    "morning": "Good morning.",
+    "afternoon": "Good afternoon.",
+    "evening": "Good evening."
+  },
+  "hints": {
+    "title": "Hints",
+    "description": "What you might otherwise miss",
+    "kinds": "Kinds of hints",
+    "settings": "Briefing settings",
+    "kind": {
+      "holiday": "Holidays with appointments",
+      "overlap": "Overlaps",
+      "mail": "Mails about appointments",
+      "calendar_change": "Moved or deleted appointments"
+    }
+  },
+  "balanceParts": {
+    "total": "{count} today",
+    "call": "{count} to decide",
+    "fix": "{count} to correct",
+    "prep": "{count} prepared",
+    "know": "{count} worth knowing",
+    "done": "{count} done"
+  },
+  "absence": {
+    "series": "{count, plural, one {One event at {first}} other {# events · first start {first} · last start {last}}}",
+    "title": "Since you were away",
+    "description": "You were last here {count} days ago",
+    "lastVisit": "Last visit {time}",
+    "lastVisitUnknown": "Last visit not recorded",
+    "incomplete": "List not complete yet",
+    "inventoryNotComplete": "Source \"{source}\" not fully read yet",
+    "deadlineExpired": "Deadline passed",
+    "other": "Older, later or undated",
+    "more": "Show {count} more",
+    "less": "Show less"
+  },
+  "prepared": {
+    "source": {
+      "background": "Created in the background"
+    },
+    "showOlder": "{count} earlier versions",
+    "hideOlder": "Hide earlier versions",
+    "revision": "Version {number}",
+    "matterUnknown": "Matter assignment is not stored yet; grouped by worksheet"
+  },
+  "provider": {
+    "google": "Google Mail",
+    "microsoft": "Microsoft 365",
+    "imap": "IMAP"
+  }
+}

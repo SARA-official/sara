@@ -1,0 +1,143 @@
+.form {
+  min-inline-size: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.actions,
+.noticeActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-3);
+}
+
+.actions {
+  margin-block-start: var(--sara-density-section-gap);
+}
+
+.version {
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  font-weight: var(--sara-text-body-small-weight);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+  padding: var(--sara-space-1) var(--sara-space-4);
+  border-block-end: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-divider));
+}
+
+.row:last-child {
+  border-block-end: 0;
+}
+
+/* The insets of a row of the settings groups, for rows with a checkbox, a list of sources or a fold. */
+.checkRow,
+.sourceGroup,
+.promptRow {
+  padding-inline: var(--sara-space-4);
+}
+
+/* The checkbox carries a 44 px target around a 20 px box; pulled out so the box sits on the text edge. */
+.checkLabel {
+  display: flex;
+  min-inline-size: 0;
+  min-block-size: var(--sara-density-hit-target);
+  flex: 1;
+  align-items: center;
+  margin-inline-start: calc(-1 * var(--sara-space-3));
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.row .checkLabel {
+  margin-inline-start: 0;
+}
+
+.moves {
+  display: flex;
+  flex-shrink: 0;
+}
+
+.grip {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: hsl(var(--sara-color-text-muted));
+  cursor: grab;
+}
+
+.dragging {
+  opacity: 0.5;
+}
+
+.sourceGroup {
+  min-inline-size: 0;
+  margin: 0;
+  padding-block: var(--sara-space-3);
+  border-block-end: 0;
+  border-inline: 0;
+}
+
+.sourceGroup legend {
+  float: inline-start;
+  inline-size: 100%;
+  padding: 0;
+  font-size: var(--sara-text-body-strong-size);
+  font-weight: var(--sara-text-body-strong-weight);
+  line-height: var(--sara-text-body-strong-line-height);
+}
+
+/* The legend floats so that it stands inside the row; what follows starts below it. */
+.sourceGroup legend + * {
+  clear: both;
+}
+
+.sourceOptions {
+  max-block-size: 21.25rem;
+  padding-inline-start: var(--sara-space-3);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.sourceOption {
+  display: flex;
+  min-inline-size: 0;
+  flex-direction: column;
+}
+
+.sourceDetail {
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+}
+
+.promptRow {
+  padding-block: var(--sara-space-1);
+}
+
+.promptBody,
+.history {
+  display: grid;
+  gap: var(--sara-space-3);
+}
+
+.historyText {
+  margin-block-start: var(--sara-space-2);
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}

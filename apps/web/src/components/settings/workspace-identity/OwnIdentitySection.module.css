@@ -1,0 +1,134 @@
+/* Settings > Workspace: own names, domains and addresses. Rows between hairlines, no card inside the card. */
+.list {
+  border-block: var(--sara-border-width-default) solid hsl(var(--sara-color-border-quiet));
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sara-space-2) var(--sara-space-6);
+  padding-block: var(--sara-space-2);
+  border-block-start: var(--sara-border-width-default) solid hsl(var(--sara-color-border-quiet));
+}
+
+.row:first-child {
+  border-block-start: 0;
+}
+
+.text {
+  display: grid;
+  flex: 1;
+  min-inline-size: 0;
+  gap: var(--sara-space-0-5);
+}
+
+.name {
+  margin: 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-size);
+  font-weight: var(--sara-text-label-weight);
+  line-height: var(--sara-text-body-line-height);
+  overflow-wrap: anywhere;
+}
+
+.name span {
+  color: hsl(var(--sara-color-text-secondary));
+  font-weight: var(--sara-text-body-weight);
+}
+
+.hint {
+  margin: 0;
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+  overflow-wrap: anywhere;
+}
+
+.nameForm + .hint,
+.addForm + .hint,
+.hint + .hint,
+.hint + .list {
+  margin-block-start: var(--sara-space-2);
+}
+
+.list + .hint,
+.addForm ~ .hint {
+  margin-block-start: var(--sara-space-3);
+}
+
+.groupTitle {
+  margin: var(--sara-space-6) 0 var(--sara-space-2);
+  font-size: var(--sara-text-label-strong-size);
+  font-weight: var(--sara-text-label-strong-weight);
+  line-height: var(--sara-text-label-strong-line-height);
+}
+
+.groupTitle:first-child {
+  margin-block-start: 0;
+}
+
+.actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--sara-space-2);
+  --sara-hit-neighbour-gap: var(--sara-space-2);
+}
+
+.nameForm,
+.addForm {
+  display: grid;
+  align-items: center;
+  gap: var(--sara-space-2);
+}
+
+.nameForm {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.addForm {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+}
+
+.notice {
+  margin-block-end: var(--sara-space-4);
+}
+
+.noticeRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sara-space-2);
+}
+
+.skeletonName {
+  max-inline-size: var(--sara-measure-popover-2xs);
+}
+
+@media (max-width: 639px) {
+  .row {
+    flex-wrap: wrap;
+  }
+
+  .text {
+    flex-basis: var(--sara-measure-popover-2xs);
+  }
+
+  .nameForm,
+  .addForm {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
+  }
+}
+
+/* Frameless buttons at the end of a line: the word or the glyph, not the invisible box, ends on the card edge. */
+.row > button,
+.actions {
+  margin-inline-end: calc(-1 * var(--sara-space-3));
+}
+
+.edgeIcon {
+  margin-inline-end: calc((var(--sara-icon-size-sm) - var(--sara-control-height-sm)) / 2);
+}

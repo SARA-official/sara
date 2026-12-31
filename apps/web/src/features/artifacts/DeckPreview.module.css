@@ -1,0 +1,500 @@
+/*
+ * The deck preview: slide stage, filmstrip, outline, action row and the full-screen present mode.
+ * The slide itself is what SARA made and keeps its look; everything here is the frame around it.
+ */
+
+.preview {
+  display: grid;
+  gap: var(--sara-space-2);
+  min-width: 0;
+}
+
+.preview:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: var(--sara-space-1);
+}
+
+/* The whole phone inset is one smallest spacing token: no extra margin outside the stage plus a
+   second padding inside it. */
+.stage {
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  background: transparent;
+  border-radius: var(--sara-radius-xs);
+  touch-action: pan-y;
+}
+
+/* Dummy line 360: the 16/9 slide card. It keeps its reserved size while the page image loads, is
+   ready or failed, so a slow or missing image never reflows the disclosure below it. */
+.slideCard {
+  position: relative;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  /* #ffffff in the dummy. --sara-color-bg-canvas is the page's paper (#F7F5F3 in sara-calm), which
+     against the stage's #F2EFEA rail left the slide with almost no contrast; --sara-color-bg-surface
+     is exactly #ffffff in light and the raised surface in dark. */
+  background: hsl(var(--sara-color-bg-surface));
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-quiet));
+  border-radius: var(--sara-radius-xs);
+  box-shadow:
+    var(--sara-shadow-segment);
+}
+
+.slideImage {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  object-fit: contain;
+}
+
+.slideImageLoading {
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.slideImageNotice {
+  margin: 0;
+  padding: var(--sara-space-2);
+  color: hsl(var(--sara-color-text-muted));
+  font-family: var(--sara-text-body-small-family);
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+  overflow-wrap: anywhere;
+}
+
+.slideImageFailure {
+  position: absolute;
+  inset-inline: var(--sara-space-2);
+  bottom: var(--sara-space-2);
+  margin: 0;
+  padding: var(--sara-space-2);
+  border: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+  border-radius: var(--sara-radius-2xs);
+  background: hsl(var(--sara-color-bg-surface));
+  color: hsl(var(--sara-color-text-primary));
+  font-family: var(--sara-text-body-small-family);
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+  overflow-wrap: anywhere;
+}
+
+.slideImageTransition {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  height: var(--sara-border-width-focus);
+  background: hsl(var(--sara-color-action-primary));
+}
+
+.slideStatus {
+  margin: 0;
+  color: hsl(var(--sara-color-text-muted));
+  font-family: var(--sara-text-body-small-family);
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.slideNavigation {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sara-space-3);
+}
+
+.filmstrip {
+  display: flex;
+  gap: var(--sara-space-2);
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  padding: var(--sara-space-0-5) var(--sara-space-0-5) var(--sara-space-2);
+  scrollbar-width: thin;
+}
+
+.filmstripItem {
+  display: flex;
+  flex: 0 0 calc(var(--sara-space-24) + var(--sara-space-2));
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sara-space-1);
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  text-align: start;
+}
+
+.filmstripTile {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-quiet));
+  border-radius: var(--sara-radius-xs);
+  background: hsl(var(--sara-color-bg-surface));
+}
+
+.filmstripImage {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.filmstripNotice {
+  display: grid;
+  inline-size: 100%;
+  block-size: 100%;
+  color: hsl(var(--sara-color-text-muted));
+  place-items: center;
+}
+
+.filmstripTile[data-selected='true'] {
+  border: var(--sara-border-width-focus) solid hsl(var(--sara-color-action-primary));
+}
+
+.filmstripNumber {
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-metadata-size);
+  font-variant-numeric: tabular-nums;
+}
+
+.filmstripNumber[data-selected='true'] {
+  color: hsl(var(--sara-color-text-link));
+  font-weight: var(--sara-text-body-strong-weight);
+}
+
+.filmstripItem:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: var(--sara-space-0-5);
+}
+
+/* -- the outline tab ---------------------------------------------------------------------- */
+
+.outline {
+  margin: 0;
+  padding: 0;
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+  list-style: none;
+}
+
+.outlineRow {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sara-space-3);
+  border-block-end: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+  padding: var(--sara-space-3) var(--sara-space-4);
+}
+
+.outlineNumber {
+  min-inline-size: var(--sara-space-5);
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-metadata-size);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--sara-text-body-line-height);
+}
+
+.outlineText {
+  min-width: 0;
+}
+
+.outlineTitle {
+  display: block;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-strong-size);
+  font-weight: var(--sara-text-body-strong-weight);
+  line-height: var(--sara-text-body-strong-line-height);
+  overflow-wrap: anywhere;
+}
+
+.outlineSub {
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+  overflow-wrap: anywhere;
+}
+
+.outlineBody {
+  margin: var(--sara-space-1) 0 0;
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+  white-space: pre-wrap;
+}
+
+.outlineBullets {
+  display: grid;
+  gap: var(--sara-space-0-5);
+  margin: var(--sara-space-1) 0 0;
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+  padding-inline-start: var(--sara-space-4);
+}
+
+/* -- the action row ------------------------------------------------------------------------ */
+
+/* One column when half the card is too narrow for "Herunterladen" with its icon and its menu arrow. */
+.actions {
+  --deck-action-min: calc(2 * var(--sara-space-20) + var(--sara-space-2));
+
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--deck-action-min)), 1fr));
+  align-items: center;
+  gap: var(--sara-space-2);
+  min-width: 0;
+}
+
+.detailsDisclosure {
+  min-width: 0;
+  margin: var(--sara-space-1) calc(-1 * var(--sara-space-4)) calc(-1 * var(--sara-space-1));
+  border-top: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+}
+
+.detailsSummary {
+  display: flex;
+  min-block-size: var(--sara-control-height-sm);
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sara-space-2);
+  padding: var(--sara-space-2) var(--sara-space-4);
+  cursor: pointer;
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-small-size);
+}
+
+.detailsSummary:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: var(--sara-space-1);
+}
+
+.detailsChevronOpen {
+  transform: rotate(180deg);
+}
+
+.detailsBody {
+  display: grid;
+  min-width: 0;
+  gap: var(--sara-space-3);
+  padding: 0 var(--sara-space-4) var(--sara-space-3);
+}
+
+/* Lines the surface adds (recording, template): the same quiet type as the facts above them. */
+.detailsBody > p {
+  margin: 0;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+}
+
+.textPreview {
+  min-width: 0;
+}
+
+.textPreview > h3 {
+  margin: 0 0 var(--sara-space-2);
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-small-size);
+  font-weight: var(--sara-text-body-strong-weight);
+}
+
+.alert {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: hsl(var(--sara-color-status-danger-text));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+/* -- the full-screen present mode (D5: images, arrows/swipe, Escape, counter, notes) ---------- */
+
+.presentOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--sara-z-dialog);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* With the notes open at 1440x900 the column is taller than the viewport (measured ~1016px).
+     Plain `center` then clips the slide's top edge with no way to reach it; `safe center` clamps
+     to the start edge when the content overflows, and `overflow: auto` makes the rest reachable.
+     A browser without `safe center` drops it to flex-start, which is the same safe behaviour. */
+  justify-content: safe center;
+  overflow: hidden;
+  padding: 0;
+  background: hsl(var(--sara-color-bg-canvas));
+}
+
+/* Decided 2026-10-15: the slide fills the screen; no padding, no frame, no rounded corners. */
+.presentOverlay[data-present-chrome='hidden'] {
+  cursor: none;
+}
+
+.presentOverlay:focus-visible {
+  outline: none;
+}
+
+.presentStage {
+  width: 100%;
+  max-width: calc(100dvh * 16 / 9);
+  min-width: 0;
+  touch-action: pan-y;
+}
+
+.presentStage .slideCard {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.presentBar {
+  position: absolute;
+  inset-block-end: var(--sara-space-4);
+  inset-inline-start: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sara-space-2);
+  padding: var(--sara-space-1) var(--sara-space-2);
+  border-radius: var(--sara-radius-lg);
+  background: color-mix(in srgb, hsl(var(--sara-color-bg-surface)) 90%, transparent);
+  opacity: 1;
+  transition: opacity var(--sara-motion-enter) var(--sara-ease-standard);
+}
+
+.presentOverlay[data-present-chrome='hidden'] .presentBar {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.presentCounter {
+  margin: 0;
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-small-size);
+  font-variant-numeric: tabular-nums;
+}
+
+.presentNotes {
+  position: absolute;
+  inset-block-end: calc(var(--sara-space-4) + var(--sara-control-height-lg) + var(--sara-space-4));
+  inset-inline-start: 50%;
+  transform: translateX(-50%);
+  width: min(var(--sara-measure-prose), calc(100% - 2 * var(--sara-space-4)));
+  max-height: 40dvh;
+  overflow: auto;
+  box-sizing: border-box;
+  margin: 0;
+  padding: var(--sara-space-3);
+  border-radius: var(--sara-radius-xs);
+  background: color-mix(in srgb, hsl(var(--sara-color-bg-surface)) 94%, transparent);
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* -- the text fallback of one slide ---------------------------------------------------------- */
+
+.slide {
+  min-width: 0;
+  padding: var(--sara-space-2);
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-quiet));
+  border-radius: var(--sara-radius-sm);
+  color: hsl(var(--sara-color-text-primary));
+  font-family: var(--sara-text-body-family);
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.slideTitle {
+  margin: 0;
+  font-family: var(--sara-text-subsection-title-family);
+  font-size: var(--sara-text-subsection-title-size);
+  line-height: var(--sara-text-subsection-title-line-height);
+  font-weight: var(--sara-text-subsection-title-weight);
+}
+
+.slideBody {
+  margin: var(--sara-space-1) 0 0;
+}
+
+.bullets {
+  margin: var(--sara-space-1) 0 0;
+  padding-inline-start: var(--sara-space-4);
+}
+
+
+.slideTable {
+  width: 100%;
+  border-collapse: collapse;
+  color: hsl(var(--sara-color-text-primary));
+  font: inherit;
+}
+
+.slideTable th,
+.slideTable td {
+  min-width: var(--sara-space-24);
+  max-width: var(--sara-measure-sidebar);
+  padding: var(--sara-space-2);
+  border: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+  text-align: start;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.slideTable th {
+  background: hsl(var(--sara-color-bg-surface-subtle));
+  font-weight: var(--sara-text-body-strong-weight);
+}
+
+/* Above the phone breakpoint, template-backed decks keep Present/Download on the first row
+   and Template/Transcript on the second. A deck without a transcript leaves Template on the left. */
+@media (min-width: 601px) {
+  .actions:has(:global([data-template-action])) {
+    /* Never more than two columns, and one where two do not fit. */
+    grid-template-columns: repeat(
+      auto-fit,
+      minmax(min(100%, max(var(--deck-action-min), calc((100% - var(--sara-space-2)) / 2))), 1fr)
+    );
+    gap: var(--sara-space-2);
+  }
+
+  .actions :global([data-template-action]) > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+/* Phone: the template button takes the whole row; its long name ends in an ellipsis instead of
+   wrapping over three lines (decided 2026-10-14). The full name stays in title/aria-label. */
+@media (max-width: 600px) {
+  .actions :global([data-template-action]) {
+    grid-column: 1 / -1;
+  }
+
+  .actions :global([data-template-action]) > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}

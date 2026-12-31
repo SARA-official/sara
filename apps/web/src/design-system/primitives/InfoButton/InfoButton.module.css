@@ -1,0 +1,37 @@
+/* Canonical information ghost: its touch surface is larger than its unpainted layout slot. */
+.root.root[data-sara-info-button] {
+  --sara-icon-size-xs: var(--sara-icon-size-md);
+  inline-size: var(--sara-control-height-xs);
+  block-size: var(--sara-control-height-xs);
+  flex: none;
+  /* A title line sets these: centred on the text, no extra height, glyph on the text edge. */
+  align-self: var(--sara-info-button-align, flex-start);
+  margin-block: var(--sara-info-button-margin-block, 0);
+  margin-inline-end: var(--sara-info-button-margin-end, 0);
+  justify-self: start;
+  overflow: visible;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.root.root[data-sara-info-button]:hover,
+.root.root[data-sara-info-button]:active,
+.root.root[data-sara-info-button]:disabled {
+  border: 0;
+  background: transparent;
+}
+
+.root.root[data-sara-info-button]::after {
+  content: '';
+  position: absolute;
+  inset-inline-start: 50%;
+  inset-block-start: 50%;
+  inline-size: var(--sara-density-hit-target);
+  block-size: var(--sara-density-hit-target);
+  transform: translate(-50%, -50%);
+}
+
+.root.root[data-sara-info-button]:disabled::after {
+  pointer-events: none;
+}

@@ -1,0 +1,149 @@
+/*
+ * Boards v7 group and display popovers (spec 6). Layout only: widths and gaps on our own wrappers,
+ * never on the design-system components inside them. Prototype widths: group 250 px, display 270 px.
+ */
+
+.groupBody,
+.displayBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-4);
+  max-block-size: 68vh;
+  overflow-y: auto;
+}
+
+.groupBody {
+  /* Fills the popover, whose width prop draws the prototype width (250). */
+  inline-size: 100%;
+  /* Prototype menu: 6px inner padding, sections stacked without extra gap. */
+  gap: 0;
+}
+
+.groupBody .sectionTitle,
+.menuBody .sectionTitle {
+  padding: var(--sara-space-2) var(--sara-space-2) var(--sara-space-1);
+}
+
+.groupBody .section,
+.menuBody .section {
+  gap: 0;
+}
+
+/* The Sort menu (prototype 290 wide, 6px inner padding). */
+.menuBody {
+  display: flex;
+  flex-direction: column;
+  /* Fills the popover, whose width prop draws the prototype width (290). */
+  inline-size: 100%;
+  max-block-size: 68vh;
+  overflow-y: auto;
+}
+
+/* "Show empty groups": its own row under a divider. */
+.switchRow {
+  justify-content: space-between;
+  margin-block-start: var(--sara-space-2);
+  padding: var(--sara-space-2) var(--sara-space-2) var(--sara-space-1);
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-divider));
+  font-size: var(--sara-text-label-size);
+}
+
+.displayBody {
+  gap: 0;
+  /* Fills the popover, whose width prop draws the prototype width (270). */
+  inline-size: 100%;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-2);
+}
+
+.sectionTitle {
+  margin: 0;
+  color: hsl(var(--sara-color-text-secondary));
+  font-family: var(--sara-text-eyebrow-family);
+  font-size: var(--sara-text-eyebrow-size);
+  font-weight: var(--sara-text-eyebrow-weight);
+  letter-spacing: var(--sara-text-eyebrow-letter-spacing);
+  line-height: var(--sara-text-eyebrow-line-height);
+  text-transform: uppercase;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-3);
+  color: hsl(var(--sara-color-text-primary));
+  font-family: var(--sara-text-body-small-family);
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.rowLabel {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+/* A divided section inside a menu body (Direction, Then by, Swimlanes): 10px 9px 4px, top rule. */
+.dividedTitle {
+  margin-block-start: var(--sara-space-1);
+  padding: var(--sara-space-2) var(--sara-space-2) var(--sara-space-1);
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-divider));
+}
+
+/* A pending action row inside a menu ("Add a sort level"): 28px, inset 6px. */
+.pendingAction {
+  display: flex;
+  align-items: center;
+  min-block-size: var(--sara-control-height-xs);
+  margin: var(--sara-space-0-5) var(--sara-space-2) var(--sara-space-1);
+  font-size: var(--sara-text-label-size);
+}
+
+/* A ChoiceList section under a top rule (Swimlanes). */
+.dividedSection {
+  margin-block-start: var(--sara-space-1);
+  padding-block-start: var(--sara-space-2);
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-divider));
+}
+
+/* Display: density block 8px 9px 10px, 8 between label and track. */
+.densitySection {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-2);
+  padding: var(--sara-space-2);
+}
+
+.displayBody .dividedTitle {
+  margin-block-start: 0;
+  padding-block-start: var(--sara-space-2);
+}
+
+/* One card property: 6px 9px, label 12.5, switch on the right. */
+.propertyRow {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+  padding: var(--sara-measure-dense-option-padding-block) var(--sara-space-2);
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-text-label-line-height);
+}
+
+.pendingBlock {
+  padding: var(--sara-space-0-5) var(--sara-space-2) var(--sara-space-2);
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-text-label-line-height);
+}
+
+/* "Manage fields": its own row under a top rule. */
+.manageRow {
+  display: flex;
+  flex-direction: column;
+  margin-block-start: var(--sara-space-1);
+  padding-block-start: var(--sara-space-1);
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-divider));
+}

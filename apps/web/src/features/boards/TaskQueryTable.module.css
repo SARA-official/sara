@@ -1,0 +1,13 @@
+.priorityMark {
+  display: inline-block;
+  inline-size: var(--sara-space-1);
+  block-size: var(--sara-space-1);
+  flex: none;
+  border-radius: var(--sara-radius-pill);
+  background: hsl(var(--sara-color-human-attention));
+}
+
+.priorityMark[data-mark='ring'] {
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-human-attention));
+  background: transparent;
+}

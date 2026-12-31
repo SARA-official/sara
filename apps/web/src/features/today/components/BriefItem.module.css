@@ -1,0 +1,140 @@
+.iconMark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--sara-control-height-sm);
+  block-size: var(--sara-control-height-sm);
+  border-radius: var(--sara-radius-xs);
+  background: hsl(var(--sara-color-bg-hover));
+  color: hsl(var(--sara-color-text-muted));
+}
+
+/* The two glyphs of the head end on the text edge; their gap is wide enough for two full touch targets. */
+.headActions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sara-space-1);
+  margin-inline-end: calc(-1 * var(--sara-space-2));
+}
+
+@media (max-width: 767px) {
+  .headActions {
+    --sara-hit-neighbour-gap: var(--sara-space-4);
+    gap: var(--sara-hit-neighbour-gap);
+  }
+}
+
+.points {
+  margin: 0;
+  padding-inline-start: var(--sara-space-4);
+}
+
+.figures {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(var(--sara-space-24), 1fr));
+  gap: var(--sara-space-3);
+  margin: 0;
+}
+
+.figure {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-1);
+  margin: 0;
+}
+
+.figureValue {
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-page-title-size);
+  font-weight: var(--sara-text-page-title-weight);
+  font-variant-numeric: tabular-nums;
+}
+
+.figureLabel {
+  margin: 0;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+}
+
+.sourceList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.source {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+  min-width: 0;
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-label-size);
+}
+
+.sourceName {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.sourceMeta {
+  margin-inline-start: auto;
+  min-inline-size: 0;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-metadata-size);
+  overflow-wrap: anywhere;
+  text-align: end;
+}
+
+.more, .panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-2);
+}
+
+.more:empty {
+  display: none;
+}
+
+.panel h4 {
+  margin: 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-label-size);
+  font-weight: var(--sara-text-label-strong-weight);
+}
+
+/* Provider logo in the kicker slot: a fixed icon-size box, so the card does not shift when the logo arrives. */
+.provider {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--sara-icon-size-sm);
+  block-size: var(--sara-icon-size-sm);
+}
+
+.providerLogo {
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.detailLine {
+  margin: 0;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-metadata-size);
+}
+
+/* The decision's own question, as stored (no options are invented from it). */
+.question {
+  margin: 0;
+  font-weight: var(--sara-text-body-strong-weight);
+}
+
+/* Full stored prose remains available through Details at every viewport. */
+.summary {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}

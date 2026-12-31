@@ -1,0 +1,12 @@
+.root {
+  display: grid;
+  justify-items: start;
+  gap: var(--sara-space-2);
+  padding: 0 var(--sara-space-2) var(--sara-space-2);
+}
+
+.link {
+  font-weight: var(--sara-text-label-strong-weight);
+  text-decoration: underline;
+  text-underline-offset: var(--sara-space-1);
+}

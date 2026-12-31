@@ -1,0 +1,1468 @@
+{
+  "schema": "sara.db-v2-baseline-contract.v1",
+  "installation_identity": "sara-database-v2",
+  "reviewed_at": "2026-07-31T14:02:47.000Z",
+  "reviewed_against": {
+    "baseline_manifest_sha256": "1ea9b3446f0834a7ed619593f81ef9d221fa31c649b7671725e1cb973a4e6934",
+    "reference_seed_assertions_sha256": "4bf868a81c7931af134e86b1027188757dd9d5ff559544a6a6494be385326289",
+    "pre_v2_migrations": [
+      {
+        "id": "20260724000000_atomic_unit_source_processing_v1",
+        "path": "database/forward/migrations/20260724000000_atomic_unit_source_processing_v1.sql",
+        "sha256": "385ff0c3d13aec28666296302f299be2e1a003f7ce5dd3b50cbfbd8222c36fcf"
+      },
+      {
+        "id": "20260724010000_runtime_environment_provenance",
+        "path": "database/forward/migrations/20260724010000_runtime_environment_provenance.sql",
+        "sha256": "e3c335203ddab856ec04b8de38efdb810997b09261ccb092edb7c498fbe16607"
+      },
+      {
+        "id": "20260724020000_chat_research_workplanner_v2",
+        "path": "database/forward/migrations/20260724020000_chat_research_workplanner_v2.sql",
+        "sha256": "c28e0c8c5a243ccab7369c845609dd61e7ec684df24999cb3fb5a30c0d1f473f"
+      },
+      {
+        "id": "20260724030000_evidence_research_candidate_identity_v1",
+        "path": "database/forward/migrations/20260724030000_evidence_research_candidate_identity_v1.sql",
+        "sha256": "107030b10dba9b4d5b13b203737f774f8320d919dbec6505887e78d685dccb90"
+      },
+      {
+        "id": "20260724040000_workplanner_queue_outbox_v1",
+        "path": "database/forward/migrations/20260724040000_workplanner_queue_outbox_v1.sql",
+        "sha256": "5c19a9ba22d2a9ac61150442f1c5dc2bd16216baaa6f3e210740da36804d6057"
+      },
+      {
+        "id": "20260725000000_email_message_rls_search_plan_v1",
+        "path": "database/forward/migrations/20260725000000_email_message_rls_search_plan_v1.sql",
+        "sha256": "81f82c2203ea35274e0237ab5154191270023228ea9c6a26563b96cfe7b4468a"
+      },
+      {
+        "id": "20260725010000_asset_document_parent_candidate_page_v1",
+        "path": "database/forward/migrations/20260725010000_asset_document_parent_candidate_page_v1.sql",
+        "sha256": "4f0411934a3beb7f91943e4da6dca697e07063764f68a21beeac1e60ab464c2f"
+      },
+      {
+        "id": "20260728000000_memory_firewall_definer_visibility_v1",
+        "path": "database/forward/migrations/20260728000000_memory_firewall_definer_visibility_v1.sql",
+        "sha256": "da03b3a6b9d3f2ab6ea044215f625c89393294ebb5a57ffbb0aa62e0b69b98e3"
+      },
+      {
+        "id": "20260728010000_evidence_research_workload_catalog_v2",
+        "path": "database/forward/migrations/20260728010000_evidence_research_workload_catalog_v2.sql",
+        "sha256": "1b0ce2cb7a7003c405f8bc029e8d005a01f0357992c3f86317ce3900034e7811"
+      }
+    ],
+    "image": {
+      "image": "public.ecr.aws/supabase/postgres@sha256:f6dd23c95fbc45779ad135b9d18a1e74ad1d70fa3212380e49bce91abea20bee",
+      "server_version_num": "170006"
+    }
+  },
+  "database": {
+    "encoding": "UTF8",
+    "locale_provider": "i",
+    "collate": "en_US.UTF-8",
+    "ctype": "en_US.UTF-8",
+    "locale": "en-US",
+    "icu_rules": null,
+    "collation_version": "153.121",
+    "default_collation": {
+      "provider": "d",
+      "deterministic": true,
+      "encoding": -1,
+      "collate": null,
+      "ctype": null,
+      "locale": null,
+      "icu_rules": null,
+      "version": null
+    }
+  },
+  "roles": {
+    "governed_role_contract_sha256": "fad14c113ae266886c78ed16c8f4e6cf46a32ce66639736a45ae5c0b74d6d315",
+    "required_runtime_roles": [
+      {
+        "rolname": "anon",
+        "rolcanlogin": false,
+        "rolsuper": false,
+        "rolbypassrls": false,
+        "rolcreatedb": false,
+        "rolcreaterole": false,
+        "rolinherit": true,
+        "rolreplication": false,
+        "purpose": "Supabase anonymous browser role with no direct SARA relation authority"
+      },
+      {
+        "rolname": "authenticated",
+        "rolcanlogin": false,
+        "rolsuper": false,
+        "rolbypassrls": false,
+        "rolcreatedb": false,
+        "rolcreaterole": false,
+        "rolinherit": true,
+        "rolreplication": false,
+        "purpose": "Supabase authenticated browser role with no direct SARA relation authority"
+      },
+      {
+        "rolname": "sara_app",
+        "rolcanlogin": true,
+        "rolsuper": false,
+        "rolbypassrls": false,
+        "rolcreatedb": false,
+        "rolcreaterole": false,
+        "rolinherit": false,
+        "rolreplication": false,
+        "purpose": "restricted SARA application runtime"
+      },
+      {
+        "rolname": "service_role",
+        "rolcanlogin": false,
+        "rolsuper": false,
+        "rolbypassrls": true,
+        "rolcreatedb": false,
+        "rolcreaterole": false,
+        "rolinherit": true,
+        "rolreplication": false,
+        "purpose": "Supabase internal service authority, distinct from SARA runtime"
+      },
+      {
+        "rolname": "supabase_admin",
+        "rolcanlogin": true,
+        "rolsuper": true,
+        "rolbypassrls": true,
+        "rolcreatedb": true,
+        "rolcreaterole": true,
+        "rolinherit": true,
+        "rolreplication": true,
+        "purpose": "explicit platform administration and isolated fixture authority"
+      }
+    ]
+  },
+  "extensions": [
+    {
+      "name": "btree_gist",
+      "schema": "extensions",
+      "version": "1.7",
+      "owner": "supabase_admin",
+      "member_count": 264,
+      "member_sha256": "326bbfd27e81d1cb40a46cb9660352033b49d0ffd93befb35432779675486430",
+      "unsupported_owner_class_count": 0
+    },
+    {
+      "name": "pg_net",
+      "schema": "extensions",
+      "version": "0.19.5",
+      "owner": "supabase_admin",
+      "member_count": 28,
+      "member_sha256": "56d8a626946c9b50ccdbd3d9c8f1c78eba3467d2128725ba933ee9eae4f40d31",
+      "unsupported_owner_class_count": 0
+    },
+    {
+      "name": "pg_stat_statements",
+      "schema": "extensions",
+      "version": "1.11",
+      "owner": "supabase_admin",
+      "member_count": 9,
+      "member_sha256": "e06e6ba57425674327f6e7732e67f92e5f98360200cb474a5afd8e86c05d2af9",
+      "unsupported_owner_class_count": 0
+    },
+    {
+      "name": "pgcrypto",
+      "schema": "extensions",
+      "version": "1.3",
+      "owner": "supabase_admin",
+      "member_count": 36,
+      "member_sha256": "e6203cf638c4db9188a11958529cf5f8229c247ee5a3e9001629bff05b679c70",
+      "unsupported_owner_class_count": 0
+    },
+    {
+      "name": "uuid-ossp",
+      "schema": "extensions",
+      "version": "1.1",
+      "owner": "supabase_admin",
+      "member_count": 10,
+      "member_sha256": "e5506d37474a0c83921ff956eb13ee6d6d8b4d190298d9a793fd69510448a386",
+      "unsupported_owner_class_count": 0
+    },
+    {
+      "name": "pg_graphql",
+      "schema": "graphql",
+      "version": "1.5.11",
+      "owner": "supabase_admin",
+      "member_count": 10,
+      "member_sha256": "050911f2f8f1256bf0684021c8371721da7c268894f9bfc9dcafa41b73f72614",
+      "unsupported_owner_class_count": 0
+    },
+    {
+      "name": "plpgsql",
+      "schema": "pg_catalog",
+      "version": "1.0",
+      "owner": "supabase_admin",
+      "member_count": 4,
+      "member_sha256": "78089fdf09bac0bdb9c3ea7a82587014ebcbbbc53adb749613b21718372be32f",
+      "unsupported_owner_class_count": 0
+    },
+    {
+      "name": "pageinspect",
+      "schema": "public",
+      "version": "1.12",
+      "owner": "supabase_admin",
+      "member_count": 31,
+      "member_sha256": "0078207c376d3ebd7dffe3d195b689bbcc66ce1fc6caebd29872553a9cbaff53",
+      "unsupported_owner_class_count": 0
+    },
+    {
+      "name": "unaccent",
+      "schema": "public",
+      "version": "1.1",
+      "owner": "supabase_admin",
+      "member_count": 6,
+      "member_sha256": "6265af5250b1174d406832f3197b604202feab0f719282d162a3d7d918de3f93",
+      "unsupported_owner_class_count": 0
+    },
+    {
+      "name": "vector",
+      "schema": "public",
+      "version": "0.8.0",
+      "owner": "supabase_admin",
+      "member_count": 237,
+      "member_sha256": "a2aeda0540e0364c4772c457529e601a7bfa7e6ce2fef8466f0da4d2efe27c2c",
+      "unsupported_owner_class_count": 0
+    },
+    {
+      "name": "supabase_vault",
+      "schema": "vault",
+      "version": "0.3.1",
+      "owner": "supabase_admin",
+      "member_count": 11,
+      "member_sha256": "4c231c74bc40fe4f80c37659b2e30d132da968107cb9f3b3f925c4cac90c8cc8",
+      "unsupported_owner_class_count": 0
+    }
+  ],
+  "event_triggers": [
+    {
+      "name": "graphql_watch_ddl",
+      "event": "ddl_command_end",
+      "enabled_mode": "O",
+      "function_identity": "graphql.increment_schema_version()",
+      "tags": [],
+      "function_owner": "supabase_admin",
+      "function_language": "plpgsql",
+      "function_result_type": "event_trigger",
+      "function_kind": "f",
+      "function_returns_set": false,
+      "function_security_definer": true,
+      "function_leakproof": false,
+      "function_strict": false,
+      "function_volatility": "v",
+      "function_parallel": "u",
+      "function_config": [],
+      "function_execute_acl": [
+        {
+          "grantor": "supabase_admin",
+          "grantee": "PUBLIC",
+          "privilege": "EXECUTE",
+          "grantable": false
+        },
+        {
+          "grantor": "supabase_admin",
+          "grantee": "anon",
+          "privilege": "EXECUTE",
+          "grantable": false
+        },
+        {
+          "grantor": "supabase_admin",
+          "grantee": "authenticated",
+          "privilege": "EXECUTE",
+          "grantable": false
+        },
+        {
+          "grantor": "supabase_admin",
+          "grantee": "postgres",
+          "privilege": "EXECUTE",
+          "grantable": false
+        },
+        {
+          "grantor": "supabase_admin",
+          "grantee": "service_role",
+          "privilege": "EXECUTE",
+          "grantable": false
+        },
+        {
+          "grantor": "supabase_admin",
+          "grantee": "supabase_admin",
+          "privilege": "EXECUTE",
+          "grantable": false
+        }
+      ],
+      "function_definition_sha256": "0e461d6c599638cc70f1e14d4175b3f002709e08b55e27b16b7b17245e9f00b8"
+    },
+    {
+      "name": "graphql_watch_drop",
+      "event": "sql_drop",
+      "enabled_mode": "O",
+      "function_identity": "graphql.increment_schema_version()",
+      "tags": [],
+      "function_owner": "supabase_admin",
+      "function_language": "plpgsql",
+      "function_result_type": "event_trigger",
+      "function_kind": "f",
+      "function_returns_set": false,
+      "function_security_definer": true,
+      "function_leakproof": false,
+      "function_strict": false,
+      "function_volatility": "v",
+      "function_parallel": "u",
+      "function_config": [],
+      "function_execute_acl": [
+        {
+          "grantor": "supabase_admin",
+          "grantee": "PUBLIC",
+          "privilege": "EXECUTE",
+          "grantable": false
+        },
+        {
+          "grantor": "supabase_admin",
+          "grantee": "anon",
+          "privilege": "EXECUTE",
+          "grantable": false
+        },
+        {
+          "grantor": "supabase_admin",
+          "grantee": "authenticated",
+          "privilege": "EXECUTE",
+          "grantable": false
+        },
+        {
+          "grantor": "supabase_admin",
+          "grantee": "postgres",
+          "privilege": "EXECUTE",
+          "grantable": false
+        },
+        {
+          "grantor": "supabase_admin",
+          "grantee": "service_role",
+          "privilege": "EXECUTE",
+          "grantable": false
+        },
+        {
+          "grantor": "supabase_admin",
+          "grantee": "supabase_admin",
+          "privilege": "EXECUTE",
+          "grantable": false
+        }
+      ],
+      "function_definition_sha256": "0e461d6c599638cc70f1e14d4175b3f002709e08b55e27b16b7b17245e9f00b8"
+    },
+    {
+      "name": "issue_graphql_placeholder",
+      "event": "sql_drop",
+      "enabled_mode": "O",
+      "function_identity": "extensions.set_graphql_placeholder()",
+      "tags": ["DROP EXTENSION"],
+      "function_owner": "supabase_admin",
+      "function_language": "plpgsql",
+      "function_result_type": "event_trigger",
+      "function_kind": "f",
+      "function_returns_set": false,
+      "function_security_definer": false,
+      "function_leakproof": false,
+      "function_strict": false,
+      "function_volatility": "v",
+      "function_parallel": "u",
+      "function_config": [],
+      "function_execute_acl": [
+        {
+          "grantor": "supabase_admin",
+          "grantee": "PUBLIC",
+          "privilege": "EXECUTE",
+          "grantable": false
+        },
+        {
+          "grantor": "supabase_admin",
+          "grantee": "postgres",
+          "privilege": "EXECUTE",
+          "grantable": true
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "sara_app",
+          "privilege": "EXECUTE",
+          "grantable": false
+        },
+        {
+          "grantor": "supabase_admin",
+          "grantee": "supabase_admin",
+          "privilege": "EXECUTE",
+          "grantable": false
+        }
+      ],
+      "function_definition_sha256": "3c713c1d08553bcb96545a278c0ed60310621433dba2bc63f410674f0ef1c691"
+    },
+    {
+      "name": "issue_pg_cron_access",
+      "event": "ddl_command_end",
+      "enabled_mode": "O",
+      "function_identity": "extensions.grant_pg_cron_access()",
+      "tags": ["CREATE EXTENSION"],
+      "function_owner": "supabase_admin",
+      "function_language": "plpgsql",
+      "function_result_type": "event_trigger",
+      "function_kind": "f",
+      "function_returns_set": false,
+      "function_security_definer": false,
+      "function_leakproof": false,
+      "function_strict": false,
+      "function_volatility": "v",
+      "function_parallel": "u",
+      "function_config": [],
+      "function_execute_acl": [
+        {
+          "grantor": "supabase_admin",
+          "grantee": "PUBLIC",
+          "privilege": "EXECUTE",
+          "grantable": false
+        },
+        {
+          "grantor": "supabase_admin",
+          "grantee": "dashboard_user",
+          "privilege": "EXECUTE",
+          "grantable": false
+        },
+        {
+          "grantor": "supabase_admin",
+          "grantee": "supabase_admin",
+          "privilege": "EXECUTE",
+          "grantable": true
+        }
+      ],
+      "function_definition_sha256": "73048bec5c5e9583913ab325cadcbd002e578da11f60eb9fe5a466e48db0a217"
+    },
+    {
+      "name": "issue_pg_graphql_access",
+      "event": "ddl_command_end",
+      "enabled_mode": "O",
+      "function_identity": "extensions.grant_pg_graphql_access()",
+      "tags": ["CREATE FUNCTION"],
+      "function_owner": "supabase_admin",
+      "function_language": "plpgsql",
+      "function_result_type": "event_trigger",
+      "function_kind": "f",
+      "function_returns_set": false,
+      "function_security_definer": false,
+      "function_leakproof": false,
+      "function_strict": false,
+      "function_volatility": "v",
+      "function_parallel": "u",
+      "function_config": [],
+      "function_execute_acl": [
+        {
+          "grantor": "supabase_admin",
+          "grantee": "PUBLIC",
+          "privilege": "EXECUTE",
+          "grantable": false
+        },
+        {
+          "grantor": "supabase_admin",
+          "grantee": "postgres",
+          "privilege": "EXECUTE",
+          "grantable": true
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "sara_app",
+          "privilege": "EXECUTE",
+          "grantable": false
+        },
+        {
+          "grantor": "supabase_admin",
+          "grantee": "supabase_admin",
+          "privilege": "EXECUTE",
+          "grantable": false
+        }
+      ],
+      "function_definition_sha256": "c3a126f9bf8958b3af27e6bec128aca58627df257259003b59511fdd3af82333"
+    },
+    {
+      "name": "issue_pg_net_access",
+      "event": "ddl_command_end",
+      "enabled_mode": "O",
+      "function_identity": "extensions.grant_pg_net_access()",
+      "tags": ["CREATE EXTENSION"],
+      "function_owner": "supabase_admin",
+      "function_language": "plpgsql",
+      "function_result_type": "event_trigger",
+      "function_kind": "f",
+      "function_returns_set": false,
+      "function_security_definer": false,
+      "function_leakproof": false,
+      "function_strict": false,
+      "function_volatility": "v",
+      "function_parallel": "u",
+      "function_config": [],
+      "function_execute_acl": [
+        {
+          "grantor": "supabase_admin",
+          "grantee": "PUBLIC",
+          "privilege": "EXECUTE",
+          "grantable": false
+        },
+        {
+          "grantor": "supabase_admin",
+          "grantee": "dashboard_user",
+          "privilege": "EXECUTE",
+          "grantable": false
+        },
+        {
+          "grantor": "supabase_admin",
+          "grantee": "supabase_admin",
+          "privilege": "EXECUTE",
+          "grantable": true
+        }
+      ],
+      "function_definition_sha256": "159e0cf1781d6487641862d1b91ba1cf9e83fb7a3ca888c7fabf5de783c4c68e"
+    },
+    {
+      "name": "pgrst_ddl_watch",
+      "event": "ddl_command_end",
+      "enabled_mode": "O",
+      "function_identity": "extensions.pgrst_ddl_watch()",
+      "tags": [],
+      "function_owner": "supabase_admin",
+      "function_language": "plpgsql",
+      "function_result_type": "event_trigger",
+      "function_kind": "f",
+      "function_returns_set": false,
+      "function_security_definer": false,
+      "function_leakproof": false,
+      "function_strict": false,
+      "function_volatility": "v",
+      "function_parallel": "u",
+      "function_config": [],
+      "function_execute_acl": [
+        {
+          "grantor": "supabase_admin",
+          "grantee": "PUBLIC",
+          "privilege": "EXECUTE",
+          "grantable": false
+        },
+        {
+          "grantor": "supabase_admin",
+          "grantee": "postgres",
+          "privilege": "EXECUTE",
+          "grantable": true
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "sara_app",
+          "privilege": "EXECUTE",
+          "grantable": false
+        },
+        {
+          "grantor": "supabase_admin",
+          "grantee": "supabase_admin",
+          "privilege": "EXECUTE",
+          "grantable": false
+        }
+      ],
+      "function_definition_sha256": "4b067ac14534d320d90157d2ddf2337a88135681a336e0b7816d838a08a1a1bf"
+    },
+    {
+      "name": "pgrst_drop_watch",
+      "event": "sql_drop",
+      "enabled_mode": "O",
+      "function_identity": "extensions.pgrst_drop_watch()",
+      "tags": [],
+      "function_owner": "supabase_admin",
+      "function_language": "plpgsql",
+      "function_result_type": "event_trigger",
+      "function_kind": "f",
+      "function_returns_set": false,
+      "function_security_definer": false,
+      "function_leakproof": false,
+      "function_strict": false,
+      "function_volatility": "v",
+      "function_parallel": "u",
+      "function_config": [],
+      "function_execute_acl": [
+        {
+          "grantor": "supabase_admin",
+          "grantee": "PUBLIC",
+          "privilege": "EXECUTE",
+          "grantable": false
+        },
+        {
+          "grantor": "supabase_admin",
+          "grantee": "postgres",
+          "privilege": "EXECUTE",
+          "grantable": true
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "sara_app",
+          "privilege": "EXECUTE",
+          "grantable": false
+        },
+        {
+          "grantor": "supabase_admin",
+          "grantee": "supabase_admin",
+          "privilege": "EXECUTE",
+          "grantable": false
+        }
+      ],
+      "function_definition_sha256": "653743446efac2e20a9ae8f57772895578e4b47bb9c6e0f7bf252cf5a6517d52"
+    }
+  ],
+  "functions": [
+    {
+      "identity": "public.app_can_access_tenant(uuid)",
+      "language": "sql",
+      "result_type": "boolean",
+      "kind": "f",
+      "returns_set": false,
+      "security_definer": false,
+      "leakproof": false,
+      "strict": false,
+      "volatility": "s",
+      "parallel": "u",
+      "owner": "postgres",
+      "config": [],
+      "execute_acl": [
+        {
+          "grantor": "postgres",
+          "grantee": "PUBLIC",
+          "privilege": "EXECUTE",
+          "grantable": false
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "anon",
+          "privilege": "EXECUTE",
+          "grantable": false
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "authenticated",
+          "privilege": "EXECUTE",
+          "grantable": false
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "privilege": "EXECUTE",
+          "grantable": false
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "sara_app",
+          "privilege": "EXECUTE",
+          "grantable": false
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "privilege": "EXECUTE",
+          "grantable": false
+        }
+      ],
+      "definition_sha256": {
+        "pre_v2": "a8a54636fe90840b165e144e0c724bd9cb8826e607fc3c88e3cafbe4c76822bc",
+        "after_migrations": []
+      },
+      "purpose": "canonical tenant-access predicate used by RLS policies"
+    },
+    {
+      "identity": "public.app_current_tenant_id()",
+      "language": "sql",
+      "result_type": "uuid",
+      "kind": "f",
+      "returns_set": false,
+      "security_definer": false,
+      "leakproof": false,
+      "strict": false,
+      "volatility": "s",
+      "parallel": "u",
+      "owner": "postgres",
+      "config": [],
+      "execute_acl": [
+        {
+          "grantor": "postgres",
+          "grantee": "PUBLIC",
+          "privilege": "EXECUTE",
+          "grantable": false
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "anon",
+          "privilege": "EXECUTE",
+          "grantable": false
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "authenticated",
+          "privilege": "EXECUTE",
+          "grantable": false
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "privilege": "EXECUTE",
+          "grantable": false
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "sara_app",
+          "privilege": "EXECUTE",
+          "grantable": false
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "privilege": "EXECUTE",
+          "grantable": false
+        }
+      ],
+      "definition_sha256": {
+        "pre_v2": "41e79fce9fa4e1e730e9208af488b916cca042d7e6ebf12c08a7f328c56854fc",
+        "after_migrations": []
+      },
+      "purpose": "server-established current tenant projection used by RLS policies"
+    },
+    {
+      "identity": "public.app_is_platform_admin()",
+      "language": "sql",
+      "result_type": "boolean",
+      "kind": "f",
+      "returns_set": false,
+      "security_definer": false,
+      "leakproof": false,
+      "strict": false,
+      "volatility": "s",
+      "parallel": "u",
+      "owner": "postgres",
+      "config": [],
+      "execute_acl": [
+        {
+          "grantor": "postgres",
+          "grantee": "PUBLIC",
+          "privilege": "EXECUTE",
+          "grantable": false
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "anon",
+          "privilege": "EXECUTE",
+          "grantable": false
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "authenticated",
+          "privilege": "EXECUTE",
+          "grantable": false
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "privilege": "EXECUTE",
+          "grantable": false
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "sara_app",
+          "privilege": "EXECUTE",
+          "grantable": false
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "privilege": "EXECUTE",
+          "grantable": false
+        }
+      ],
+      "definition_sha256": {
+        "pre_v2": "28ae974c1aa272234adf15b28f469527d5d69cc9a8a4ba0b5e24e4007992f57d",
+        "after_migrations": []
+      },
+      "purpose": "server-established platform authority predicate used by RLS policies"
+    },
+    {
+      "identity": "public.assert_memory_firewall_tenant_integrity()",
+      "language": "plpgsql",
+      "result_type": "trigger",
+      "kind": "f",
+      "returns_set": false,
+      "security_definer": true,
+      "leakproof": false,
+      "strict": false,
+      "volatility": "v",
+      "parallel": "u",
+      "owner": "postgres",
+      "config": ["search_path=public, pg_temp"],
+      "execute_acl": [
+        {
+          "grantor": "postgres",
+          "grantee": "postgres",
+          "privilege": "EXECUTE",
+          "grantable": false
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "sara_app",
+          "privilege": "EXECUTE",
+          "grantable": false
+        },
+        {
+          "grantor": "postgres",
+          "grantee": "service_role",
+          "privilege": "EXECUTE",
+          "grantable": false
+        }
+      ],
+      "definition_sha256": {
+        "pre_v2": "5bcd4d2016912d319abb79220f5f50e97296ea863cd9db2404a3fb202b2d1745",
+        "after_migrations": []
+      },
+      "purpose": "trigger-only cross-reference tenant integrity assertion"
+    },
+    {
+      "identity": "public.sara_assert_migration_executor_hba_v1()",
+      "language": "plpgsql",
+      "result_type": "void",
+      "kind": "f",
+      "returns_set": false,
+      "security_definer": true,
+      "leakproof": false,
+      "strict": false,
+      "volatility": "v",
+      "parallel": "u",
+      "owner": "supabase_admin",
+      "config": ["search_path=pg_catalog, pg_temp"],
+      "execute_acl": [
+        {
+          "grantor": "supabase_admin",
+          "grantee": "sara_migration_executor",
+          "privilege": "EXECUTE",
+          "grantable": false
+        },
+        {
+          "grantor": "supabase_admin",
+          "grantee": "supabase_admin",
+          "privilege": "EXECUTE",
+          "grantable": false
+        }
+      ],
+      "definition_sha256": {
+        "pre_v2": "d412efc41b723b7d97eab0496d81232aa1e50cd39731add69157de169fa9866c",
+        "after_migrations": []
+      },
+      "purpose": "exact server-enforced target and transport boundary assertion for the canonical migration executor"
+    },
+    {
+      "identity": "public.sara_asset_document_parent_candidate_page_lookup(uuid,text[],jsonb,text[],text[],text,uuid[],timestamptz,timestamptz,integer,integer)",
+      "language": "plpgsql",
+      "result_type": "TABLE(message_id uuid, sparse_score double precision)",
+      "kind": "f",
+      "returns_set": true,
+      "security_definer": true,
+      "leakproof": false,
+      "strict": false,
+      "volatility": "s",
+      "parallel": "u",
+      "owner": "sara_rls_definer",
+      "config": ["search_path=public, pg_temp"],
+      "execute_acl": [
+        {
+          "grantor": "sara_rls_definer",
+          "grantee": "sara_app",
+          "privilege": "EXECUTE",
+          "grantable": false
+        },
+        {
+          "grantor": "sara_rls_definer",
+          "grantee": "sara_rls_definer",
+          "privilege": "EXECUTE",
+          "grantable": false
+        }
+      ],
+      "definition_sha256": {
+        "pre_v2": "130d4474517babcc05042fe17b6200633873a101a7661df7c85f0dcc1bef8d00",
+        "after_migrations": [
+          {
+            "migration_id": "20260729000000_asset_document_parent_candidate_index_match_v1",
+            "migration_sha256": "f70920d83ef75e35e7f9aca9741d22bc1fca904d3df88ab2fbc329d997b11d29",
+            "sha256": "f8a8c3a5af722c745a8351e77870f04d67e57be9e199e9c542ab54437fb86298"
+          }
+        ]
+      },
+      "purpose": "pre-v2 document-parent candidate lookup replaced by the first v2 migration"
+    },
+    {
+      "identity": "public.sara_db_v2_attest_integrity(text,text,text,boolean)",
+      "language": "plpgsql",
+      "result_type": "void",
+      "kind": "f",
+      "returns_set": false,
+      "security_definer": true,
+      "leakproof": false,
+      "strict": false,
+      "volatility": "v",
+      "parallel": "u",
+      "owner": "supabase_admin",
+      "config": ["search_path=pg_catalog, pg_temp"],
+      "execute_acl": [
+        {
+          "grantor": "supabase_admin",
+          "grantee": "sara_migration_executor",
+          "privilege": "EXECUTE",
+          "grantable": false
+        },
+        {
+          "grantor": "supabase_admin",
+          "grantee": "supabase_admin",
+          "privilege": "EXECUTE",
+          "grantable": false
+        }
+      ],
+      "definition_sha256": {
+        "pre_v2": "d2023249fc1311175cab5138a43c8e5ee38f2090584edf0cd140331384fa97ce",
+        "after_migrations": []
+      },
+      "purpose": "locked in-transaction foreign-key integrity remeasurement for assertional Database v2 adoption"
+    }
+  ],
+  "rls": {
+    "relations": [
+      {
+        "schema": "public",
+        "name": "ai_pricing_version",
+        "owner": "postgres",
+        "enabled": true,
+        "forced": true
+      },
+      {
+        "schema": "public",
+        "name": "context_pack_recipe",
+        "owner": "postgres",
+        "enabled": true,
+        "forced": true
+      },
+      {
+        "schema": "public",
+        "name": "object_enrichment_recipe",
+        "owner": "postgres",
+        "enabled": true,
+        "forced": true
+      },
+      {
+        "schema": "public",
+        "name": "object_field_definition",
+        "owner": "postgres",
+        "enabled": true,
+        "forced": true
+      },
+      {
+        "schema": "public",
+        "name": "object_schema_profile",
+        "owner": "postgres",
+        "enabled": true,
+        "forced": true
+      },
+      {
+        "schema": "public",
+        "name": "platform_runtime_settings",
+        "owner": "postgres",
+        "enabled": true,
+        "forced": true
+      },
+      {
+        "schema": "public",
+        "name": "relationship_type_definition",
+        "owner": "postgres",
+        "enabled": true,
+        "forced": true
+      }
+    ],
+    "policies": [
+      {
+        "schema": "public",
+        "relation": "ai_pricing_version",
+        "name": "ai_pricing_version_select",
+        "command": "r",
+        "permissive": true,
+        "roles": ["sara_app"],
+        "using": "scope = 'platform'::text OR tenant_id = app_current_tenant_id() OR app_is_platform_admin()",
+        "with_check": null
+      },
+      {
+        "schema": "public",
+        "relation": "context_pack_recipe",
+        "name": "sara_app_sensitive_global_delete",
+        "command": "d",
+        "permissive": true,
+        "roles": ["sara_app"],
+        "using": "app_is_platform_admin()",
+        "with_check": null
+      },
+      {
+        "schema": "public",
+        "relation": "context_pack_recipe",
+        "name": "sara_app_sensitive_global_insert",
+        "command": "a",
+        "permissive": true,
+        "roles": ["sara_app"],
+        "using": null,
+        "with_check": "app_is_platform_admin()"
+      },
+      {
+        "schema": "public",
+        "relation": "context_pack_recipe",
+        "name": "sara_app_sensitive_global_select",
+        "command": "r",
+        "permissive": true,
+        "roles": ["sara_app"],
+        "using": "true",
+        "with_check": null
+      },
+      {
+        "schema": "public",
+        "relation": "context_pack_recipe",
+        "name": "sara_app_sensitive_global_update",
+        "command": "w",
+        "permissive": true,
+        "roles": ["sara_app"],
+        "using": "app_is_platform_admin()",
+        "with_check": "app_is_platform_admin()"
+      },
+      {
+        "schema": "public",
+        "relation": "object_enrichment_recipe",
+        "name": "sara_app_sensitive_global_delete",
+        "command": "d",
+        "permissive": true,
+        "roles": ["sara_app"],
+        "using": "app_is_platform_admin()",
+        "with_check": null
+      },
+      {
+        "schema": "public",
+        "relation": "object_enrichment_recipe",
+        "name": "sara_app_sensitive_global_insert",
+        "command": "a",
+        "permissive": true,
+        "roles": ["sara_app"],
+        "using": null,
+        "with_check": "app_is_platform_admin()"
+      },
+      {
+        "schema": "public",
+        "relation": "object_enrichment_recipe",
+        "name": "sara_app_sensitive_global_select",
+        "command": "r",
+        "permissive": true,
+        "roles": ["sara_app"],
+        "using": "true",
+        "with_check": null
+      },
+      {
+        "schema": "public",
+        "relation": "object_enrichment_recipe",
+        "name": "sara_app_sensitive_global_update",
+        "command": "w",
+        "permissive": true,
+        "roles": ["sara_app"],
+        "using": "app_is_platform_admin()",
+        "with_check": "app_is_platform_admin()"
+      },
+      {
+        "schema": "public",
+        "relation": "object_field_definition",
+        "name": "sara_app_sensitive_global_delete",
+        "command": "d",
+        "permissive": true,
+        "roles": ["sara_app"],
+        "using": "app_is_platform_admin()",
+        "with_check": null
+      },
+      {
+        "schema": "public",
+        "relation": "object_field_definition",
+        "name": "sara_app_sensitive_global_insert",
+        "command": "a",
+        "permissive": true,
+        "roles": ["sara_app"],
+        "using": null,
+        "with_check": "app_is_platform_admin()"
+      },
+      {
+        "schema": "public",
+        "relation": "object_field_definition",
+        "name": "sara_app_sensitive_global_select",
+        "command": "r",
+        "permissive": true,
+        "roles": ["sara_app"],
+        "using": "true",
+        "with_check": null
+      },
+      {
+        "schema": "public",
+        "relation": "object_field_definition",
+        "name": "sara_app_sensitive_global_update",
+        "command": "w",
+        "permissive": true,
+        "roles": ["sara_app"],
+        "using": "app_is_platform_admin()",
+        "with_check": "app_is_platform_admin()"
+      },
+      {
+        "schema": "public",
+        "relation": "object_schema_profile",
+        "name": "sara_app_sensitive_global_delete",
+        "command": "d",
+        "permissive": true,
+        "roles": ["sara_app"],
+        "using": "app_is_platform_admin()",
+        "with_check": null
+      },
+      {
+        "schema": "public",
+        "relation": "object_schema_profile",
+        "name": "sara_app_sensitive_global_insert",
+        "command": "a",
+        "permissive": true,
+        "roles": ["sara_app"],
+        "using": null,
+        "with_check": "app_is_platform_admin()"
+      },
+      {
+        "schema": "public",
+        "relation": "object_schema_profile",
+        "name": "sara_app_sensitive_global_select",
+        "command": "r",
+        "permissive": true,
+        "roles": ["sara_app"],
+        "using": "true",
+        "with_check": null
+      },
+      {
+        "schema": "public",
+        "relation": "object_schema_profile",
+        "name": "sara_app_sensitive_global_update",
+        "command": "w",
+        "permissive": true,
+        "roles": ["sara_app"],
+        "using": "app_is_platform_admin()",
+        "with_check": "app_is_platform_admin()"
+      },
+      {
+        "schema": "public",
+        "relation": "platform_runtime_settings",
+        "name": "platform_runtime_settings_privileged_only",
+        "command": "*",
+        "permissive": true,
+        "roles": ["public"],
+        "using": "CURRENT_USER = ANY (ARRAY['postgres'::name, 'service_role'::name, 'supabase_admin'::name, 'supabase_auth_admin'::name])",
+        "with_check": "CURRENT_USER = ANY (ARRAY['postgres'::name, 'service_role'::name, 'supabase_admin'::name, 'supabase_auth_admin'::name])"
+      },
+      {
+        "schema": "public",
+        "relation": "platform_runtime_settings",
+        "name": "platform_runtime_settings_sara_app_platform_admin",
+        "command": "*",
+        "permissive": true,
+        "roles": ["sara_app"],
+        "using": "app_is_platform_admin()",
+        "with_check": "app_is_platform_admin()"
+      },
+      {
+        "schema": "public",
+        "relation": "platform_runtime_settings",
+        "name": "platform_runtime_settings_sara_app_runtime_read",
+        "command": "r",
+        "permissive": true,
+        "roles": ["sara_app"],
+        "using": "true",
+        "with_check": null
+      },
+      {
+        "schema": "public",
+        "relation": "relationship_type_definition",
+        "name": "sara_app_sensitive_global_delete",
+        "command": "d",
+        "permissive": true,
+        "roles": ["sara_app"],
+        "using": "app_is_platform_admin()",
+        "with_check": null
+      },
+      {
+        "schema": "public",
+        "relation": "relationship_type_definition",
+        "name": "sara_app_sensitive_global_insert",
+        "command": "a",
+        "permissive": true,
+        "roles": ["sara_app"],
+        "using": null,
+        "with_check": "app_is_platform_admin()"
+      },
+      {
+        "schema": "public",
+        "relation": "relationship_type_definition",
+        "name": "sara_app_sensitive_global_select",
+        "command": "r",
+        "permissive": true,
+        "roles": ["sara_app"],
+        "using": "true",
+        "with_check": null
+      },
+      {
+        "schema": "public",
+        "relation": "relationship_type_definition",
+        "name": "sara_app_sensitive_global_update",
+        "command": "w",
+        "permissive": true,
+        "roles": ["sara_app"],
+        "using": "app_is_platform_admin()",
+        "with_check": "app_is_platform_admin()"
+      }
+    ]
+  },
+  "security_inventory": {
+    "scope": {
+      "schema": "public",
+      "relation_kinds": ["r", "p", "v", "m", "S", "f"],
+      "excluded_control_relations": [
+        "sara_database_baseline",
+        "sara_db_v2_adoption",
+        "sara_db_v2_migration",
+        "sara_legacy_shared_forward_adoption",
+        "sara_legacy_shared_forward_migration",
+        "sara_schema_migration"
+      ],
+      "isolated_fixture_database_pattern": "^sara_test_[a-z0-9][a-z0-9_]{0,62}$",
+      "isolated_fixture_relation": "sara_test_server_identity"
+    },
+    "schema_acl": {
+      "count": 1,
+      "sha256": "d750ceed0f98f1b07d91ff2b77eda4eed5f1383299b4d62bcf9288afb6d8e62f"
+    },
+    "relations": {
+      "count": 472,
+      "sha256": "d8d648e72e18924d67d8d470495ae52bce3ff205051b0b5da5b8dd03b2a03c30"
+    },
+    "policies": {
+      "count": 707,
+      "sha256": "824a548ac0cabc0ad7aa461551198010c3e562862ed5ef33ad2234a13d705a01"
+    },
+    "function_acls": {
+      "count": 286,
+      "sha256": "efa5e25f3f1fac5722f7aa2eb1a30803d3f9c5ebbd28fe4922e6566c11e19ccb"
+    }
+  },
+  "reference_seeds": {
+    "assertion_mode": "presence-identity-and-minimum-count",
+    "rationale": "Every reviewed natural-key identity from the digest-bound baseline assertion artifact must exist; additive identities are permitted, payload values are not coupled to adoption, and checks run only through the enumerated SELECT-only NOLOGIN definer boundary.",
+    "tables": [
+      {
+        "schema": "public",
+        "name": "ai_pricing_version",
+        "natural_key": "immutable_price_key",
+        "identity_projection": "ai-pricing-immutable-key-v1",
+        "identity_columns": [
+          { "name": "scope", "type": "text" },
+          { "name": "resolved_provider", "type": "text" },
+          { "name": "exact_model", "type": "text" },
+          { "name": "protocol", "type": "text" },
+          { "name": "sku", "type": "text" },
+          { "name": "unit", "type": "text" },
+          { "name": "currency", "type": "text" },
+          { "name": "effective_from", "type": "timestamp with time zone" },
+          { "name": "effective_until", "type": "timestamp with time zone" }
+        ],
+        "reviewed_row_count": 32,
+        "rls_forced": true
+      },
+      {
+        "schema": "public",
+        "name": "context_pack_recipe",
+        "natural_key": "recipe_key",
+        "identity_projection": "single-text-column-v1",
+        "identity_columns": [{ "name": "recipe_key", "type": "text" }],
+        "reviewed_row_count": 15,
+        "rls_forced": true
+      },
+      {
+        "schema": "public",
+        "name": "object_enrichment_recipe",
+        "natural_key": "recipe_key",
+        "identity_projection": "single-text-column-v1",
+        "identity_columns": [{ "name": "recipe_key", "type": "text" }],
+        "reviewed_row_count": 3,
+        "rls_forced": true
+      },
+      {
+        "schema": "public",
+        "name": "object_field_definition",
+        "natural_key": "field_key",
+        "identity_projection": "single-text-column-v1",
+        "identity_columns": [{ "name": "field_key", "type": "text" }],
+        "reviewed_row_count": 167,
+        "rls_forced": true
+      },
+      {
+        "schema": "public",
+        "name": "object_schema_profile",
+        "natural_key": "profile_key",
+        "identity_projection": "single-text-column-v1",
+        "identity_columns": [{ "name": "profile_key", "type": "text" }],
+        "reviewed_row_count": 18,
+        "rls_forced": true
+      },
+      {
+        "schema": "public",
+        "name": "platform_runtime_settings",
+        "natural_key": "key",
+        "identity_projection": "single-text-column-v1",
+        "identity_columns": [{ "name": "key", "type": "text" }],
+        "reviewed_row_count": 2,
+        "rls_forced": true
+      },
+      {
+        "schema": "public",
+        "name": "relationship_type_definition",
+        "natural_key": "relationship_type",
+        "identity_projection": "single-text-column-v1",
+        "identity_columns": [{ "name": "relationship_type", "type": "text" }],
+        "reviewed_row_count": 39,
+        "rls_forced": true
+      }
+    ]
+  },
+  "constraints": {
+    "accepted_not_valid": [
+      {
+        "schema": "public",
+        "table": "agent_session_run",
+        "constraint_name": "agent_session_run_tool_scope_snapshot_object",
+        "reason": "Explicitly retained from the reviewed pre-v2 schema; NOT VALID remains enforced for new rows and historical validation is separate remediation."
+      },
+      {
+        "schema": "public",
+        "table": "ai_proposal",
+        "constraint_name": "fk_ai_proposal_agent_tenant",
+        "reason": "Explicitly retained from the reviewed pre-v2 schema; NOT VALID remains enforced for new rows and historical validation is separate remediation."
+      },
+      {
+        "schema": "public",
+        "table": "ai_proposal",
+        "constraint_name": "fk_ai_proposal_hat_tenant",
+        "reason": "Explicitly retained from the reviewed pre-v2 schema; NOT VALID remains enforced for new rows and historical validation is separate remediation."
+      },
+      {
+        "schema": "public",
+        "table": "ai_proposal",
+        "constraint_name": "fk_ai_proposal_interaction_tenant",
+        "reason": "Explicitly retained from the reviewed pre-v2 schema; NOT VALID remains enforced for new rows and historical validation is separate remediation."
+      },
+      {
+        "schema": "public",
+        "table": "ai_proposal",
+        "constraint_name": "fk_ai_proposal_person_tenant",
+        "reason": "Explicitly retained from the reviewed pre-v2 schema; NOT VALID remains enforced for new rows and historical validation is separate remediation."
+      },
+      {
+        "schema": "public",
+        "table": "ai_proposal",
+        "constraint_name": "fk_ai_proposal_project_tenant",
+        "reason": "Explicitly retained from the reviewed pre-v2 schema; NOT VALID remains enforced for new rows and historical validation is separate remediation."
+      },
+      {
+        "schema": "public",
+        "table": "asset_processing_jobs",
+        "constraint_name": "asset_processing_jobs_prepared_job_id_fkey",
+        "reason": "Explicitly retained from the reviewed pre-v2 schema; NOT VALID remains enforced for new rows and historical validation is separate remediation."
+      },
+      {
+        "schema": "public",
+        "table": "chat_threads",
+        "constraint_name": "fk_chat_threads_hat_tenant",
+        "reason": "Explicitly retained from the reviewed pre-v2 schema; NOT VALID remains enforced for new rows and historical validation is separate remediation."
+      },
+      {
+        "schema": "public",
+        "table": "task",
+        "constraint_name": "fk_task_board_tenant",
+        "reason": "Explicitly retained from the reviewed pre-v2 schema; NOT VALID remains enforced for new rows and historical validation is separate remediation."
+      },
+      {
+        "schema": "public",
+        "table": "task",
+        "constraint_name": "fk_task_goal_tenant",
+        "reason": "Explicitly retained from the reviewed pre-v2 schema; NOT VALID remains enforced for new rows and historical validation is separate remediation."
+      },
+      {
+        "schema": "public",
+        "table": "task",
+        "constraint_name": "fk_task_hat_tenant",
+        "reason": "Explicitly retained from the reviewed pre-v2 schema; NOT VALID remains enforced for new rows and historical validation is separate remediation."
+      },
+      {
+        "schema": "public",
+        "table": "task",
+        "constraint_name": "fk_task_initiative_tenant",
+        "reason": "Explicitly retained from the reviewed pre-v2 schema; NOT VALID remains enforced for new rows and historical validation is separate remediation."
+      },
+      {
+        "schema": "public",
+        "table": "task",
+        "constraint_name": "fk_task_parent_tenant",
+        "reason": "Explicitly retained from the reviewed pre-v2 schema; NOT VALID remains enforced for new rows and historical validation is separate remediation."
+      },
+      {
+        "schema": "public",
+        "table": "task",
+        "constraint_name": "fk_task_person_tenant",
+        "reason": "Explicitly retained from the reviewed pre-v2 schema; NOT VALID remains enforced for new rows and historical validation is separate remediation."
+      },
+      {
+        "schema": "public",
+        "table": "task",
+        "constraint_name": "fk_task_project_tenant",
+        "reason": "Explicitly retained from the reviewed pre-v2 schema; NOT VALID remains enforced for new rows and historical validation is separate remediation."
+      },
+      {
+        "schema": "public",
+        "table": "task_board",
+        "constraint_name": "fk_task_board_goal_tenant",
+        "reason": "Explicitly retained from the reviewed pre-v2 schema; NOT VALID remains enforced for new rows and historical validation is separate remediation."
+      },
+      {
+        "schema": "public",
+        "table": "task_board",
+        "constraint_name": "fk_task_board_initiative_tenant",
+        "reason": "Explicitly retained from the reviewed pre-v2 schema; NOT VALID remains enforced for new rows and historical validation is separate remediation."
+      },
+      {
+        "schema": "public",
+        "table": "tenant_api_keys",
+        "constraint_name": "tenant_api_keys_key_version_check",
+        "reason": "Explicitly retained from the reviewed pre-v2 schema; NOT VALID remains enforced for new rows and historical validation is separate remediation."
+      },
+      {
+        "schema": "public",
+        "table": "uconnector_operation_binding",
+        "constraint_name": "uconnector_operation_binding_role_method_check",
+        "reason": "Explicitly retained from the reviewed pre-v2 schema; NOT VALID remains enforced for new rows and historical validation is separate remediation."
+      },
+      {
+        "schema": "public",
+        "table": "user_api_keys",
+        "constraint_name": "user_api_keys_key_version_check",
+        "reason": "Explicitly retained from the reviewed pre-v2 schema; NOT VALID remains enforced for new rows and historical validation is separate remediation."
+      }
+    ],
+    "accepted_disabled_enforcement": []
+  },
+  "integrity": {
+    "accepted_findings": [],
+    "expected_public_fk_constraints": 1128,
+    "refuse_unmeasured": true
+  },
+  "sha256": "460b656122e5beb6ab6d1a798c488627b248d39d768f1589ccebe024198dcad5"
+}

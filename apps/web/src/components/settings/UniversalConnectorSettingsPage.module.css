@@ -1,0 +1,467 @@
+/*
+ * /connectors: placement of the technical connection editor. Controls, cards, tables and badges are canonical;
+ * this file only lays them out. Every value is a token, except the media queries (they cannot read variables).
+ */
+
+.page {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--sara-space-6);
+  padding: var(--sara-space-6) var(--sara-space-8) var(--sara-space-12);
+}
+
+.anchor {
+  scroll-margin-block-start: var(--sara-space-20);
+}
+
+.columns {
+  display: grid;
+  align-items: start;
+  gap: var(--sara-space-6);
+}
+
+.columns > * {
+  min-inline-size: 0;
+}
+
+@media (min-width: 1280px) {
+  .columns {
+    grid-template-columns: var(--sara-measure-popover-lg) minmax(0, 1fr);
+  }
+}
+
+.pair,
+.split,
+.halves,
+.thirds {
+  display: grid;
+  align-items: start;
+  gap: var(--sara-space-4);
+}
+
+.pair > *,
+.split > *,
+.halves > *,
+.thirds > * {
+  min-inline-size: 0;
+}
+
+.halves,
+.thirds {
+  padding: var(--sara-space-3);
+}
+
+.halves {
+  border-block-start: var(--sara-border-width-default) solid hsl(var(--sara-color-border-quiet));
+}
+
+@media (min-width: 1280px) {
+  .pair,
+  .halves {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .split {
+    grid-template-columns: minmax(0, 1fr) var(--sara-measure-popover-xl);
+  }
+
+  .thirds {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .twoThirds {
+    grid-column: span 2;
+  }
+}
+
+.stackWide,
+.stack,
+.stackTight {
+  display: grid;
+  align-content: start;
+  min-inline-size: 0;
+}
+
+.stackTight > button {
+  --sara-hit-neighbour-gap-block: var(--sara-space-2);
+}
+
+.stackWide {
+  gap: var(--sara-space-6);
+}
+
+.stack {
+  gap: var(--sara-space-3);
+}
+
+.stackTight {
+  gap: var(--sara-space-2);
+}
+
+/* Fields: as many equal columns as fit, one on the phone. */
+.fields,
+.foldFields,
+.innerFields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--sara-measure-popover-xs)), 1fr));
+  align-items: start;
+  gap: var(--sara-space-4);
+}
+
+.fields {
+  padding: var(--sara-space-4);
+}
+
+/* Connection forms: two wide columns, so addresses, placeholders and help stay readable. */
+.fieldsTwo {
+  display: grid;
+  align-items: start;
+  gap: var(--sara-space-4);
+  padding: var(--sara-space-4);
+}
+
+.fieldsTwo > * {
+  min-inline-size: 0;
+}
+
+@media (min-width: 768px) {
+  .fieldsTwo,
+  .foldFields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.fields > *,
+.foldFields > *,
+.innerFields > * {
+  min-inline-size: 0;
+}
+
+.foldFields {
+  padding-block: var(--sara-space-4);
+}
+
+.wide {
+  grid-column: 1 / -1;
+}
+
+.field {
+  display: grid;
+  align-content: start;
+  gap: var(--sara-space-1);
+}
+
+.body,
+.section {
+  display: grid;
+  gap: var(--sara-space-3);
+  padding: var(--sara-space-4);
+}
+
+.section,
+.footer,
+.footerEnd {
+  border-block-start: var(--sara-border-width-default) solid hsl(var(--sara-color-border-quiet));
+}
+
+.footer,
+.footerEnd,
+.filters {
+  padding: var(--sara-space-3) var(--sara-space-4);
+}
+
+.footerEnd,
+.foldFooter {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--sara-space-2);
+  --sara-hit-neighbour-gap: var(--sara-space-2);
+}
+
+.foldHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sara-space-3);
+}
+
+.foldSection {
+  display: grid;
+  gap: var(--sara-space-3);
+  padding-block: var(--sara-space-4);
+  border-block: var(--sara-border-width-default) solid hsl(var(--sara-color-border-quiet));
+}
+
+.foldFooter {
+  padding-block-start: var(--sara-space-4);
+}
+
+.folds {
+  display: grid;
+  gap: var(--sara-space-1);
+}
+
+.between {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sara-space-2) var(--sara-space-4);
+}
+
+.inline {
+  --sara-hit-neighbour-gap-block: var(--sara-space-1);
+
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-1) var(--sara-space-2);
+  --sara-hit-neighbour-gap: var(--sara-space-2);
+}
+
+.grow {
+  flex: 1 1 var(--sara-measure-popover-md);
+  min-inline-size: 0;
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--sara-space-24)), 1fr));
+  align-items: center;
+  gap: var(--sara-space-2);
+}
+
+.intent {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--sara-space-3);
+}
+
+.intent > :first-child {
+  flex: 1 1 var(--sara-measure-popover-md);
+}
+
+/* Text roles. */
+.name,
+.value,
+.text,
+.label,
+.hint,
+.warn,
+.eyebrow {
+  margin: 0;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.name {
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-label-strong-size);
+  font-weight: var(--sara-text-label-strong-weight);
+  line-height: var(--sara-text-label-strong-line-height);
+}
+
+.value,
+.text {
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-text-label-line-height);
+}
+
+.label,
+.hint,
+.warn {
+  display: block;
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.hint.inline {
+  display: inline-flex;
+}
+
+.warn {
+  color: hsl(var(--sara-color-status-warning-text));
+}
+
+.eyebrow {
+  margin-block-end: var(--sara-space-1);
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-label-strong-size);
+  font-weight: var(--sara-text-label-strong-weight);
+  line-height: var(--sara-text-label-strong-line-height);
+}
+
+.oneLine {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.path {
+  font-family: var(--sara-text-code-family);
+  font-size: var(--sara-text-code-size);
+  line-height: var(--sara-text-code-line-height);
+  overflow-wrap: anywhere;
+}
+
+.link {
+  color: hsl(var(--sara-color-text-link));
+  text-decoration: underline;
+  text-underline-offset: var(--sara-space-1);
+}
+
+/* Lists. `ListRow` draws its own line; other rows get theirs here. */
+.list {
+  min-inline-size: 0;
+}
+
+.rows > * + * {
+  border-block-start: var(--sara-border-width-default) solid hsl(var(--sara-color-border-quiet));
+}
+
+.scroll {
+  max-block-size: var(--sara-measure-sources-rail);
+  overflow: auto;
+}
+
+.empty,
+.skeleton,
+.operation {
+  padding: var(--sara-space-4);
+}
+
+.skeleton,
+.operation {
+  display: grid;
+  gap: var(--sara-space-2);
+}
+
+/* Insets inside a card: a tint or a hairline, never a second card. */
+.health,
+.box {
+  display: grid;
+  gap: var(--sara-space-2);
+  padding: var(--sara-space-3);
+  border-radius: var(--sara-radius-sm);
+  background: hsl(var(--sara-color-bg-surface-inset));
+}
+
+.health {
+  gap: var(--sara-space-3);
+  margin-block-start: var(--sara-space-4);
+}
+
+.healthFacts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--sara-measure-popover-2xs)), 1fr));
+  gap: var(--sara-space-4);
+  margin: 0;
+}
+
+.access {
+  display: grid;
+  align-content: start;
+  gap: var(--sara-space-1);
+}
+
+.frame,
+.tableBox {
+  min-inline-size: 0;
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-quiet));
+  border-radius: var(--sara-radius-sm);
+}
+
+.frame {
+  overflow: hidden;
+}
+
+.tableBox {
+  max-block-size: var(--sara-measure-sources-rail);
+  overflow: auto;
+}
+
+.frameHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sara-space-2);
+  padding: var(--sara-space-3);
+  border-block-end: var(--sara-border-width-default) solid hsl(var(--sara-color-border-quiet));
+}
+
+.facts {
+  display: grid;
+  gap: var(--sara-space-1);
+  margin: 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.fact,
+.indexRow {
+  display: grid;
+  grid-template-columns: calc(var(--sara-space-24) + var(--sara-space-4)) minmax(0, 1fr);
+  gap: var(--sara-space-2);
+  overflow-wrap: anywhere;
+}
+
+.fact dd {
+  margin: 0;
+}
+
+.indexRow {
+  padding: var(--sara-space-2) var(--sara-space-3);
+}
+
+.indexRow + .indexRow {
+  border-block-start: var(--sara-border-width-default) solid hsl(var(--sara-color-border-quiet));
+}
+
+.trace {
+  display: grid;
+  max-block-size: var(--sara-measure-popover-2xs);
+  overflow: auto;
+  gap: var(--sara-space-1);
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+/* Choices with a checkbox. */
+.hats {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--sara-measure-popover-2xs)), 1fr));
+  max-block-size: var(--sara-measure-popover-2xs);
+  overflow: auto;
+  gap: 0 var(--sara-space-4);
+}
+
+.check,
+.checkInline {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+  min-inline-size: 0;
+  min-block-size: var(--sara-control-height-sm);
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-text-label-line-height);
+  cursor: pointer;
+}
+
+@media (max-width: 767px) {
+  .page {
+    padding: var(--sara-space-4) var(--sara-space-4) var(--sara-space-10);
+  }
+
+  .check,
+  .checkInline {
+    min-block-size: var(--sara-density-hit-target);
+  }
+}

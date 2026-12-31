@@ -1,0 +1,123 @@
+.root {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--sara-space-6);
+  border: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+  border-inline-start: var(--sara-border-width-default) solid
+    hsl(var(--sara-color-status-warning-border));
+  border-radius: var(--sara-radius-lg);
+  padding: var(--sara-space-5);
+  background: hsl(var(--sara-color-bg-surface));
+}
+
+.identity {
+  display: flex;
+  min-inline-size: 0;
+  align-items: center;
+  gap: var(--sara-space-3);
+}
+
+.copy,
+.form,
+.field {
+  display: grid;
+  min-inline-size: 0;
+}
+
+.copy {
+  gap: var(--sara-space-2);
+}
+
+.eyebrow {
+  color: hsl(var(--sara-color-text-secondary));
+  font-family: var(--sara-text-eyebrow-family);
+  font-size: var(--sara-text-eyebrow-size);
+  font-weight: var(--sara-text-eyebrow-weight);
+  letter-spacing: var(--sara-text-eyebrow-letter-spacing);
+  line-height: var(--sara-text-eyebrow-line-height);
+  text-transform: uppercase;
+}
+
+.title,
+.description,
+.hint {
+  margin: 0;
+}
+
+.title {
+  color: hsl(var(--sara-color-text-primary));
+  font-family: var(--sara-text-section-title-family);
+  font-size: var(--sara-text-section-title-size);
+  font-weight: var(--sara-text-section-title-weight);
+  line-height: var(--sara-text-section-title-line-height);
+}
+
+.description {
+  color: hsl(var(--sara-color-text-secondary));
+  font-family: var(--sara-text-body-small-family);
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.form {
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--sara-space-2) var(--sara-space-3);
+}
+
+/* Label, field and hint share the rows of the form, so the button ends on the field's lower edge. */
+.field {
+  display: contents;
+}
+
+.label,
+.hint {
+  grid-column: 1 / -1;
+}
+
+.hint {
+  grid-row: 3;
+}
+
+.submit {
+  grid-row: 2;
+  grid-column: 2;
+  align-self: end;
+}
+
+.label {
+  color: hsl(var(--sara-color-text-primary));
+  font-family: var(--sara-text-label-strong-family);
+  font-size: var(--sara-text-label-strong-size);
+  font-weight: var(--sara-text-label-strong-weight);
+  line-height: var(--sara-text-label-strong-line-height);
+}
+
+.hint {
+  color: hsl(var(--sara-color-text-muted));
+  font-family: var(--sara-text-metadata-family);
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+}
+
+@media (width < 640px) {
+  .form {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .root {
+    align-items: stretch;
+    gap: var(--sara-space-5);
+    padding: var(--sara-space-4);
+  }
+
+  .submit {
+    grid-row: 4;
+    grid-column: 1;
+  }
+}
+
+@media (pointer: coarse) {
+  .field textarea {
+    font-size: 16px;
+  }
+}

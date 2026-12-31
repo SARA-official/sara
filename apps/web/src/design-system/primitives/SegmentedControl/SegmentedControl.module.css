@@ -1,0 +1,212 @@
+/* Track and selected chip follow the Tabs "enclosed" language: a subtle surface track without a frame,
+   the selected option raised on the surface colour. Tokens only, so every preset, density and text
+   scale applies. */
+.track {
+  display: inline-flex;
+  max-inline-size: 100%;
+  align-items: stretch;
+  gap: calc(var(--sara-space-1) / 2);
+  padding: var(--sara-space-1);
+  /* Half again as round as the small radius (decided 2026-12-30). */
+  border-radius: calc(var(--sara-radius-sm) * 1.5);
+  background: hsl(var(--sara-color-bg-surface-subtle));
+}
+
+.track[data-full-width] {
+  display: flex;
+  inline-size: 100%;
+}
+
+.option {
+  position: relative;
+  display: inline-flex;
+  min-inline-size: var(--sara-density-hit-target);
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sara-space-1);
+  padding-inline: calc(var(--sara-space-3) * var(--sara-density-factor));
+  border: var(--sara-border-width-default) solid transparent;
+  border-radius: calc(var(--sara-radius-sm) * 1.5 - var(--sara-space-1));
+  color: hsl(var(--sara-color-text-secondary));
+  background: transparent;
+  font-family: var(--sara-text-label-strong-family);
+  font-size: var(--sara-text-label-strong-size);
+  font-weight: var(--sara-text-label-strong-weight);
+  line-height: var(--sara-text-label-strong-line-height);
+  letter-spacing: var(--sara-reading-letter-spacing);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    color var(--sara-motion-fast) var(--sara-ease-standard),
+    background-color var(--sara-motion-fast) var(--sara-ease-standard);
+}
+
+.track[data-full-width] .option {
+  flex: 1 1 0;
+}
+
+.track[data-size='sm'] .option {
+  min-block-size: var(--sara-control-height-xs);
+}
+
+.track[data-size='md'] .option {
+  min-block-size: var(--sara-control-height-sm);
+}
+
+/* The visible chip may be smaller than the touch target: the pseudo element carries 44 px. */
+.option::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline: 0;
+  block-size: var(--sara-density-hit-target);
+  transform: translateY(-50%);
+}
+
+.option:hover:not(:disabled) {
+  color: hsl(var(--sara-color-text-primary));
+}
+
+.option[data-state='selected'] {
+  border-color: hsl(var(--sara-color-border-default));
+  color: hsl(var(--sara-color-text-primary));
+  background: hsl(var(--sara-color-bg-surface));
+  box-shadow: var(--sara-shadow-composer);
+}
+
+.option:focus-visible {
+  z-index: var(--sara-z-content);
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: var(--sara-border-width-focus);
+}
+
+/* Disabled is dashed as well as muted, so it never rests on colour alone. */
+.option:disabled {
+  border-style: dashed;
+  border-color: hsl(var(--sara-color-border-default));
+  color: hsl(var(--sara-color-text-muted));
+  cursor: not-allowed;
+}
+
+.previewGrid {
+  display: grid;
+  gap: var(--sara-density-section-gap);
+  justify-items: start;
+}
+
+/* size="compact" (Boards v7 layout switch, lines 342-344, 2026-12-03). */
+.track[data-size='compact'] {
+  gap: var(--sara-space-0-5);
+  padding: var(--sara-space-0-5);
+  border-color: transparent;
+  border-radius: var(--sara-radius-sm);
+  background: hsl(var(--sara-color-bg-hover));
+}
+
+/* In the dark the hover tone equals a raised surface (popover, sheet): there the track of the other sizes. */
+:global(:root.dark) .track[data-size='compact'] {
+  border-color: hsl(var(--sara-color-border-default));
+  background: hsl(var(--sara-color-bg-surface-subtle));
+}
+
+.track[data-size='compact'] .option {
+  /* The option draws its glyph at the xs step; that step is the 15 px segment glyph in this scope. */
+  --sara-icon-size-xs: var(--sara-measure-segment-compact-icon);
+
+  min-block-size: var(--sara-measure-segment-compact-block);
+  min-inline-size: var(--sara-measure-segment-compact-inline);
+  padding-inline: var(--sara-space-2);
+  border: 0;
+  border-radius: var(--sara-measure-segment-compact-radius);
+  color: hsl(var(--sara-color-text-muted));
+  font-family: var(--sara-text-label-family);
+  font-size: var(--sara-text-label-size);
+  font-weight: var(--sara-text-label-weight);
+  line-height: var(--sara-measure-dense-row-line);
+}
+
+.track[data-size='compact'] .option[data-icon-only] {
+  inline-size: var(--sara-measure-segment-compact-inline);
+  padding-inline: 0;
+}
+
+.track[data-size='compact'] .option:hover:not(:disabled) {
+  color: hsl(var(--sara-color-text-primary));
+}
+
+.track[data-size='compact'] .option[data-state='selected'] {
+  color: hsl(var(--sara-color-text-primary));
+  background: hsl(var(--sara-color-bg-surface));
+  box-shadow: var(--sara-shadow-segment);
+  font-weight: var(--sara-text-label-strong-weight);
+}
+
+/* In the dark the surface is only 1.05 to 1.12:1 against the track in every preset, and a shadow does not show. The
+   chosen option takes the tint and the accent line of a pressed chip, drawn inside, so nothing moves. */
+:global(:root.dark) .track[data-size='compact'] .option[data-state='selected'] {
+  background: hsl(var(--sara-color-selection-bg));
+  box-shadow: inset 0 0 0 var(--sara-border-width-default) hsl(var(--sara-color-border-focus));
+}
+
+.track[data-size='compact'] .option:disabled {
+  border: var(--sara-border-width-default) dashed hsl(var(--sara-color-border-default));
+}
+
+/* Touch keeps the 44 px minimum width (the ::after already carries the 44 px height). */
+@media (pointer: coarse) {
+  .track[data-size='compact'] .option {
+    min-inline-size: var(--sara-density-hit-target);
+  }
+
+  .track[data-size='compact'] .option[data-icon-only] {
+    inline-size: auto;
+  }
+}
+
+.count {
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-metadata-size);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--sara-text-body-weight);
+}
+
+/* narrow="scroll": the track scrolls inside itself. A scroll box clips its children, so on touch the options
+   themselves are 44 px tall instead of carrying the reach outside the track. */
+.track[data-narrow='scroll'] {
+  overflow: auto hidden;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: none;
+}
+
+.track[data-narrow='scroll']::-webkit-scrollbar {
+  display: none;
+}
+
+.track[data-narrow='scroll'] .option::after {
+  block-size: 100%;
+}
+
+.track[data-narrow='scroll'] .option:focus-visible {
+  outline-offset: calc(-1 * var(--sara-border-width-focus));
+}
+
+@media (pointer: coarse) {
+  .track[data-narrow='scroll'] .option {
+    min-block-size: var(--sara-density-hit-target);
+  }
+}
+
+/* narrow="wrap": two equal columns on the phone, labels may break. */
+@media (width < 768px) {
+  .track[data-narrow='wrap'] {
+    display: grid;
+    inline-size: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .track[data-narrow='wrap'] .option {
+    min-block-size: var(--sara-density-hit-target);
+    white-space: normal;
+  }
+}

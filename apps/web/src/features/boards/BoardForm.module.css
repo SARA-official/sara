@@ -1,0 +1,97 @@
+/* Placement of canonical fields in the board forms and settings panels. */
+.form {
+  display: grid;
+  gap: var(--sara-space-4);
+  min-inline-size: 0;
+}
+
+.stack {
+  display: grid;
+  gap: var(--sara-space-2);
+  min-inline-size: 0;
+}
+
+.field {
+  display: grid;
+  gap: var(--sara-space-1);
+  min-inline-size: 0;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+  min-inline-size: 0;
+}
+
+.row {
+  --sara-hit-neighbour-gap-block: var(--sara-space-1);
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-1);
+  min-inline-size: 0;
+}
+
+.fieldRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--sara-space-2);
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sara-space-3);
+}
+
+.group {
+  display: grid;
+  gap: var(--sara-space-3);
+  min-inline-size: 0;
+  margin: 0;
+  padding: var(--sara-space-3) 0;
+  border: 0;
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+}
+
+.group legend,
+.legend {
+  padding: 0;
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-label-strong-size);
+  font-weight: var(--sara-text-label-strong-weight);
+  line-height: var(--sara-text-label-strong-line-height);
+}
+
+.hint,
+.error {
+  margin: 0;
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.hint {
+  color: hsl(var(--sara-color-text-secondary));
+}
+
+.error {
+  color: hsl(var(--sara-color-status-danger-text));
+}
+
+/* A state line of a date view: those views fill the pane, so the line brings the pane's inset. */
+.inset {
+  padding: var(--sara-space-2) var(--sara-space-6);
+}
+
+@media (max-width: 767px) {
+  .inset {
+    padding-inline: var(--sara-space-4);
+  }
+
+  .pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

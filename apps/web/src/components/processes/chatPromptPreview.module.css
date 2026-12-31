@@ -1,0 +1,122 @@
+/* Prompt preview of the chat process: placement and text roles only. */
+
+.section {
+  margin-block: var(--sara-space-2) var(--sara-space-1);
+}
+
+.panel {
+  margin-block-start: var(--sara-space-3);
+}
+
+.loading {
+  display: grid;
+  gap: var(--sara-space-3);
+}
+
+.infoContent {
+  display: grid;
+  gap: var(--sara-space-2);
+}
+
+.infoContent p {
+  margin: 0;
+}
+
+.runPicker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--sara-space-2);
+}
+
+.runField {
+  min-inline-size: 0;
+  flex: 1 1 var(--sara-measure-popover-xs);
+}
+
+.content {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--sara-space-4);
+}
+
+.metrics,
+.limits {
+  display: grid;
+  gap: var(--sara-space-3);
+  margin: 0;
+}
+
+.metrics {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.limits {
+  grid-template-columns: repeat(auto-fit, minmax(calc(var(--sara-space-20) * 2), 1fr));
+}
+
+.metrics dt,
+.limits dt {
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.metrics dd,
+.limits dd {
+  min-inline-size: 0;
+  margin: 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.content code {
+  font-family: var(--sara-text-code-family);
+  font-size: var(--sara-text-code-size);
+  overflow-wrap: anywhere;
+}
+
+.subsection {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--sara-space-2);
+}
+
+.subsection h4 {
+  margin: 0;
+  font-size: var(--sara-text-label-strong-size);
+  font-weight: var(--sara-text-label-strong-weight);
+  line-height: var(--sara-text-label-strong-line-height);
+}
+
+.ownerList,
+.toolList {
+  display: grid;
+  gap: var(--sara-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ownerList li,
+.toolList li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sara-space-1) var(--sara-space-3);
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.ownerList code,
+.toolList code {
+  color: hsl(var(--sara-color-text-primary));
+}
+
+@media (width < 768px) {
+  .metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

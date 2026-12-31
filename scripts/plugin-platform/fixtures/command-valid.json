@@ -1,0 +1,11 @@
+{
+  "transportDirection": "outbound",
+  "canonicalRoot": "/allowed/project",
+  "allowedRoots": ["/allowed/project"],
+  "commandType": "git-status",
+  "allowedCommandTypes": ["git-status", "git-diff"],
+  "executable": "git",
+  "args": ["-C", "/allowed/project", "status", "--porcelain=v2"],
+  "shell": false,
+  "inheritEnvironment": false
+}

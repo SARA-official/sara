@@ -1,0 +1,403 @@
+/*
+ * One lane. Design source: `SARA Tasks & Boards v4.dc.html` — header 672–723, body 748–985,
+ * values 3080–3145. Shared tokens only; the Tasks v4 measures live in `tokens/measures.css`.
+ *
+ *   width        288 standard / 256 compact, 44 folded; 12px between lanes (TaskBoard.module.css)
+ *   header       32px, `padding:0 2px 0 6px`, gap 8; 8px dot; 13/600 label; 12px #A3A099 count;
+ *                canonical ghost icon Buttons (xs) for "+", "…" and the hover-revealed collapse
+ *   header→body  8px (v4 sticky band `padding:2px 0 8px`)
+ *   body         `padding:6px; border-radius:12px; background:#F2EFEA`, cards 8px apart (6 compact)
+ *   "+ Aufgabe"  in flow directly under the last card: 30px, `padding:0 8px`, gap 7, radius 7,
+ *                12.5px #6B6459, hover #EAE6DF
+ *
+ * Deliberate deviation from v4 (owner, decided 2026-10-25): v4 gives unlaned cells
+ * `min-height: calc(100dvh - 470px)` and stretches them to the tallest lane. The owner rejected
+ * stretched lanes with the add button at the floor, so the body height follows its content.
+ */
+
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-2);
+  flex-shrink: 0;
+  align-self: flex-start;
+  /* v4 2883: 288px standard lane. */
+  inline-size: calc(3 * var(--sara-space-24));
+  min-inline-size: 0;
+  /* v4 sticky band: 2px above the header row. */
+  padding-block-start: calc(var(--sara-space-1) / 2);
+  scroll-snap-align: start;
+}
+
+/*
+ * Full-height lanes (the board scroller carries `data-sara-tasks-fill` once it is measured): the
+ * lane stretches to the scroller's bottom, its body takes the rest under the header and scrolls
+ * its own cards, the folded lane's strip runs down too. Cards and "+ Aufgabe" stay at the top, in
+ * flow — the body grows, the button does not move to the floor.
+ */
+[data-sara-tasks-fill] .column {
+  align-self: stretch;
+  min-block-size: 0;
+}
+
+[data-sara-tasks-fill] .column > .body {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: thin;
+  /* Shown only while the pointer is over the column (spec section 7). */
+  scrollbar-color: transparent transparent;
+}
+
+/* The lanes run down behind a floating footer (TaskBoard.module.css): the last card still comes above it. */
+@media (width < 768px) {
+  [data-sara-tasks-fill] .column > .body {
+    padding-block-end: calc(var(--sara-space-3) / 2 + var(--sara-footer-underlap, 0px));
+    scroll-padding-block-end: var(--sara-footer-underlap, 0px);
+  }
+}
+
+[data-sara-tasks-fill] .column > .body:hover {
+  scrollbar-color: hsl(var(--sara-color-border-strong)) transparent;
+}
+
+[data-sara-tasks-fill] .column > .foldedBody {
+  flex: 1 1 auto;
+  min-block-size: 0;
+}
+
+.column[data-density='compact'] {
+  /* v4 2883: 256px compact lane. */
+  inline-size: calc(4 * var(--sara-space-16));
+}
+
+.column[data-collapsed] {
+  inline-size: var(--sara-measure-command-bar);
+}
+
+/* Phones: one lane is the full board width and the
+   per-lane snap (TaskBoard.module.css) makes swiping the way between lanes (decided 2026-10-26). */
+@media (width < 768px) {
+  /* `cqw` of the lane scroller (a size container, TaskBoard.module.css): the lanes may sit in a
+     list inside it (BoardKanban), where a percentage would resolve against the list. */
+  .column:not([data-collapsed]) {
+    inline-size: 100cqw;
+  }
+
+  /* An open lane right of a folded strip shares the viewport with it: strip (44) + gap (12) +
+     lane = the scroller's width, so neither runs off the right edge (owner, round 3). */
+  .column[data-collapsed] + .column:not([data-collapsed]) {
+    inline-size: calc(100cqw - var(--sara-measure-command-bar) - var(--sara-space-3));
+  }
+}
+
+/* --- Header --------------------------------------------------------------------------------- */
+
+.header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+  block-size: var(--sara-space-8);
+  flex-shrink: 0;
+  padding-inline: calc(var(--sara-space-3) / 2) calc(var(--sara-space-1) / 2);
+}
+
+.statusDot {
+  inline-size: var(--sara-space-2);
+  block-size: var(--sara-space-2);
+  flex-shrink: 0;
+  border-radius: var(--sara-radius-pill);
+  background: hsl(var(--sara-color-text-muted));
+}
+
+/* v4 2153–2160: backlog #C4BEB4, to do #6B6459, in progress #0FB9A8, review #F4C430,
+   done #0A7D74, cancelled #A3A099. */
+.statusDot[data-status='backlog'] {
+  background: hsl(var(--sara-color-border-strong));
+}
+.statusDot[data-status='in_progress'] {
+  background: hsl(var(--sara-color-agent-accent));
+}
+.statusDot[data-status='review'] {
+  background: hsl(var(--sara-color-workflow-review));
+}
+.statusDot[data-status='done'] {
+  background: hsl(var(--sara-color-action-primary));
+}
+.statusDot[data-status='cancelled'] {
+  background: hsl(var(--sara-color-text-meta));
+}
+
+.label {
+  min-inline-size: 0;
+  margin: 0;
+  overflow: hidden;
+  font-family: var(--sara-text-body-family);
+  font-size: var(--sara-text-body-size);
+  font-weight: var(--sara-text-body-strong-weight);
+  line-height: var(--sara-text-body-line-height);
+  /* v4 688: #22262b. */
+  color: hsl(var(--sara-color-text-task-title));
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Tabular, because a column of counts that jitters as digits change is a column that reads as
+   motion. Rendered only when the count is a count — the element is absent otherwise. */
+.count {
+  flex-shrink: 0;
+  font-size: calc(var(--sara-space-3) * var(--sara-text-scale-factor));
+  line-height: var(--sara-text-metadata-line-height);
+  font-variant-numeric: tabular-nums;
+  /* v4 689: #A3A099; dark clears 4.5:1 (token note). */
+  color: hsl(var(--sara-color-text-task-count));
+}
+
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-border-width-hairline);
+  margin-inline-start: auto;
+  flex-shrink: 0;
+}
+
+/* v4 `chevrons-left`, shown on header hover (692). Opacity only: it stays in the tab order and is
+   revealed on focus, so keyboard and screen-reader users never lose the collapse. */
+.collapseReveal {
+  display: inline-flex;
+  opacity: 0;
+  transition: opacity var(--sara-motion-fast) var(--sara-ease-standard);
+}
+
+.header:hover .collapseReveal,
+.header:focus-within .collapseReveal {
+  opacity: 1;
+}
+
+/* Touch and phone width: no hover, so the collapse is always drawn. */
+@media (pointer: coarse), (width < 768px) {
+  .collapseReveal {
+    opacity: 1;
+  }
+}
+
+/* --- Body ----------------------------------------------------------------------------------- */
+
+.body {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  padding: calc(var(--sara-space-3) / 2);
+  border-radius: var(--sara-radius-lg);
+  background: hsl(var(--sara-color-bg-panel));
+  transition: background-color var(--sara-motion-fast) var(--sara-ease-standard);
+}
+
+/*
+ * Bands (swimlanes): a band is as high as its tallest column, and no higher than this. A longer column
+ * scrolls inside itself, as in the full-height board, so one busy column cannot push the next band off
+ * the screen. Short and empty columns keep their own height.
+ */
+[data-sara-tasks-bands] .column > .body {
+  max-block-size: 20rem;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+
+[data-sara-tasks-bands] .column > .body:hover {
+  scrollbar-color: hsl(var(--sara-color-border-strong)) transparent;
+}
+
+@media (width < 768px) {
+  [data-sara-tasks-bands] .column > .body {
+    max-block-size: 13rem;
+  }
+}
+
+/* A card of ours is over this lane (v4 3143: `#E6F7F5` with an inset teal ring). */
+.body[data-drop-over] {
+  background: hsl(var(--sara-color-bg-drop-target));
+  box-shadow: inset 0 0 0 var(--sara-border-width-default) hsl(var(--sara-color-agent-accent));
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.column[data-density='compact'] .stack {
+  /* v4 3040: compact card gap 6px. */
+  gap: calc(var(--sara-space-3) / 2);
+}
+
+/* "+ Aufgabe" follows the last card, 8px below it; in an empty lane it sits at the top. */
+.composer {
+  display: flex;
+  flex-shrink: 0;
+  margin-block-start: var(--sara-space-2);
+}
+
+.stack:empty + .composer {
+  margin-block-start: 0;
+}
+
+/*
+ * The inline composer. v4 draws it as a card with a teal frame (954: `padding:10px 12px;
+ * border:1px solid #0FB9A8; border-radius:10px`); it keeps the button's 30px box so the lane does
+ * not jump when it opens (owner point 1, "+ Aufgabe" never moves).
+ */
+.composerBox {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-2);
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.quickRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--sara-space-1) + var(--sara-border-width-hairline));
+  min-inline-size: 0;
+}
+
+.quickChip {
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  block-size: var(--sara-tasks-chip-height);
+  padding-inline: calc(var(--sara-space-2) - var(--sara-border-width-hairline));
+  border-radius: var(--sara-tasks-chip-radius);
+  background: hsl(var(--sara-color-bg-drop-target));
+  font-size: var(--sara-text-metadata-size);
+  font-weight: var(--sara-text-label-strong-weight);
+  line-height: var(--sara-text-metadata-line-height);
+  color: hsl(var(--sara-color-text-link));
+  white-space: nowrap;
+}
+
+.quickHint {
+  min-inline-size: 0;
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+  color: hsl(var(--sara-color-text-meta));
+}
+
+.composerField {
+  inline-size: 100%;
+  box-sizing: border-box;
+  block-size: var(--sara-tasks-control-size);
+  padding-inline: var(--sara-space-3);
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-agent-accent));
+  border-radius: var(--sara-radius-md);
+  background: hsl(var(--sara-color-bg-surface));
+  font-family: var(--sara-font-interface);
+  /* The card title size, so a typed title does not jump when it becomes a card. Overridden under
+     `pointer: coarse` below — that override wins there, not this one. */
+  font-size: var(--sara-today-row-size);
+  line-height: var(--sara-text-label-line-height);
+  font-weight: var(--sara-text-label-weight);
+  color: hsl(var(--sara-color-text-primary));
+}
+
+.composerField::placeholder {
+  color: hsl(var(--sara-color-text-meta));
+  font-weight: var(--sara-text-body-weight);
+}
+
+.composerField:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: var(--sara-space-1);
+}
+
+/*
+ * Coarse pointer: the field's text reaches 16px, and the reason is not legibility. Mobile Safari
+ * zooms the whole page when a text input smaller than 16px takes focus, and that zoom is not undone
+ * on blur. Keyed on the input method rather than a width. Forbidding zoom in the viewport meta is
+ * not an option (`app/layout.test.ts` pins that — WCAG 1.4.4).
+ */
+@media (pointer: coarse) {
+  .composerField {
+    /* The iOS auto-zoom threshold. A platform constant, not a type decision. */
+    font-size: 16px;
+  }
+}
+
+.visuallyHidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  border: 0;
+  clip-path: inset(50%);
+}
+
+/* --- Folded lane (v4 719, 753–755) ----------------------------------------------------------- */
+
+.foldedBody {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sara-space-2);
+  padding-block: var(--sara-space-2);
+  border-radius: var(--sara-radius-lg);
+  background: hsl(var(--sara-color-bg-panel));
+}
+
+/* The expand control is the strip's top (round 3): 6px from the strip's top edge, centred. */
+.expand {
+  display: inline-flex;
+}
+
+.foldedBody:has(> .expand) {
+  padding-block-start: calc(var(--sara-space-3) / 2);
+}
+
+.foldedBody .count {
+  font-size: var(--sara-text-metadata-size);
+  color: hsl(var(--sara-color-text-muted));
+}
+
+.foldedLabel {
+  margin: 0;
+  writing-mode: vertical-rl;
+  font-size: var(--sara-text-label-size);
+  font-weight: var(--sara-text-label-strong-weight);
+  line-height: var(--sara-text-label-line-height);
+  color: hsl(var(--sara-color-text-secondary));
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .collapseReveal,
+  .body {
+    transition: none;
+  }
+}
+
+/* A lane heading is a Tab stop (←/→ move between lanes); it shows focus like every control. */
+.label:focus-visible,
+.foldedLabel:focus-visible {
+  border-radius: var(--sara-radius-2xs);
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: var(--sara-border-width-focus);
+}
+
+/* The record board's "load more" row: full width, quiet, like "+ Aufgabe hinzufügen". */
+.loadMore {
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+}

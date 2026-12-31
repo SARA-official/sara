@@ -1,0 +1,69 @@
+/* One cell of the chat footer: a 44 px cell; in the pill it is one third of the pill (the SARA cell sits centred in the first fifth). The bar itself, the
+   menu button and the drawer are the canonical footer, PhoneFooter. */
+.cell {
+  display: grid;
+  place-items: center;
+  inline-size: var(--sara-control-height-lg);
+  block-size: var(--sara-control-height-lg);
+  padding: 0;
+  border: 0;
+  border-radius: var(--sara-radius-pill);
+  background: transparent;
+  color: hsl(var(--sara-color-text-primary));
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cell:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: var(--sara-space-0-5);
+}
+
+.avatar {
+  position: relative;
+  display: flex;
+}
+
+.live {
+  position: absolute;
+  inset-inline-end: calc(-1 * var(--sara-border-width-hairline));
+  inset-block-end: calc(-1 * var(--sara-border-width-hairline));
+  inline-size: calc(var(--sara-space-2) + var(--sara-border-width-hairline));
+  block-size: calc(var(--sara-space-2) + var(--sara-border-width-hairline));
+  border-radius: var(--sara-radius-pill);
+  background: hsl(var(--sara-color-action-primary));
+  box-shadow: 0 0 0 var(--sara-space-0-5) hsl(var(--sara-color-bg-surface));
+}
+
+/* In the floating footer: a disc on the page, like the menu button. */
+.cell[data-large] {
+  inline-size: var(--sara-space-12);
+  block-size: var(--sara-space-12);
+}
+
+.cell[data-large] .avatar {
+  border-radius: var(--sara-radius-pill);
+  box-shadow: var(--sara-shadow-popover);
+}
+
+.cell[data-large] .live {
+  inline-size: 11px;
+  block-size: 11px;
+}
+
+/* New chat is the one primary action of the bar: a filled disc in the accent colour (the same token
+   as the open menu button), smaller than the 48 px tap target around it. */
+.disc {
+  display: grid;
+  place-items: center;
+  inline-size: var(--sara-measure-phone-footer-nav);
+  block-size: var(--sara-measure-phone-footer-nav);
+  border-radius: var(--sara-radius-pill);
+  background: var(--sara-phone-footer-accent);
+  color: var(--sara-phone-footer-accent-ink);
+}
+
+/* The area links of the footer on the other routes (`AreaFooterControls`): the current area is in the accent. */
+.cell[aria-current='page'] {
+  color: var(--sara-phone-footer-accent-text);
+}

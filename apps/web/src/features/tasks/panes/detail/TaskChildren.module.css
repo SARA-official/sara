@@ -1,0 +1,141 @@
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-2);
+  padding-block-start: var(--sara-space-5);
+}
+
+.header {
+  display: flex;
+  min-block-size: var(--sara-space-8);
+  align-items: baseline;
+  gap: var(--sara-space-2);
+}
+
+/* The muted one-line hint next to the heading, in metadata size. */
+.hintInline {
+  min-inline-size: 0;
+  color: hsl(var(--sara-color-text-muted));
+  font-family: var(--sara-text-metadata-family);
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+}
+
+.title {
+  flex-shrink: 0;
+  margin: 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-family: var(--sara-text-label-strong-family);
+  font-size: var(--tasks-detail-section-label-size);
+  font-weight: var(--sara-text-label-strong-weight);
+  line-height: var(--tasks-detail-section-label-line-height);
+  white-space: nowrap;
+}
+
+.childLink:focus-visible,
+.parentLink:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: var(--sara-space-1);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: grid;
+  min-width: 0;
+  align-items: center;
+  gap: 0 var(--sara-space-2);
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.childLink,
+.parentLink {
+  display: inline-flex;
+  min-width: 0;
+  min-block-size: var(--sara-density-hit-target);
+  align-items: center;
+  border-radius: var(--sara-radius-xs);
+  color: hsl(var(--sara-color-text-link));
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+
+@media (hover: hover) {
+  .childLink:hover,
+  .parentLink:hover {
+    text-decoration: underline;
+  }
+}
+
+.metadata {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: var(--sara-space-1);
+  padding-block-end: var(--sara-space-2);
+  color: hsl(var(--sara-color-text-muted));
+  font-family: var(--sara-text-metadata-family);
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+  grid-column: 1 / -1;
+}
+
+.hint,
+.failureLine {
+  margin: 0;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.failureLine {
+  color: hsl(var(--sara-color-status-danger-text));
+}
+
+.parentFailure {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sara-space-1);
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+}
+
+/* A quiet "+ add" line, a target as wide as the section; its icon sits on the text edge. */
+.addRow {
+  display: flex;
+  margin-inline-start: calc(-1 * var(--sara-measure-toolbar-button-padding));
+}
+
+.composer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-2);
+}
+
+.composerActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--sara-space-2);
+}
+
+@media (width >= 768px) {
+  .item {
+    grid-template-columns: minmax(0, 1fr) auto minmax(calc(2 * var(--sara-space-20)), auto);
+  }
+
+  .metadata {
+    justify-content: flex-end;
+    padding-block-end: 0;
+    grid-column: auto;
+  }
+}

@@ -1,0 +1,33 @@
+.release,
+.group {
+  display: grid;
+  gap: var(--sara-space-2);
+}
+
+.release {
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+}
+
+.release p {
+  margin: 0;
+}
+
+.release time,
+.time {
+  display: block;
+}
+
+.groupTitle {
+  color: hsl(var(--sara-color-text-primary));
+}
+
+.sha {
+  display: inline-block;
+  user-select: all;
+}
+
+.deviates {
+  color: hsl(var(--sara-color-status-warning-text));
+}

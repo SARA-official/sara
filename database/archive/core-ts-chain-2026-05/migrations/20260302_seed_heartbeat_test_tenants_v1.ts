@@ -1,0 +1,29 @@
+/**
+ * Migration: seed deterministic heartbeat test tenants
+ *
+ * Ensures FK-safe fixture IDs used by heartbeat tests exist.
+ */
+
+export const up = `
+INSERT INTO tenant (id, name, created_at)
+VALUES
+  ('00000000-0000-4000-8000-000000000001', 'HB Test Tenant 0001', NOW()),
+  ('00000000-0000-4000-8000-000000000010', 'HB Test Tenant 0010', NOW()),
+  ('00000000-0000-4000-8000-000000000011', 'HB Test Tenant 0011', NOW()),
+  ('00000000-0000-4000-8000-000000000012', 'HB Test Tenant 0012', NOW()),
+  ('00000000-0000-4000-8000-000000000020', 'HB Test Tenant 0020', NOW()),
+  ('00000000-0000-4000-8000-000000000030', 'HB Test Tenant 0030', NOW())
+ON CONFLICT (id) DO NOTHING;
+`
+
+export const down = `
+DELETE FROM tenant
+WHERE id IN (
+  '00000000-0000-4000-8000-000000000001',
+  '00000000-0000-4000-8000-000000000010',
+  '00000000-0000-4000-8000-000000000011',
+  '00000000-0000-4000-8000-000000000012',
+  '00000000-0000-4000-8000-000000000020',
+  '00000000-0000-4000-8000-000000000030'
+);
+`

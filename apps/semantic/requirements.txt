@@ -1,0 +1,23 @@
+# Ledger item 25 (residual): this host has no GPU, and main.py loads every model with
+# device='cpu' — so the CUDA runtime that PyPI's default linux torch wheel drags in is never
+# executed. Measured in the live venv on 2026-08-18:
+#
+#   .venv total ......... 5.7 G
+#     nvidia/* .......... 2.7 G   (20 CUDA package directories)
+#     torch ............. 1.2 G   (2.13.0+cu130, a CUDA 13.0 build)
+#     triton ............ 691 M
+#
+# PyPI's `torch` for linux IS the CUDA build, so pinning the version alone does not avoid it — the
+# CPU index has to be named and the `+cpu` local version requested explicitly. That local version
+# exists only on this index, so the resolver cannot silently fall back to the CUDA wheel.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.13.0+cpu
+
+fastapi==0.116.1
+uvicorn[standard]==0.35.0
+sentence-transformers==5.1.0
+spacy==3.8.7
+bertopic==0.17.3
+hdbscan==0.8.40
+umap-learn==0.5.9.post2
+numpy==2.3.3

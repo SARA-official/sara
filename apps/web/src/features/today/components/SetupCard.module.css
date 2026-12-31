@@ -1,0 +1,6 @@
+/* On the phone the brief has no gap of its own; each block brings its air. */
+@media (max-width: 767px) {
+  .card {
+    margin-block-start: var(--sara-space-4);
+  }
+}

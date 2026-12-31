@@ -1,0 +1,92 @@
+@tailwind components;
+
+@layer components {
+  .email-preview-body {
+    line-height: 1rem !important;
+  }
+
+  .email-preview-body p,
+  .email-preview-body li,
+  .email-preview-body td,
+  .email-preview-body th,
+  .email-preview-body div,
+  .email-preview-body span {
+    line-height: inherit;
+  }
+
+  .email-preview-body h1,
+  .email-preview-body h2,
+  .email-preview-body h3,
+  .email-preview-body h4,
+  .email-preview-body h5,
+  .email-preview-body h6 {
+    line-height: 1.2 !important;
+  }
+
+  .email-preview-body [style*='border-top'],
+  .email-preview-body [style*='border-top'] * {
+    font-size: 0.875rem !important;
+  }
+
+  .email-preview-frame {
+    --tw-prose-body: hsl(var(--sara-color-text-secondary));
+    --tw-prose-headings: hsl(var(--sara-color-text-primary));
+    --tw-prose-lead: hsl(var(--sara-color-text-secondary));
+    --tw-prose-links: hsl(var(--sara-color-text-link));
+    --tw-prose-bold: hsl(var(--sara-color-text-primary));
+    --tw-prose-counters: hsl(var(--sara-color-text-muted));
+    --tw-prose-bullets: hsl(var(--sara-color-border-strong));
+    --tw-prose-hr: hsl(var(--sara-color-border-default));
+    --tw-prose-quotes: hsl(var(--sara-color-text-primary));
+    --tw-prose-quote-borders: hsl(var(--sara-color-border-default));
+    --tw-prose-captions: hsl(var(--sara-color-text-muted));
+    --tw-prose-code: hsl(var(--sara-color-text-primary));
+    --tw-prose-pre-code: hsl(var(--sara-color-text-inverse));
+    --tw-prose-pre-bg: hsl(var(--sara-color-bg-inverse));
+    --tw-prose-th-borders: hsl(var(--sara-color-border-default));
+    --tw-prose-td-borders: hsl(var(--sara-color-border-quiet));
+    background: hsl(var(--sara-color-bg-surface));
+    color: hsl(var(--sara-color-text-secondary));
+    /* No side frame lines: a vertical line beside the current mail reads as the quoted history bar. */
+  }
+
+  .email-preview-frame a {
+    color: hsl(var(--sara-color-text-link));
+  }
+
+  .email-preview-frame td,
+  .email-preview-frame th {
+    border-color: hsl(var(--sara-color-border-default));
+  }
+
+  .email-preview-frame th {
+    background: hsl(var(--sara-color-bg-surface-subtle));
+  }
+
+  .emails-v2-list-grid {
+    --emails-list-columns-default: minmax(7.5rem, 0.76fr) minmax(11.5rem, 2.25fr)
+      minmax(4.5rem, 0.32fr) minmax(3.25rem, 0.18fr);
+    grid-template-columns: var(--emails-list-columns, var(--emails-list-columns-default));
+  }
+
+  .emails-v2-soft-truncate {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: clip;
+    white-space: nowrap;
+  }
+
+  .emails-v2-row-edge-fade::after {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    right: 0;
+    width: 0.85rem;
+    pointer-events: none;
+    background: linear-gradient(
+      to left,
+      var(--emails-v2-row-fade-bg, hsl(var(--sara-color-bg-surface))),
+      transparent
+    );
+  }
+}

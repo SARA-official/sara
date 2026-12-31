@@ -1,0 +1,317 @@
+{
+  "schema": "sara.db-forward-manifest.v1",
+  "baseline_manifest_sha256": "1ea9b3446f0834a7ed619593f81ef9d221fa31c649b7671725e1cb973a4e6934",
+  "migrations": [
+    {
+      "id": "20260723000000_synthetic_additive_probe",
+      "path": "database/forward/migrations/20260723000000_synthetic_additive_probe.sql",
+      "sha256": "ac0c0bb68d853ffe08312bf029a66abd23d80fcbc181086f38a75fb1f15433f5",
+      "baseline_manifest_sha256": "1ea9b3446f0834a7ed619593f81ef9d221fa31c649b7671725e1cb973a4e6934",
+      "transaction_policy": "transactional",
+      "requires": [],
+      "purpose": "Prove isolated additive exactly-once forward migration and tamper rejection",
+      "isolated_test_fixture": true
+    },
+    {
+      "id": "20260724000000_atomic_unit_source_processing_v1",
+      "path": "database/forward/migrations/20260724000000_atomic_unit_source_processing_v1.sql",
+      "sha256": "385ff0c3d13aec28666296302f299be2e1a003f7ce5dd3b50cbfbd8222c36fcf",
+      "baseline_manifest_sha256": "1ea9b3446f0834a7ed619593f81ef9d221fa31c649b7671725e1cb973a4e6934",
+      "transaction_policy": "transactional",
+      "requires": ["20260723000000_synthetic_additive_probe"],
+      "purpose": "Add exact Atomic Unit source-processing identity and bounded Heartbeat admission checkpoints",
+      "isolated_test_fixture": false
+    },
+    {
+      "id": "20260724010000_runtime_environment_provenance",
+      "path": "database/forward/migrations/20260724010000_runtime_environment_provenance.sql",
+      "sha256": "e3c335203ddab856ec04b8de38efdb810997b09261ccb092edb7c498fbe16607",
+      "baseline_manifest_sha256": "1ea9b3446f0834a7ed619593f81ef9d221fa31c649b7671725e1cb973a4e6934",
+      "transaction_policy": "transactional",
+      "requires": ["20260724000000_atomic_unit_source_processing_v1"],
+      "purpose": "Add trusted ingress and worker release provenance to canonical chat runtime records",
+      "isolated_test_fixture": false
+    },
+    {
+      "id": "20260724020000_chat_research_workplanner_v2",
+      "path": "database/forward/migrations/20260724020000_chat_research_workplanner_v2.sql",
+      "sha256": "c28e0c8c5a243ccab7369c845609dd61e7ec684df24999cb3fb5a30c0d1f473f",
+      "baseline_manifest_sha256": "1ea9b3446f0834a7ed619593f81ef9d221fa31c649b7671725e1cb973a4e6934",
+      "transaction_policy": "transactional",
+      "requires": ["20260724010000_runtime_environment_provenance"],
+      "purpose": "Add WorkPlanner v2 checkpoints, dynamic research nodes, candidates, findings, coverage, and provenance",
+      "isolated_test_fixture": false
+    },
+    {
+      "id": "20260724030000_evidence_research_candidate_identity_v1",
+      "path": "database/forward/migrations/20260724030000_evidence_research_candidate_identity_v1.sql",
+      "sha256": "107030b10dba9b4d5b13b203737f774f8320d919dbec6505887e78d685dccb90",
+      "baseline_manifest_sha256": "1ea9b3446f0834a7ed619593f81ef9d221fa31c649b7671725e1cb973a4e6934",
+      "transaction_policy": "transactional",
+      "requires": ["20260724020000_chat_research_workplanner_v2"],
+      "purpose": "Enforce tenant-scoped Evidence Research candidate identity and composite run references",
+      "isolated_test_fixture": false
+    },
+    {
+      "id": "20260724040000_workplanner_queue_outbox_v1",
+      "path": "database/forward/migrations/20260724040000_workplanner_queue_outbox_v1.sql",
+      "sha256": "5c19a9ba22d2a9ac61150442f1c5dc2bd16216baaa6f3e210740da36804d6057",
+      "baseline_manifest_sha256": "1ea9b3446f0834a7ed619593f81ef9d221fa31c649b7671725e1cb973a4e6934",
+      "transaction_policy": "transactional",
+      "requires": ["20260724030000_evidence_research_candidate_identity_v1"],
+      "purpose": "Add durable WorkPlanner queue intent, outbox delivery, recovery, and tenant-scoped RLS",
+      "isolated_test_fixture": false
+    },
+    {
+      "id": "20260725000000_email_message_rls_search_plan_v1",
+      "path": "database/forward/migrations/20260725000000_email_message_rls_search_plan_v1.sql",
+      "sha256": "81f82c2203ea35274e0237ab5154191270023228ea9c6a26563b96cfe7b4468a",
+      "baseline_manifest_sha256": "1ea9b3446f0834a7ed619593f81ef9d221fa31c649b7671725e1cb973a4e6934",
+      "transaction_policy": "transactional",
+      "requires": ["20260724040000_workplanner_queue_outbox_v1"],
+      "purpose": "Restore GIN-backed tenant email search under direct sara_app RLS without platform-wide content access",
+      "isolated_test_fixture": false
+    },
+    {
+      "id": "20260725010000_asset_document_parent_candidate_page_v1",
+      "path": "database/forward/migrations/20260725010000_asset_document_parent_candidate_page_v1.sql",
+      "sha256": "4f0411934a3beb7f91943e4da6dca697e07063764f68a21beeac1e60ab464c2f",
+      "baseline_manifest_sha256": "1ea9b3446f0834a7ed619593f81ef9d221fa31c649b7671725e1cb973a4e6934",
+      "transaction_policy": "transactional",
+      "requires": ["20260725000000_email_message_rls_search_plan_v1"],
+      "purpose": "Restore indexed complete-document parent candidate discovery behind forced tenant RLS",
+      "isolated_test_fixture": false
+    },
+    {
+      "id": "20260728000000_memory_firewall_definer_visibility_v1",
+      "path": "database/forward/migrations/20260728000000_memory_firewall_definer_visibility_v1.sql",
+      "sha256": "da03b3a6b9d3f2ab6ea044215f625c89393294ebb5a57ffbb0aa62e0b69b98e3",
+      "baseline_manifest_sha256": "1ea9b3446f0834a7ed619593f81ef9d221fa31c649b7671725e1cb973a4e6934",
+      "transaction_policy": "transactional",
+      "requires": ["20260725010000_asset_document_parent_candidate_page_v1"],
+      "purpose": "Grant the NOLOGIN migration definer trigger-only visibility for forced-RLS Memory Firewall integrity checks",
+      "isolated_test_fixture": false
+    },
+    {
+      "id": "20260728010000_evidence_research_workload_catalog_v2",
+      "path": "database/forward/migrations/20260728010000_evidence_research_workload_catalog_v2.sql",
+      "sha256": "1b0ce2cb7a7003c405f8bc029e8d005a01f0357992c3f86317ce3900034e7811",
+      "baseline_manifest_sha256": "1ea9b3446f0834a7ed619593f81ef9d221fa31c649b7671725e1cb973a4e6934",
+      "transaction_policy": "transactional",
+      "requires": ["20260728000000_memory_firewall_definer_visibility_v1"],
+      "purpose": "Advance the governed AI workload catalog for independently accounted Evidence Research model stages",
+      "isolated_test_fixture": false
+    },
+    {
+      "id": "20260729000000_asset_document_parent_candidate_index_match_v1",
+      "path": "database/forward/migrations/20260729000000_asset_document_parent_candidate_index_match_v1.sql",
+      "sha256": "f70920d83ef75e35e7f9aca9741d22bc1fca904d3df88ab2fbc329d997b11d29",
+      "baseline_manifest_sha256": "1ea9b3446f0834a7ed619593f81ef9d221fa31c649b7671725e1cb973a4e6934",
+      "transaction_policy": "transactional",
+      "requires": ["20260728010000_evidence_research_workload_catalog_v2"],
+      "purpose": "Restore index-matching document text search in the document-parent candidate lookup",
+      "isolated_test_fixture": false
+    },
+    {
+      "id": "20260801000000_semantic_payload_encryption_scope_v1",
+      "path": "database/forward/migrations/20260801000000_semantic_payload_encryption_scope_v1.sql",
+      "sha256": "a786680216fcb8bb2017add0b1630ccfe2acfdbb6c7863b1119141db5dd09302",
+      "baseline_manifest_sha256": "1ea9b3446f0834a7ed619593f81ef9d221fa31c649b7671725e1cb973a4e6934",
+      "transaction_policy": "transactional",
+      "requires": ["20260729000000_asset_document_parent_candidate_index_match_v1"],
+      "purpose": "Align Semantic Memory payload key versions with the shared keyring and make projection fences ciphertext-safe",
+      "isolated_test_fixture": false
+    },
+    {
+      "id": "20260801010000_object_wiki_revision_v1",
+      "path": "database/forward/migrations/20260801010000_object_wiki_revision_v1.sql",
+      "sha256": "0127179a3e791e6c61ee485ce7ebc9e0edd9272732f914cac02456eb9674207f",
+      "baseline_manifest_sha256": "1ea9b3446f0834a7ed619593f81ef9d221fa31c649b7671725e1cb973a4e6934",
+      "transaction_policy": "transactional",
+      "requires": ["20260801000000_semantic_payload_encryption_scope_v1"],
+      "purpose": "Add the inactive tenant-workspace Wiki revision ledger without enabling Semantic Memory consumers",
+      "isolated_test_fixture": false
+    },
+    {
+      "id": "20260802000000_semantic_source_admission_v1",
+      "path": "database/forward/migrations/20260802000000_semantic_source_admission_v1.sql",
+      "sha256": "6888f2144eb7c1451a9e7904a5cef1ec2098526c854a5cd54300e74ad34210b4",
+      "baseline_manifest_sha256": "1ea9b3446f0834a7ed619593f81ef9d221fa31c649b7671725e1cb973a4e6934",
+      "transaction_policy": "transactional",
+      "requires": ["20260801010000_object_wiki_revision_v1"],
+      "purpose": "Add inactive tenant-wide Semantic Memory source-admission rule revisions and tenant-bound exact-source selectors",
+      "isolated_test_fixture": false
+    },
+    {
+      "id": "20260802010000_semantic_source_admission_checkpoint_v1",
+      "path": "database/forward/migrations/20260802010000_semantic_source_admission_checkpoint_v1.sql",
+      "sha256": "7f039320375704d2b98c06bae579521e100d81597a53f198136c00f0ce4ff62f",
+      "baseline_manifest_sha256": "1ea9b3446f0834a7ed619593f81ef9d221fa31c649b7671725e1cb973a4e6934",
+      "transaction_policy": "transactional",
+      "requires": ["20260802000000_semantic_source_admission_v1"],
+      "purpose": "Extend the existing source-admission checkpoint with governed tenant partitions, policy identity, coverage, gaps, provider-page observations and lease/retry state",
+      "isolated_test_fixture": false
+    },
+    {
+      "id": "20260802020000_semantic_source_prepared_work_v1",
+      "path": "database/forward/migrations/20260802020000_semantic_source_prepared_work_v1.sql",
+      "sha256": "dcf3f172a23258d97c8ad3e6b4e8dec2e8a054b9195ea9f1c6b5c5b77c4ae11b",
+      "baseline_manifest_sha256": "1ea9b3446f0834a7ed619593f81ef9d221fa31c649b7671725e1cb973a4e6934",
+      "transaction_policy": "transactional",
+      "requires": ["20260802010000_semantic_source_admission_checkpoint_v1"],
+      "purpose": "Bind Prepared Work requirements and jobs to exact semantic source-admission policy generations without activating source processing",
+      "isolated_test_fixture": false
+    },
+    {
+      "id": "20260807000000_add_user_preferences_ui_locale",
+      "path": "database/forward/migrations/20260807000000_add_user_preferences_ui_locale.sql",
+      "sha256": "01a85fd1e097bf33c3b9ab3424d3873870fc3a7093810f9d7171e1c0ba1d3f86",
+      "baseline_manifest_sha256": "1ea9b3446f0834a7ed619593f81ef9d221fa31c649b7671725e1cb973a4e6934",
+      "transaction_policy": "transactional",
+      "requires": ["20260802020000_semantic_source_prepared_work_v1"],
+      "purpose": "Persist a deterministic user interface locale while atomically adopting the two forced-RLS preference relations into governed migration ownership",
+      "isolated_test_fixture": false
+    },
+    {
+      "id": "20260808000000_prepared_object_lifecycle_definer_visibility_v1",
+      "path": "database/forward/migrations/20260808000000_prepared_object_lifecycle_definer_visibility_v1.sql",
+      "sha256": "b1a6297334fc7b09c1f3c550887ec2a0fc282802f9ed327e5b83264f3c70c7f2",
+      "baseline_manifest_sha256": "1ea9b3446f0834a7ed619593f81ef9d221fa31c649b7671725e1cb973a4e6934",
+      "transaction_policy": "transactional",
+      "requires": ["20260807000000_add_user_preferences_ui_locale"],
+      "purpose": "Grant the NOLOGIN migration owner exact tenant-fenced trigger-only visibility for prepared object lifecycle invalidation",
+      "isolated_test_fixture": false
+    },
+    {
+      "id": "20260813000000_chat_messages_semantic",
+      "path": "database/forward/migrations/20260813000000_chat_messages_semantic.sql",
+      "sha256": "ea8dfadd09b277c4a2df07582595132f0f2f0a71d40e805406bc338cfaa314b9",
+      "baseline_manifest_sha256": "1ea9b3446f0834a7ed619593f81ef9d221fa31c649b7671725e1cb973a4e6934",
+      "transaction_policy": "transactional",
+      "requires": ["20260808000000_prepared_object_lifecycle_definer_visibility_v1"],
+      "purpose": "Give chat messages a machine-readable semantic type, message key, params, and supersede reference without classifying any historical row",
+      "isolated_test_fixture": false
+    },
+    {
+      "id": "20260814000000_email_message_worker_rls_alignment_v1",
+      "path": "database/forward/migrations/20260814000000_email_message_worker_rls_alignment_v1.sql",
+      "sha256": "3cd20d4b0c1870741b0149f412c2c2b62c4b2a4f3e486333ed1650503228955a",
+      "baseline_manifest_sha256": "1ea9b3446f0834a7ed619593f81ef9d221fa31c649b7671725e1cb973a4e6934",
+      "transaction_policy": "transactional",
+      "requires": ["20260813000000_chat_messages_semantic"],
+      "purpose": "Align the sara_app RLS policy on email_message with app_can_access_tenant so worker platform-context sessions can discover email pipeline rows",
+      "isolated_test_fixture": false
+    },
+    {
+      "id": "20260815000000_heartbeat_enrich_claim_failed_retry_v1",
+      "path": "database/forward/migrations/20260815000000_heartbeat_enrich_claim_failed_retry_v1.sql",
+      "sha256": "5d58ecff446c91dbd9d124ea4097c6d8ca9121c3552ea1a9ada9f4fdf196961b",
+      "baseline_manifest_sha256": "1ea9b3446f0834a7ed619593f81ef9d221fa31c649b7671725e1cb973a4e6934",
+      "transaction_policy": "transactional",
+      "requires": ["20260814000000_email_message_worker_rls_alignment_v1"],
+      "purpose": "Extend the enrich claim predicate to admit failed messages whose retry is due so discovery and claim match and failed-retry rows stop starving the discovery batch",
+      "isolated_test_fixture": false
+    },
+    {
+      "id": "20260824000000_runtime_environment_demo_v1",
+      "path": "database/forward/migrations/20260824000000_runtime_environment_demo_v1.sql",
+      "sha256": "08b50db78b34fd38bd1b74acd1600b875473d40721998dce825bd72907f5b6d6",
+      "baseline_manifest_sha256": "1ea9b3446f0834a7ed619593f81ef9d221fa31c649b7671725e1cb973a4e6934",
+      "transaction_policy": "transactional",
+      "requires": ["20260815000000_heartbeat_enrich_claim_failed_retry_v1"],
+      "purpose": "Admit the isolated Demo runtime in the exact durable Chat, Tool Broker, agent-session, and WorkPlanner provenance constraints",
+      "isolated_test_fixture": false
+    },
+    {
+      "id": "20260826230000_email_sender_recency_index_v1",
+      "path": "database/forward/migrations/20260826230000_email_sender_recency_index_v1.sql",
+      "sha256": "b540ee98b35728e82df4b56318f66cbd842c46aed6345b462f9f6e7fcf259b9f",
+      "baseline_manifest_sha256": "1ea9b3446f0834a7ed619593f81ef9d221fa31c649b7671725e1cb973a4e6934",
+      "transaction_policy": "transactional",
+      "requires": ["20260824000000_runtime_environment_demo_v1"],
+      "purpose": "Add the tenant and sender scoped recency index the email.sender_recency read shape matches",
+      "isolated_test_fixture": false
+    },
+    {
+      "id": "20260906000000_email_qualification_autovacuum_insert_v1",
+      "path": "database/forward/migrations/20260906000000_email_qualification_autovacuum_insert_v1.sql",
+      "sha256": "67118bff09ee9f34c196e87efb122ca3fe1558621bf9b540aa9565fd5834288b",
+      "baseline_manifest_sha256": "1ea9b3446f0834a7ed619593f81ef9d221fa31c649b7671725e1cb973a4e6934",
+      "transaction_policy": "transactional",
+      "requires": ["20260826230000_email_sender_recency_index_v1"],
+      "purpose": "Record the measured insert-driven autovacuum thresholds for email_qualification in version control so a from-baseline environment reaches the same visibility-map behaviour by replay",
+      "isolated_test_fixture": false
+    },
+    {
+      "id": "20260911000000_task_due_scan_index_v1",
+      "path": "database/forward/migrations/20260911000000_task_due_scan_index_v1.sql",
+      "sha256": "c57e9ec56e7b427138d1f2fd7a9363fa5c4e0bc26713653195e3e76515ab7680",
+      "baseline_manifest_sha256": "1ea9b3446f0834a7ed619593f81ef9d221fa31c649b7671725e1cb973a4e6934",
+      "transaction_policy": "transactional",
+      "requires": ["20260906000000_email_qualification_autovacuum_insert_v1"],
+      "purpose": "Govern the tenant-scoped task due-date scan index with its reviewed definition and forced row-level security postcondition",
+      "isolated_test_fixture": false
+    },
+    {
+      "id": "20260912000000_brd3_01_entity_registry_v1",
+      "path": "database/forward/migrations/20260912000000_brd3_01_entity_registry_v1.sql",
+      "sha256": "19c20e9110cbec8460dd05c984e267627ef89c0ec0a9c07847a72af1b9bd3cde",
+      "baseline_manifest_sha256": "1ea9b3446f0834a7ed619593f81ef9d221fa31c649b7671725e1cb973a4e6934",
+      "transaction_policy": "transactional",
+      "requires": ["20260911000000_task_due_scan_index_v1"],
+      "purpose": "Govern the tenant-scoped Entity Registry and custom-record identity bridge with forced row-level security and native-type seeding",
+      "isolated_test_fixture": false
+    },
+    {
+      "id": "20260912030000_atomic_unit_representation_ownership_v1",
+      "path": "database/forward/migrations/20260912030000_atomic_unit_representation_ownership_v1.sql",
+      "sha256": "9218aeeebaee12318298a52f7fe4b16975413efd5037faa42dddce7de4c1c34f",
+      "baseline_manifest_sha256": "1ea9b3446f0834a7ed619593f81ef9d221fa31c649b7671725e1cb973a4e6934",
+      "transaction_policy": "transactional",
+      "requires": ["20260912000000_brd3_01_entity_registry_v1"],
+      "purpose": "Add owner-scoped Atomic Unit representation metadata and a fenced binding without activating runtime writes",
+      "isolated_test_fixture": false
+    },
+    {
+      "id": "20260912040000_agent_session_step_durability_v1",
+      "path": "database/forward/migrations/20260912040000_agent_session_step_durability_v1.sql",
+      "sha256": "54bf9b8cd4e1a0e8af807d22b1e621b6f00e498a3192e8ccbfce634b814e0622",
+      "baseline_manifest_sha256": "1ea9b3446f0834a7ed619593f81ef9d221fa31c649b7671725e1cb973a4e6934",
+      "transaction_policy": "transactional",
+      "requires": ["20260912030000_atomic_unit_representation_ownership_v1"],
+      "purpose": "Add durable agent-session step state and run lease fields and indexes for recovery fencing",
+      "isolated_test_fixture": false
+    },
+    {
+      "id": "20260912050000_agent_session_wait_v1",
+      "path": "database/forward/migrations/20260912050000_agent_session_wait_v1.sql",
+      "sha256": "2d43ce78548a2ff59e555466bd2e475e49af00435875cf6278ec5c2b67a9eac1",
+      "baseline_manifest_sha256": "1ea9b3446f0834a7ed619593f81ef9d221fa31c649b7671725e1cb973a4e6934",
+      "transaction_policy": "transactional",
+      "requires": ["20260912040000_agent_session_step_durability_v1"],
+      "purpose": "Add inactive durable agent-session wait and park storage with its reviewed indexes and tenant isolation",
+      "isolated_test_fixture": false
+    },
+    {
+      "id": "20260912060000_agent_subprocess_dispatch_v1",
+      "path": "database/forward/migrations/20260912060000_agent_subprocess_dispatch_v1.sql",
+      "sha256": "51cf48fc55e8abf9d75a22fb2eb3bfceef06e505fdd82e24a31e798b22aee9c7",
+      "baseline_manifest_sha256": "1ea9b3446f0834a7ed619593f81ef9d221fa31c649b7671725e1cb973a4e6934",
+      "transaction_policy": "transactional",
+      "requires": ["20260912050000_agent_session_wait_v1"],
+      "purpose": "Add inactive same-employee subprocess dispatch storage and its reviewed fenced indexes",
+      "isolated_test_fixture": false
+    },
+    {
+      "id": "20260912070000_agent_subprocess_result_v1",
+      "path": "database/forward/migrations/20260912070000_agent_subprocess_result_v1.sql",
+      "sha256": "d781afc2594c63bc3a4fa530b1e5b611db8bc7a8931b56696499e8303962fd49",
+      "baseline_manifest_sha256": "1ea9b3446f0834a7ed619593f81ef9d221fa31c649b7671725e1cb973a4e6934",
+      "transaction_policy": "transactional",
+      "requires": ["20260912060000_agent_subprocess_dispatch_v1"],
+      "purpose": "Add inactive same-employee subprocess terminal result and owner-delivery outbox storage",
+      "isolated_test_fixture": false
+    }
+  ],
+  "sha256": "376bc3786f94c7b3f1acd7079dc24714c5c83469dc51baf25791807afbd3b8bc"
+}

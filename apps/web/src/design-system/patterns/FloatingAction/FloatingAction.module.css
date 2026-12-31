@@ -1,0 +1,16 @@
+.root {
+  position: fixed;
+  /* Under the scrim of the phone footer (z-sticky - 1), so an open drawer dims it with the page. */
+  z-index: var(--sara-z-content);
+  inset-block-end: calc(
+    var(--sara-measure-mobile-tab-bar) + var(--sara-measure-phone-footer-inset) + var(--sara-space-4)
+  );
+  inset-inline-end: var(--sara-space-4);
+  display: inline-flex;
+  border-radius: var(--sara-radius-pill);
+  box-shadow: var(--sara-shadow-popover);
+}
+
+.preview {
+  position: static;
+}

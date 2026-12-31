@@ -1,0 +1,35 @@
+/* Layout only. */
+.root {
+  display: grid;
+  gap: var(--sara-space-4);
+}
+
+.field {
+  display: grid;
+  gap: var(--sara-space-2);
+  min-inline-size: 0;
+}
+
+.dates {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--sara-space-3);
+}
+
+.switchRow {
+  display: flex;
+  min-block-size: var(--sara-density-hit-target);
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sara-space-3);
+}
+
+/* The rows are 44 px high for the switch's target, so they need no extra air between them. */
+.switchRow + .switchRow {
+  margin-block-start: calc(-1 * var(--sara-space-3));
+}
+
+.footer {
+  display: flex;
+  justify-content: flex-end;
+}

@@ -1,0 +1,99 @@
+/* The source behind one citation: text roles and spacing only. */
+.peek {
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  color: hsl(var(--sara-color-text-primary));
+}
+.peek:not([data-embedded]) {
+  padding: var(--sara-space-3);
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-md);
+}
+.peek p {
+  margin: 0;
+}
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sara-space-3);
+  margin-block-end: var(--sara-space-2);
+}
+.head h2 {
+  margin: 0;
+  font-size: var(--sara-text-body-strong-size);
+  font-weight: var(--sara-text-body-strong-weight);
+}
+.source {
+  display: grid;
+  justify-items: start;
+  gap: var(--sara-space-1);
+}
+.sourceName {
+  font-weight: var(--sara-text-body-strong-weight);
+}
+.meta {
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-text-label-line-height);
+  color: hsl(var(--sara-color-text-muted));
+}
+.quiet {
+  color: hsl(var(--sara-color-text-muted));
+}
+.part {
+  display: grid;
+  gap: var(--sara-space-2);
+  margin-block-start: var(--sara-space-4);
+}
+.part h3 {
+  margin: 0;
+  font-size: var(--sara-text-eyebrow-size);
+  font-weight: var(--sara-text-eyebrow-weight);
+  line-height: var(--sara-text-eyebrow-line-height);
+  letter-spacing: var(--sara-text-eyebrow-letter-spacing);
+  text-transform: uppercase;
+  color: hsl(var(--sara-color-text-muted));
+}
+/* The page's own words keep the reading face of the dossier. */
+.claim,
+.passage {
+  margin: 0;
+  font-family: var(--sara-text-artifact-body-family);
+  font-size: var(--sara-text-body-large-size);
+  line-height: var(--sara-text-body-large-line-height);
+  overflow-wrap: anywhere;
+}
+.passage {
+  margin-block-end: var(--sara-space-2);
+  padding: var(--sara-space-3) var(--sara-space-4);
+  border-radius: var(--sara-radius-md);
+  background: hsl(var(--sara-color-bg-panel));
+  white-space: pre-wrap;
+}
+.others {
+  display: grid;
+  gap: var(--sara-space-1);
+  margin: 0;
+  padding-inline-start: var(--sara-space-4);
+  list-style: disc;
+}
+.reference {
+  display: grid;
+  gap: var(--sara-space-1);
+  margin: var(--sara-space-5) 0 0;
+  padding-block-start: var(--sara-space-3);
+  border-block-start: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default));
+  font-size: var(--sara-text-label-size);
+  color: hsl(var(--sara-color-text-muted));
+}
+.reference dt,
+.reference dd {
+  display: inline;
+  margin: 0;
+}
+.reference dt {
+  font-weight: var(--sara-text-label-weight);
+}
+.reference dd {
+  overflow-wrap: anywhere;
+}

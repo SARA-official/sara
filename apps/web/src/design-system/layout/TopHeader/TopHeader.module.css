@@ -1,0 +1,326 @@
+.root,
+.iconButton {
+  /*
+   * One geometry for every icon button this bar draws, its own and a route's (design reference,
+   * decided 2026-10-08): a 28px box with an 8px radius and a 15px glyph. The box fills only on hover;
+   * the 44px hit floor is kept around it, invisibly.
+   */
+  --top-header-button-size: var(--sara-control-height-xs);
+  --top-header-button-inset: calc(
+    (var(--sara-density-hit-target) - var(--top-header-button-size)) / 2
+  );
+  --top-header-glyph-size: 15px;
+  --top-header-badge-size: 14px;
+}
+
+.root {
+  display: grid;
+  block-size: var(--sara-measure-command-bar);
+  min-inline-size: 0;
+  grid-template-columns:
+    minmax(
+      calc(
+        var(--sara-density-hit-target) + var(--sara-density-hit-target) +
+          var(--sara-density-hit-target) + var(--sara-space-5)
+      ),
+      1fr
+    )
+    minmax(var(--sara-density-hit-target), 1.5fr)
+    minmax(
+      calc(
+        var(--sara-density-hit-target) + var(--sara-density-hit-target) +
+          var(--sara-density-hit-target) + var(--sara-space-4)
+      ),
+      1fr
+    );
+  align-items: center;
+  border-block-end: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+  padding-inline: var(--sara-space-3);
+  background: hsl(var(--sara-color-bg-surface));
+  color: hsl(var(--sara-color-text-primary));
+  font-family: var(--sara-font-interface);
+  font-size: var(--sara-text-metadata-size);
+}
+
+.leftZone,
+.centerZone,
+.rightZone {
+  display: flex;
+  min-inline-size: 0;
+  align-items: center;
+}
+
+.leftZone,
+.rightZone {
+  /* Full bar height, so the zone's clip never cuts a button's hit area or its focus ring. */
+  align-self: stretch;
+  overflow: hidden;
+}
+
+.leftZone {
+  /* Move the whole hit allocation, not only its 28px visual box, onto the shared nav axis. */
+  margin-inline-start: calc(var(--sara-navigation-icon-axis) - var(--sara-space-3) - var(--sara-density-hit-target) / 2);
+  justify-content: flex-start;
+}
+
+.centerZone {
+  block-size: var(--top-header-button-size);
+  justify-content: safe center;
+  gap: var(--sara-space-1);
+  overflow: hidden;
+}
+
+/* A title that is being edited takes the place of the title. */
+/* The zone cuts long titles, but not the focus ring of the field. */
+.centerZone:has(> .edit:not(:empty)) {
+  overflow: visible;
+}
+
+.edit {
+  display: flex;
+  min-inline-size: 0;
+  flex: 1;
+  align-items: center;
+}
+
+.edit:empty,
+.edit:not(:empty) ~ * {
+  display: none;
+}
+
+.rightZone {
+  justify-content: safe flex-end;
+}
+
+/*
+ * The route's own action slot. Empty on most routes, so it takes no room until something is
+ * portalled into it; whatever lands here gets the same box the shell's own icon buttons have.
+ */
+.routeActions {
+  display: flex;
+  flex: none;
+  align-items: center;
+}
+
+/* The menu of what the title names stands first, whichever of the route's controls arrived first. */
+.routeActions > [data-sara-bar-kind='menu'] {
+  order: -1;
+}
+
+/*
+ * The shared icon-button box.
+ *
+ * The fill used to cover the whole bar: the button's box WAS the 44px hit target, and the bar is
+ * 44px tall, so every hover, pressed and open background painted a full-height slab. The box is now
+ * the 28px visual square and nothing else; the hit target is the `::after` below, and the margin
+ * reserves exactly the room that pseudo-element covers, so neighbouring targets never overlap and
+ * every glyph stays where it was.
+ *
+ * Two class names deep on purpose. A route's action is a ghost `Button`, and the bell and the help
+ * button are `PopoverTrigger asChild` children that also receive `.sara-popover__trigger` (a
+ * border, a surface fill, inline padding, a 44px minimum). Both are single-class sources, so this
+ * wins whatever order the stylesheets land in, with no per-button override.
+ */
+.iconButton.iconButton,
+.root .iconButton,
+.root .routeActions > * {
+  /* The glyph inside is a `SaraIcon` at `md`; in this bar that step is the reference's 15px. */
+  --sara-icon-size-md: var(--top-header-glyph-size);
+
+  position: relative;
+  display: inline-flex;
+  box-sizing: border-box;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--top-header-button-size);
+  min-inline-size: 0;
+  block-size: var(--top-header-button-size);
+  min-block-size: 0;
+  margin-block: 0;
+  margin-inline: var(--top-header-button-inset);
+  border: 0;
+  border-radius: var(--sara-radius-xs);
+  padding: 0;
+  background: transparent;
+  color: hsl(var(--sara-color-text-secondary));
+  cursor: pointer;
+}
+
+/* The invisible 44px hit target around the 28px box. */
+.iconButton.iconButton::after,
+.root .iconButton::after,
+.root .routeActions > *::after {
+  position: absolute;
+  inset: calc(-1 * var(--top-header-button-inset));
+  /* A canonical Button brings its own centred `::after` on touch (44 px, moved by half its size). Without
+     this reset both add up and the reach lies 22 px too far to the top left, over the neighbour. */
+  inline-size: auto;
+  block-size: auto;
+  transform: none;
+  content: '';
+}
+
+.iconButton.iconButton:hover,
+.root .iconButton:hover,
+.root .routeActions > *:hover {
+  background: hsl(var(--sara-color-selection-bg));
+  color: hsl(var(--sara-color-text-primary));
+}
+
+/* Decided 2026-10-14: the global sidebar toggle never carries a background for its open state — only on
+   hover/press. Its glyph (close/open panel) already says the state. */
+.root .leftZone .iconButton[aria-expanded='true']:not(:hover):not(:active) {
+  background: transparent;
+  color: hsl(var(--sara-color-text-secondary));
+}
+
+.iconButton.iconButton:focus-visible,
+.root .iconButton:focus-visible,
+.root .routeActions > *:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: var(--sara-border-width-focus);
+}
+
+.areaLink:hover {
+  background: hsl(var(--sara-color-selection-bg));
+  color: hsl(var(--sara-color-text-primary));
+}
+
+/*
+ * The panel's own box. Narrower than the primitive's peek measure and with a tight inset, because
+ * its rows carry their own padding and hover surface right up to the rounded edge.
+ */
+.notificationPanel.notificationPanel {
+  inline-size: min(
+    calc(var(--sara-space-20) * 4 + var(--sara-space-5)),
+    calc(100vw - (2 * var(--sara-space-4)))
+  );
+  padding: var(--sara-space-2);
+}
+
+.divider {
+  inline-size: var(--sara-border-width-hairline);
+  block-size: var(--sara-space-4);
+  margin-inline: var(--sara-space-1);
+  background: hsl(var(--sara-color-border-quiet));
+}
+
+.clock,
+.documentMeta {
+  color: hsl(var(--sara-color-text-muted));
+  white-space: nowrap;
+}
+
+.clock {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/*
+ * Same box the icon buttons draw: a 28px pill, not the full 44px bar height. The link's own
+ * hover/focus fill used to inherit a 44px min-block-size (the dead rule this replaced), so it
+ * painted a full-height slab exactly like the icon buttons did before that fix. Horizontal
+ * sizing is untouched — padding-inline is what the trailing `.separator` margin compensates
+ * for, so the text's position on either axis does not move.
+ */
+.areaLink {
+  display: inline-flex;
+  box-sizing: border-box;
+  align-items: center;
+  min-inline-size: 0;
+  block-size: var(--top-header-button-size);
+  overflow: hidden;
+  border-radius: var(--sara-radius-xs);
+  padding-inline: var(--sara-space-2);
+  color: hsl(var(--sara-color-text-secondary));
+  font-weight: var(--sara-text-label-strong-weight);
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.separator {
+  flex: none;
+  color: hsl(var(--sara-color-text-muted));
+
+}
+
+/* Only the route link carries pill padding; later separators keep the normal gap. */
+.areaLink + .separator {
+  margin-inline-start: calc(-1 * var(--sara-space-2));
+}
+
+.documentTitle,
+.segmentText,
+.documentMeta,
+.activityLabel {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.documentTitle {
+  font-weight: var(--sara-text-label-strong-weight);
+}
+
+.documentMeta {
+  margin-inline-start: var(--sara-space-1);
+}
+
+.activity {
+  display: flex;
+  min-inline-size: 0;
+  max-inline-size: calc(var(--sara-space-20) * 2);
+  min-block-size: var(--sara-density-hit-target);
+  align-items: center;
+  gap: var(--sara-space-2);
+  overflow: hidden;
+  padding-inline: var(--sara-space-2);
+}
+
+.activityPortrait {
+  display: inline-grid;
+  inline-size: var(--sara-space-6);
+  block-size: var(--sara-space-6);
+  flex: none;
+  place-items: center;
+  overflow: hidden;
+  border-radius: var(--sara-radius-pill);
+}
+
+/*
+ * The unread count, pinned to the box's top-right corner. The ring is the bar's own surface, so the
+ * pill reads as cut out of the button rather than stacked on it, whatever the button's fill is.
+ */
+.notificationCount {
+  position: absolute;
+  inset-block-start: var(--sara-border-width-hairline);
+  inset-inline-end: 0;
+  box-sizing: border-box;
+  min-inline-size: var(--top-header-badge-size);
+  block-size: var(--top-header-badge-size);
+  border-radius: var(--sara-radius-pill);
+  padding-inline: 3px;
+  background: hsl(var(--sara-color-status-warning-bg));
+  box-shadow: 0 0 0 1.5px hsl(var(--sara-color-bg-surface));
+  color: hsl(var(--sara-color-status-warning-text));
+  font-size: max(9.5px, var(--sara-text-floor));
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  line-height: var(--top-header-badge-size);
+  text-align: center;
+}
+
+.areaLink:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: calc(-1 * var(--sara-border-width-focus));
+}
+
+.previewFrame {
+  inline-size: 100%;
+  min-inline-size: 0;
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default));
+}

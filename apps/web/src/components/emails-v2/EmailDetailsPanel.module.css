@@ -1,0 +1,79 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-3);
+  padding: var(--sara-space-3) var(--sara-space-4);
+  border: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-lg);
+  background: hsl(var(--sara-color-bg-surface));
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--sara-measure-popover-2xs)), 1fr));
+  gap: var(--sara-space-3);
+}
+
+.label {
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+  font-weight: var(--sara-text-label-weight);
+  letter-spacing: var(--sara-text-eyebrow-letter-spacing);
+  text-transform: uppercase;
+  color: hsl(var(--sara-color-text-muted));
+}
+
+.value {
+  margin-top: var(--sara-space-0-5);
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  color: hsl(var(--sara-color-text-primary));
+}
+
+.field {
+  min-width: 0;
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-2);
+  padding-top: var(--sara-space-3);
+  border-top: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+}
+
+.sectionTitle {
+  margin: 0;
+  font-size: var(--sara-text-body-strong-size);
+  line-height: var(--sara-text-body-strong-line-height);
+  font-weight: var(--sara-text-body-strong-weight);
+  color: hsl(var(--sara-color-text-primary));
+}
+
+.line {
+  margin: 0;
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  color: hsl(var(--sara-color-text-secondary));
+}
+
+.rawPre {
+  max-block-size: calc(var(--sara-space-24) * 4);
+  margin: 0;
+  overflow: auto;
+  padding: var(--sara-space-3);
+  border: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-xs);
+  background: hsl(var(--sara-color-bg-surface-inset));
+  color: hsl(var(--sara-color-text-primary));
+  font-family: var(--sara-text-code-family);
+  font-size: var(--sara-text-code-size);
+  line-height: var(--sara-text-code-line-height);
+}
+
+/* The correction form opened from its row; it flows under the grid like the sections below it. */
+.correction {
+  min-width: 0;
+}

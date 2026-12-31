@@ -1,0 +1,223 @@
+/* Row spec (decided 2026-11-11), all on a 4 px grid: padding 12 top and bottom, hanging gutter
+   (dot left edge 16, text from 32), name line 20, subject gap 2, preview gap 4 with 18 px lines (2 lines). */
+.list {
+  position: relative;
+  display: block;
+  min-inline-size: 0;
+  /* The list is boxed: the same inset on all four sides (the folder column's list padding), so the
+     selected/hover tint ends with equal air left and right and above the first / below the last row. */
+  padding: var(--sara-space-2);
+  outline: none;
+}
+
+/* Phone type floor of the row (decided 2026-11-12): primary text 16, secondary and meta never below 14. */
+@media (max-width: 759px) {
+  .list {
+    --sara-text-body-size: 16px;
+    --sara-text-body-strong-size: 16px;
+    --sara-text-body-small-size: 14px;
+    --sara-text-label-size: 14px;
+    --sara-text-metadata-size: 14px;
+  }
+}
+
+.list:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: calc(var(--sara-border-width-focus) * -1);
+}
+
+.row {
+  position: relative;
+  padding-block: var(--sara-space-3);
+  padding-inline: var(--sara-space-8) var(--sara-space-4);
+  /* The 1 px bottom border stays (transparent) so the row height is unchanged; the divider is drawn
+     over it by ::after, inside the content padding. */
+  border-block-end: var(--sara-border-width-hairline) solid transparent;
+  border-radius: var(--sara-radius-sm);
+  cursor: pointer;
+  min-inline-size: 0;
+  /* The weekday of the date is dropped when the row is narrow. */
+  container-type: inline-size;
+  container-name: mail-row;
+}
+
+.row:hover {
+  background: hsl(var(--sara-color-bg-surface-inset));
+}
+
+/* Divider: from the dot's left edge (16) to the right content padding edge (16), in the row's own 1 px
+   border slot, so it adds no height. Hidden after the last row and next to a selected or hovered row
+   (the tint already separates them). */
+.row::after {
+  content: '';
+  position: absolute;
+  inset-inline: var(--sara-space-4);
+  inset-block-end: calc(var(--sara-border-width-hairline) * -1);
+  block-size: var(--sara-border-width-hairline);
+  background: hsl(var(--sara-color-border-divider));
+  pointer-events: none;
+}
+
+.row[data-last]::after,
+.row[data-selected]::after,
+.row:hover::after,
+.row:has(+ .row[data-selected])::after,
+.row:has(+ .row:hover)::after {
+  display: none;
+}
+
+/* Selection is tint only: no left bar. Lighter than the sidebar navigation's rail fill (bg-panel). */
+.row[data-selected] {
+  background: hsl(var(--sara-color-bg-surface-subtle));
+}
+
+/* Phone: there is no sidebar rail to stay lighter than, and the subtle tone is barely visible on
+   a small bright screen (1.087:1). One step stronger, the panel tone (1.148:1). */
+@media (max-width: 767.98px) {
+  .row[data-selected] {
+    background: hsl(var(--sara-color-bg-panel));
+  }
+}
+
+/* 8 px dot, left edge 16, centred on the 20 px first line (row padding 12 + (20 - 8) / 2). */
+.dot {
+  position: absolute;
+  inset-inline-start: var(--sara-space-4);
+  inset-block-start: 18px;
+  inline-size: var(--sara-space-2);
+  block-size: var(--sara-space-2);
+  border-radius: var(--sara-radius-pill);
+  background: hsl(var(--sara-color-action-primary));
+}
+
+.line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sara-space-2);
+  block-size: 20px;
+  min-inline-size: 0;
+}
+
+.name {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sara-space-2);
+  min-inline-size: 0;
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  color: hsl(var(--sara-color-text-primary));
+}
+
+.nameText {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.org {
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: hsl(var(--sara-color-text-meta));
+  font-size: var(--sara-text-metadata-size);
+}
+
+.meta {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--sara-space-1);
+  color: hsl(var(--sara-color-text-meta));
+  font-size: var(--sara-text-metadata-size);
+  line-height: 20px;
+  white-space: nowrap;
+}
+
+.date {
+  margin-inline-start: var(--sara-space-1);
+  font-size: var(--sara-text-label-size);
+  color: hsl(var(--sara-color-text-muted));
+  font-variant-numeric: tabular-nums;
+}
+
+/* The weekday goes only when the row is really too narrow for name + date. Needed container content width (row
+   minus 32 + 16 padding): name 96 (it ellipsises below that) + gap 8 + three marks (3 x 14 + 3 gaps x 4 + date margin 4 = 58)
+   + date with weekday 94 (widest measured: "Mi, 12.11.2026" at the label size in the fallback font) = 256 = 16rem.
+   The list inset (8 + 8) is outside the row: a 433 px list column has 417 row width and 369 content; the narrowest list pane (360) has 344 and 296. */
+@container mail-row (width < 16rem) {
+  .weekday {
+    display: none;
+  }
+}
+
+/* Bare marks: 14 px icons, no circles. */
+.mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mark[data-tone='warning'] {
+  color: hsl(var(--sara-color-status-warning-text));
+}
+
+.mark[data-tone='attention'] {
+  color: hsl(var(--sara-color-human-attention));
+}
+
+/* No unread dot, no gutter: with the list's own 8 px the text and the dividers stand 16 px from the edges. */
+.list[data-gutter='none'] .row {
+  padding-inline: var(--sara-space-2);
+}
+
+.list[data-gutter='none'] .row::after {
+  inset-inline: var(--sara-space-2);
+}
+
+/* A row that is pressed and held for its actions: no text selection, no system callout. */
+.row[data-pressable] {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.row[data-pressable]:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: calc(var(--sara-border-width-focus) * -1);
+}
+
+.subject {
+  font-weight: var(--sara-text-label-weight); /* 500 */
+  margin-block-start: var(--sara-space-0-5);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  color: hsl(var(--sara-color-text-primary));
+}
+
+.preview {
+  margin-block-start: var(--sara-space-1);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  font-size: var(--sara-text-body-small-size);
+  line-height: calc(var(--sara-space-4) + var(--sara-space-0-5)); /* 18 px, the 4 px grid of the row (decided 2026-11-11) */
+  color: hsl(var(--sara-color-text-secondary));
+}
+
+.row[data-unread] .nameText,
+.row[data-strong] .nameText {
+  font-weight: var(--sara-text-body-strong-weight);
+}
+/* Decided 2026-11-12: the subject is always weight 500, read or unread (set on .subject; the sender stays 600 when unread). */
+/* Sent mail without a recipient field: the sender (the user) is quiet, the subject carries the row. */
+.nameText[data-quiet] {
+  font-weight: var(--sara-text-body-weight);
+  color: hsl(var(--sara-color-text-secondary));
+}

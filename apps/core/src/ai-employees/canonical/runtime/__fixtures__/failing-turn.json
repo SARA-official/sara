@@ -1,0 +1,34 @@
+{
+  "shape": "failing_turn",
+  "source_run_id": "1b5bcb9b-013e-4fca-96ad-e2815bc7dff4",
+  "captured_at": "2026-08-19",
+  "stop_reason": "failed",
+  "executed_action_count": 1,
+  "error_json": {
+    "message": "Provider request did not produce an observable response (PROVIDER_TIMEOUT)."
+  },
+  "steps": [
+    {
+      "step_index": 1,
+      "tool_key": "get_my_capabilities",
+      "handler_kind": "native_tool_use",
+      "result_status": "success"
+    }
+  ],
+  "events": [
+    { "event_type": "session.resumed" },
+    { "event_type": "run.started" },
+    { "event_type": "step.started", "step_index": 1 },
+    { "event_type": "tool.requested", "tool_key": "get_my_capabilities" },
+    { "event_type": "tool.completed", "tool_key": "get_my_capabilities" },
+    { "event_type": "step.completed", "step_index": 1 },
+    {
+      "event_type": "run.failed",
+      "state": "failed",
+      "status_key": "failed",
+      "error_code": "AGENT_RUN_FAILED",
+      "retryable": false
+    }
+  ],
+  "note": "The failure happened AFTER a successful tool step, during the next model call (PROVIDER_TIMEOUT) — there is no step.started/step.completed pair for the failed iteration itself, only the run-level run.failed event. A characterization or replay assertion that expects one step row per loop iteration would miss this: the failing iteration produced zero step rows, only a terminal run event."
+}

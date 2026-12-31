@@ -1,0 +1,134 @@
+/* Proposal deck: placement and type roles; every control is an unchanged design-system part. */
+.page {
+  display: flex;
+  overflow: hidden;
+  block-size: 100dvh;
+  flex-direction: column;
+  background: hsl(var(--sara-color-bg-canvas));
+  color: hsl(var(--sara-color-text-primary));
+}
+
+.center {
+  display: grid;
+  min-block-size: 0;
+  flex: 1 1 auto;
+  place-items: center;
+  padding: var(--sara-space-4);
+}
+
+.scroller {
+  min-block-size: 0;
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--sara-space-6) var(--sara-space-4);
+}
+
+.stack,
+.column,
+.card {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--sara-space-4);
+}
+
+.stack {
+  inline-size: min(100%, var(--sara-measure-prose));
+}
+
+.column {
+  gap: var(--sara-space-6);
+  margin-inline: auto;
+  max-inline-size: var(--sara-measure-wide-content);
+}
+
+.deck,
+.cardFrame {
+  position: relative;
+}
+
+.actions,
+.legend,
+.cardHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sara-space-3);
+}
+
+.legend {
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.card .legend {
+  justify-content: flex-start;
+}
+
+.cardHead {
+  justify-content: space-between;
+}
+
+.legendItem {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sara-space-1);
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.indicator {
+  position: absolute;
+  z-index: var(--sara-z-content);
+  display: grid;
+  inset: 0;
+  place-items: center;
+  pointer-events: none;
+}
+
+/* The drag surface around the card: it moves, the canonical card inside stays unchanged. */
+.drag {
+  cursor: grab;
+  transition: transform var(--sara-motion-fast) var(--sara-ease-standard);
+  user-select: none;
+}
+
+.drag:active {
+  cursor: grabbing;
+}
+
+.dragLeaving {
+  transition-duration: var(--sara-motion-panel);
+}
+
+.cardTitle {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--sara-text-section-title-size);
+  font-weight: var(--sara-text-section-title-weight);
+  line-height: var(--sara-text-section-title-line-height);
+}
+
+.cardText {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--sara-text-body-large-size);
+  line-height: var(--sara-text-body-large-line-height);
+}
+
+.decision {
+  display: grid;
+  gap: var(--sara-space-3);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.hint {
+  margin: 0;
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+  text-align: center;
+}

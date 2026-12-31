@@ -1,0 +1,326 @@
+.stack {
+  display: grid;
+  min-inline-size: 0;
+}
+
+.stack > * {
+  grid-area: 1 / 1;
+  min-inline-size: 0;
+}
+
+.hidden {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.options,
+.comment {
+  margin-block-start: var(--sara-space-3);
+  min-inline-size: 0;
+}
+
+.reasons,
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sara-space-2);
+  margin-block-start: var(--sara-space-3);
+}
+
+/* Page: header, stepper, decision and draft count share one column, so nothing sits apart from the card. */
+.page {
+  position: relative;
+  block-size: 100%;
+  overflow: auto;
+  scrollbar-gutter: stable;
+  padding: var(--sara-space-6);
+  background: hsl(var(--sara-color-bg-canvas));
+  color: hsl(var(--sara-color-text-primary));
+}
+
+.column,
+.narrow {
+  display: grid;
+  gap: var(--sara-space-4);
+  min-inline-size: 0;
+}
+
+.column {
+  inline-size: 100%;
+  max-inline-size: var(--sara-measure-dialog-full);
+  margin-inline: auto;
+}
+
+/* Header, stepper and card share this centred column in both views, so the title and the view switch keep their
+   place; only the table is wider, by the same amount on both sides and never wider than the page. */
+.narrow {
+  inline-size: 100%;
+  max-inline-size: var(--sara-measure-wide-content);
+  margin-inline: auto;
+}
+
+.edge {
+  position: absolute;
+  inset-block-start: var(--sara-space-4);
+  inset-inline-end: var(--sara-space-1);
+  inline-size: var(--sara-space-0-5);
+  block-size: var(--sara-space-12);
+  border-radius: var(--sara-radius-pill);
+  background: hsl(var(--sara-color-border-strong));
+  pointer-events: none;
+}
+
+.bar,
+.stepper {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-2) var(--sara-space-3);
+}
+
+.bar {
+  justify-content: space-between;
+}
+
+.drafts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-2);
+  margin: 0;
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-label-size);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--sara-text-label-line-height);
+}
+
+.drafts p {
+  margin: 0;
+}
+
+/* One decision */
+.frame {
+  position: relative;
+  min-inline-size: 0;
+}
+
+.swipeHint {
+  position: absolute;
+  inset: 0;
+  z-index: var(--sara-z-content);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.swipe {
+  transition: transform var(--sara-motion-fast) linear;
+}
+
+.cardParts {
+  display: grid;
+  gap: var(--sara-space-5);
+  min-inline-size: 0;
+}
+
+.cardHead {
+  display: grid;
+  gap: var(--sara-space-2);
+  min-inline-size: 0;
+}
+
+.cardBody {
+  min-inline-size: 0;
+  padding-block-start: var(--sara-space-5);
+  border-block-start: var(--sara-border-width-hairline) solid
+    hsl(var(--sara-color-border-divider));
+}
+
+.cardFoot {
+  display: grid;
+  gap: var(--sara-space-3);
+  padding-block-start: var(--sara-space-5);
+  border-block-start: var(--sara-border-width-hairline) solid
+    hsl(var(--sara-color-border-divider));
+}
+
+/* The last disclosure closes with a line of its own. */
+.cardBody:has(> .extras) + .cardFoot {
+  padding-block-start: 0;
+  border-block-start: 0;
+}
+
+.kind,
+.age,
+.quiet,
+.swipeNote {
+  margin: 0;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.age p {
+  margin: 0;
+}
+
+.age[data-old='true'] {
+  color: hsl(var(--sara-color-status-warning-text));
+}
+
+.swipeNote {
+  text-align: center;
+}
+
+.title {
+  margin: 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-section-title-size);
+  font-weight: var(--sara-text-section-title-weight);
+  line-height: var(--sara-text-section-title-line-height);
+  overflow-wrap: anywhere;
+}
+
+.rowTitle {
+  margin: 0;
+  font-size: var(--sara-text-body-strong-size);
+  font-weight: var(--sara-text-body-strong-weight);
+  line-height: var(--sara-text-body-strong-line-height);
+  overflow-wrap: anywhere;
+}
+
+/* The text you decide about is reading text, not control text. */
+.content {
+  display: grid;
+  gap: var(--sara-space-3);
+  min-inline-size: 0;
+  font-size: var(--sara-text-markdown-size);
+  line-height: var(--sara-text-markdown-line-height);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.content p,
+.content dl,
+.content dd,
+.content ul {
+  margin: 0;
+}
+
+.content .quiet {
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.addresses {
+  display: grid;
+  gap: var(--sara-space-0-5);
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+}
+
+.question {
+  font-weight: var(--sara-text-body-strong-weight);
+}
+
+.fields {
+  display: grid;
+  gap: var(--sara-space-3);
+}
+
+.fields dt {
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-label-size);
+  font-weight: var(--sara-text-label-weight);
+  line-height: var(--sara-text-label-line-height);
+}
+
+.fields dd {
+  margin-inline-start: 0;
+}
+
+.fields .fields {
+  margin-block-start: var(--sara-space-2);
+  padding-inline-start: var(--sara-space-3);
+  border-inline-start: var(--sara-border-width-hairline) solid
+    hsl(var(--sara-color-border-divider));
+}
+
+.files {
+  display: grid;
+  gap: var(--sara-space-1);
+  padding: 0;
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  list-style: none;
+}
+
+.details {
+  display: grid;
+  justify-items: start;
+  gap: var(--sara-space-2);
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.details p {
+  margin: 0;
+}
+
+.strong {
+  color: hsl(var(--sara-color-text-primary));
+  font-weight: var(--sara-text-label-weight);
+}
+
+.excerpt {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.extras {
+  margin-block-start: var(--sara-space-4);
+}
+
+/* Two disclosures in a row share one line. */
+.content:has(> [data-decision-source]:last-child) + .extras,
+.extras > .comment {
+  margin-block-start: calc(-1 * var(--sara-border-width-default));
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sara-space-2);
+}
+
+.contentCell {
+  min-inline-size: var(--sara-measure-popover-xl);
+}
+
+.actionCell {
+  min-inline-size: calc(2 * var(--sara-space-24));
+}
+
+.kindCell {
+  white-space: nowrap;
+}
+
+.lineShort {
+  display: block;
+  inline-size: 30%;
+}
+
+.lineLong {
+  display: block;
+  inline-size: 70%;
+}
+
+@media (width < 768px) {
+  .page {
+    padding: var(--sara-space-4);
+  }
+}

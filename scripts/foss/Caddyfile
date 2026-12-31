@@ -1,0 +1,57 @@
+{
+	admin off
+}
+
+(web) {
+	reverse_proxy 127.0.0.1:{$SARA_FOSS_WEB_UPSTREAM_PORT} {
+		transport http {
+			# Retire idle connections before Next closes its end of the socket.
+			keepalive 2s
+		}
+	}
+}
+
+{$PUBLIC_URL} {
+	# start sets this for a loopback PUBLIC_URL. Without it Caddy listens on every interface.
+	{$SARA_FOSS_GATEWAY_BIND}
+
+	# Without it, Caddy gets a public certificate by itself. See "Change the address or the certificate" in the guide.
+	{$SARA_FOSS_TLS}
+
+	# Only Core may register a user, after checking the invitation. When signup
+	# is open upstream, GoTrue's passwordless endpoints also register new users.
+	@registration path /auth/v1/signup /auth/v1/signup/
+	handle @registration {
+		respond 403
+	}
+
+	@passwordlessRegistration {
+		path /auth/v1/otp /auth/v1/otp/ /auth/v1/magiclink /auth/v1/magiclink/
+		expression `"{$SARA_FOSS_SIGNUP_CLOSED:true}" != "true"`
+	}
+	handle @passwordlessRegistration {
+		respond 403
+	}
+
+	handle /auth/* {
+		reverse_proxy {$SUPABASE_URL} {
+			header_up Host {upstream_hostport}
+		}
+	}
+
+	handle /api/onboarding/setup {
+		import web
+	}
+
+	handle /api/* {
+		reverse_proxy 127.0.0.1:{$SARA_FOSS_CORE_PORT}
+	}
+
+	handle /health {
+		reverse_proxy 127.0.0.1:{$SARA_FOSS_CORE_PORT}
+	}
+
+	handle {
+		import web
+	}
+}

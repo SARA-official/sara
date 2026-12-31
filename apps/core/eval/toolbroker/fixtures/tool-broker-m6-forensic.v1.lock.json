@@ -1,0 +1,14 @@
+{
+  "schema": "sara.toolbroker.m6-forensic-benchmark-lock.v1",
+  "pack_key": "tool-broker-m6-forensic",
+  "pack_version": "1.0.0",
+  "content_hash": "f756401fa47c2906ba6c580985c8cdf8fc723d9a8723f9b8c747aab6748a58dd",
+  "fixture_hashes": {
+    "forensic-complete-source-chain@1.0.0": "23c8a92a69ec7f445bd1e8e02dd4bdb318501809e53b78fa005adae5af4ef7f1",
+    "forensic-legacy-source-file-fallback@1.0.0": "d160d0b1dd5c3d015b0109d7f955981ff13ecbce95d9545b375e5dba6cf181da",
+    "forensic-blank-signature-abstention@1.0.0": "7c52c60908ce2ced1f2e39d8c562c1c8613f154bc8b2e7306fa21c3a88d38142",
+    "forensic-cancellation@1.0.0": "01ab65c4a7474240c538283aa38aa704efd4544cfc8decf17ed7db18180df6da",
+    "forensic-restart-resume@1.0.0": "ec30e4c4cf9bafcff58da9c815f5257b6b3e5ca64c4d7a6464f6f751f969aae3",
+    "forensic-reproducibility-replay@1.0.0": "35cc26a9fe5cfbc8e0be51345354798a62b4c4d5b25190717dca3d645b8a13c6"
+  }
+}

@@ -1,0 +1,10 @@
+.root {
+  display: flex;
+  gap: var(--sara-space-1);
+}
+
+.control {
+  display: grid;
+  grid-template: var(--sara-density-hit-target) / var(--sara-density-hit-target);
+  place-items: stretch;
+}

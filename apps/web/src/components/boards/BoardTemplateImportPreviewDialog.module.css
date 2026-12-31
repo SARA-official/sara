@@ -1,0 +1,45 @@
+.line,
+.lineStrong {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+}
+
+.lineStrong {
+  font-weight: var(--sara-text-label-weight);
+}
+
+.path {
+  color: hsl(var(--sara-color-text-secondary));
+  font-weight: var(--sara-text-body-weight);
+}
+
+.diagnostics {
+  display: grid;
+  gap: var(--sara-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.diagnostics li + li {
+  padding-block-start: var(--sara-space-2);
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+}
+
+.confirm {
+  display: grid;
+  gap: var(--sara-space-3);
+  padding: var(--sara-space-3);
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-lg);
+  background: hsl(var(--sara-color-bg-surface-subtle));
+}
+
+.confirmActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--sara-space-2);
+}

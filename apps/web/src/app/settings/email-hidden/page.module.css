@@ -1,0 +1,49 @@
+.search {
+  padding: var(--sara-space-3) var(--sara-space-4);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sara-space-2);
+}
+
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sara-space-2);
+  padding: var(--sara-space-2) var(--sara-space-4);
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+/* Part of a group: the list below belongs to the search above. */
+.subhead {
+  margin: 0;
+  padding: var(--sara-space-2) var(--sara-space-4);
+  background: hsl(var(--sara-color-bg-surface-subtle));
+}
+
+.subhead,
+.subhead h3 {
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-label-strong-size);
+  font-weight: var(--sara-text-label-strong-weight);
+  line-height: var(--sara-text-label-strong-line-height);
+}
+
+.subhead h3,
+.subhead p {
+  margin: 0;
+}
+
+.subhead p {
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  font-weight: var(--sara-text-body-small-weight);
+  line-height: var(--sara-text-body-small-line-height);
+}

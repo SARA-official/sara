@@ -1,0 +1,234 @@
+/* Table and list of a board: frames and placement around the canonical Table, ListRow and fields. */
+.root,
+.list,
+.groups,
+.group,
+.page {
+  display: grid;
+  gap: var(--sara-space-3);
+  min-inline-size: 0;
+}
+
+.root {
+  gap: var(--sara-space-4);
+}
+
+.frame {
+  max-inline-size: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-lg);
+  background: hsl(var(--sara-color-bg-surface));
+}
+
+.frame:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+}
+
+/* The frame scrolls, so the pinned columns and the header stay inside one scroll container. */
+.frame .frameTable {
+  overflow: visible;
+}
+
+.layout {
+  display: grid;
+  gap: var(--sara-space-3);
+  margin: 0;
+  padding: var(--sara-space-3);
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-lg);
+}
+
+.layout[hidden] {
+  display: none;
+}
+
+.layout legend,
+.legend {
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-label-strong-size);
+  font-weight: var(--sara-text-label-strong-weight);
+  line-height: var(--sara-text-label-strong-line-height);
+}
+
+.layoutRow,
+.sorting {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--sara-space-2);
+}
+
+.layoutRow {
+  align-items: center;
+}
+
+.layoutName {
+  flex: 1 1 var(--sara-space-24);
+  min-inline-size: 0;
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+}
+
+.layoutField {
+  inline-size: 8rem;
+}
+
+.items {
+  display: grid;
+  margin: 0;
+  overflow: hidden;
+  padding: 0;
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-lg);
+  background: hsl(var(--sara-color-bg-surface));
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-3);
+  min-inline-size: 0;
+  padding: var(--sara-space-3);
+}
+
+.item + .item {
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+}
+
+.facts {
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sara-space-2) var(--sara-space-4);
+  min-inline-size: 0;
+  margin: 0;
+}
+
+.facts dt {
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+}
+
+.facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+}
+
+.group {
+  padding: var(--sara-space-3);
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-lg);
+}
+
+.group .group {
+  border-color: hsl(var(--sara-color-border-quiet));
+}
+
+.groupTitle {
+  margin: 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-strong-size);
+  font-weight: var(--sara-text-body-strong-weight);
+  line-height: var(--sara-text-body-strong-line-height);
+}
+
+.groupTitle span {
+  color: hsl(var(--sara-color-text-muted));
+  font-weight: var(--sara-text-body-weight);
+  font-variant-numeric: tabular-nums;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--sara-space-2) var(--sara-space-6);
+  margin: 0;
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+}
+
+.metrics div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sara-space-3);
+  min-inline-size: 0;
+}
+
+.metrics dt {
+  overflow: hidden;
+  color: hsl(var(--sara-color-text-secondary));
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.metrics dd {
+  flex: none;
+  margin: 0;
+  font-weight: var(--sara-text-label-weight);
+  font-variant-numeric: tabular-nums;
+}
+
+.metricFooter {
+  padding: var(--sara-space-3);
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-lg);
+  background: hsl(var(--sara-color-bg-surface-subtle));
+}
+
+.hint {
+  margin: 0;
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sara-space-3);
+}
+
+.search {
+  flex: 0 1 20rem;
+  min-inline-size: 0;
+}
+
+.pager {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--sara-space-1);
+}
+
+@media (max-width: 767px) {
+  .facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .search {
+    flex-basis: 100%;
+  }
+}
+
+/* The live region takes room only while it speaks; empty it leaves the flow but stays announced. */
+.announcement {
+  margin: 0;
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.announcement:empty {
+  position: absolute;
+}
+
+.muted {
+  color: hsl(var(--sara-color-text-muted));
+}

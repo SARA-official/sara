@@ -1,0 +1,15 @@
+{
+  "sources": [
+    {
+      "tenantId": "00000000-0000-4000-8000-000000000001",
+      "requestedByUserId": "84485db2-0c69-411a-bb35-39eeb31349f1",
+      "threadId": "c15fc1e8-ac94-49f9-9693-511c869463e6",
+      "sessionId": "ca89b8ad-8d1e-452a-9eec-7589f44ef73f",
+      "turnId": "6358d724-0295-4490-91e9-e944cb4e905f",
+      "sourceRunId": "a65fb249-c710-4e35-99ca-8166047bf504",
+      "userMessageId": "ec53f442-6198-41c1-acf9-09733ba70134",
+      "replyMessageId": "7831b249-3b09-4b1c-b24c-a3d1574e4c24"
+    }
+  ],
+  "mailId": "e06bb54d-5a2e-43f1-af45-279d9a7fc799"
+}

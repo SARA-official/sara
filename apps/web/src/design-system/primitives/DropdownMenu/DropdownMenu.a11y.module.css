@@ -1,0 +1,22 @@
+.trigger,
+.item {
+  min-inline-size: var(--sara-density-hit-target);
+  min-block-size: var(--sara-density-hit-target);
+}
+
+.trigger:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+}
+
+/* A plain framed trigger (not wrapping a Button, not bare) keeps the frame it always had. A trigger that wraps a Button
+   takes the Button's whole look and never gets this class. :where keeps caller classes winning over it. */
+:where(.trigger) {
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-strong));
+  border-radius: var(--sara-radius-sm);
+  padding-inline: var(--sara-space-3);
+  background: hsl(var(--sara-color-bg-surface));
+  color: hsl(var(--sara-color-text-primary));
+  font-family: var(--sara-text-label-strong-family);
+  font-size: var(--sara-text-label-strong-size);
+  font-weight: var(--sara-text-label-strong-weight);
+}

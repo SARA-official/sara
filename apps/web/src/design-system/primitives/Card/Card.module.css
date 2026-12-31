@@ -1,0 +1,69 @@
+.root {
+  min-width: 0;
+  border: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-lg);
+  background: hsl(var(--sara-color-bg-surface));
+  color: hsl(var(--sara-color-text-primary));
+  font-family: var(--sara-text-body-family);
+}
+
+.primary {
+  border-color: hsl(var(--sara-color-border-strong));
+}
+
+.secondary {
+  border-color: hsl(var(--sara-color-border-default));
+}
+
+.ghost {
+  border-color: transparent;
+  background: transparent;
+}
+
+.danger {
+  border-color: hsl(var(--sara-color-status-danger-border));
+}
+
+.xs {
+  padding: var(--sara-space-2);
+}
+
+.sm {
+  padding: var(--sara-space-3);
+}
+
+.md {
+  padding: var(--sara-space-4);
+}
+
+.lg {
+  padding: var(--sara-space-6);
+}
+
+.interactive {
+  min-width: var(--sara-control-height-lg);
+  min-height: var(--sara-control-height-lg);
+  cursor: pointer;
+}
+
+.interactive:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: var(--sara-space-1);
+}
+
+.disabled {
+  cursor: not-allowed;
+  border-style: dashed;
+  color: hsl(var(--sara-color-text-muted));
+  background: hsl(var(--sara-color-bg-surface-subtle));
+}
+
+.root[data-flush] {
+  overflow: hidden;
+  padding: 0;
+}
+
+.root[data-selected] {
+  border-color: hsl(var(--sara-color-border-focus));
+  background: hsl(var(--sara-color-bg-row-selected));
+}

@@ -1,0 +1,29 @@
+/* Placement only. */
+.split {
+  display: grid;
+  align-items: start;
+  gap: var(--sara-space-4);
+}
+
+.split > * {
+  min-inline-size: 0;
+}
+
+.inset {
+  display: grid;
+  gap: var(--sara-space-2);
+  padding: var(--sara-space-3) var(--sara-space-4);
+}
+
+.apply {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--sara-space-2);
+}
+
+@media (min-width: 1024px) {
+  .split {
+    grid-template-columns: minmax(0, 26rem) minmax(0, 1fr);
+  }
+}

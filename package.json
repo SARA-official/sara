@@ -1,0 +1,130 @@
+{
+  "name": "sara-monorepo",
+  "version": "2.0.0",
+  "private": true,
+  "description": "SARA - Cognitive Executive Assistant with RALPH Autonomous Orchestration",
+  "ralph": {
+    "version": "2.0",
+    "lastUpdated": "2026-01-28",
+    "features": [
+      "24/7 autonomous development",
+      "Auto-commit after each loop",
+      "Stuck detection (16min threshold)",
+      "Auto-intervention",
+      "Heartbeat monitoring",
+      "GitHub backup"
+    ]
+  },
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev",
+    "lint": "turbo run lint",
+    "lint:fix": "turbo run lint:fix",
+    "test": "turbo run test",
+    "test:watch": "turbo run test:watch --parallel",
+    "test:ci": "turbo run test:ci",
+    "test-db": "bash scripts/test-db/sara-test-db",
+    "test-db:prove-app-functions-parallel-safe": "pnpm test-db run --mode schema-v1 --timeout 900 -- pnpm exec tsx scripts/test-db/prove-app-functions-parallel-safe.ts",
+    "test-db:prove-bootstrap-encryption": "pnpm test-db run --timeout 240 -- pnpm exec tsx scripts/test-db/prove-bootstrap-encryption.ts",
+    "test-db:prove-canonical-baseline": "pnpm test-db run --mode baseline --timeout 900 -- node scripts/test-db/prove-canonical-baseline.mjs",
+    "test-db:prove-cleanup": "bash scripts/test-db/prove-cleanup",
+    "test-db:prove-container-lifecycle": "bash scripts/test-db/prove-container-lifecycle",
+    "test-db:prove-create-monthly-partition-rights": "pnpm test-db run --mode schema-v1 --timeout 900 -- pnpm exec tsx scripts/test-db/prove-create-monthly-partition-rights.ts",
+    "test-db:prove-definer-functions-rights": "pnpm test-db run --mode schema-v1 --timeout 900 -- pnpm exec tsx scripts/test-db/prove-definer-functions-rights.ts",
+    "test-db:prove-logging-partition-rls": "pnpm test-db run --mode schema-v1 --timeout 180 -- node --test scripts/test-db/prove-logging-partition-rls.mjs",
+    "test-db:prove-shared-forward": "pnpm test-db run --mode shared-forward --timeout 1200 -- node scripts/test-db/prove-shared-forward-fixture.mjs",
+    "test-db:two-tenant-proof": "pnpm test-db run --mode schema-v1 --timeout 900 -- pnpm exec tsx scripts/test-db/two-tenant-proof/run.ts",
+    "db:baseline:test": "node --test scripts/db-baseline/lib.test.mjs scripts/db-baseline/ledger-contract.test.mjs scripts/db-baseline/lifecycle-contract.test.mjs scripts/db-baseline/runner.test.mjs database/baseline/tests/security-contract.test.mjs database/baseline/tests/reference-seeds.test.mjs",
+    "db:forward-shared:drift": "pnpm db:verify",
+    "db:forward-shared:test": "node --test scripts/db-forward-shared/*.test.mjs",
+    "db:integrity:foreign-keys": "node scripts/db-integrity/foreign-key-check.mjs",
+    "db:integrity:restore-classify": "node scripts/db-integrity/restore-error-classify.mjs",
+    "db:integrity:test": "node --test scripts/db-integrity/*.test.mjs",
+    "db:integrity:prove-foreign-keys": "pnpm test-db run --mode schema-v1 --timeout 900 -- node scripts/db-integrity/prove-foreign-key-check.mjs",
+    "db:backup:test": "node --test scripts/db-backup/*.test.mjs",
+    "db:v1:test": "node --test scripts/db-v1/*.test.mjs",
+    "db:v1:test:integration": "SARA_DB_V1_REAL_MIGRATION_INTEGRATION=1 pnpm test-db run --mode schema-v1 --timeout 1200 -- node --test scripts/db-v1/flyway.integration.test.mjs",
+    "db:v1:expected-history": "node scripts/db-v1/expected-history.mjs",
+    "db:v1:runtime-controller": "node scripts/db-v1/schema-v1-runtime-controller.mjs",
+    "format": "prettier --write \"**/*.{ts,tsx,md,json}\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,md,json}\"",
+    "typecheck": "turbo run typecheck",
+    "clean": "turbo run clean && rm -rf node_modules/.cache",
+    "db:generate": "pnpm --filter @sara/db db:generate",
+    "db:status": "node scripts/db-v1/cli.mjs status",
+    "db:fresh": "node scripts/db-v1/cli.mjs fresh",
+    "db:migrate": "node scripts/db-v1/cli.mjs migrate",
+    "db:verify": "node scripts/test-db/schema-v1-semantic-inventory.mjs drift",
+    "db:adopt-v1": "node scripts/db-v1/cli.mjs adopt-v1",
+    "ai-budget:policy": "node scripts/security/manage-ai-budget-policy.mjs",
+    "ai-budget:observation": "node scripts/security/evaluate-ai-budget-observation.mjs",
+    "runtime:status": "node scripts/runtime-status.mjs",
+    "supabase:status": "supabase status --workdir ./apps/web",
+    "supabase:stop": "supabase stop --workdir ./apps/web",
+    "prepare": "husky",
+    "ralph:status": ".ralph/ralph-status.sh",
+    "ralph:monitor:start": "ralph-monitor-start",
+    "ralph:monitor:status": "ralph-monitor-status",
+    "ralph:monitor:stop": "ralph-monitor-stop"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^20.3.1",
+    "@commitlint/config-conventional": "^20.3.1",
+    "@next/eslint-plugin-next": "^16.1.6",
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.2",
+    "@testing-library/user-event": "^14.6.1",
+    "@types/node": "^25.0.0",
+    "@types/pg": "^8.16.0",
+    "@typescript-eslint/eslint-plugin": "^8.54.0",
+    "@typescript-eslint/parser": "^8.54.0",
+    "@vitejs/plugin-react": "^4.2.0",
+    "@vitest/coverage-v8": "^1.0.0",
+    "eslint": "^9.39.2",
+    "eslint-config-airbnb-typescript": "^18.0.0",
+    "eslint-config-prettier": "^10.1.8",
+    "happy-dom": "^20.4.0",
+    "husky": "^9.1.7",
+    "jsdom": "^23.0.0",
+    "kysely": "^0.28.10",
+    "kysely-codegen": "^0.19.0",
+    "lint-staged": "^16.2.7",
+    "pg": "^8.17.2",
+    "playwright": "^1.58.2",
+    "prettier": "^3.4.2",
+    "semver": "^7.7.3",
+    "tsx": "^4.21.0",
+    "turbo": "^2.7.6",
+    "typescript": "^5.7.3",
+    "vitest": "^1.0.0",
+    "yaml": "^2.8.2"
+  },
+  "lint-staged": {
+    "*.{ts,tsx}": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.{json,md}": [
+      "prettier --write"
+    ]
+  },
+  "packageManager": "pnpm@10.28.2",
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=10.0.0"
+  },
+  "pnpm": {
+    "overrides": {
+      "fast-uri": "^3.1.6",
+      "find-my-way": ">=9.6.1"
+    }
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*",
+    "plugins/*"
+  ],
+  "dependencies": {
+    "date-fns": "^4.1.0"
+  }
+}

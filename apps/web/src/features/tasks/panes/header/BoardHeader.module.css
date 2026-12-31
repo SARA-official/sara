@@ -1,0 +1,349 @@
+/* Prototype v7 header (markup lines 214-292).
+   Wrapper padding 16 24 0. Top row: align start, gap 12 20, wraps; main flex 1 1 380.
+   Title 16/24 600, letter-spacing -0.014em, gap 6 to the star (26). Meta: padding-top 2, 12.5 muted,
+   gap 6, dot in border-strong. Actions: column, end aligned, gap 10; buttons 30 high, gap 8;
+   progress 260 wide with 6 above and below.
+   Summary box: margin-top 14, padding 12 46 12 14, surface, 1px border-default, radius 12, gap 12;
+   avatar 24 at -1; text 13.5/21 primary; footer margin-top 8, padding-top 8, top border quiet,
+   12 muted, gap 6; values 500 secondary, soon 600 teal. Collapse 26 at top 8 right 8.
+   Collapsed row: 36 high, margin-top 14, padding 0 10 0 14, recessed ground, radius 10, 12 muted,
+   gap 8; "Summary" 600 secondary. */
+
+.header {
+  flex-shrink: 0;
+  padding: var(--sara-space-4) var(--sara-space-6) 0;
+}
+
+.phoneSwitcher {
+  display: none;
+}
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--sara-space-3) var(--sara-space-5);
+}
+
+.railToggle {
+  display: flex;
+  flex-shrink: 0;
+  margin-block-start: calc(-1 * var(--sara-space-0-5));
+  margin-inline-end: calc(-1 * var(--sara-space-3));
+}
+
+.main {
+  flex: 1 1 var(--sara-measure-popover-2xl);
+  min-inline-size: 0;
+}
+
+.titleRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-2);
+}
+
+.title {
+  margin: 0 var(--sara-space-1) 0 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-subsection-title-size);
+  font-weight: var(--sara-text-subsection-title-weight);
+  letter-spacing: -0.014em;
+  line-height: var(--sara-text-chat-reply-line-height);
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-2);
+  padding-block-start: var(--sara-space-0-5);
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-text-label-line-height);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.metaDot {
+  color: hsl(var(--sara-color-border-strong));
+}
+
+.actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--sara-space-2);
+}
+
+.buttons {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+}
+
+.progress {
+  display: block;
+  inline-size: var(--sara-measure-popover-sm);
+  max-inline-size: 100%;
+  padding-block: var(--sara-space-2);
+}
+
+.summary {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sara-space-3);
+  margin-block-start: var(--sara-space-3);
+  padding: var(--sara-space-3) var(--sara-space-12) var(--sara-space-3) var(--sara-space-4);
+  border: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-lg);
+  background: hsl(var(--sara-color-bg-surface));
+}
+
+.avatar {
+  display: flex;
+  flex-shrink: 0;
+  margin-block-start: calc(-1 * var(--sara-border-width-hairline));
+}
+
+.summaryBody {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  max-inline-size: calc(var(--sara-measure-content) + var(--sara-measure-popover-2xl));
+}
+
+.summaryText {
+  margin: 0;
+  color: hsl(var(--sara-color-text-task-title));
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  text-wrap: pretty;
+}
+
+.summaryFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-2);
+  margin-block-start: var(--sara-space-2);
+  padding-block-start: var(--sara-space-2);
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.milestoneIcon {
+  display: flex;
+  color: hsl(var(--sara-color-text-meta));
+}
+
+.milestoneValue {
+  color: hsl(var(--sara-color-text-secondary));
+  font-weight: var(--sara-text-label-weight);
+}
+
+.milestoneValue[data-soon] {
+  color: hsl(var(--sara-color-text-link));
+  font-weight: var(--sara-text-body-strong-weight);
+}
+
+.dot {
+  color: hsl(var(--sara-color-text-meta));
+}
+
+.collapse {
+  position: absolute;
+  inset-block-start: var(--sara-space-2);
+  inset-inline-end: var(--sara-space-2);
+  display: flex;
+}
+
+.summaryRow {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+  inline-size: 100%;
+  block-size: calc(var(--sara-control-height-sm) + var(--sara-space-1));
+  margin-block-start: var(--sara-space-3);
+  padding: 0 var(--sara-space-2) 0 var(--sara-space-4);
+  border: var(--sara-border-width-hairline) solid transparent;
+  border-radius: var(--sara-radius-md);
+  background: hsl(var(--sara-color-bg-recessed));
+  color: hsl(var(--sara-color-text-muted));
+  font: inherit;
+  font-size: var(--sara-text-body-small-size);
+  text-align: start;
+  cursor: pointer;
+}
+
+.summaryRow:hover {
+  background: hsl(var(--sara-color-bg-accent-subtle));
+}
+
+.summaryRow:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: var(--sara-border-width-hairline);
+}
+
+.summaryRow > * {
+  flex-shrink: 0;
+}
+
+.summaryRow > .spacer {
+  flex-shrink: 1;
+}
+
+/* Desktop: the milestone parts sit in the row as if unwrapped. */
+.rowMilestone {
+  display: contents;
+}
+
+.rowAvatar {
+  display: none;
+}
+
+.summaryRowLabel {
+  color: hsl(var(--sara-color-text-secondary));
+  font-weight: var(--sara-text-body-strong-weight);
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+.chevron {
+  display: flex;
+  color: hsl(var(--sara-color-text-meta));
+}
+
+/* Desktop: the summary opens by default; the phone shows the slim row instead (see below). */
+.summaryRow[data-summary-auto] {
+  display: none;
+}
+
+@media (width < 768px) {
+  .header {
+    padding: var(--sara-space-3) var(--sara-space-4) 0;
+  }
+
+  .phoneSwitcher {
+    display: flex;
+    min-inline-size: 0;
+    margin-block-end: var(--sara-space-1);
+  }
+
+  .railToggle {
+    display: none;
+  }
+
+  /* Title row: title and meta on the left, gear and Add task on the right; the bar under both. */
+  .top {
+    flex-wrap: wrap;
+    gap: var(--sara-space-2) var(--sara-space-3);
+  }
+
+  .main {
+    flex: 1 1 0;
+  }
+
+  .actions {
+    display: contents;
+  }
+
+  .buttons {
+    align-self: flex-start;
+    flex-shrink: 0;
+  }
+
+  /* "Neu" lives in the phone footer (TasksPhoneFooter); the title row keeps only the gear. */
+  .addFull {
+    display: none;
+  }
+
+  .progress {
+    flex: 1 1 100%;
+    inline-size: 100%;
+    padding-block: var(--sara-space-0-5);
+  }
+
+  /* The meta line stays one line; its parts give way with an ellipsis. */
+  .meta {
+    flex-wrap: nowrap;
+    overflow: hidden;
+  }
+
+  .meta > * {
+    min-inline-size: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .metaDot {
+    flex-shrink: 0;
+  }
+
+  .summary[data-summary-auto] {
+    display: none;
+  }
+
+  .summaryRow[data-summary-auto] {
+    display: flex;
+  }
+
+  .summary,
+  .summaryRow {
+    margin-block-start: var(--sara-space-2);
+  }
+
+  .summary {
+    padding: var(--sara-space-3) var(--sara-space-10) var(--sara-space-3) var(--sara-space-3);
+    gap: var(--sara-space-2);
+  }
+
+  .summaryRow {
+    overflow: hidden;
+    white-space: nowrap;
+    padding-inline-start: var(--sara-space-2);
+  }
+
+  .rowAvatar {
+    display: flex;
+    flex-shrink: 0;
+  }
+
+  /* Only the milestone values, each whole or not at all: they wrap out of the one visible line
+     instead of being cut. Never an ellipsis. */
+  .rowMilestone {
+    display: flex;
+    flex: 1 1 0;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 var(--sara-space-2);
+    min-inline-size: 0;
+    block-size: var(--sara-control-height-3xs);
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  .rowMilestone > .metaDot,
+  .rowMilestone > .dot,
+  .rowMilestone > .milestoneIcon,
+  .rowMilestone > .milestoneLabel {
+    display: none;
+  }
+
+  .rowMilestone > * {
+    flex-shrink: 0;
+    block-size: var(--sara-control-height-3xs);
+    display: inline-flex;
+    align-items: center;
+  }
+}
+
+/* No bar (empty board or a single status group): the slot takes no space either. */
+.progress:empty {
+  display: none;
+}

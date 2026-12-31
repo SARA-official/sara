@@ -1,0 +1,16 @@
+{
+  "schema": "sara.atomic-unit.email-extraction-fixture-lock.v1",
+  "pack_key": "atomic-unit-email-extraction-pilot",
+  "pack_version": "1.0.0",
+  "content_hash": "16b585e02abdd34e52524b48aeb0a7934d88ca22dd26670d5c507763a722fcb0",
+  "fixture_hashes": {
+    "message-confirmed-decision-positive@1.0.0": "c7758098f885fda9df707b780e32fe0807fdbc1b1b2a2771d62852b660d5ed8c",
+    "thread-commitment-positive@1.0.0": "3f3d19d84674340da2952501f41f05794c5fde08f530a750a0209288adb625a2",
+    "message-quoted-attribution-abstention@1.0.0": "e844e69a309e4fb5c1a0b5fae65c455602c432e7bf0772d953535efd5088087b",
+    "thread-ambiguous-attribution-abstention@1.0.0": "480775397c5bf5f05ae6b3179a96ea608e42d435e18caacd56649ab2f23c396d",
+    "message-sensitive-basis-abstention@1.0.0": "a7a08b26090f5af70a48c59327b5d0db2162ab335941157bc0cf083bdf5d2d3f",
+    "thread-malformed-output-abstention@1.0.0": "4dfb1b659f6ed8057457180e25277a4e8b6f2f9a7515415f973654823ccfead1",
+    "message-invalid-basis-index-abstention@1.0.0": "0ba6b12c3e5c993e3bafd736ef528c0c1e856f9bb90f7b1d2bab1734554a1a7c",
+    "thread-invalid-contact-index-abstention@1.0.0": "5e044520bb65021e6ac2ee74b738f8cb2f4f92ab99f5d8a410dfc224bf882f98"
+  }
+}

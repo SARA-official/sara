@@ -1,0 +1,10 @@
+/* Placement only: below the top bar at the right edge. */
+.root {
+  position: fixed;
+  z-index: var(--sara-z-toast);
+  inset-block-start: var(--sara-space-20);
+  inset-inline-end: var(--sara-space-4);
+  max-inline-size: min(calc(100vw - 2 * var(--sara-space-4)), var(--sara-measure-popover-2xl));
+  border-radius: var(--sara-radius-lg);
+  box-shadow: var(--sara-shadow-popover);
+}

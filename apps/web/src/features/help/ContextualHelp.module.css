@@ -1,0 +1,56 @@
+.content,
+.copy,
+.actions {
+  display: grid;
+  min-inline-size: 0;
+}
+
+.content {
+  gap: var(--sara-space-5);
+}
+
+.copy {
+  gap: var(--sara-space-2);
+}
+
+.eyebrow {
+  color: hsl(var(--sara-color-status-warning-text));
+  font-family: var(--sara-text-eyebrow-family);
+  font-size: var(--sara-text-eyebrow-size);
+  font-weight: var(--sara-text-eyebrow-weight);
+  letter-spacing: var(--sara-text-eyebrow-letter-spacing);
+  line-height: var(--sara-text-eyebrow-line-height);
+  text-transform: uppercase;
+}
+
+.copy h2,
+.copy p {
+  margin: 0;
+}
+
+.copy h2 {
+  color: hsl(var(--sara-color-text-primary));
+  font-family: var(--sara-text-section-title-family);
+  font-size: var(--sara-text-section-title-size);
+  font-weight: var(--sara-text-section-title-weight);
+  line-height: var(--sara-text-section-title-line-height);
+}
+
+.copy p {
+  color: hsl(var(--sara-color-text-secondary));
+  font-family: var(--sara-text-body-family);
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+}
+
+.actions {
+  gap: var(--sara-space-2);
+}
+
+.actions > * {
+  inline-size: 100%;
+}
+
+.content[data-compact='true'] {
+  gap: var(--sara-space-3);
+}

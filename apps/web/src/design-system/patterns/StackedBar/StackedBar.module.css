@@ -1,0 +1,80 @@
+/* Boards v7 "Where the work is": track radius 5, gap 2, height 10 (6 in rows), legend dot 7. */
+.root {
+  display: flex;
+  gap: var(--sara-space-0-5);
+  inline-size: 100%;
+  overflow: hidden;
+  border-radius: var(--sara-radius-pill);
+  background: hsl(var(--sara-color-bg-recessed));
+}
+
+.root[data-size='md'] {
+  block-size: calc(var(--sara-space-2) + var(--sara-space-0-5));
+}
+
+.root[data-size='sm'] {
+  block-size: calc(var(--sara-space-1) + var(--sara-space-0-5));
+}
+
+.segment {
+  flex: 1 1 0;
+  min-inline-size: var(--sara-space-1);
+}
+
+.swatch {
+  display: inline-block;
+  flex: 0 0 auto;
+  inline-size: var(--sara-space-2);
+  block-size: var(--sara-space-2);
+  border-radius: var(--sara-radius-pill);
+}
+
+.segment[data-tone='proposal'],
+.swatch[data-tone='proposal'] {
+  background: hsl(var(--sara-color-status-info-border));
+}
+
+.segment[data-tone='open'],
+.swatch[data-tone='open'] {
+  background: hsl(var(--sara-color-border-strong));
+}
+
+.segment[data-tone='progress'],
+.swatch[data-tone='progress'] {
+  background: hsl(var(--sara-color-agent-accent));
+}
+
+.segment[data-tone='waiting'],
+.swatch[data-tone='waiting'] {
+  background: hsl(var(--sara-color-status-warning-icon));
+}
+
+.segment[data-tone='review'],
+.swatch[data-tone='review'] {
+  background: hsl(var(--sara-color-workflow-review));
+}
+
+.segment[data-tone='accepted'],
+.swatch[data-tone='accepted'] {
+  background: hsl(var(--sara-color-status-success-icon));
+}
+
+.segment[data-tone='done'],
+.swatch[data-tone='done'] {
+  background: hsl(var(--sara-color-action-primary));
+}
+
+.segment[data-tone='danger'],
+.swatch[data-tone='danger'] {
+  background: hsl(var(--sara-color-status-danger-icon));
+}
+
+.segment[data-tone='info'],
+.swatch[data-tone='info'] {
+  background: hsl(var(--sara-color-status-info-icon));
+}
+
+.segment[data-tone='violet'],
+.swatch[data-tone='violet'] {
+  background: hsl(var(--sara-color-label-purple));
+}

@@ -1,0 +1,150 @@
+.root {
+  position: relative;
+  display: flex;
+  inline-size: 100%;
+  align-items: center;
+}
+
+.icon {
+  position: absolute;
+  inset-inline-start: var(--sara-space-3);
+  display: inline-flex;
+  color: hsl(var(--sara-color-text-muted));
+  pointer-events: none;
+}
+
+/* Loading: the icon spins in place. One continuous linear turn per --sara-motion-spinner. */
+.spinning {
+  animation: sara-search-spin var(--sara-motion-spinner) var(--sara-ease-spinner) infinite;
+}
+
+@keyframes sara-search-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
+/* Reduced motion: no rotation, the spinner stays visible and breathes (opacity only). */
+@media (prefers-reduced-motion: reduce) {
+  .spinning {
+    animation: sara-search-pulse var(--sara-motion-pulse) ease-in-out infinite;
+  }
+}
+
+:global([data-reduced-motion='always']) .spinning {
+  animation: sara-search-pulse var(--sara-motion-pulse) ease-in-out infinite;
+}
+
+@keyframes sara-search-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.status {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.field {
+  inline-size: 100%;
+  min-inline-size: 0;
+  block-size: var(--sara-control-height-sm);
+  padding-block: 0;
+  padding-inline: calc(var(--sara-space-8) + var(--sara-space-1)) var(--sara-space-3);
+  border: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-sm);
+  color: hsl(var(--sara-color-text-primary));
+  background: hsl(var(--sara-color-bg-surface));
+  font-family: var(--sara-text-body-family);
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-line-height);
+  letter-spacing: var(--sara-reading-letter-spacing);
+  /* A placeholder or value longer than the field ends in an ellipsis, not in half a letter. */
+  text-overflow: ellipsis;
+  transition: border-color var(--sara-motion-fast) var(--sara-ease-standard);
+}
+
+.field[data-text-size='label'] {
+  font-size: var(--sara-text-label-size);
+}
+
+.field::placeholder {
+  color: hsl(var(--sara-color-text-muted));
+}
+
+/* A text field shows its focus by its border, not by a ring. */
+.field:focus,
+.field:focus-visible {
+  outline: 0;
+  border-color: hsl(var(--sara-color-border-focus));
+}
+
+/* The native clear button ignores tokens (blue on iOS); the field draws its own. */
+.field::-webkit-search-cancel-button,
+.field::-webkit-search-decoration {
+  appearance: none;
+  -webkit-appearance: none;
+  display: none;
+}
+
+.field:disabled {
+  color: hsl(var(--sara-color-text-muted));
+  background: hsl(var(--sara-color-bg-surface-subtle));
+  border-style: dashed;
+  cursor: not-allowed;
+}
+
+.clear {
+  position: absolute;
+  inset-inline-end: var(--sara-space-1);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--sara-control-height-sm);
+  block-size: var(--sara-control-height-sm);
+  padding: 0;
+  border: 0;
+  border-radius: var(--sara-radius-pill);
+  color: hsl(var(--sara-color-text-muted));
+  background: transparent;
+  cursor: pointer;
+}
+
+.clear::after {
+  content: '';
+  position: absolute;
+  inset-block: 50%;
+  inset-inline: 50%;
+  inline-size: var(--sara-density-hit-target);
+  block-size: var(--sara-density-hit-target);
+  transform: translate(-50%, -50%);
+}
+
+.clear:hover {
+  color: hsl(var(--sara-color-text-primary));
+}
+
+.clear:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: calc(-1 * var(--sara-border-width-focus));
+}
+
+/* Touch: 40 px high, 16 px type (iOS zooms the page for anything smaller). */
+@media (pointer: coarse) {
+  .field,
+  .field[data-text-size='label'] {
+    block-size: var(--sara-control-height-md);
+    padding-inline-end: var(--sara-control-height-md);
+    font-size: max(16px, var(--sara-text-body-size)); /* iOS zooms below 16px; same rule as PhoneFooter */
+  }
+
+  .clear {
+    inline-size: var(--sara-control-height-md);
+    block-size: var(--sara-control-height-md);
+  }
+}

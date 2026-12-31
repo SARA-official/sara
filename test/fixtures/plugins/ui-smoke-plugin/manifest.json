@@ -1,0 +1,55 @@
+{
+  "schema_version": "1",
+  "plugin": {
+    "slug": "ui-smoke-plugin",
+    "name": "UI Smoke Plugin",
+    "version": "0.1.0",
+    "api_version": "1",
+    "publisher": "sara-test"
+  },
+  "backend": { "entrypoint": "backend/index.mjs", "node_range": ">=22 <23" },
+  "runtime": {
+    "timeout_ms": 1000,
+    "max_concurrency": 1,
+    "max_attempts": 1,
+    "result_limit_bytes": 262144
+  },
+  "handlers": [
+    {
+      "key": "api.ui",
+      "export": "ui",
+      "invocation_types": ["ui_request"],
+      "idempotency": "not_applicable"
+    }
+  ],
+  "permissions": [
+    { "key": "plugin.view", "required": true, "reason_i18n_key": "permissions.plugin.view" }
+  ],
+  "hooks": [],
+  "gateway_routes": [
+    {
+      "method": "POST",
+      "path": "/ui",
+      "handler": "api.ui",
+      "exposure": "ui_session",
+      "auth_profile": "ui_session",
+      "body_limit_bytes": 65536
+    }
+  ],
+  "ui": {
+    "surfaces": [
+      {
+        "key": "smoke",
+        "kind": "dashboard",
+        "route": "/smoke",
+        "entrypoint": "ui/index.html",
+        "label_i18n_key": "ui.smoke",
+        "required_scope": "plugin.view"
+      }
+    ],
+    "translations": { "en": "ui/locales/en.json" }
+  },
+  "settings": { "schema": { "type": "object" }, "defaults": {} },
+  "secrets": [],
+  "storage": { "migrations": [] }
+}

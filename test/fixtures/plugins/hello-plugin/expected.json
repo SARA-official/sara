@@ -1,0 +1,17 @@
+{
+  "release_state": "test",
+  "dispatch": {
+    "dispatch_id": "00000000-0000-4000-8000-000000000101",
+    "status": "succeeded",
+    "retryable": false,
+    "attempts": 1,
+    "result": { "message": "hello", "ok": true },
+    "result_sha256": "3f0040a6f3642278fb7fad274ac777fce791bc5112d597209cac06a124a9d9cc"
+  },
+  "assertions": [
+    "manifest_valid",
+    "references_valid",
+    "runtime_registry_uses_handler_keys",
+    "unsigned_not_release_eligible"
+  ]
+}

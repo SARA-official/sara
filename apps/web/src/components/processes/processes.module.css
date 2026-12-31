@@ -1,0 +1,684 @@
+/* The processes list and its details: placement, columns and text roles.
+   Rows are ListRow, controls and cards come unchanged from the design system. */
+
+.band {
+  height: var(--sara-measure-command-bar);
+  border-block-end: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+  background: hsl(var(--sara-color-bg-panel));
+}
+
+@media (min-width: 1080px) {
+  .band {
+    position: sticky;
+    top: 0;
+    z-index: var(--sara-z-sticky);
+  }
+}
+
+.bandSpacer {
+  flex: 1 1 auto;
+}
+
+.list {
+  container-type: inline-size;
+  container-name: processes-list;
+  inline-size: 100%;
+  max-inline-size: calc(var(--sara-measure-wide-content) * 1.6);
+  padding: var(--sara-space-4) var(--sara-space-6) var(--sara-space-6);
+}
+
+.notice {
+  margin-block-end: var(--sara-space-3);
+}
+
+/* ---- running text above a group ---- */
+
+.scope,
+.message {
+  margin: 0;
+  padding: 0 var(--sara-space-2) var(--sara-space-2);
+  overflow-wrap: anywhere;
+}
+
+.scope {
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.message {
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+}
+
+.scope a,
+.fieldAdjust a,
+.fieldValue a,
+.editorNotice a {
+  color: hsl(var(--sara-color-text-link));
+  text-decoration: underline;
+  text-underline-offset: var(--sara-space-0-5);
+}
+
+/* ---- columns: the head stands exactly over the cells of the rows ---- */
+
+.columns {
+  display: grid;
+  grid-template-columns:
+    minmax(0, 1.7fr) var(--sara-space-12) minmax(0, 0.7fr) minmax(0, 0.9fr)
+    minmax(0, 0.9fr) calc(var(--sara-space-16) * 2);
+  align-items: center;
+  gap: var(--sara-space-4);
+  min-inline-size: 0;
+}
+
+.runColumns {
+  grid-template-columns:
+    minmax(0, 1.6fr) minmax(0, 1.5fr) var(--sara-space-24) var(--sara-space-20)
+    minmax(0, 0.7fr) calc(var(--sara-space-16) + var(--sara-space-2));
+}
+
+/* Inline end: the row's inset plus its chevron and the gap before it. */
+.head {
+  border-block-end: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+  padding: var(--sara-space-2)
+    calc(var(--sara-space-2) + var(--sara-icon-size-sm) + var(--sara-space-2)) var(--sara-space-2)
+    var(--sara-space-2);
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  font-weight: var(--sara-text-body-strong-weight);
+  line-height: var(--sara-text-body-small-line-height);
+  white-space: nowrap;
+}
+
+.section {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sara-space-2);
+  margin: 0;
+  padding: var(--sara-space-4) var(--sara-space-2) var(--sara-space-1);
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  font-weight: var(--sara-text-body-strong-weight);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.sectionCount {
+  font-weight: var(--sara-text-body-weight);
+  font-variant-numeric: tabular-nums;
+}
+
+.nameBlock {
+  display: flex;
+  min-inline-size: 0;
+  flex-direction: column;
+}
+
+.nameLine {
+  display: flex;
+  min-inline-size: 0;
+  align-items: center;
+  gap: var(--sara-space-2);
+}
+
+/* The badge beside a name keeps its one line; the name shortens. */
+.nameLine > :not(.name) {
+  flex: none;
+}
+
+.name,
+.subline,
+.cell {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.name {
+  color: hsl(var(--sara-color-text-primary));
+}
+
+.subline {
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.cell {
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-text-label-line-height);
+}
+
+.cell[data-empty='true'] {
+  color: hsl(var(--sara-color-text-muted));
+}
+
+.state[data-state='on'] {
+  color: hsl(var(--sara-color-status-success-text));
+  font-weight: var(--sara-text-body-strong-weight);
+}
+
+.state[data-state='off'] {
+  color: hsl(var(--sara-color-text-muted));
+}
+
+.verdict {
+  color: hsl(var(--sara-color-text-primary));
+  font-weight: var(--sara-text-body-strong-weight);
+}
+
+.verdict[data-verdict='active'] {
+  color: hsl(var(--sara-color-status-success-text));
+}
+
+.verdict[data-verdict='not_running'] {
+  color: hsl(var(--sara-color-status-danger-text));
+}
+
+.verdict[data-verdict='off'],
+.verdict[data-verdict='unknown'] {
+  color: hsl(var(--sara-color-text-muted));
+  font-weight: var(--sara-text-body-weight);
+}
+
+.numeric {
+  font-variant-numeric: tabular-nums;
+}
+
+/* A deep-linked row or section stops below the sticky window top bar. */
+.anchor {
+  scroll-margin-block-start: calc(var(--sara-measure-command-bar) + var(--sara-space-2));
+}
+
+/* ---- details of a process ---- */
+
+.lastBlock {
+  margin-block-start: var(--sara-space-6);
+}
+
+.blockCard {
+  margin-block-start: var(--sara-space-1);
+}
+
+.detail {
+  margin-block: var(--sara-space-1) var(--sara-space-3);
+}
+
+.field {
+  display: grid;
+  grid-template-columns: calc(var(--sara-space-16) * 2 + var(--sara-space-2)) minmax(0, 1fr) minmax(0, 1.1fr);
+  align-items: center;
+  gap: var(--sara-space-1) var(--sara-space-4);
+  min-block-size: calc(var(--sara-control-height-xs) + 2 * var(--sara-space-1));
+  border-block-end: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+  padding-block: var(--sara-space-1);
+}
+
+/* A whole text takes the row; its remark stands below it. */
+.field:has(.preserved) {
+  grid-template-columns: calc(var(--sara-space-16) * 2 + var(--sara-space-2)) minmax(0, 1fr);
+  align-items: start;
+}
+
+.field:has(.preserved) > .fieldAdjust {
+  grid-column: 2;
+}
+
+.field:last-child {
+  border-block-end: 0;
+}
+
+.fieldLabel {
+  min-inline-size: 0;
+  hyphens: auto;
+  hyphenate-limit-chars: 14 5 5;
+  overflow-wrap: anywhere;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  font-weight: var(--sara-text-body-strong-weight);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.fieldValue {
+  min-inline-size: 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  overflow-wrap: anywhere;
+}
+
+.fieldValue code {
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-code-size);
+}
+
+.fieldAdjust {
+  display: flex;
+  min-inline-size: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-1) var(--sara-space-2);
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.fieldAdjust:empty {
+  display: none;
+}
+
+/* Width of the cell a short number or time field stands in. */
+.numberCell {
+  display: inline-block;
+  flex: none;
+  inline-size: calc(var(--sara-space-24) + var(--sara-space-2));
+}
+
+.timeCell {
+  display: inline-block;
+  inline-size: calc(var(--sara-space-20) * 1.75);
+}
+
+.growCell {
+  min-inline-size: 0;
+  flex: 1 1 auto;
+}
+
+.error {
+  color: hsl(var(--sara-color-status-danger-text));
+}
+
+.preserved {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* ---- settings rows of a process: the value takes the rest of the row ---- */
+
+.fieldWide {
+  grid-template-columns: calc(var(--sara-space-16) * 2 + var(--sara-space-2)) minmax(0, 1fr);
+  align-items: start;
+}
+
+.fieldWide > .fieldLabel {
+  /* The first line of the label stands on the middle of the field beside it. */
+  padding-block-start: calc(
+    (var(--sara-control-height-xs) - var(--sara-text-body-small-line-height)) / 2
+  );
+}
+
+.editorCell {
+  min-inline-size: 0;
+}
+
+.inline {
+  display: flex;
+  min-block-size: var(--sara-control-height-xs);
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-1) var(--sara-space-2);
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+}
+
+/* The stored text while it is only read. It has the box of `Textarea size="sm"` (border, padding, type), so
+   switching between reading and editing moves no text and nothing below. */
+.instructionBlock {
+  margin: 0;
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-quiet));
+  border-radius: var(--sara-radius-sm);
+  padding: calc(var(--sara-space-2) * var(--sara-density-factor))
+    calc(var(--sara-space-3) * var(--sara-density-factor));
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.editorActions {
+  display: flex;
+  min-block-size: var(--sara-control-height-xs);
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-2);
+  margin-block: var(--sara-space-2) var(--sara-space-1);
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.editorNotice {
+  margin: 0;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.fieldNote {
+  margin: 0;
+  border-block-end: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+  padding-block: var(--sara-space-2);
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.editorNotice.error {
+  color: hsl(var(--sara-color-status-danger-text));
+}
+
+.editorChecks {
+  --sara-hit-neighbour-gap-block: var(--sara-space-1);
+
+  display: flex;
+  min-block-size: var(--sara-control-height-xs);
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-1) var(--sara-space-4);
+}
+
+.editorCheck {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+}
+
+/* Model and prompt forms inside a process. */
+.form {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--sara-space-4);
+  border-block-end: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+  padding-block: var(--sara-space-3);
+}
+
+.form:last-child {
+  border-block-end: 0;
+}
+
+.stack {
+  display: grid;
+  min-inline-size: 0;
+  justify-items: start;
+  gap: var(--sara-space-2);
+}
+
+.actionRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-2);
+}
+
+.subheading {
+  margin: 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-label-strong-size);
+  font-weight: var(--sara-text-label-strong-weight);
+  line-height: var(--sara-text-label-strong-line-height);
+}
+
+.text {
+  margin: 0;
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  overflow-wrap: anywhere;
+}
+
+.formGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(calc(var(--sara-space-20) * 1.8), 1fr));
+  gap: var(--sara-space-3);
+  margin-block-end: var(--sara-space-2);
+}
+
+/* Touch: neighbouring buttons share the gap between them as reach, so each row says how wide it is. */
+.editorActions,
+.actionRow,
+.invChips,
+.savedFilters {
+  --sara-hit-neighbour-gap: var(--sara-space-2);
+}
+
+/* ---- what really runs ---- */
+
+.invToolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-2);
+  padding: var(--sara-space-2) var(--sara-space-2) var(--sara-space-3);
+}
+
+.invSearch {
+  flex: 1 1 var(--sara-measure-popover-2xs);
+  max-inline-size: var(--sara-measure-popover-xl);
+}
+
+.invKind {
+  inline-size: var(--sara-measure-popover-2xs);
+}
+
+.invChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sara-space-2);
+}
+
+.invRefresh {
+  margin-inline-start: auto;
+}
+
+.invLine {
+  display: block;
+}
+
+.invBreakdown {
+  margin-block-start: var(--sara-space-2);
+}
+
+.pageSection {
+  max-inline-size: calc(var(--sara-measure-wide-content) * 1.6);
+  margin: 0;
+  padding: var(--sara-space-6) var(--sara-space-8) 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-subsection-title-size);
+  font-weight: var(--sara-text-subsection-title-weight);
+  line-height: var(--sara-text-subsection-title-line-height);
+}
+
+/* ---- prompt settings of the Today editorial ---- */
+
+.promptSettings {
+  display: flex;
+  min-inline-size: 0;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--sara-space-4);
+  padding-block: var(--sara-space-4);
+}
+
+.pendingOriginal {
+  border-block-end: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+  padding-block: var(--sara-space-3);
+  overflow-wrap: anywhere;
+}
+
+.pendingOriginal:last-of-type {
+  border-block-end: 0;
+}
+
+.originalText {
+  margin-block-start: var(--sara-space-2);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* ---- saved automations ---- */
+
+.saved {
+  display: grid;
+  max-inline-size: calc(var(--sara-measure-wide-content) * 1.6);
+  gap: var(--sara-space-4);
+  padding: var(--sara-space-3) var(--sara-space-8) var(--sara-space-10);
+}
+
+.savedLead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sara-space-3);
+}
+
+.savedTotals {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sara-space-3);
+}
+
+.savedFilters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-2);
+  padding: var(--sara-space-3) var(--sara-space-4);
+}
+
+.savedSelect {
+  inline-size: calc(var(--sara-space-20) * 2);
+}
+
+/* The list scrolls inside itself under its own head. */
+.savedTable {
+  display: grid;
+  max-block-size: 65vh;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+
+.savedName {
+  display: grid;
+  inline-size: calc(var(--sara-space-20) * 3.25);
+  padding-block: var(--sara-space-1);
+}
+
+/* As wide as its content: the button's own label may wrap, so the column would shrink to its longest word. */
+.savedActions {
+  display: flex;
+  inline-size: max-content;
+  align-items: center;
+  gap: var(--sara-space-3);
+}
+
+.savedActions > * {
+  flex: none;
+}
+
+.savedLock {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+}
+
+.capitalize::first-letter {
+  text-transform: uppercase;
+}
+
+.capitalize {
+  display: inline-block;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.loadingRows {
+  display: grid;
+  gap: var(--sara-space-3);
+  padding: var(--sara-space-3) var(--sara-space-4);
+}
+
+.narrowOnly {
+  display: none;
+}
+
+@container processes-list (max-width: 860px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr) var(--sara-space-12);
+    gap: var(--sara-space-3);
+  }
+
+  .runColumns {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .optional {
+    display: none;
+  }
+
+  .narrowOnly {
+    display: block;
+  }
+
+  .field,
+  .field:has(.preserved),
+  .fieldWide {
+    grid-template-columns: calc(var(--sara-space-24) + var(--sara-space-2)) minmax(0, 1fr);
+    gap: var(--sara-space-1) var(--sara-space-3);
+  }
+
+  .field {
+    align-items: start;
+    padding-block: var(--sara-space-2);
+  }
+
+  .fieldWide > .fieldLabel {
+    padding-block-start: 0;
+  }
+
+  .fieldAdjust {
+    grid-column: 2;
+  }
+}
+
+@media (width < 768px) {
+  .list {
+    padding-inline: var(--sara-space-2);
+  }
+
+  .savedName {
+    inline-size: calc(var(--sara-space-20) * 2.5);
+  }
+
+  .pageSection,
+  .saved {
+    padding-inline: var(--sara-space-4);
+  }
+
+  /* Search over the whole width, then two even columns. */
+  .savedFilters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .savedFilters > .invSearch {
+    grid-column: 1 / -1;
+  }
+
+  .savedSelect {
+    inline-size: auto;
+  }
+
+  .invKind {
+    flex: 1 1 100%;
+  }
+
+  .invSearch {
+    max-inline-size: none;
+  }
+}

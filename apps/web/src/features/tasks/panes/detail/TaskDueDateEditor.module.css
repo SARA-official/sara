@@ -1,0 +1,62 @@
+/* Layout of the due date editor. Every control is a canonical Button. */
+.editor {
+  display: grid;
+  gap: var(--sara-space-3);
+  inline-size: 100%;
+}
+
+.quickOptions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sara-space-2);
+}
+
+.calendar {
+  display: grid;
+  gap: var(--sara-space-1);
+}
+
+.monthHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sara-space-1);
+}
+
+.monthLabel {
+  margin: 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-label-strong-size);
+  font-weight: var(--sara-text-label-strong-weight);
+  line-height: var(--sara-text-label-strong-line-height);
+  text-align: center;
+}
+
+.weekdays,
+.dayGrid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(var(--sara-density-hit-target), 1fr));
+  align-items: center;
+  justify-items: center;
+}
+
+.weekdays {
+  min-block-size: var(--sara-control-height-xs);
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+}
+
+.dayGrid {
+  /* Every day owns a 44px square; the reach of the smaller button fills it, for a mouse too. */
+  --sara-hit-neighbour-gap: var(--sara-space-4);
+
+  grid-auto-rows: var(--sara-density-hit-target);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The ghost button's own padding ends on the edge of the editor. */
+.clearDate {
+  display: flex;
+  margin-inline-start: calc(-1 * var(--sara-space-3));
+}

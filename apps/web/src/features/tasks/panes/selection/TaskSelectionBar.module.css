@@ -1,0 +1,186 @@
+/* The selection bar floats above the bottom edge of the route rather than sitting in the flow: the
+   reader keeps selecting while it is on screen, and a bar that pushed the board up would move the
+   cards out from under the pointer that is selecting them.
+
+   On mobile it clears the tab bar and the home indicator — `--sara-measure-mobile-tab-bar` plus the
+   safe-area inset, the same expression the toast viewport uses, so the two never overlap. */
+
+.bar {
+  position: fixed;
+  z-index: var(--sara-z-sticky);
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-2) var(--sara-space-4);
+  inline-size: max-content;
+  max-inline-size: calc(100% - var(--sara-space-10));
+  padding: var(--sara-space-3) var(--sara-space-4);
+  border: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+  border-radius: var(--sara-radius-lg);
+  margin-inline: auto;
+  background: hsl(var(--sara-color-bg-surface));
+  box-shadow: var(--sara-shadow-popover);
+  color: hsl(var(--sara-color-text-primary));
+  inset-block-end: var(--sara-space-5);
+  inset-inline: 0;
+}
+
+@media (width < 768px) {
+  .bar {
+    inline-size: auto;
+    max-inline-size: none;
+    inset-block-end: calc(var(--sara-measure-mobile-tab-bar) + env(safe-area-inset-bottom));
+    inset-inline: var(--sara-space-4);
+  }
+}
+
+.summary {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  min-inline-size: 0;
+}
+
+.count {
+  margin: 0;
+  font-family: var(--sara-text-label-strong-family);
+  font-size: var(--sara-text-label-strong-size);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--sara-text-label-strong-weight);
+  line-height: var(--sara-text-label-strong-line-height);
+}
+
+/* The scope is rendered beside the count and never on its own line's terms: "12 selected" is never
+   on screen without the sentence that says what those twelve are drawn from. */
+.scope {
+  margin: 0;
+  color: hsl(var(--sara-color-text-secondary));
+  font-family: var(--sara-text-metadata-family);
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+  text-wrap: pretty;
+}
+
+/* The ceiling is stated before a command is refused, not after. */
+.limit {
+  margin: 0;
+  color: hsl(var(--sara-color-status-warning-text));
+  font-family: var(--sara-text-metadata-family);
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sara-space-2);
+  min-inline-size: 0;
+}
+
+/* One action per fixed slot (decided 04.12.2026: the bar is one compact row, not stacked full-width boxes). */
+.pick {
+  display: inline-flex;
+  flex: 0 0 auto;
+  inline-size: calc(2 * var(--sara-space-20) + var(--sara-space-2));
+  min-inline-size: 0;
+}
+
+/* The longest label ("Auf ein Board verschieben") fits on one line. */
+.pick[data-pick='board'] {
+  inline-size: calc(2 * var(--sara-space-20) + var(--sara-space-16));
+}
+
+/* Whole words: a label that does not fit wraps instead of losing its end. */
+.pickLabel {
+  text-wrap: pretty;
+  white-space: normal;
+}
+
+.pick:not([data-disabled]) .pickLabel {
+  color: hsl(var(--sara-color-text-primary));
+}
+
+.spacer {
+  inline-size: var(--sara-space-2);
+}
+
+.outcome {
+  flex-basis: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-2);
+  padding-block-start: var(--sara-space-3);
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+}
+
+.outcomeLine {
+  margin: 0;
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+  text-wrap: pretty;
+}
+
+.outcome[data-outcome-kind='allSucceeded'] .outcomeLine {
+  color: hsl(var(--sara-color-text-secondary));
+}
+
+.outcome[data-outcome-kind='partial'] .outcomeLine {
+  color: hsl(var(--sara-color-status-warning-text));
+}
+
+.outcome[data-outcome-kind='allFailed'] .outcomeLine {
+  color: hsl(var(--sara-color-status-danger-text));
+}
+
+.failures {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-1);
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.failure {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sara-space-2);
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+  text-wrap: pretty;
+}
+
+.failureTitle {
+  color: hsl(var(--sara-color-text-primary));
+  font-weight: var(--sara-text-label-strong-weight);
+}
+
+.failureReason {
+  color: hsl(var(--sara-color-text-secondary));
+}
+
+.outcomeActions {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+}
+
+@media (width < 768px) {
+  /* The empty spacer would take one gap from the row it wraps into, and its pickers would end short. */
+  .spacer {
+    display: none;
+  }
+
+  .pick {
+    flex: 1 1 calc(2 * var(--sara-space-16) + var(--sara-space-3));
+    inline-size: auto;
+  }
+
+  /* 16 px type: status and priority share a row, the two longer pickers take one each. */
+  .pick[data-pick] {
+    flex-basis: 100%;
+    inline-size: auto;
+  }
+}

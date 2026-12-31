@@ -1,0 +1,33 @@
+{
+  "$schema": "https://unpkg.com/knip@5.88.1/schema.json",
+  "include": ["files", "exports", "nsExports", "types", "nsTypes", "unresolved", "unlisted"],
+  "workspaces": {
+    "apps/core": {
+      "entry": ["src/index.ts!", "src/workers/cli.ts!", "src/scripts/**/*.ts!"],
+      "project": [
+        "src/**/*.ts!",
+        "!src/**/*.{test,spec}.ts",
+        "!src/**/{__tests__,tests,fixtures}/**"
+      ],
+      "ignore": [
+        "src/migrations/**",
+        "src/ai-employees/canonical/tools/registry.ts",
+        "src/ai-employees/canonical/tools/contracts/registry.ts",
+        "src/processes/processRegistry.ts"
+      ]
+    },
+    "apps/web": {
+      "entry": [
+        "src/app/**/{page,layout,route,template,default,loading,error,global-error,not-found,global-not-found,forbidden,unauthorized}.{ts,tsx,js,jsx}!",
+        "src/app/**/{manifest,robots,sitemap,icon,apple-icon,opengraph-image,twitter-image}.{ts,tsx,js,jsx}!",
+        "{,src/}{middleware,instrumentation,instrumentation-client}.{ts,js}!"
+      ],
+      "project": [
+        "src/**/*.{ts,tsx,js,jsx}!",
+        "!src/**/*.{test,spec,stories}.{ts,tsx,js,jsx}",
+        "!src/**/{__tests__,tests,fixtures}/**"
+      ],
+      "ignore": ["src/lib/tools-registry.ts"]
+    }
+  }
+}

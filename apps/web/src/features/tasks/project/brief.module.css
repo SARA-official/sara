@@ -1,0 +1,75 @@
+.brief,
+.note {
+  display: grid;
+  gap: var(--sara-space-2);
+  min-inline-size: 0;
+}
+
+.points {
+  display: grid;
+  gap: var(--sara-space-1);
+  margin: 0;
+  padding: 0 0 0 var(--sara-space-4);
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-large-size);
+  line-height: var(--sara-text-body-large-line-height);
+  list-style: disc;
+}
+
+.points li::marker {
+  color: hsl(var(--sara-color-text-meta));
+}
+
+.aside {
+  padding-inline-start: var(--sara-space-3);
+  border-inline-start: var(--sara-space-0-5) solid hsl(var(--sara-color-border-strong));
+}
+
+.note {
+  padding: var(--sara-space-3);
+  border-radius: var(--sara-radius-md);
+  background: hsl(var(--sara-color-bg-surface-inset));
+}
+
+.line {
+  margin: 0;
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+.label {
+  display: block;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  font-weight: var(--sara-text-body-strong-weight);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.question {
+  display: grid;
+  gap: var(--sara-space-2);
+  min-inline-size: 0;
+}
+
+.asked,
+.answer {
+  margin: 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-large-size);
+  line-height: var(--sara-text-body-large-line-height);
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+.answer {
+  padding-inline-start: var(--sara-space-3);
+}
+
+.answerActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sara-space-2);
+}

@@ -1,0 +1,239 @@
+/* The trigger owns no frame, size or padding: a trigger that wraps a Button (asChild) takes its whole look
+   from that Button. This zero-specificity reset only keeps an unwrapped native button from painting the
+   browser's own frame, and every Button class wins over it. */
+:where(.sara-dropdown-menu__trigger) {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+/*
+ * The trigger inside a list, not beside one (variant="ghost" on an unwrapped trigger): no ground of its own,
+ * only a quiet colour and a hover fill. Zero specificity, so a Button wrapped by the trigger keeps its own look.
+ */
+:where(.sara-dropdown-menu__trigger--ghost) {
+  color: hsl(var(--sara-color-text-secondary));
+}
+
+:where(.sara-dropdown-menu__trigger--ghost:hover) {
+  background: hsl(var(--sara-color-bg-surface-subtle));
+  color: hsl(var(--sara-color-text-primary));
+}
+
+:where(.sara-dropdown-menu__trigger:focus-visible) {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: var(--sara-space-1);
+}
+
+/* A wrapped Button (data-state="disabled") keeps its own disabled look. */
+:where(.sara-dropdown-menu__trigger:is(:disabled, [data-disabled]):not([data-state='disabled'])) {
+  color: hsl(var(--sara-color-text-muted));
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.sara-dropdown-menu__content {
+  z-index: var(--sara-z-dropdown);
+  min-inline-size: var(--sara-measure-sidebar);
+  max-inline-size: min(calc(100vw - (2 * var(--sara-space-4))), var(--sara-measure-content));
+  max-block-size: var(--radix-dropdown-menu-content-available-height);
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-lg);
+  padding: var(--sara-space-1);
+  background: hsl(var(--sara-color-bg-surface-raised));
+  color: hsl(var(--sara-color-text-primary));
+  box-shadow: var(--sara-shadow-popover);
+  transform-origin: var(--radix-dropdown-menu-content-transform-origin);
+  animation: sara-dropdown-menu-enter var(--sara-motion-enter) var(--sara-ease-standard);
+}
+
+.sara-dropdown-menu__item {
+  display: flex;
+  min-block-size: var(--sara-density-hit-target);
+  align-items: center;
+  gap: var(--sara-space-2);
+  border-radius: var(--sara-radius-sm);
+  padding-inline: var(--sara-space-3);
+  color: hsl(var(--sara-color-text-primary));
+  font-family: var(--sara-text-label-family);
+  font-size: var(--sara-text-label-size);
+  font-weight: var(--sara-text-label-weight);
+  line-height: var(--sara-text-label-line-height);
+  cursor: default;
+  user-select: none;
+}
+
+.sara-dropdown-menu__item[data-highlighted] {
+  background: hsl(var(--sara-color-selection-bg));
+  color: hsl(var(--sara-color-selection-text));
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: calc(-1 * var(--sara-border-width-focus));
+}
+
+.sara-dropdown-menu__item[data-disabled] {
+  color: hsl(var(--sara-color-text-muted));
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+.sara-dropdown-menu__item--secondary {
+  color: hsl(var(--sara-color-text-secondary));
+}
+
+.sara-dropdown-menu__item--ghost {
+  color: hsl(var(--sara-color-text-muted));
+}
+
+.sara-dropdown-menu__item--danger {
+  color: hsl(var(--sara-color-status-danger-text));
+  font-weight: var(--sara-text-label-strong-weight);
+}
+
+.sara-dropdown-menu__item--danger[data-highlighted] {
+  color: hsl(var(--sara-color-status-danger-text));
+}
+
+.sara-dropdown-menu__item-label {
+  min-inline-size: 0;
+  flex: 1;
+}
+
+.sara-dropdown-menu__item:has([data-menu-description]) {
+  padding-block: var(--sara-space-1);
+}
+
+.sara-dropdown-menu__item-label > [data-menu-description] {
+  display: block;
+  margin-block-start: var(--sara-space-0-5);
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  font-weight: var(--sara-text-body-small-weight);
+  line-height: var(--sara-text-body-small-line-height);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.sara-dropdown-menu__sub-trigger > .sara-icon {
+  margin-inline-start: auto;
+}
+
+.sara-dropdown-menu__label {
+  padding: var(--sara-space-2) var(--sara-space-3);
+  color: hsl(var(--sara-color-text-secondary));
+  font-family: var(--sara-text-label-strong-family);
+  font-size: var(--sara-text-label-strong-size);
+  font-weight: var(--sara-text-label-strong-weight);
+  line-height: var(--sara-text-label-strong-line-height);
+}
+
+.sara-dropdown-menu__separator {
+  block-size: var(--sara-border-width-hairline);
+  margin-block: var(--sara-space-1);
+  background: hsl(var(--sara-color-border-quiet));
+}
+
+@keyframes sara-dropdown-menu-enter {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Named widths (same steps as PopoverContent), capped at the viewport minus 16 px per side. */
+.sara-dropdown-menu__content[data-width] {
+  min-inline-size: 0;
+}
+.sara-dropdown-menu__content[data-width='2xs'] {
+  inline-size: min(calc(100vw - (2 * var(--sara-space-4))), var(--sara-measure-popover-2xs));
+}
+.sara-dropdown-menu__content[data-width='xs'] {
+  inline-size: min(calc(100vw - (2 * var(--sara-space-4))), var(--sara-measure-popover-xs));
+}
+.sara-dropdown-menu__content[data-width='sm'] {
+  inline-size: min(calc(100vw - (2 * var(--sara-space-4))), var(--sara-measure-popover-sm));
+}
+.sara-dropdown-menu__content[data-width='md'] {
+  inline-size: min(calc(100vw - (2 * var(--sara-space-4))), var(--sara-measure-popover-md));
+}
+.sara-dropdown-menu__content[data-width='lg'] {
+  inline-size: min(calc(100vw - (2 * var(--sara-space-4))), var(--sara-measure-popover-lg));
+}
+.sara-dropdown-menu__content[data-width='xl'] {
+  inline-size: min(calc(100vw - (2 * var(--sara-space-4))), var(--sara-measure-popover-xl));
+}
+.sara-dropdown-menu__content[data-width='2xl'] {
+  inline-size: min(calc(100vw - (2 * var(--sara-space-4))), var(--sara-measure-popover-2xl));
+}
+
+/* density="compact" (Boards v7 menus, 2026-12-03): dense desktop rows, quiet hover, 6 px panel inset.
+   Declared after the default rules and one attribute more specific, so the default look is untouched. */
+.sara-dropdown-menu__content[data-row-density='compact'] {
+  padding: var(--sara-measure-overlay-inset-compact);
+}
+
+.sara-dropdown-menu__content[data-row-density='compact'] .sara-dropdown-menu__item {
+  min-block-size: 0;
+  min-inline-size: 0;
+  gap: var(--sara-measure-dense-row-gap);
+  padding: var(--sara-measure-dense-row-padding-block) var(--sara-measure-dense-row-padding-inline);
+  border-radius: var(--sara-radius-xs);
+  font-family: var(--sara-text-label-family);
+  font-size: var(--sara-text-label-size);
+  font-weight: var(--sara-text-body-weight);
+  line-height: var(--sara-measure-dense-row-line);
+}
+
+/* Pointer hover and keyboard highlight paint the quiet fill; only keyboard focus adds the focus ring. */
+.sara-dropdown-menu__content[data-row-density='compact'] .sara-dropdown-menu__item[data-highlighted] {
+  background: hsl(var(--sara-color-bg-panel));
+  color: hsl(var(--sara-color-text-primary));
+  outline: none;
+}
+
+.sara-dropdown-menu__content[data-row-density='compact'] .sara-dropdown-menu__item:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: calc(-1 * var(--sara-border-width-focus));
+}
+
+.sara-dropdown-menu__content[data-row-density='compact'] .sara-dropdown-menu__item--danger,
+.sara-dropdown-menu__content[data-row-density='compact'] .sara-dropdown-menu__item--danger[data-highlighted] {
+  color: hsl(var(--sara-color-status-danger-text));
+  font-weight: var(--sara-text-body-weight);
+}
+
+/* 14 px glyphs: the item renders its icon at the md step, so the md step is re-pointed to sm in this scope. */
+.sara-dropdown-menu__content[data-row-density='compact'] .sara-dropdown-menu__item-icon {
+  --sara-icon-size-md: var(--sara-icon-size-sm);
+  display: inline-flex;
+  color: hsl(var(--sara-color-text-muted));
+}
+
+.sara-dropdown-menu__content[data-row-density='compact'] .sara-dropdown-menu__item--danger .sara-dropdown-menu__item-icon {
+  color: inherit;
+}
+
+/* Section label: the v7 eyebrow (10.5 px, 700, 0.06em, upper case, meta colour, 7/9/4 px). */
+.sara-dropdown-menu__content[data-row-density='compact'] .sara-dropdown-menu__label {
+  padding: var(--sara-measure-dense-row-padding-block) var(--sara-measure-dense-row-padding-inline) var(--sara-space-1);
+  color: hsl(var(--sara-color-text-meta));
+  font-family: var(--sara-text-eyebrow-family);
+  font-size: var(--sara-text-eyebrow-size);
+  font-weight: var(--sara-text-eyebrow-weight);
+  line-height: var(--sara-text-eyebrow-line-height);
+  letter-spacing: var(--sara-text-eyebrow-letter-spacing);
+  text-transform: uppercase;
+}
+
+.sara-dropdown-menu__content[data-row-density='compact'] .sara-dropdown-menu__separator {
+  margin-block: var(--sara-space-1);
+  background: hsl(var(--sara-color-border-quiet));
+}
+
+/* Touch keeps the 44 px row. */
+@media (pointer: coarse) {
+  .sara-dropdown-menu__content[data-row-density='compact'] .sara-dropdown-menu__item {
+    min-block-size: var(--sara-density-hit-target);
+  }
+}

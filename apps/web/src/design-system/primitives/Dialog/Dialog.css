@@ -1,0 +1,192 @@
+.sara-dialog__trigger {
+  min-inline-size: var(--sara-density-hit-target);
+  min-block-size: var(--sara-density-hit-target);
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-strong));
+  border-radius: var(--sara-radius-sm);
+  padding-inline: var(--sara-space-3);
+  background: hsl(var(--sara-color-bg-surface));
+  color: hsl(var(--sara-color-text-primary));
+  font-family: var(--sara-text-label-strong-family);
+  font-size: var(--sara-text-label-strong-size);
+  font-weight: var(--sara-text-label-strong-weight);
+}
+
+.sara-dialog__trigger:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: var(--sara-space-1);
+}
+
+.sara-dialog__trigger:disabled,
+.sara-dialog__trigger[data-disabled] {
+  color: hsl(var(--sara-color-text-muted));
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.sara-dialog__overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--sara-z-overlay);
+  background: var(--sara-dialog-scrim);
+  animation: sara-dialog-fade-in var(--sara-motion-enter) var(--sara-ease-standard);
+}
+
+.sara-dialog__content {
+  position: fixed;
+  z-index: var(--sara-z-dialog);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  inline-size: min(calc(100% - (2 * var(--sara-space-4))), var(--sara-measure-content));
+  max-block-size: calc(100dvh - (2 * var(--sara-space-4)));
+  block-size: fit-content;
+  margin: auto;
+  inset: 0;
+  overflow: visible;
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-lg);
+  background: hsl(var(--sara-color-bg-surface-raised));
+  color: hsl(var(--sara-color-text-primary));
+  box-shadow: var(--sara-shadow-dialog);
+  animation: sara-dialog-enter var(--sara-motion-enter) var(--sara-ease-standard);
+}
+
+.sara-dialog__content[data-width='wide'] {
+  inline-size: var(--sara-measure-wide-content);
+}
+
+@media (width < 768px) {
+  .sara-dialog__content[data-width='wide'] {
+    inline-size: 100%;
+  }
+}
+
+.sara-dialog__content[data-width='full'] {
+  inline-size: min(calc(100% - (2 * var(--sara-space-4))), var(--sara-measure-dialog-full));
+  block-size: calc(100dvh - (2 * var(--sara-space-4)));
+}
+
+.sara-dialog__content[data-flush] > .sara-dialog__body {
+  padding: 0;
+}
+
+/* On-screen keyboards can shrink the visible viewport in a way `100dvh` and a `margin: auto`
+   centered box do not track — so once the keyboard is open, dock to the top instead of
+   centering. `useKeyboardOpen` (also used by `MobileLayoutProvider`, `MobileFooterNavWrapper`
+   and `NotesWorkspace`) is the single keyboard-open signal in this codebase; this reuses it
+   rather than adding a second one. `.sara-dialog__body`'s existing `overflow-y: auto` carries
+   whatever the shrunk viewport still can't fit. */
+.sara-dialog__content[data-keyboard-open='true'] {
+  inset-block-start: var(--sara-space-4);
+  margin-block-start: 0;
+}
+
+.sara-dialog__header {
+  display: grid;
+  gap: var(--sara-space-1);
+  padding: var(--sara-space-5) var(--sara-space-16) var(--sara-space-3) var(--sara-space-5);
+  border-block-end: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+}
+
+/* Opt-in, and nothing selects it by default: `DialogContent` only adds this class when a caller
+   passes `visuallyHiddenHeader`. The header leaves the flow entirely, so the content grid's first
+   row collapses to zero and the surface below it becomes the whole dialog. Title and description
+   stay in the DOM and keep naming and describing the dialog for assistive technology. */
+.sara-dialog__header--hidden {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  margin: -1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.sara-dialog__title {
+  margin: 0;
+  font-family: var(--sara-text-subsection-title-family);
+  font-size: var(--sara-text-subsection-title-size);
+  font-weight: var(--sara-text-subsection-title-weight);
+  line-height: var(--sara-text-subsection-title-line-height);
+}
+
+.sara-dialog__description {
+  margin: 0;
+  color: hsl(var(--sara-color-text-secondary));
+  font-family: var(--sara-text-body-family);
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+}
+
+.sara-dialog__body {
+  min-block-size: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--sara-space-5);
+  scroll-padding-block: var(--sara-space-5);
+}
+
+.sara-dialog__footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--sara-space-2);
+  padding-block-start: var(--sara-space-4);
+}
+
+.sara-dialog__close {
+  position: absolute;
+  inset-block-start: var(--sara-space-2);
+  inset-inline-end: var(--sara-space-2);
+  display: inline-grid;
+  min-inline-size: var(--sara-density-hit-target);
+  min-block-size: var(--sara-density-hit-target);
+  place-items: center;
+  border: 0;
+  border-radius: var(--sara-radius-sm);
+  background: transparent;
+  color: hsl(var(--sara-color-text-secondary));
+  cursor: pointer;
+}
+
+.sara-dialog__close:hover {
+  background: hsl(var(--sara-color-bg-surface-subtle));
+  color: hsl(var(--sara-color-text-primary));
+}
+
+.sara-dialog__close:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: var(--sara-space-1);
+}
+
+@keyframes sara-dialog-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes sara-dialog-enter {
+  from {
+    opacity: 0;
+  }
+}
+
+/* A work surface fills the phone: no gutters, no frame, the header below the notch. */
+@media (width < 768px) {
+  .sara-dialog__content[data-width='full'] {
+    inline-size: 100%;
+    block-size: 100dvh;
+    max-block-size: 100dvh;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .sara-dialog__content[data-width='full'] > .sara-dialog__header:not(.sara-dialog__header--hidden) {
+    padding-block-start: max(var(--sara-space-5), env(safe-area-inset-top));
+  }
+
+  .sara-dialog__content[data-width='full'] > .sara-dialog__close {
+    inset-block-start: max(var(--sara-space-2), env(safe-area-inset-top));
+  }
+}

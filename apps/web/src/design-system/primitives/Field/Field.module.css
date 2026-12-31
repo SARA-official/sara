@@ -1,0 +1,26 @@
+.root {
+  display: grid;
+  /* A frame with larger controls (AuthFrame) sets --sara-field-gap; everywhere else one step. */
+  gap: calc(var(--sara-field-gap, var(--sara-space-1)) * var(--sara-density-factor));
+  color: hsl(var(--sara-color-text-primary));
+}
+
+.description,
+.error {
+  margin: var(--sara-space-0);
+  font-family: var(--sara-text-body-small-family);
+  font-size: var(--sara-text-body-small-size);
+  font-weight: var(--sara-text-body-small-weight);
+  line-height: var(--sara-text-body-small-line-height);
+  letter-spacing: var(--sara-reading-letter-spacing);
+  word-spacing: var(--sara-reading-word-spacing);
+}
+
+.description {
+  color: hsl(var(--sara-color-text-secondary));
+}
+
+.error {
+  color: hsl(var(--sara-color-status-danger-text));
+  font-weight: var(--sara-text-label-strong-weight);
+}

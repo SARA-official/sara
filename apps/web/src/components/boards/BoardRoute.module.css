@@ -1,0 +1,6 @@
+/* The inset of a page whose content is one state, as the "not found" card of a project has it. */
+.notFound {
+  max-inline-size: var(--sara-measure-content);
+  margin-inline: auto;
+  padding: var(--sara-space-8) var(--sara-space-4);
+}

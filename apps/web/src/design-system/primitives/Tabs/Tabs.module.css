@@ -1,0 +1,191 @@
+.root {
+  min-inline-size: 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-family: var(--sara-text-body-family);
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  letter-spacing: var(--sara-reading-letter-spacing);
+  word-spacing: var(--sara-reading-word-spacing);
+}
+
+.list {
+  display: flex;
+  max-inline-size: 100%;
+  align-items: stretch;
+  gap: calc(var(--sara-space-1) * var(--sara-density-factor));
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-inline: contain;
+  scrollbar-color: hsl(var(--sara-color-border-strong)) transparent;
+}
+
+.listLine {
+  border-block-end: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default));
+}
+
+.listEnclosed {
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-lg);
+  padding: var(--sara-space-1);
+  background: hsl(var(--sara-color-bg-surface-subtle));
+}
+
+.trigger {
+  position: relative;
+  display: inline-flex;
+  min-block-size: var(--sara-density-hit-target);
+  min-inline-size: var(--sara-density-hit-target);
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  border: var(--sara-border-width-default) solid transparent;
+  color: hsl(var(--sara-color-text-secondary));
+  background: transparent;
+  font-family: var(--sara-text-label-strong-family);
+  font-size: var(--sara-text-label-strong-size);
+  font-weight: var(--sara-text-label-strong-weight);
+  line-height: var(--sara-text-label-strong-line-height);
+  letter-spacing: var(--sara-reading-letter-spacing);
+  word-spacing: var(--sara-reading-word-spacing);
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    color var(--sara-motion-fast) var(--sara-ease-standard),
+    border-color var(--sara-motion-fast) var(--sara-ease-standard);
+}
+
+.trigger.trigger:hover:not(:disabled) {
+  color: hsl(var(--sara-color-text-primary));
+  font-weight: var(--sara-text-body-strong-weight);
+}
+
+.triggerIcon {
+  display: inline-flex;
+  flex: none;
+  margin-inline-end: var(--sara-space-2);
+}
+
+.triggerContent {
+  display: inline-grid;
+  min-inline-size: 0;
+  align-items: center;
+  gap: inherit;
+}
+
+.triggerWidthReservation,
+.triggerLabel {
+  display: inline-flex;
+  grid-area: 1 / 1;
+  align-items: center;
+  gap: inherit;
+  white-space: inherit;
+}
+
+.triggerWidthReservation {
+  font-weight: var(--sara-text-body-strong-weight);
+  visibility: hidden;
+}
+
+.triggerLabel {
+  font-weight: inherit;
+}
+
+.trigger:focus-visible {
+  z-index: var(--sara-z-content);
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: calc(-1 * var(--sara-border-width-focus));
+}
+
+.trigger:disabled {
+  color: hsl(var(--sara-color-text-muted));
+  cursor: not-allowed;
+}
+
+.variantLine {
+  /* The active line stands on the list's rule, the same in TabNav. Nothing reaches out of the list, which clips. */
+  border-radius: var(--sara-radius-sm) var(--sara-radius-sm) var(--sara-space-0) var(--sara-space-0);
+  border-block-end-color: transparent;
+  color: hsl(var(--sara-color-text-muted));
+  /* As thick as the active line, so the label keeps its height when the tab is chosen. */
+  border-block-end-width: var(--sara-border-width-focus);
+}
+
+.variantLine[data-state='active'] {
+  border-block-end-color: hsl(var(--sara-color-action-primary));
+  border-block-end-width: var(--sara-border-width-focus);
+  color: hsl(var(--sara-color-text-primary));
+  font-weight: var(--sara-text-body-strong-weight);
+}
+
+.variantEnclosed {
+  border-radius: var(--sara-radius-sm);
+}
+
+.variantEnclosed[data-state='active'] {
+  border-color: hsl(var(--sara-color-border-strong));
+  color: hsl(var(--sara-color-text-primary));
+  background: hsl(var(--sara-color-bg-surface));
+  box-shadow: var(--sara-shadow-composer);
+  font-weight: var(--sara-text-body-strong-weight);
+}
+
+.sizeXs {
+  padding-inline: calc(var(--sara-space-2) * var(--sara-density-factor));
+}
+
+.sizeSm {
+  padding-inline: calc(var(--sara-space-3) * var(--sara-density-factor));
+}
+
+.sizeMd {
+  padding-inline: calc(var(--sara-space-4) * var(--sara-density-factor));
+}
+
+.sizeLg {
+  padding-inline: calc(var(--sara-space-6) * var(--sara-density-factor));
+}
+
+.content {
+  min-inline-size: 0;
+  padding-block: var(--sara-density-section-gap);
+  color: hsl(var(--sara-color-text-primary));
+}
+
+.content:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: var(--sara-space-1);
+}
+
+.previewGrid {
+  display: grid;
+  gap: var(--sara-density-section-gap);
+}
+
+.previewPanel {
+  max-inline-size: 100%;
+  overflow: hidden;
+}
+
+/*
+ * At mobile widths the tab list scrolls horizontally. Overlay scrollbars leave no cue that more
+ * tabs exist, so the labels just hard-clip at the edge. Keep a thin persistent scrollbar there —
+ * it renders only when the list actually overflows. Desktop is unchanged.
+ */
+@media (width < 768px) {
+  .list {
+    scrollbar-width: thin;
+  }
+
+  .list::-webkit-scrollbar {
+    block-size: var(--sara-space-1);
+  }
+
+  .list::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .list::-webkit-scrollbar-thumb {
+    border-radius: var(--sara-radius-pill);
+    background: hsl(var(--sara-color-border-strong));
+  }
+}

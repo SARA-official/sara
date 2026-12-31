@@ -1,0 +1,64 @@
+.root {
+  position: relative;
+  display: flex;
+  inline-size: 100%;
+  min-block-size: var(--sara-density-hit-target);
+  align-items: center;
+  touch-action: none;
+  user-select: none;
+}
+
+.track {
+  position: relative;
+  flex-grow: 1;
+  block-size: var(--sara-space-2);
+  overflow: hidden;
+  border-radius: var(--sara-radius-pill);
+  background: hsl(var(--sara-color-border-strong));
+}
+
+.range {
+  position: absolute;
+  block-size: 100%;
+  background: hsl(var(--sara-color-action-primary));
+}
+
+.thumb {
+  position: relative;
+  display: block;
+  inline-size: var(--sara-space-5);
+  block-size: var(--sara-space-5);
+  border: var(--sara-border-width-focus) solid hsl(var(--sara-color-action-primary));
+  border-radius: var(--sara-radius-pill);
+  background: hsl(var(--sara-color-bg-surface));
+  box-shadow: var(--sara-shadow-composer);
+}
+
+/* The visible thumb stays small; the pointer target grows to the density hit target. */
+.thumb::before {
+  content: '';
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  inline-size: var(--sara-density-hit-target);
+  block-size: var(--sara-density-hit-target);
+  transform: translate(-50%, -50%);
+}
+
+.thumb:hover:not([data-disabled]) {
+  border-color: hsl(var(--sara-color-action-primary-hover));
+}
+
+.thumb:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: var(--sara-space-1);
+}
+
+/* Disabled is dashed as well as faded, so it is not conveyed by opacity alone. */
+.root[data-disabled] {
+  opacity: 0.5;
+}
+
+.root[data-disabled] .thumb {
+  border-style: dashed;
+}

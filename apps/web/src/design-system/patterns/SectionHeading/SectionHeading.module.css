@@ -1,0 +1,123 @@
+.root {
+  --sara-info-button-align: center;
+  --sara-info-button-margin-block: calc((var(--sara-text-eyebrow-line-height) - var(--sara-control-height-xs)) / 2);
+
+  display: flex;
+  align-items: baseline;
+  gap: var(--sara-space-2);
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-eyebrow-size);
+  font-weight: var(--sara-text-eyebrow-weight);
+  letter-spacing: var(--sara-text-eyebrow-letter-spacing);
+  line-height: var(--sara-text-eyebrow-line-height);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.attention {
+  color: hsl(var(--sara-color-status-warning-text));
+}
+
+.description {
+  min-width: 0;
+  margin-inline-start: auto;
+  overflow: hidden;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-metadata-size);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.aside {
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-metadata-size);
+  white-space: nowrap;
+}
+
+.descriptionGroup {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+  min-inline-size: 0;
+  margin-inline-start: auto;
+  align-self: center;
+}
+
+.root:has(.descriptionGroup),
+.root:has([data-sara-info-button]) {
+  align-items: center;
+}
+
+.aside:has([data-sara-info-button]) {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sara-space-1);
+}
+
+/* The 16 px glyph ends on the text edge, not its 28 px box. */
+.aside:has(> [data-sara-info-button]:last-child),
+.descriptionGroup:has(> [data-sara-info-button]:last-child) {
+  --sara-info-button-margin-end: calc((var(--sara-icon-size-md) - var(--sara-control-height-xs)) / 2);
+}
+
+@media (max-width: 767px) {
+  .descriptionGroup {
+    flex-basis: 100%;
+    margin-inline-start: 0;
+  }
+}
+
+/* Phone: label and count on one line, the description on its own line below. */
+@media (max-width: 767px) {
+  .root {
+    flex-wrap: wrap;
+    row-gap: 3px;
+  }
+
+  .description {
+    flex-basis: 100%;
+    margin-inline-start: 0;
+    white-space: normal;
+  }
+}
+
+@media (max-width: 767px) {
+  .description {
+    font-size: 12.5px;
+    line-height: 19px;
+  }
+
+  .aside {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 767px) {
+  .title {
+    font-size: max(11px, var(--sara-text-floor));
+    letter-spacing: 0.07em;
+  }
+
+  .description {
+    font-size: 13px;
+  }
+}
+
+/* Day card: "TODAY  Tue 3 Nov" on one line (design). */
+@media (max-width: 767px) {
+  .root[data-inline-description] {
+    flex-wrap: nowrap;
+  }
+
+  .root[data-inline-description] .description {
+    flex-basis: auto;
+    flex-shrink: 0;
+    font-size: 12.5px;
+    white-space: nowrap;
+  }
+}

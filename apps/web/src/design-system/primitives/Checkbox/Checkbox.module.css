@@ -1,0 +1,232 @@
+.root {
+  /* The painted box is smaller than the 44px hit target; both are centred on the same point. */
+  --sara-checkbox-box-size: var(--sara-space-5);
+  --sara-checkbox-box-inset: calc(
+    (
+        var(--sara-control-height-lg) - (2 * var(--sara-border-width-default)) -
+          var(--sara-checkbox-box-size)
+      ) /
+      2
+  );
+
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--sara-control-height-lg);
+  height: var(--sara-control-height-lg);
+  flex: 0 0 auto;
+  padding: var(--sara-space-0);
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default) / 0);
+  border-radius: var(--sara-radius-sm);
+  color: hsl(var(--sara-color-text-primary));
+  background: none;
+  cursor: pointer;
+}
+
+.root::before {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  width: var(--sara-checkbox-box-size);
+  height: var(--sara-checkbox-box-size);
+  margin: auto;
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-strong));
+  border-radius: var(--sara-radius-2xs);
+  background: hsl(var(--sara-color-bg-surface));
+  content: '';
+  transition:
+    background-color var(--sara-motion-fast) var(--sara-ease-standard),
+    border-color var(--sara-motion-fast) var(--sara-ease-standard);
+}
+
+.root:hover::before {
+  border-color: hsl(var(--sara-color-action-primary-hover));
+}
+
+.root[data-state='checked']::before,
+.root[data-state='indeterminate']::before {
+  border-color: hsl(var(--sara-color-action-primary));
+  background: hsl(var(--sara-color-action-primary));
+}
+
+.root:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: var(--sara-space-1);
+}
+
+.root[data-visual-state='invalid']::before {
+  border-color: hsl(var(--sara-color-status-danger-border));
+  border-style: double;
+}
+
+.root:disabled {
+  cursor: not-allowed;
+}
+
+.root[data-visual-state='disabled']::before {
+  border-style: dashed;
+}
+
+.root[data-visual-state='loading'] {
+  cursor: progress;
+}
+
+.root[data-visual-state='loading']::before {
+  border-color: hsl(var(--sara-color-action-primary));
+  border-style: solid;
+  background: hsl(var(--sara-color-bg-surface));
+}
+
+.indicator {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--sara-checkbox-box-size);
+  height: var(--sara-checkbox-box-size);
+  color: hsl(var(--sara-color-action-primary-text));
+}
+
+.checkedIcon,
+.indeterminateMark {
+  display: none;
+}
+
+.indicator[data-state='checked'] .checkedIcon {
+  display: block;
+}
+
+.indicator[data-state='indeterminate'] .indeterminateMark {
+  display: block;
+  width: var(--sara-icon-size-sm);
+  height: var(--sara-border-width-focus);
+  border-radius: var(--sara-radius-pill);
+  background: currentColor;
+}
+
+.loadingIcon {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  color: hsl(var(--sara-color-action-primary));
+  animation: sara-checkbox-spin var(--sara-motion-spinner) var(--sara-ease-standard) infinite;
+}
+
+/* Sits on the painted box's top-inline-end corner, not on the corner of the 44px hit target. */
+.invalidIcon {
+  position: absolute;
+  inset-block-start: calc(var(--sara-checkbox-box-inset) - (var(--sara-icon-size-xs) / 2));
+  inset-inline-end: calc(var(--sara-checkbox-box-inset) - (var(--sara-icon-size-xs) / 2));
+  z-index: 2;
+  display: inline-flex;
+  color: hsl(var(--sara-color-status-danger-text));
+}
+
+.previewGrid {
+  display: grid;
+  gap: var(--sara-density-row-gap);
+  color: hsl(var(--sara-color-text-primary));
+}
+
+.previewRow {
+  display: flex;
+  align-items: center;
+  column-gap: calc(var(--sara-space-2) * var(--sara-density-factor));
+}
+
+.previewLabel {
+  letter-spacing: var(--sara-reading-letter-spacing);
+  word-spacing: var(--sara-reading-word-spacing);
+}
+
+@keyframes sara-checkbox-spin {
+  to {
+    transform: rotate(1turn);
+  }
+}
+
+/* size="sm" (Boards v7 filter rows, 2026-12-03): 15 px box, 1.5 px border in the meta colour, 10 px tick.
+   The icon steps are re-pointed inside this scope so the tick, the spinner and the mixed line shrink with it. */
+.root[data-size='sm'] {
+  --sara-checkbox-box-size: var(--sara-measure-checkbox-sm);
+  --sara-icon-size-sm: var(--sara-measure-checkbox-sm-tick);
+}
+
+.root[data-size='sm']::before {
+  border-width: var(--sara-measure-checkbox-sm-border);
+  border-color: hsl(var(--sara-color-text-meta));
+}
+
+.root[data-size='sm']:hover::before {
+  border-color: hsl(var(--sara-color-action-primary-hover));
+}
+
+.root[data-size='sm'][data-state='checked']::before,
+.root[data-size='sm'][data-state='indeterminate']::before {
+  border-color: hsl(var(--sara-color-action-primary));
+}
+
+.root[data-size='sm'][data-visual-state='invalid']::before {
+  border-color: hsl(var(--sara-color-status-danger-border));
+}
+
+/* A fine pointer gets only the painted box; touch keeps the 44 px control around it. */
+@media (pointer: fine) {
+  .root[data-size='sm'] {
+    --sara-checkbox-box-inset: 0px;
+
+    width: var(--sara-checkbox-box-size);
+    height: var(--sara-checkbox-box-size);
+    border-width: 0;
+    border-radius: var(--sara-radius-2xs);
+  }
+}
+
+/* flush: the 44 px box is pulled out of the layout, what is painted stands on the edge. */
+.root[data-flush] {
+  margin: calc((var(--sara-checkbox-box-size) - var(--sara-control-height-lg)) / 2);
+}
+
+@media (pointer: fine) {
+  .root[data-flush][data-size='sm'] {
+    margin: 0;
+  }
+}
+
+/* Alone in a table cell the small box stands on the middle of the text line, not on its baseline. */
+.root[data-size='sm'] {
+  vertical-align: middle;
+}
+
+/* shape="round": the mark for "done". 18 px, `sm` 16 px, one hairline ring, a 12 px tick in both sizes. */
+.root[data-shape='round'] {
+  --sara-checkbox-box-size: var(--sara-icon-size-lg);
+  --sara-icon-size-sm: var(--sara-icon-size-xs);
+
+  border-radius: var(--sara-radius-pill);
+}
+
+.root[data-shape='round'][data-size='sm'] {
+  --sara-checkbox-box-size: var(--sara-space-4);
+}
+
+.root[data-shape='round']::before {
+  border-width: var(--sara-border-width-default);
+  border-radius: var(--sara-radius-pill);
+}
+
+.root[data-shape='round'][data-state='unchecked']:not(:hover, [data-visual-state='invalid'])::before {
+  border-color: hsl(var(--sara-color-border-strong));
+  background: transparent;
+}
+
+/* Blocked for a moment while a step saves: the ring stays solid and only pales. */
+.root[data-shape='round'][data-visual-state='disabled']::before {
+  border-style: solid;
+}
+
+.root[data-shape='round'][data-visual-state='disabled'] {
+  opacity: 0.6;
+}

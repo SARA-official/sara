@@ -1,0 +1,205 @@
+/*
+ * Data tab additions on top of the shared detail blocks (`../detail.module.css`): sub-headings
+ * inside a card, pills for labels and tags, the document scope filter, and the picture thumbnail.
+ */
+
+/*
+ * One label column width across every card of the tab, as in the design; long labels wrap.
+ * Facts stack label over value when the card is narrow (phones).
+ */
+.stack.stack {
+  grid-template-columns: 9.5rem minmax(0, 1fr);
+}
+@container contact-detail (max-width: 560px) {
+  .stack.stack {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .stack.stack dd {
+    padding-top: 0;
+    border-top: 0;
+  }
+  .stack.stack dt {
+    padding-bottom: var(--sara-space-1);
+  }
+}
+
+.actions {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--sara-space-3);
+}
+
+.subsection {
+  min-width: 0;
+}
+.subsection + .subsection {
+  margin-top: var(--sara-space-4);
+}
+.sub {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sara-space-2);
+  margin: 0 0 var(--sara-space-2);
+  font-size: var(--sara-text-label-size);
+  font-weight: var(--sara-text-body-strong-weight);
+  color: hsl(var(--sara-color-text-secondary));
+}
+.subAfter {
+  margin-top: var(--sara-space-4);
+}
+.line {
+  display: block;
+}
+.subCount {
+  font-size: var(--sara-text-label-size);
+  font-weight: var(--sara-text-label-weight);
+  font-variant-numeric: tabular-nums;
+  color: hsl(var(--sara-color-text-muted));
+}
+
+.value {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.marker {
+  font-size: var(--sara-text-body-small-size);
+  color: hsl(var(--sara-color-text-muted));
+}
+.link {
+  color: hsl(var(--sara-color-text-primary));
+  text-decoration: underline;
+  text-decoration-color: hsl(var(--sara-color-border-strong));
+  text-underline-offset: var(--sara-space-0-5);
+}
+.link:hover {
+  text-decoration-color: currentColor;
+}
+.pre {
+  margin: 0;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sara-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tagGroup {
+  display: block;
+}
+.tagGroup + .tagGroup {
+  margin-top: var(--sara-space-2);
+}
+.tagGroupName {
+  margin-right: var(--sara-space-2);
+  font-size: var(--sara-text-body-small-size);
+  color: hsl(var(--sara-color-text-muted));
+}
+
+/* Document scope and calendar filter. */
+.filters {
+  margin-bottom: var(--sara-space-2);
+}
+
+.status {
+  margin: var(--sara-space-2) 0 0;
+  font-size: var(--sara-text-body-size);
+  color: hsl(var(--sara-color-text-muted));
+}
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sara-space-2) var(--sara-space-3);
+  margin-top: var(--sara-space-2);
+  font-size: var(--sara-text-body-small-size);
+  color: hsl(var(--sara-color-text-muted));
+}
+.more {
+  margin-top: var(--sara-space-2);
+}
+
+/* History: stored snapshots stay collapsed until asked for, then load. */
+
+/* ── Channel and address editing: the forms reuse the shape of the relationship sheets ── */
+.form {
+  display: grid;
+  gap: var(--sara-space-3);
+  min-width: 0;
+}
+.formRow {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+  align-items: start;
+  gap: var(--sara-space-3);
+}
+.formActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sara-space-2);
+}
+.formNote {
+  margin: 0;
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+  color: hsl(var(--sara-color-text-muted));
+  overflow-wrap: anywhere;
+}
+.formFailure {
+  display: grid;
+  gap: var(--sara-space-2);
+  justify-items: start;
+}
+
+.formFailure > button {
+  --sara-hit-neighbour-gap-block: var(--sara-space-2);
+}
+.formFailure p {
+  margin: 0;
+}
+.check {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: var(--sara-space-2);
+  row-gap: var(--sara-space-0-5);
+}
+.check .formNote {
+  grid-column: 2;
+}
+
+/* Values that ended: kept, shown on demand, never dropped. */
+.historyList {
+  display: grid;
+  gap: var(--sara-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.historyRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sara-space-1) var(--sara-space-2);
+  min-width: 0;
+  font-size: var(--sara-text-body-size);
+}
+
+/* A Select lays its field out in a row; the field takes the whole width of it. */
+.fieldFill {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* Touch: neighbouring buttons share the gap between them as reach, so each says how wide it is. */
+@media (width < 768px), (pointer: coarse) {
+  .actions {
+    --sara-hit-neighbour-gap: var(--sara-space-4);
+
+    gap: var(--sara-space-4);
+  }
+}

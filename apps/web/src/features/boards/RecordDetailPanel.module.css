@@ -1,0 +1,280 @@
+/*
+ * Record detail drawer, rebuilt after the v7 task drawer ("SARA Tasks & Boards v7", drawer block):
+ * a quiet action band, then a 20/28 body with the title (page-title step, 600), property rows as
+ * the task drawer's own two-column rows (132px muted label column, value right, 32px rows), long
+ * text with an inline toggle, and the collaboration blocks below.
+ * The layout follows the width of the DRAWER (container query on .root), never the window: the three
+ * SideDrawer stops decide whether comments and files sit side by side.
+ */
+.root {
+  --tasks-detail-label-column: 8.25rem;
+  container-type: inline-size;
+  container-name: record-detail;
+  min-inline-size: 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-family: var(--sara-text-body-family);
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+}
+
+/* Desktop body: 20px top, 28px sides and bottom, as the prototype's drawer body. */
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-4);
+  padding: var(--sara-space-5) calc(var(--sara-space-6) + var(--sara-space-1))
+    calc(var(--sara-space-6) + var(--sara-space-1));
+}
+
+/* Phone body inside the bottom drawer: the drawer brings no padding of its own. */
+.bodyFlush {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-4);
+  padding: var(--sara-space-2) var(--sara-space-2) calc(var(--sara-space-6) + env(safe-area-inset-bottom, 0px));
+}
+
+/* The drawer's own scroller on the phone (the MobileDrawer body is a flex column). */
+.phoneScroll {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* Actions of the band: full page, view toggle, close; 2px apart as in the prototype. */
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-0-5);
+  min-inline-size: 0;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--sara-text-body-family);
+  font-size: var(--sara-text-page-title-size);
+  font-weight: var(--sara-text-page-title-weight);
+  line-height: var(--sara-text-page-title-line-height);
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+.note {
+  margin: 0;
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-text-label-line-height);
+}
+
+.srOnly {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.fieldList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-4);
+}
+
+.root .fieldList {
+  padding-block-start: 0;
+}
+
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-1);
+  min-inline-size: 0;
+}
+
+/* Group heading: a quiet label, not a bold title. */
+.groupTitle {
+  margin: 0;
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-small-size);
+  font-weight: var(--sara-text-label-weight);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.disclosure {
+  margin: 0;
+  padding: var(--sara-space-2) var(--sara-space-3);
+  border-radius: var(--sara-radius-sm);
+  background: hsl(var(--sara-color-bg-surface-subtle));
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-text-label-line-height);
+}
+
+.disclosure p {
+  margin: 0;
+}
+
+/* The value cell of a property row: takes the rest of the row; long content wraps below. */
+.value {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: var(--sara-space-1);
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.value > * {
+  max-inline-size: 100%;
+}
+
+.description {
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+/* An empty or unanswered value: quiet, in the muted text colour. */
+.empty {
+  color: hsl(var(--sara-color-text-muted));
+}
+
+.link {
+  color: hsl(var(--sara-color-text-link));
+  text-decoration: underline;
+  text-underline-offset: var(--sara-space-0-5);
+}
+
+.targets {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hiddenGroups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-4);
+  padding-block-start: var(--sara-space-2);
+}
+
+.collab {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sara-space-4);
+}
+
+@container record-detail (min-width: 720px) {
+  .collab {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.longText {
+  display: block;
+  min-inline-size: 0;
+  padding-block: var(--sara-space-1);
+  overflow-wrap: anywhere;
+}
+
+.longText p {
+  margin: 0;
+}
+
+.longText p + p {
+  margin-block-start: var(--sara-space-2);
+}
+
+.longText code {
+  font-family: var(--sara-font-mono);
+  font-size: 0.92em;
+}
+
+/* About six lines; the full text is one toggle away. */
+.clamped {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 6;
+  line-clamp: 6;
+  overflow: hidden;
+}
+
+/* The inline "show more" link sits on the text's own start edge. */
+.more {
+  display: inline-flex;
+}
+
+.stack,
+.entries {
+  display: grid;
+  gap: var(--sara-space-2);
+  min-inline-size: 0;
+}
+
+.entries,
+.choices {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.entries p {
+  margin: 0;
+}
+
+.entryTitle {
+  font-weight: var(--sara-text-label-strong-weight);
+}
+
+.entryBody {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+/* The action keeps its words whole; a row that is too narrow puts it below the name. */
+.entryRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sara-space-2);
+  min-inline-size: 0;
+}
+
+.entryRow > :last-child {
+  flex: none;
+}
+
+.entryRow > :first-child {
+  flex: 1 1 8rem;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sara-space-2);
+}
+
+.searchRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--sara-space-2);
+}
+
+.choices {
+  padding: var(--sara-space-1);
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-md);
+}

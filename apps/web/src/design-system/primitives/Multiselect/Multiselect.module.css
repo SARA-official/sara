@@ -1,0 +1,116 @@
+.content {
+  /* Width follows the rows (their text), never the trigger; capped at the side-rail measure. */
+  inline-size: max-content;
+  min-inline-size: var(--sara-measure-sidebar);
+  max-inline-size: min(var(--sara-measure-side-rail), calc(100vw - (2 * var(--sara-space-4))));
+  padding: var(--sara-space-1);
+  overflow: hidden;
+}
+
+.root {
+  display: grid;
+  min-inline-size: 0;
+}
+
+.search {
+  padding: var(--sara-space-1) var(--sara-space-2) var(--sara-space-2);
+}
+
+.list {
+  display: grid;
+  min-inline-size: 0;
+  /* About eight rows, then the list scrolls. */
+  max-block-size: calc(8 * var(--sara-density-hit-target));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.row {
+  display: flex;
+  min-inline-size: 0;
+  block-size: var(--sara-density-hit-target);
+  align-items: center;
+  gap: var(--sara-space-1);
+  border-radius: var(--sara-radius-sm);
+  padding-inline-end: var(--sara-space-3);
+  color: hsl(var(--sara-color-text-primary));
+  font-family: var(--sara-text-body-family);
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  cursor: pointer;
+}
+
+.row:hover {
+  background: hsl(var(--sara-color-bg-hover));
+}
+
+.label,
+.description {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.label {
+  flex: 0 1 auto;
+  font-weight: var(--sara-text-body-strong-weight);
+}
+
+.description {
+  flex: 1 1 auto;
+  color: hsl(var(--sara-color-text-secondary));
+  font-family: var(--sara-text-body-small-family);
+  font-size: var(--sara-text-body-small-size);
+  text-align: end;
+}
+
+.empty {
+  margin: 0;
+  padding: var(--sara-space-3);
+  color: hsl(var(--sara-color-text-secondary));
+}
+
+.previewStack {
+  display: grid;
+  max-inline-size: var(--sara-measure-side-rail);
+  gap: var(--sara-space-3);
+}
+
+/* density="compact" (Boards v7 filter popover, lines 480-481, 2026-12-03): dense option rows. */
+.root[data-row-density='compact'] .list {
+  max-block-size: calc(8 * (var(--sara-measure-checkbox-sm) + 2 * var(--sara-measure-dense-option-padding-block) + var(--sara-space-1)));
+}
+
+.root[data-row-density='compact'] .row {
+  block-size: auto;
+  gap: var(--sara-measure-dense-option-gap);
+  padding: var(--sara-measure-dense-option-padding-block) var(--sara-measure-dense-row-padding-inline);
+  border-radius: var(--sara-radius-xs);
+  font-family: var(--sara-text-label-family);
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-measure-dense-row-line);
+}
+
+.root[data-row-density='compact'] .row:hover {
+  background: hsl(var(--sara-color-bg-surface-subtle));
+}
+
+.root[data-row-density='compact'] .label {
+  flex: 1 1 auto;
+  font-weight: var(--sara-text-body-weight);
+}
+
+.root[data-row-density='compact'] .description {
+  flex: 0 1 auto;
+  color: hsl(var(--sara-color-text-meta));
+  font-size: var(--sara-text-metadata-size);
+}
+
+/* Touch keeps the 44 px row: the small box sits in a 44 px control there, so the row drops its block padding. */
+@media (pointer: coarse) {
+  .root[data-row-density='compact'] .row {
+    min-block-size: var(--sara-density-hit-target);
+    padding-block: 0;
+  }
+}

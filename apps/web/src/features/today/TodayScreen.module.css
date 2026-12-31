@@ -1,0 +1,380 @@
+.root {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  block-size: 100%;
+  min-block-size: 0;
+  overflow: hidden;
+  background: hsl(var(--sara-color-bg-canvas));
+}
+
+.scroller {
+  display: flex;
+  flex: 1 1 0;
+  justify-content: center;
+  min-width: 0;
+  min-block-size: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  padding-inline: var(--sara-space-8);
+}
+
+.main {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-width: 0;
+  max-inline-size: var(--sara-measure-wide-content);
+  min-block-size: 100%;
+}
+
+.column {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--sara-space-8);
+  padding-block: var(--sara-space-10)
+    calc(var(--today-composer-height, calc(var(--sara-control-height-lg) + var(--sara-space-3) + var(--sara-space-4))) + env(safe-area-inset-bottom, 0px));
+}
+
+.greeting {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sara-space-4);
+}
+
+.greetingText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-2);
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-family: var(--sara-text-page-title-family);
+  font-size: var(--sara-text-page-title-size);
+  font-weight: var(--sara-text-page-title-weight);
+  line-height: var(--sara-text-page-title-line-height);
+}
+
+.summary {
+  margin: 0;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  text-wrap: pretty;
+}
+
+.standRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: var(--sara-space-1);
+}
+
+.stand {
+  color: hsl(var(--sara-color-text-secondary));
+  font-family: var(--sara-text-metadata-family);
+  font-size: var(--sara-text-metadata-size);
+  font-weight: var(--sara-text-metadata-weight);
+  line-height: var(--sara-text-metadata-line-height);
+}
+
+/* While the first page is read: two lines of text, a heading and two cards in their usual places. */
+.summaryPlaceholder,
+.cardPlaceholders {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-3);
+}
+
+.summaryPlaceholder {
+  gap: var(--sara-space-2);
+  inline-size: var(--sara-measure-prose);
+  max-inline-size: 100%;
+}
+
+.headingPlaceholder {
+  inline-size: calc(2 * var(--sara-space-24));
+}
+
+.cardPlaceholder {
+  block-size: calc(2 * var(--sara-space-24));
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-3);
+}
+
+.items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-3);
+}
+
+.dismissal {
+  display: grid;
+  grid-template-rows: 1fr;
+  opacity: 1;
+  margin-block-end: 0;
+  transition:
+    opacity var(--sara-motion-dismiss-fade) var(--sara-ease-standard),
+    grid-template-rows var(--sara-motion-dismiss-collapse) var(--sara-ease-standard),
+    margin-block-end var(--sara-motion-dismiss-collapse) var(--sara-ease-standard);
+}
+
+.dismissalContent {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.dismissal[data-leaving] {
+  opacity: 0;
+  grid-template-rows: 0fr;
+  margin-block-end: calc(-1 * var(--sara-space-3));
+  pointer-events: none;
+  transition-delay: 0ms, var(--sara-motion-dismiss-fade), var(--sara-motion-dismiss-fade);
+}
+
+.more {
+  --sara-hit-neighbour-gap-block: 0px;
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: var(--sara-space-4);
+  --sara-hit-neighbour-gap: var(--sara-space-4);
+}
+
+.more:empty {
+  display: none;
+}
+
+/* The field is the canonical dock (`InputDock`): what it does on a phone, and that it sticks, is there. */
+@media (min-width: 768px) {
+  .composer {
+    padding-block: var(--sara-space-3) var(--sara-space-4);
+    background: linear-gradient(to bottom, transparent, hsl(var(--sara-color-bg-canvas)) var(--sara-space-4));
+  }
+}
+
+.balance {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-4);
+  padding-block-start: var(--sara-space-4);
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+}
+
+.balanceText {
+  flex: 1;
+  min-width: 0;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-label-size);
+  font-variant-numeric: tabular-nums;
+  text-wrap: pretty;
+}
+
+.avatarSlot {
+  display: flex;
+  flex-shrink: 0;
+}
+
+.card,
+.wide {
+  display: contents;
+}
+
+.sheetNote {
+  margin: 0;
+  padding: var(--sara-space-3) var(--sara-space-4) var(--sara-space-4);
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-label-size);
+}
+
+/* Phone (below 768px): a two-page pager (Brief | At hand) above the footer. */
+.pager,
+.railSlot {
+  display: contents;
+}
+
+.handPane {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .root {
+    flex-direction: column;
+    block-size: 100%;
+    min-block-size: 0;
+    overflow: hidden;
+  }
+
+  .railSlot {
+    display: none;
+  }
+
+  .pager {
+    /* The dock's handle stands in here beside the scroller: it belongs to the first page and leaves with it. */
+    position: relative;
+    display: flex;
+    flex: 1 1 0;
+    min-block-size: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .pager::-webkit-scrollbar {
+    display: none;
+  }
+
+  .scroller,
+  .handPane {
+    flex: 0 0 100%;
+    inline-size: 100%;
+    block-size: 100%;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+    scrollbar-width: none;
+  }
+
+  .handPane {
+    display: flex;
+    flex-direction: column;
+    gap: var(--sara-space-3);
+    padding: var(--sara-space-2) var(--sara-space-4) var(--sara-space-4);
+    background: hsl(var(--sara-color-bg-panel));
+  }
+
+  /* The route brings its own footer. Under a floating one both pages reach to the bottom of the screen and
+     scroll on underneath it; their padding keeps the end, and the sticky field, above the footer. */
+  .root[data-footer-floating] {
+    --sara-footer-underlap: calc(var(--sara-measure-mobile-tab-bar) + var(--sara-measure-phone-footer-inset));
+    --sara-footer-strip: var(--sara-measure-phone-footer-strip);
+  }
+
+  .root[data-footer-floating][data-pane='hand'] {
+    --sara-page-ground: var(--sara-color-bg-panel);
+  }
+
+  .root[data-footer-floating] .pager {
+    margin-block-end: calc(-1 * var(--sara-footer-underlap));
+  }
+
+  /* The padding holds the sticky field up. The brief grows out of `.main`, so its own end carries the free
+     strip that brings the last row above the field. */
+  .root[data-footer-floating] .scroller {
+    padding-block-end: var(--sara-footer-underlap);
+    scroll-padding-block-end: var(--sara-footer-underlap);
+  }
+
+  .root[data-footer-floating] .column {
+    padding-block-end: calc(var(--sara-footer-underlap) + var(--sara-space-4));
+  }
+
+  .root[data-footer-floating] .handPane {
+    padding-block-end: calc(var(--sara-space-4) + var(--sara-footer-underlap));
+    scroll-padding-block-end: var(--sara-footer-underlap);
+  }
+}
+
+/* Phone page: greeting, chips, day, then the sections. Air (decided 05.11.): 6 px under the title, 11 px between
+   the paragraphs with the first one a step more present, 32 px above each section; jump targets clear the
+   sticky chips. */
+@media (max-width: 767px) {
+  .scroller {
+    padding-inline: var(--sara-space-4);
+  }
+
+  .column {
+    gap: 0;
+    padding-block-start: var(--sara-space-5);
+  }
+
+  .column > * {
+    order: 2;
+  }
+
+  .column > header {
+    order: 0;
+  }
+
+  .column > nav,
+  .column > [role='alert'] {
+    order: 1;
+  }
+
+  .column > [role='alert'] {
+    margin-block-start: var(--sara-space-3);
+  }
+
+  .greeting {
+    gap: var(--sara-space-3);
+  }
+
+  /* Design: 40 px mark on the phone (the avatar's "lg" is 44). */
+  .avatarSlot {
+    --sara-control-height-lg: var(--sara-control-height-md);
+  }
+
+  .greetingText {
+    gap: 0;
+  }
+
+  .title {
+    margin-block-end: calc(var(--sara-space-2) - var(--sara-space-0-5));
+    font-family: var(--sara-text-display-family);
+    font-size: calc(1.3 * var(--sara-text-page-title-size));
+    font-weight: var(--sara-text-display-weight);
+    letter-spacing: var(--sara-text-display-letter-spacing);
+    line-height: calc(1.6 * var(--sara-text-page-title-size));
+  }
+
+  .summary {
+    font-size: var(--sara-text-markdown-size);
+    line-height: calc(var(--sara-text-chat-reply-line-height) - var(--sara-space-0-5));
+    text-wrap: wrap;
+  }
+
+  .summary + .summary {
+    margin-block-start: calc(var(--sara-space-3) - var(--sara-border-width-hairline));
+  }
+
+  .title + .summary {
+    color: hsl(var(--sara-color-text-primary));
+    font-size: var(--sara-text-chat-reply-size);
+    font-weight: var(--sara-text-label-weight);
+    line-height: var(--sara-text-chat-reply-line-height);
+  }
+
+  .cardPlaceholders {
+    padding-block-start: var(--sara-space-8);
+  }
+
+  .loadFailed {
+    padding-block-start: var(--sara-space-6);
+  }
+
+  .section {
+    padding-block-start: var(--sara-space-8);
+    scroll-margin-block-start: calc(var(--sara-space-16) + var(--sara-space-2));
+  }
+
+  .balance {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--sara-space-3);
+    margin-block-start: calc(var(--sara-space-8) + var(--sara-space-1));
+  }
+}

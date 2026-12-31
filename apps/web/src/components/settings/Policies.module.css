@@ -1,0 +1,163 @@
+.quiet {
+  margin: 0;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.link {
+  position: relative;
+  color: hsl(var(--sara-color-text-primary));
+  font-weight: var(--sara-text-label-strong-weight);
+  text-decoration: none;
+}
+
+.link:hover {
+  text-decoration: underline;
+}
+
+.rowActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--sara-space-1);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sara-space-2);
+}
+
+.form {
+  display: grid;
+  gap: var(--sara-space-4);
+}
+
+.tools {
+  display: grid;
+  min-width: 0;
+  gap: var(--sara-space-3);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.toolsLegend {
+  padding: 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-label-strong-size);
+  font-weight: var(--sara-text-label-strong-weight);
+  line-height: var(--sara-text-label-strong-line-height);
+}
+
+.toolGroup {
+  display: grid;
+  gap: var(--sara-space-2);
+}
+
+.toolCategory {
+  margin: 0;
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-label-size);
+  font-weight: var(--sara-text-label-weight);
+  line-height: var(--sara-text-label-line-height);
+}
+
+.toolCategory::first-letter {
+  text-transform: uppercase;
+}
+
+.toolList {
+  border: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-md);
+}
+
+.toolOption {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sara-space-3);
+  padding: var(--sara-space-2) var(--sara-space-3);
+}
+
+.toolList > * + * {
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-divider));
+}
+
+/* The visible box stands on the first text line; its touch target reaches over the row padding. */
+.toolCheck {
+  display: flex;
+  width: var(--sara-measure-checkbox-sm);
+  height: var(--sara-text-label-strong-line-height);
+  flex: none;
+  align-items: center;
+  justify-content: center;
+}
+
+.toolText {
+  display: grid;
+  min-width: 0;
+  flex: 1 1 0;
+}
+
+.toolHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-1) var(--sara-space-2);
+}
+
+.facts {
+  display: grid;
+  gap: var(--sara-space-2);
+  margin: 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+}
+
+.fact {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--sara-space-1) var(--sara-space-4);
+}
+
+.fact dt {
+  color: hsl(var(--sara-color-text-muted));
+}
+
+.fact dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.tiles,
+.config {
+  display: grid;
+  gap: var(--sara-density-section-gap);
+}
+
+.tiles {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (min-width: 768px) {
+  .config {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Table on the phone: short cells stay on one line, the table scrolls inside itself. */
+.nowrap {
+  white-space: nowrap;
+}
+
+.name {
+  display: inline-block;
+  min-width: calc(var(--sara-space-20) * 2);
+}
+
+/* The grid gap is the distance between two groups. */
+.config > * {
+  margin-block-start: 0;
+}

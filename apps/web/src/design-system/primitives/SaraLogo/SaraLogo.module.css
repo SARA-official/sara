@@ -1,0 +1,29 @@
+.mark {
+  display: inline-block;
+  vertical-align: middle;
+  flex: none;
+  aspect-ratio: 233 / 286;
+  block-size: 1.875rem;
+  background: var(--sara-mark-dark) center / contain no-repeat;
+}
+
+:global(.dark) .mark[data-surface='auto'],
+.mark[data-surface='dark'] {
+  background-image: var(--sara-mark-light);
+}
+
+.mark[data-size='xs'] {
+  block-size: var(--sara-space-4);
+}
+
+.mark[data-size='sm'] {
+  block-size: var(--sara-space-6);
+}
+
+.mark[data-size='lg'] {
+  block-size: var(--sara-space-10);
+}
+
+.mark[data-size='xl'] {
+  block-size: var(--sara-space-12);
+}

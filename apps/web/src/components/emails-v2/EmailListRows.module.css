@@ -1,0 +1,116 @@
+/* What the mail list adds to the shared row (`PreviewRow` in the design system): loading, empty and row action. */
+/* One pixel at the end of the list: the observer target. Constant, so a loading state never changes the scroll height. */
+.sentinel {
+  block-size: 1px;
+}
+
+/* Load-more feedback inside the list, over the last mail: fully transparent at the top, the list
+   background at the bottom, spinner centred. Absolute, so the scroll height never changes. */
+.loadFade {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  block-size: calc(var(--sara-space-12) + var(--sara-space-6));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(to bottom, transparent, hsl(var(--sara-color-bg-surface)));
+  pointer-events: none;
+}
+
+.spinner {
+  display: inline-flex;
+  color: hsl(var(--sara-color-text-muted));
+  animation: mail-list-spin var(--sara-motion-spinner) var(--sara-ease-spinner) infinite;
+}
+
+@keyframes mail-list-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
+.empty {
+  padding: var(--sara-space-8) var(--sara-space-4);
+}
+
+/* Doubled: it has to win over the shared row, whatever order the stylesheets load in. */
+.skeletonRow.skeletonRow {
+  pointer-events: none;
+  cursor: default;
+}
+
+.skeletonLine {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sara-space-2);
+  block-size: var(--sara-space-5);
+  min-inline-size: 0;
+}
+
+.skeletonName,
+.skeletonDate,
+.skeletonSubject {
+  display: grid;
+  align-content: center;
+  block-size: var(--sara-space-5);
+}
+
+.skeletonName {
+  inline-size: 40%;
+}
+
+.skeletonDate {
+  flex: 0 0 auto;
+  inline-size: calc(var(--sara-space-24) - var(--sara-space-1));
+}
+
+.skeletonSubject {
+  margin-block-start: var(--sara-space-0-5);
+  inline-size: 75%;
+}
+
+.skeletonPreview {
+  margin-block-start: var(--sara-space-1);
+}
+
+.skeletonPreviewFirst,
+.skeletonPreviewLast {
+  display: grid;
+  align-content: center;
+  block-size: calc(var(--sara-space-4) + var(--sara-space-0-5));
+}
+
+.skeletonPreviewFirst {
+  inline-size: 90%;
+}
+
+.skeletonPreviewLast {
+  inline-size: 60%;
+}
+
+.srOnly {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Slot of the per row action: the 28 px button sits centred on the 20 px line and never grows the row. */
+.rowAction {
+  display: inline-flex;
+  align-items: center;
+  block-size: var(--sara-control-height-3xs);
+  margin-inline-start: var(--sara-space-1);
+}
+
+.rowAction > * {
+  flex: none;
+  margin-block: calc(var(--sara-space-1) * -1);
+}

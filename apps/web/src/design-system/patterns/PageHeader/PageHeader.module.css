@@ -1,0 +1,93 @@
+.root {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sara-space-4);
+  min-width: 0;
+}
+
+.lead {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: flex-start;
+  gap: var(--sara-space-2);
+  min-width: 0;
+}
+
+.back {
+  flex: none;
+}
+
+.text {
+  display: grid;
+  gap: var(--sara-space-1);
+  min-width: 0;
+}
+
+.title {
+  margin: 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-family: var(--sara-text-page-title-family);
+  font-size: var(--sara-text-page-title-size);
+  font-weight: var(--sara-text-page-title-weight);
+  line-height: var(--sara-text-page-title-line-height);
+  overflow-wrap: anywhere;
+}
+
+/* AppFrame moves focus here after navigation; the target needs no ring, it is not a control. */
+.title:focus,
+.title:focus-visible {
+  outline: 0;
+}
+
+.description {
+  margin: 0;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+}
+
+.actions {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--sara-space-2);
+}
+
+/* Phone: the actions drop below the title and may use the full width. */
+@media (max-width: 767px) {
+  .root {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--sara-space-3);
+  }
+
+  .actions {
+    justify-content: flex-start;
+  }
+}
+
+/* The mark of a record stands centred beside title and description. */
+.leading {
+  display: inline-flex;
+  flex: none;
+  align-self: center;
+}
+
+.titleLine {
+  display: flex;
+  min-inline-size: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-2);
+}
+
+.titleAside {
+  --sara-info-button-align: center;
+
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+}

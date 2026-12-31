@@ -1,0 +1,62 @@
+{
+  "loading": "Loading object types…",
+  "loadFailed": "Object types could not be loaded.",
+  "unavailable": "The data model is currently unavailable.",
+  "retry": "Retry",
+  "cancel": "Cancel",
+  "save": "Save",
+  "saveFailed": "The object type could not be saved. Reload the current definition and try again.",
+  "archiveFailed": "The object type could not be archived. Reload the current definition and try again.",
+  "directory": {
+    "title": "Data model",
+    "description": "Define object types and open their attributes and records.",
+    "create": "New object type",
+    "archivedTypes": "Archived types (read-only)",
+    "system": "System type",
+    "systemLocked": "System type structure is locked",
+    "nativeSystemDescription": "Native entity, projected read-only from public.{table}.",
+    "rename": "Rename",
+    "renameHelp": "The stable key stays the same.",
+    "archive": "Archive",
+    "archiveHelp": "This hides the type. Existing records remain stored.",
+    "singular": "Singular name",
+    "plural": "Plural name"
+  },
+  "type": {
+    "back": "Data model",
+    "attributes": "Attributes",
+    "addAttribute": "Add attribute",
+    "locked": "Built-in attributes are locked. You can add your own attributes.",
+    "records": "Records",
+    "recordsComing": "Records are being connected to the object type API.",
+    "notFound": "This object type was not found.",
+    "createRecord": "New record",
+    "openTasks": "Open Tasks"
+  },
+  "table": {
+    "caption": "Object records",
+    "noRecords": "No records yet",
+    "noRecordsHelp": "Create the first record in this object type.",
+    "noProjectableFields": "No readable attributes are available for the table.",
+    "failed": "Records could not be loaded. Try again.",
+    "omitted": "{count} more attributes are listed above and are not shown in this table page.",
+    "emptyValue": "—",
+    "unavailable": "Unavailable",
+    "checked": "Yes",
+    "unchecked": "No",
+    "open": "Open",
+    "openNamed": "Open {title}"
+  },
+  "record": {
+    "conflict": "This record changed elsewhere. Reload before restoring it.",
+    "addToBoard": "Add to Board",
+    "chooseBoard": "Choose a matching Board",
+    "boardsLoading": "Loading matching Boards…",
+    "noMatchingBoards": "No matching Board is available.",
+    "boardAdded": "Record added to Board.",
+    "boardAddFailed": "The record could not be added. Check the Board and try again.",
+    "archived": "This record is archived.",
+    "restore": "Restore record",
+    "failed": "The record could not be changed. Reload and try again."
+  }
+}

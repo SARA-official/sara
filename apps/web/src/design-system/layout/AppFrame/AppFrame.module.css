@@ -1,0 +1,499 @@
+.frame {
+  position: relative;
+  display: grid;
+  width: 100%;
+  height: 100dvh;
+  min-width: 0;
+  grid-template-columns: var(--sara-navigation-width, var(--sara-measure-sidebar)) minmax(0, 1fr);
+  grid-template-rows: var(--sara-measure-command-bar) minmax(0, 1fr);
+  overflow: hidden;
+  background: hsl(var(--sara-color-bg-canvas));
+  color: hsl(var(--sara-color-text-primary));
+}
+
+/*
+ * On desktop widths the frame is pinned to the layout viewport instead of sizing itself from the
+ * 100dvh unit: Chrome on macOS can keep a stale dvh after the window geometry changes (update bar,
+ * toolbar, restored window), which left an empty block under a shortened app. Touch widths keep
+ * dvh, because there the browser bars really do change the visible height.
+ */
+@media (width >= 1024px) {
+  .frame {
+    position: fixed;
+    inset: 0;
+    height: auto;
+  }
+
+  .previewFrame .frame {
+    position: relative;
+    inset: auto;
+    height: 100%;
+  }
+}
+
+/*
+ * Collapsed is a rail, not a disappearance: GlobalNavigation paints an icon rail at
+ * --sara-measure-navigation-rail when it is told it is collapsed, so the frame has to reserve
+ * exactly that column. A 0 column with visibility:hidden made the rail unreachable.
+ */
+.frame[data-navigation-mode='collapsed'] {
+  grid-template-columns: var(--sara-measure-navigation-rail) minmax(0, 1fr);
+}
+
+.skipLink {
+  position: fixed;
+  z-index: var(--sara-z-tooltip);
+  inset-block-start: var(--sara-space-2);
+  inset-inline-start: var(--sara-space-2);
+  display: inline-flex;
+  min-block-size: var(--sara-density-hit-target);
+  align-items: center;
+  border-radius: var(--sara-radius-sm);
+  padding-inline: var(--sara-space-4);
+  background: hsl(var(--sara-color-bg-surface-raised));
+  color: hsl(var(--sara-color-text-primary));
+  font-family: var(--sara-text-label-strong-family);
+  font-size: var(--sara-text-label-strong-size);
+  font-weight: var(--sara-text-label-strong-weight);
+  transform: translateY(calc(-100% - var(--sara-space-4)));
+  transition: transform var(--sara-motion-fast) var(--sara-ease-standard);
+}
+
+.skipLink:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: var(--sara-space-1);
+  transform: translateY(0);
+}
+
+.navigation {
+  grid-column: 1;
+  grid-row: 2;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  /* Was `hsl(var(--sara-color-bg-rail))` — undefined everywhere, same as GlobalNavigation.module.css's
+     `.root`, which paints the same rail from inside. `--sara-color-bg-panel` is what the owner's
+     intended colour already resolves to, and it is one of the original 26 per-preset roles. */
+  background: hsl(var(--sara-color-bg-panel));
+  transition: inline-size var(--sara-motion-panel) var(--sara-ease-standard);
+}
+
+.navigationResizer {
+  position: absolute;
+  z-index: var(--sara-z-overlay);
+  top: var(--sara-measure-command-bar);
+  bottom: 0;
+  width: 12px;
+  margin-left: -6px;
+  margin-right: -6px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: col-resize;
+  touch-action: none;
+  user-select: none;
+}
+
+/*
+ * Dragging a sidebar wider or narrower is a mouse gesture; there is nothing to resize it against
+ * once the sidebar itself is phone-chrome's mobile bar and tab bar instead of a column. Both
+ * conditions rather than one, exactly as the tasks panes key their own touch-only overrides:
+ * `pointer: coarse` is the honest trigger — a touch laptop at 1440px still has no sidebar column to
+ * grab either, once it is the input method rather than the width driving the decision — and the
+ * width is the one a desktop browser with a touchscreen reports as fine. Without this, the strip
+ * stays in the DOM at phone widths: `position: absolute` keeps it pinned over the page content
+ * wherever the surface happens to be scrolled to, detached from the sidebar it would resize.
+ */
+@media (width < 768px), (pointer: coarse) {
+  .navigationResizer {
+    display: none;
+  }
+}
+
+.navigationGrab {
+  width: 3px;
+  height: 0;
+  border-radius: var(--sara-radius-pill);
+  background: hsl(var(--sara-color-border-focus));
+  opacity: 0;
+  transition:
+    height var(--sara-motion-fast) var(--sara-ease-standard),
+    opacity var(--sara-motion-fast) var(--sara-ease-standard);
+}
+
+.navigationGrabActive,
+.navigationResizer:hover .navigationGrab {
+  height: 48px;
+  opacity: 1;
+}
+
+.navigationResizeBadge {
+  position: absolute;
+  left: 100%;
+  margin-left: 10px;
+  /* Grows from the handle toward the trailing edge; the same viewport-safe cap the design
+     system already puts on every other floating panel (Select, DropdownMenu, Popover) so a
+     wide sidebar plus this label's own width can never push it past the trailing edge. */
+  max-inline-size: min(calc(100vw - (2 * var(--sara-space-4))), 280px);
+  padding: 4px 10px;
+  border: 1px solid hsl(var(--sara-color-border-default));
+  border-radius: 7px;
+  background: hsl(var(--sara-color-bg-surface-raised) / 96%);
+  box-shadow: var(--sara-shadow-popover);
+  color: hsl(var(--sara-color-text-primary));
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 16px;
+  pointer-events: none;
+}
+
+.workspace {
+  display: grid;
+  grid-column: 2;
+  grid-row: 2;
+  min-width: 0;
+  min-height: 0;
+  grid-template-rows: minmax(0, 1fr);
+  overflow: hidden;
+  border-inline-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+  /* A docked SideDrawer publishes its width here; unset (or 0px) leaves the workspace untouched. */
+  padding-inline-end: var(--sara-side-drawer-width, 0px);
+  transition: padding-inline-end var(--sara-motion-side-drawer-width) var(--sara-ease-standard);
+}
+
+.commandBar {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  min-width: 0;
+  overflow: hidden;
+  border-block-end: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+  background: hsl(var(--sara-color-bg-surface));
+}
+
+.main {
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  outline: none;
+}
+
+.mobileBar,
+.mobileNavigation {
+  display: none;
+}
+
+.announcement {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (width < 1440px) and (width >= 768px) {
+  .frame[data-navigation-mode='auto'] {
+    grid-template-columns: 0 minmax(0, 1fr);
+  }
+
+  .frame[data-navigation-mode='auto'] .navigation {
+    visibility: hidden;
+  }
+}
+
+@media (width < 768px) {
+  /*
+   * The phone shell never scrolls or bounces as a document. It is pinned to the viewport
+   * (not sized from 100dvh, which iOS lets drift from the visible height while the URL bar moves),
+   * and `overflow: clip` instead of `hidden` because a hidden box is still a scroll container:
+   * the phone footer drawer bleeds 16 px below the frame (measured scrollHeight 860 vs clientHeight
+   * 844), and iOS scroll chaining/focus moved the whole frame by that overhang. Only inner scroll
+   * regions scroll; the document itself is locked in globals.css for routes that render this frame.
+   * Absolute, never fixed: a fixed frame is a stacking context, which puts the body-level phone footer
+   * scrim (z sticky - 1) above the footer drawer inside it, dimming it and swallowing taps on its tiles.
+   */
+  .frame {
+    position: absolute;
+    inset: 0;
+    height: auto;
+    overflow: clip;
+  }
+
+  @media (display-mode: standalone) {
+    .frame {
+      inset-block-end: auto;
+      block-size: 100lvh;
+    }
+  }
+
+  /*
+   * On-screen keyboard open (decided 10.12.2026, iPhone): iOS keeps the layout viewport tall and pans
+   * the visual one, which left an empty band between the frame's bottom and the keyboard. The frame
+   * then covers exactly the visible area (AppFrame.tsx writes its top and height), so the footer
+   * sits on the keyboard, and the footer drops its home-indicator inset, which the keyboard covers.
+   */
+  .frame[data-keyboard-open='true'] {
+    --sara-measure-phone-footer-inset: 0px;
+
+    inset-block: var(--sara-frame-visible-top, 0px) auto;
+    block-size: var(--sara-frame-visible-height, 100%);
+  }
+
+  .previewFrame .frame {
+    position: relative;
+    inset: auto;
+    height: 100%;
+  }
+
+  .frame,
+  .frame[data-navigation-mode='auto'],
+  .frame[data-navigation-mode='open'],
+  .frame[data-navigation-mode='collapsed'] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows:
+      calc(var(--sara-measure-mobile-bar) + env(safe-area-inset-top)) minmax(0, 1fr)
+      calc(var(--sara-measure-mobile-tab-bar) + env(safe-area-inset-bottom));
+  }
+
+  /* A route that brings its own phone footer renders no tab bar: do not reserve its row. */
+  .frame[data-mobile-navigation='none'] {
+    grid-template-rows: calc(var(--sara-measure-mobile-bar) + env(safe-area-inset-top)) minmax(0, 1fr) 0;
+  }
+
+  /* A phone footer sets its own height (bar plus safe area); its drawer rises over the page. */
+  .frame[data-mobile-navigation='footer'] {
+    grid-template-rows: calc(var(--sara-measure-mobile-bar) + env(safe-area-inset-top)) minmax(0, 1fr) auto;
+  }
+
+  .navigation,
+  .commandBar {
+    display: none;
+  }
+
+  .mobileBar,
+  .mobileNavigation {
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    background: hsl(var(--sara-color-bg-surface));
+  }
+
+  .mobileBar {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .workspace {
+    grid-column: 1;
+    grid-row: 2;
+    grid-template-rows: minmax(0, 1fr);
+    border-inline-start: 0;
+  }
+
+  .mobileNavigation {
+    grid-row: 3;
+  }
+
+  .frame[data-mobile-navigation='footer'] .mobileNavigation {
+    position: relative;
+    z-index: var(--sara-z-sticky);
+    overflow: visible;
+    background: transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skipLink,
+  .navigation {
+    transition-duration: 0s;
+  }
+}
+
+.previewSlot {
+  display: grid;
+  height: 100%;
+  place-items: center;
+  padding: var(--sara-space-3);
+  color: hsl(var(--sara-color-text-secondary));
+  font-family: var(--sara-text-label-family);
+  font-size: var(--sara-text-label-size);
+}
+
+/*
+ * The leading panel (the chat rail, SPEC §2): a second column between the navigation and the
+ * workspace. Every rule below is scoped to `[data-leading-panel]`, which the frame only carries
+ * when a caller actually passed a panel — a route without one keeps the two-column grid, the same
+ * inline style and the same computed CSS it has always had.
+ *
+ * The width animates on the grid track list rather than on the panel box, because the panel's own
+ * inline-size is the track: transitioning the track is what makes the column, its hairline and the
+ * workspace edge move together. SPEC §2(b): 260ms cubic-bezier(0.22,1,0.36,1), and none while the
+ * resize handle is dragged (`[data-chat-rail-dragging]`).
+ */
+.frame[data-leading-panel] {
+  grid-template-columns:
+    var(--sara-navigation-width, var(--sara-measure-sidebar))
+    var(--sara-chat-rail-width, 320px)
+    minmax(0, 1fr);
+  transition: grid-template-columns 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.frame[data-leading-panel][data-chat-rail-dragging] {
+  transition: none;
+}
+
+.frame[data-navigation-mode='collapsed'][data-leading-panel] {
+  grid-template-columns:
+    var(--sara-measure-navigation-rail)
+    var(--sara-chat-rail-width, 320px)
+    minmax(0, 1fr);
+}
+
+.frame[data-leading-panel] .leadingPanel {
+  grid-column: 2;
+  grid-row: 2;
+  min-width: 0;
+  min-height: 0;
+  /* Visible, not hidden: a collapsed rail is a zero-width track whose floating re-open button
+     overlays the workspace edge, and the rail clips its own body. */
+  overflow: visible;
+}
+
+.frame[data-leading-panel] .workspace {
+  grid-column: 3;
+}
+
+@media (width < 1440px) and (width >= 768px) {
+  .frame[data-navigation-mode='auto'][data-leading-panel] {
+    grid-template-columns: 0 var(--sara-chat-rail-width, 320px) minmax(0, 1fr);
+  }
+}
+
+@media (width < 768px) {
+  .frame[data-leading-panel],
+  .frame[data-navigation-mode='auto'][data-leading-panel],
+  .frame[data-navigation-mode='open'][data-leading-panel],
+  .frame[data-navigation-mode='collapsed'][data-leading-panel] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows:
+      calc(var(--sara-measure-mobile-bar) + env(safe-area-inset-top)) minmax(0, 1fr)
+      calc(var(--sara-measure-mobile-tab-bar) + env(safe-area-inset-bottom));
+    transition: none;
+  }
+
+  /* The chat frame has a leading panel (the rail, hidden on a phone): its three-row rule above is as
+     specific as the footer's and would keep the tab bar's row height under a phone footer. */
+  .frame[data-mobile-navigation='footer'][data-leading-panel] {
+    grid-template-rows: calc(var(--sara-measure-mobile-bar) + env(safe-area-inset-top)) minmax(0, 1fr) auto;
+  }
+
+  .frame[data-leading-panel] .leadingPanel {
+    display: none;
+  }
+
+  .frame[data-leading-panel] .workspace {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  /*
+   * A floating footer (LiquidFooter) stands on the page. The workspace takes the footer's row as well and
+   * keeps it free with padding, so a route still ends above the footer unless its scroll region takes up
+   * `--sara-footer-underlap`: how far the footer reaches below the box such a region fills.
+   * `--sara-footer-strip`: how much of that is free above its pill.
+   */
+  .frame[data-mobile-navigation='footer'][data-mobile-navigation-floating] .workspace {
+    grid-row: 2 / 4;
+  }
+
+  /* Both share the row now: without its own column the footer would be placed beside the workspace. */
+  .frame[data-mobile-navigation-floating] .mobileNavigation {
+    grid-column: 1;
+  }
+
+  .frame[data-mobile-navigation-floating] .main {
+    --sara-footer-underlap: calc(var(--sara-measure-mobile-tab-bar) + var(--sara-measure-phone-footer-inset));
+    --sara-footer-strip: var(--sara-measure-phone-footer-strip);
+
+    padding-block-end: var(--sara-footer-underlap);
+  }
+
+  /* A page that is not on the canvas names its ground, and the footer's fade takes that colour. */
+  .frame:has([data-sara-page-ground='surface']) {
+    --sara-page-ground: var(--sara-color-bg-surface);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frame[data-leading-panel] {
+    transition-duration: 0s;
+  }
+}
+
+.previewFrame {
+  height: calc(var(--sara-space-20) * 5);
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-lg);
+  overflow: hidden;
+}
+
+.previewFrame .frame {
+  height: 100%;
+}
+
+/* Companion is an optional fourth/third track; an absent panel leaves all earlier grids intact. */
+@media (width >= 1024px) {
+  .frame[data-trailing-panel] {
+    grid-template-columns: var(--sara-navigation-width, var(--sara-measure-sidebar)) minmax(
+        0,
+        1fr
+      ) var(--sara-companion-width, var(--sara-measure-companion-width));
+  }
+
+  .frame[data-navigation-mode='collapsed'][data-trailing-panel] {
+    grid-template-columns: var(--sara-measure-navigation-rail) minmax(0, 1fr) var(--sara-companion-width, var(--sara-measure-companion-width));
+  }
+
+  .frame[data-leading-panel][data-trailing-panel] {
+    grid-template-columns: var(--sara-navigation-width, var(--sara-measure-sidebar)) var(
+        --sara-chat-rail-width,
+        320px
+      ) minmax(0, 1fr) var(--sara-companion-width, var(--sara-measure-companion-width));
+  }
+
+  .frame[data-navigation-mode='collapsed'][data-leading-panel][data-trailing-panel] {
+    grid-template-columns: var(--sara-measure-navigation-rail) var(
+        --sara-chat-rail-width,
+        320px
+      ) minmax(0, 1fr) var(--sara-companion-width, var(--sara-measure-companion-width));
+  }
+
+  .trailingPanel {
+    position: relative;
+    grid-column: -2;
+    grid-row: 2;
+    min-width: 0;
+    min-height: 0;
+    overflow: hidden;
+    border-inline-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+    background: hsl(var(--sara-color-bg-surface));
+  }
+}
+
+@media (width >= 1024px) and (width < 1440px) {
+  .frame[data-navigation-mode='auto'][data-trailing-panel] {
+    grid-template-columns: 0 minmax(0, 1fr) var(--sara-companion-width, var(--sara-measure-companion-width));
+  }
+
+  .frame[data-navigation-mode='auto'][data-leading-panel][data-trailing-panel] {
+    grid-template-columns: 0 var(--sara-chat-rail-width, 320px) minmax(0, 1fr) var(--sara-companion-width, var(--sara-measure-companion-width));
+  }
+}
+
+@media (width < 1024px) {
+  .trailingPanel {
+    display: none;
+  }
+}

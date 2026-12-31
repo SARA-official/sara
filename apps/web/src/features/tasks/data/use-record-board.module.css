@@ -1,0 +1,43 @@
+/* Display menu: one row per field. 44 px is the design system's interactive hit floor. */
+.groupTitle {
+  margin: 0;
+  padding: var(--sara-space-2) var(--sara-space-3) var(--sara-space-1);
+  color: hsl(var(--sara-color-text-meta));
+  font-family: var(--sara-text-eyebrow-family);
+  font-size: var(--sara-text-eyebrow-size);
+  font-weight: var(--sara-text-eyebrow-weight);
+  letter-spacing: var(--sara-text-eyebrow-letter-spacing);
+  line-height: var(--sara-text-eyebrow-line-height);
+  text-transform: uppercase;
+}
+
+.fieldList {
+  display: flex;
+  flex-direction: column;
+  max-block-size: 50dvh;
+  overflow-y: auto;
+}
+
+.fieldRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sara-space-3);
+  min-block-size: var(--sara-density-hit-target);
+  padding-inline: var(--sara-space-3);
+  font-size: var(--sara-text-label-size);
+  font-weight: var(--sara-text-label-weight);
+}
+
+.fieldName {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A board that cannot be read says so where its columns would start. */
+.failure {
+  padding-block: var(--sara-space-6);
+  padding-inline: var(--sara-space-5);
+}

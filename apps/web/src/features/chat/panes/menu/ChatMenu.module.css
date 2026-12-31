@@ -1,0 +1,180 @@
+/*
+ * One menu for the whole chat: the same content in the phone's drawer and in the desktop's popover.
+ * Rows bring 8 px of their own (`--edge`), and everything else stands on the edge of their text.
+ */
+.menu,
+.head,
+.step {
+  --edge: var(--sara-space-2);
+  --text: var(--sara-text-label-size);
+  --small: var(--sara-text-label-size);
+  --line: var(--sara-text-body-line-height);
+}
+
+.menu {
+  outline: none;
+}
+
+.drawer {
+  padding: var(--sara-space-2);
+}
+
+.line {
+  margin-block: var(--sara-space-1);
+  margin-inline: var(--edge);
+}
+
+/* --- status: one bar, one line below it, one grid --- */
+
+.status {
+  padding: var(--sara-space-1) var(--edge) var(--sara-space-2);
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--small);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--line);
+}
+
+.top {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sara-space-3);
+  margin: 0 0 var(--sara-space-1);
+  font-size: var(--text);
+}
+
+.total {
+  color: hsl(var(--sara-color-text-primary));
+  font-weight: var(--sara-text-body-strong-weight);
+}
+
+.key {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: var(--sara-space-4);
+  margin: var(--sara-space-1) 0 var(--sara-space-2);
+}
+
+.key > span {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--sara-space-1) + var(--sara-space-0-5));
+  white-space: nowrap;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: var(--sara-space-6);
+  margin: 0;
+}
+
+.facts dd {
+  margin: 0;
+  color: hsl(var(--sara-color-text-primary));
+}
+
+/* What is still being read keeps the height of its line. */
+.loading {
+  display: flex;
+  inline-size: 60%;
+  block-size: 1lh;
+  align-items: center;
+}
+
+/* --- the frequent four --- */
+
+.tiles {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: var(--sara-space-2);
+  margin: var(--sara-space-2) var(--edge) var(--sara-space-1);
+}
+
+/* --- second step: folders, scratchpad --- */
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-1);
+}
+
+.title {
+  min-inline-size: 0;
+  margin: 0;
+  overflow: hidden;
+  outline: none;
+  font-size: var(--text);
+  font-weight: var(--sara-text-body-strong-weight);
+  line-height: var(--sara-text-markdown-line-height);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.step {
+  padding-block-end: var(--sara-space-2);
+}
+
+/* The field for a new folder's name stands where its row stood. */
+.naming {
+  display: flex;
+  padding: var(--sara-space-1) var(--edge);
+}
+
+@media (width < 768px), (pointer: coarse) {
+  .menu,
+  .head,
+  .step {
+    --text: var(--sara-text-markdown-size);
+    --small: var(--sara-text-body-size);
+  }
+
+  /* 44 px rows: a hairline has 12 px to the text on both sides, as every two rows have between them. */
+  .line {
+    margin-block: 0;
+  }
+
+  .status {
+    padding-block: 0 var(--sara-space-3);
+  }
+
+  .top {
+    margin-block-end: var(--sara-space-2);
+  }
+
+  .key {
+    margin-block: var(--sara-space-2);
+  }
+
+  .tiles {
+    margin-block-start: var(--sara-space-3);
+  }
+
+  /* A long scratchpad scrolls under its own head. */
+  .head {
+    position: sticky;
+    z-index: 1;
+    inset-block-start: 0;
+    background: hsl(var(--sara-color-bg-surface));
+  }
+}
+
+/* --- rename in place --- */
+
+.rename {
+  display: flex;
+  flex: 1 1 auto;
+  gap: var(--sara-space-1);
+  align-items: center;
+  min-inline-size: 0;
+}
+
+/* --- the phone's chat list, whose drawer the menu of a row takes over --- */
+
+.list {
+  display: contents;
+}
+
+.behind {
+  display: none;
+}

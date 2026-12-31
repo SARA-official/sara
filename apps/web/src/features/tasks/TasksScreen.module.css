@@ -1,0 +1,129 @@
+/* Calm shell measures for the tasks route.
+   The 44px toolbar stays within the WorkspaceLayout vertical scroll region while the lanes have
+   their own horizontal scroll region. */
+
+.screen {
+  display: flex;
+  inline-size: 100%;
+  max-inline-size: 100%;
+  /* Keep the route at the visible scrollport width even when all five lanes need more space. */
+  min-inline-size: 0;
+  min-height: 100%;
+  flex-direction: column;
+}
+
+/* The route heading: present in the accessibility tree, absent from the picture. The shell prints
+   the document title above the route, so drawing it again here would be the same word twice. */
+.heading {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  margin: -1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Archiving a board is a change to the page the reader is on, and it is announced rather than
+   drawn: the board simply stops being in the lists. Same visually-hidden geometry as the heading,
+   its own class because a heading and a live region are not the same thing. */
+.announcement {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  margin: -1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.toolbar {
+  position: sticky;
+  z-index: var(--sara-z-sticky);
+  /* The lanes move independently along the inline axis; the header and toolbar stay pinned
+     horizontally and scroll away with the page vertically (a phone keeps its screen for the board). */
+  inset-inline-start: 0;
+  /* Header plus the one toolbar row; the slot follows their height. */
+  flex-shrink: 0;
+  background: hsl(var(--sara-color-bg-panel));
+}
+
+.content {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-inline-size: 0;
+}
+
+/* The table keeps a reading measure; the board deliberately does not, because a lane that is
+   centred in a 940px column is a lane that cannot be dragged to. */
+/* The list uses the full content width at the header's 24px inset (prototype `padding: 0 24px 28px`). */
+.table {
+  width: 100%;
+  padding-block: 0 var(--sara-space-6);
+  padding-inline: var(--sara-space-6);
+}
+
+.board {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  padding-block: 0 var(--sara-space-6);
+  padding-inline: var(--sara-space-6);
+}
+
+.states {
+  padding-block: var(--sara-space-6);
+  padding-inline: var(--sara-space-5);
+}
+
+/* The selection bar places itself. `TaskSelectionBar.module.css` fixes it above the bottom edge of
+   the viewport, clear of the mobile tab bar and the home indicator, so there is deliberately no
+   wrapper rule for it here: a second positioning context would be the first place a reader looks
+   when the bar sits wrong, and it would not be where the answer is. */
+
+/* Timeline and Calendar share the header's 24px content gutter (prototype `padding: 0 24px 28px`),
+   so the month title, the grid and the "no date" tray line up with the board title. */
+.dateContent {
+  padding-block: 0 var(--sara-space-6);
+  padding-inline: var(--sara-space-6);
+}
+
+
+@media (width < 768px) {
+  .board,
+  .states,
+  .table,
+  .dateContent {
+    padding-inline: var(--sara-space-4);
+  }
+}
+
+/* The route frame: the workspace above, the route's own phone footer (TasksPhoneFooter) below it,
+   outside the scroll region, so the footer never scrolls with the board. */
+.frame {
+  display: flex;
+  flex-direction: column;
+  inline-size: 100%;
+  block-size: 100%;
+  min-block-size: 0;
+}
+
+.frameMain {
+  flex: 1 1 auto;
+  min-block-size: 0;
+}
+
+/* The route brings its own footer, so it does here what AppFrame does for the shell's: under a floating footer
+   the workspace reaches to the bottom of the screen and keeps the footer's height free with padding. */
+@media (width < 768px) {
+  .frame[data-footer-floating] .frameMain {
+    --sara-footer-underlap: calc(var(--sara-measure-mobile-tab-bar) + var(--sara-measure-phone-footer-inset));
+
+    box-sizing: border-box;
+    margin-block-end: calc(-1 * var(--sara-footer-underlap));
+    padding-block-end: var(--sara-footer-underlap);
+  }
+}

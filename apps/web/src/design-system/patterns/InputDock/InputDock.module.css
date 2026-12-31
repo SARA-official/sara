@@ -1,0 +1,270 @@
+/*
+ * The docked input of a page. On a phone one registered number draws everything: `--input-dock-p` is 0
+ * while the field is there and 1 when only its handle is. Place, blur and strength of the field, the
+ * ground under it and the handle are computed from it, so a finger, a decision and the way back are one
+ * movement. Nothing here changes a layout box: the page keeps its scroll range, and a scroll in progress
+ * is not interrupted.
+ *
+ * The dock is two parts that run in step: the root sticks inside the scroller, with the field, its ground
+ * and the quiet line; the layer lies over it beside the scroller, with the handle and the corner.
+ */
+@property --input-dock-p {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+.root {
+  position: sticky;
+  inset-block-end: 0;
+  min-inline-size: 0;
+}
+
+/* As large as the root and at its place, both measured (`use-dock-layer`). Under the root, so what hangs
+   above the field covers what stands in the corner. */
+.layer {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: calc(var(--sara-z-sticky) - 1);
+  pointer-events: none;
+}
+
+.clip,
+.field {
+  min-inline-size: 0;
+}
+
+.field {
+  position: relative;
+}
+
+/* The place 12px above the field. What stands here takes its own taps, the place itself none. */
+.corner {
+  position: absolute;
+  inset-block-end: calc(100% + var(--sara-space-3));
+  inset-inline-end: 0;
+}
+
+.ground,
+.hide,
+.handle {
+  display: none;
+}
+
+@media (width < 768px) {
+  .root,
+  .layer {
+    /* The page's side padding: the ground and the way out go through it to the edge of the screen. */
+    --input-dock-gutter: var(--sara-space-4);
+    --input-dock-p: 0;
+
+    transition: --input-dock-p 280ms cubic-bezier(0.3, 0, 0.15, 1);
+  }
+
+  .root {
+    /* How far the page fades out above the field. */
+    --input-dock-rise: 28px;
+    /* 16px between the field and the footer. A floating footer is lower than its row: the free strip above
+       its pill (`--sara-footer-strip`, AppFrame) is a part of them. */
+    --input-dock-gap: calc(var(--sara-space-4) - var(--sara-footer-strip, 0px));
+
+    z-index: var(--sara-z-sticky);
+    display: flex;
+    flex-direction: column;
+    padding: 0 0 var(--input-dock-gap);
+    background: none;
+    opacity: 1;
+    transform: none;
+    pointer-events: none;
+  }
+
+  /* Over the ground, which reaches up behind the corner. Only a list above the field changes places with
+     it: the field's commands cover the arrow. */
+  .layer {
+    z-index: var(--sara-z-sticky);
+  }
+
+  :has([data-input-dock] [role='listbox']) ~ .layer {
+    z-index: calc(var(--sara-z-sticky) - 1);
+  }
+
+  .root[data-input-dock='away'],
+  .layer[data-input-dock-layer='away'] {
+    --input-dock-p: 1;
+  }
+
+  .root[data-drag],
+  .layer[data-drag] {
+    transition: none;
+  }
+
+  /* On the keyboard the footer is gone: close above it, not at it. */
+  .root[data-keyboard] {
+    --input-dock-gap: var(--sara-space-2);
+  }
+
+  /* The ground goes on below the field to the end of the page's box, under a floating footer to the bottom
+     of the screen. A shadow takes it 2px further: on screens with fractional pixels a line of text showed
+     through there, and a shadow adds nothing to the scroll range. */
+  .ground {
+    position: absolute;
+    display: block;
+    inset-block: calc(-1 * var(--input-dock-rise)) calc(-1 * var(--sara-footer-underlap, 0px));
+    inset-inline: calc(-1 * var(--input-dock-gutter));
+    box-shadow: 0 2px 0 hsl(var(--sara-color-bg-canvas));
+    background: linear-gradient(to bottom, hsl(var(--sara-color-bg-canvas) / 0%), hsl(var(--sara-color-bg-canvas)) 44px);
+    opacity: calc(1 - var(--input-dock-p));
+    pointer-events: none;
+  }
+
+  /* As wide as the screen, so the field leaves at its edge. Open upwards for lists that hang above it. It
+     never switches: a box that starts to clip under a moving finger stops the scroll on a phone. */
+  .clip {
+    position: relative;
+    margin-inline: calc(-1 * var(--input-dock-gutter));
+    padding-inline: var(--input-dock-gutter);
+    overflow-x: clip;
+    overflow-y: visible;
+  }
+
+  .field {
+    opacity: calc(1 - var(--input-dock-p) * 1.05);
+    filter: blur(calc(var(--input-dock-p) * 10px));
+    transform: translateX(calc(var(--input-dock-p) * 108%));
+    pointer-events: auto;
+  }
+
+  /* Up and down belong to the page, sideways to the wipe. A text field is a scroll container of its own
+     and needs the value itself. */
+  .field,
+  .field textarea {
+    touch-action: pan-y;
+  }
+
+  .root[data-input-dock='away'] .field {
+    pointer-events: none;
+  }
+
+  /* Away and at rest it only waits beside the screen: nothing of it is painted while the page scrolls. It
+     keeps its box, and is there again with the first moment of the way back. */
+  .root[data-input-dock='away'][data-gone] .field {
+    visibility: hidden;
+    filter: none;
+  }
+
+  .root[data-input-dock='away'][data-gone] .ground {
+    visibility: hidden;
+  }
+
+  .line {
+    position: relative;
+    order: -1;
+    align-self: flex-start;
+    max-inline-size: 100%;
+    margin-block-end: var(--sara-space-1);
+    margin-inline-start: calc(-1 * var(--sara-space-2));
+    padding: var(--sara-space-0-5) var(--sara-space-2);
+    border-radius: var(--sara-radius-pill);
+    background: hsl(var(--sara-color-bg-canvas));
+  }
+
+  /* Without the field and its ground it lies on the page: then it is a small card of its own. */
+  .root[data-input-dock='away'] .line {
+    background: hsl(var(--sara-color-bg-surface));
+    box-shadow: var(--sara-shadow-composer);
+  }
+
+  .line:empty {
+    display: none;
+  }
+
+  /* Also above the handle; 44px wide things stand on the axis of the footer's menu button, whose middle is
+     40px from the edge. */
+  .corner {
+    inset-inline-end: calc(18px - var(--input-dock-gutter));
+  }
+
+  .handle {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    inset-block-end: var(--input-dock-below, 0px);
+    inset-inline-end: calc(-1 * var(--input-dock-gutter));
+    inline-size: var(--sara-density-hit-target);
+    block-size: max(var(--sara-density-hit-target), var(--input-dock-box, 0px));
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: hsl(var(--sara-color-text-secondary));
+    cursor: pointer;
+    opacity: var(--input-dock-p);
+    /* The grip comes in from beside the screen. Its button stays at the edge and cuts it off there:
+       waiting outside it would make the page wider and let it scroll sideways. */
+    overflow-x: clip;
+    overflow-y: visible;
+    pointer-events: none;
+    touch-action: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .layer[data-input-dock-layer='away'] .handle {
+    pointer-events: auto;
+  }
+
+  .handle:focus-visible {
+    outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+    outline-offset: calc(-1 * var(--sara-border-width-focus));
+  }
+
+  .grip {
+    display: grid;
+    place-items: center;
+    box-sizing: border-box;
+    inline-size: 26px;
+    block-size: 100%;
+    border-start-start-radius: 24px;
+    border-end-start-radius: 24px;
+    background: hsl(var(--sara-color-bg-surface));
+    box-shadow: var(--sara-shadow-composer-soft);
+    transform: translateX(calc((1 - var(--input-dock-p)) * 32px));
+  }
+
+  .hide {
+    position: absolute;
+    display: block;
+    inline-size: 1px;
+    block-size: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .hide:has(:focus-visible) {
+    inset-block-start: var(--sara-space-1);
+    inset-inline-end: var(--sara-space-2);
+    z-index: 1;
+    inline-size: auto;
+    block-size: auto;
+    margin: 0;
+    overflow: visible;
+    clip-path: none;
+  }
+}
+
+@media (width < 768px) and (prefers-reduced-motion: reduce) {
+  .root,
+  .layer {
+    transition: none;
+  }
+}
+
+@media (width < 768px) {
+  :global([data-reduced-motion='always']) .root,
+  :global([data-reduced-motion='always']) .layer {
+    transition: none;
+  }
+}

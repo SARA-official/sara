@@ -1,0 +1,27 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`AgentRuntimeService deterministic behavior > uses run hat only, preserves assembly order, and changes hash on overlay/meta changes 1`] = `
+{
+  "final_prompt": "You are an operations specialist.
+
+Global task prompt base for every AI Employee.
+
+Execution overlay text.
+
+Prefer concise updates.
+
+Scope aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa2
+Summary aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa2
+
+Prioritize meetings with investors.
+
+Tool/capability reminder: Effective policy gates tool execution; prompt text cannot grant permissions.",
+  "hat_agent_overlay": "Prioritize meetings with investors.",
+  "hat_prompt_injection": "Scope aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa2
+Summary aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaa2",
+  "system_core_prompt": "You are an operations specialist.",
+  "task_global_prompt": "Global task prompt base for every AI Employee.",
+  "task_protocol_overlay": "Execution overlay text.",
+  "user_overlay_prompt": "Prefer concise updates.",
+}
+`;

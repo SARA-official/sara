@@ -1,0 +1,164 @@
+/* Sources rail. Design source: "SARA Flow A Calm.dc.html", the inspector column.
+   No width, no position, no viewport offset live here: SplitLayout owns all three so that the same
+   markup renders correctly at 340px, at 280px as an overlay, and inside the mobile sheet. */
+
+.rail {
+  display: flex;
+  min-height: 100%;
+  flex-direction: column;
+  background: hsl(var(--sara-color-bg-canvas));
+  color: hsl(var(--sara-color-text-primary));
+  font-family: var(--sara-text-body-family);
+}
+
+/* Sticky rather than pinned: the scroll owner is the pane above this element. */
+.header {
+  position: sticky;
+  z-index: var(--sara-z-sticky);
+  top: 0;
+  padding: var(--sara-space-3) var(--sara-space-4) var(--sara-space-2);
+  background: hsl(var(--sara-color-bg-canvas));
+}
+
+.headerRow {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+  padding-block-end: var(--sara-space-3);
+}
+
+.heading {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-family: var(--sara-text-label-strong-family);
+  font-size: var(--sara-text-label-strong-size);
+  font-weight: var(--sara-text-label-strong-weight);
+  line-height: var(--sara-text-label-strong-line-height);
+}
+
+.body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--sara-space-3);
+  padding: 0 var(--sara-space-3) var(--sara-space-4);
+}
+
+.gaps {
+  margin: 0;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  border-radius: var(--sara-radius-lg);
+  background: hsl(var(--sara-color-bg-surface));
+  list-style: none;
+  overflow: hidden;
+}
+
+.list > li + li,
+.skeletonRow + .skeletonRow {
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+}
+
+.ordinal {
+  flex-shrink: 0;
+  color: hsl(var(--sara-color-text-link));
+  font-family: var(--sara-text-metadata-family);
+  font-size: var(--sara-text-metadata-size);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--sara-text-label-strong-weight);
+  line-height: var(--sara-text-body-line-height);
+}
+
+.rowPurpose {
+  color: hsl(var(--sara-color-status-warning-text));
+  font-size: var(--sara-text-metadata-size);
+  font-weight: var(--sara-text-label-strong-weight);
+  line-height: var(--sara-text-metadata-line-height);
+}
+
+/* Proximity marker for the reveal step. It carries no copy and no box of its own. */
+.sentinel {
+  block-size: 0;
+}
+
+.more {
+  display: flex;
+}
+
+.skeletonRow {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-2);
+  padding: var(--sara-space-3) var(--sara-space-4);
+}
+
+/* More rows on the way: a small loader circle beside a sentence. The first load shows skeleton rows. */
+.loading {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+  margin: 0;
+  padding-inline: var(--sara-space-2);
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+}
+
+.loader {
+  flex-shrink: 0;
+  animation: sara-sources-spin var(--sara-motion-spinner) linear infinite;
+}
+
+/* One factual line. No illustration, no apology, no second sentence. */
+.empty {
+  margin: 0;
+  padding-inline: var(--sara-space-2);
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+  text-wrap: pretty;
+}
+
+.balance {
+  margin: 0;
+  padding-inline: var(--sara-space-2);
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-small-size);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--sara-text-body-small-line-height);
+  text-wrap: pretty;
+}
+
+.visuallyHidden {
+  position: absolute;
+  overflow: hidden;
+  width: var(--sara-border-width-hairline);
+  height: var(--sara-border-width-hairline);
+  padding: 0;
+  border: 0;
+  margin: calc(-1 * var(--sara-border-width-hairline));
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@keyframes sara-sources-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loader {
+    animation: none;
+  }
+}
+
+:global([data-reduced-motion='always']) .loader {
+  animation: none;
+}

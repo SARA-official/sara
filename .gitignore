@@ -1,0 +1,136 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# RALPH logs and runtime files (keep heartbeat.json for monitoring)
+.ralph/logs/
+.ralph/*.log
+.ralph/.current_task_started
+.ralph/.last_task
+.ralph/.call_count
+.ralph/.error_count
+.ralph/.last_reset
+.ralph/.ralph_session
+.ralph/.ralph_session_history
+.ralph/status.json
+.ralph/.progress
+.ralph/.monitor_pid
+.ralph/.circuit_breaker_*
+.ralph/.exit_signals
+.ralph/.last_output_length
+.ralph/.response_analysis
+.ralph/heartbeat.json
+
+# Environment files
+.env
+.env.local
+.env.production
+**/.env
+**/.env.*
+**/*.env
+**/*.env.*
+!.env.example
+!**/.env.example
+!**/.env.local.example
+!**/*.env.example
+
+# Build outputs
+.next/
+# Next build output a Demo lane produces; it is not source and must never be committed.
+.next-board-candidate/
+dist/
+turbo/
+*.log
+*.pid
+
+# Plugin-runner fixtures compiled from TypeScript before the test suite runs
+apps/plugin-runner/test/fixtures/*.generated.mjs
+apps/plugin-runner/test/fixtures/*.staging
+
+# Local/generated runtime workspaces and scratch output. Keep the legacy repo-root tmp_sara
+# guard during the compatibility window; owner upload data stays outside the repository.
+.sara/
+.tmp/
+tmp/
+/tmp_sara/
+/apps/expo-app/.expo/
+# Anchored on purpose: an unanchored `screens/` also ignored
+# apps/web/src/features/contacts/screens, a source directory whose files are only in git because
+# someone force-added them -- a new screen there would have been dropped silently.
+/screens/
+apps/core/tmp/
+apps/core/.runtime/
+.codex
+**/.codex
+
+# Supabase local runtime temp markers
+apps/web/supabase/.temp/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# RALPH backups
+.ralph/ralph_loop.sh.backup
+.turbo/
+**/.cache/
+
+# Generated TypeScript build info
+*.tsbuildinfo
+
+# Local packaged exports / archives
+*.zip
+*.tar
+*.tar.gz
+
+# Local test outputs
+test-results/
+apps/web/test-results/
+apps/core/test-results/
+
+# Local docs screenshots / image captures
+docs/*.png
+docs/*.PNG
+docs/*.jpg
+docs/*.JPG
+docs/*.jpeg
+docs/*.JPEG
+docs/*.webp
+docs/*.WEBP
+docs/*.gif
+docs/*.GIF
+docs/*.svg
+docs/*.SVG
+
+# Local Claude Code permission grants. Tracking this file made every permission
+# change dirty the worktree, which blocks governed Database-v0 operations - they
+# require a byte-clean tree so every byte belongs to a commit. It is per-machine
+# state by design.
+.claude/settings.local.json
+
+# Scratch files that reached the index via `git add -A` and then shipped in every
+# release worktree for months (sara-deploy materialises the tracked tree with
+# `git worktree add --detach`, so anything committed here is in every build).
+# Removed 2026-08-16; ignored so the same sweep cannot reintroduce them.
+/-n
+/.ralphrc
+/_backup_*
+/*.old
+/verify-fix.mjs
+/test-*.sh
+/test-*.mjs
+/test-*.js
+/test-*.txt
+/test_*.sh
+
+# MVP-light plugin bundle, produced by `pnpm -C plugins/mvp-light-probe build`
+plugins/mvp-light-probe/backend/*.generated.mjs
+# dev-control plugin bundle, produced by `pnpm -C plugins/dev-control build`
+plugins/dev-control/backend/*.generated.mjs
+
+# Lane evidence lives in internal notes, never in the repository (Nachtrag 18:30)
+/evidence/

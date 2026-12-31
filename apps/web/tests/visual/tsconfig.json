@@ -1,0 +1,11 @@
+{
+  "extends": "../../../../tsconfig.json",
+  "compilerOptions": {
+    "allowJs": false,
+    "incremental": false,
+    "module": "commonjs",
+    "noEmit": true,
+    "types": ["node", "@playwright/test"]
+  },
+  "include": ["../../playwright.visual.config.ts", "./**/*.ts"]
+}

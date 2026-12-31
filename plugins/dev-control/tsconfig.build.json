@@ -1,0 +1,22 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "declaration": true,
+    "declarationMap": false,
+    "incremental": false,
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "noEmit": false,
+    "outDir": "dist",
+    "paths": {
+      "@sara/dev-control": ["adapters/src/index.ts"],
+      "@sara/dev-control/bridge": ["bridge/src/index.ts"]
+    },
+    "rootDir": ".",
+    "sourceMap": false,
+    "target": "ES2022",
+    "types": ["node"]
+  },
+  "include": ["adapters/src/**/*.ts", "bridge/src/**/*.ts"]
+}

@@ -1,0 +1,79 @@
+/* Prototype v7 lines 292-300: bar 260 x 6, radius 3, gap 2, track = recessed ground. Card rows are
+   22px high with an 8px swatch. Segment colours are status tokens. */
+.bar {
+  display: flex;
+  gap: var(--sara-space-0-5);
+  /* The header slot sets the 260px width (100% on a phone). */
+  inline-size: 100%;
+  block-size: var(--sara-tasks-control-gap);
+  overflow: hidden;
+  border-radius: var(--sara-radius-2xs);
+  background: hsl(var(--sara-color-bg-recessed));
+}
+
+.bar:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: var(--sara-space-1);
+}
+
+.segment {
+  display: block;
+  flex: 0 0 auto;
+  min-inline-size: var(--sara-space-0-5);
+}
+
+.segment[data-segment='done'],
+.swatch[data-segment='done'] {
+  /* #0A7D74, the Done lane dot. */
+  background: hsl(var(--sara-color-action-primary));
+}
+
+.segment[data-segment='review'],
+.swatch[data-segment='review'] {
+  background: hsl(var(--sara-color-workflow-review));
+}
+
+.segment[data-segment='inProgress'],
+.swatch[data-segment='inProgress'] {
+  /* #0FB9A8, the In progress lane dot. */
+  background: hsl(var(--sara-color-agent-accent));
+}
+
+/* To do and backlog: the track colour, as in the prototype legend (#EDE9E3). */
+.swatch[data-segment='todo'] {
+  background: hsl(var(--sara-color-bg-recessed));
+}
+
+.card {
+  min-inline-size: var(--sara-measure-popover-2xs);
+}
+
+.head {
+  margin: 0;
+  padding-block-end: var(--sara-space-1);
+  font-weight: var(--sara-text-body-strong-weight);
+  font-variant-numeric: tabular-nums;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+  block-size: var(--sara-icon-size-toolbar);
+}
+
+.swatch {
+  inline-size: var(--sara-space-2);
+  block-size: var(--sara-space-2);
+  flex-shrink: 0;
+  border-radius: var(--sara-space-0-5);
+}
+
+.rowLabel {
+  flex: 1 1 auto;
+}
+
+.rowCount {
+  font-weight: var(--sara-text-body-strong-weight);
+  font-variant-numeric: tabular-nums;
+}

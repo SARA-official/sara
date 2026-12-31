@@ -1,0 +1,75 @@
+{
+  "$comment": "Structural validation only. Acceptance requires the canonical semantic validator identified by x-sara-semantic-validator.",
+  "$defs": {
+    "__schema0": {
+      "const": 1,
+      "type": "number"
+    },
+    "__schema1": {
+      "const": "sha256",
+      "type": "string"
+    },
+    "__schema2": {
+      "items": {
+        "$ref": "#/$defs/__schema3"
+      },
+      "maxItems": 20000,
+      "minItems": 1,
+      "readOnly": true,
+      "type": "array"
+    },
+    "__schema3": {
+      "additionalProperties": false,
+      "properties": {
+        "byte_length": {
+          "maximum": 536870912,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "executable": {
+          "type": "boolean"
+        },
+        "path": {
+          "maxLength": 500,
+          "minLength": 1,
+          "pattern": "^(?!\\.{1,2}(?:\\/|$))[A-Za-z0-9._-]+(?:\\/(?!\\.{1,2}(?:\\/|$))[A-Za-z0-9._-]+)*$",
+          "type": "string"
+        },
+        "sha256": {
+          "pattern": "^[a-f0-9]{64}$",
+          "type": "string"
+        },
+        "type": {
+          "const": "file",
+          "type": "string"
+        }
+      },
+      "readOnly": true,
+      "required": ["path", "type", "byte_length", "sha256", "executable"],
+      "type": "object"
+    }
+  },
+  "$id": "https://getsara.pro/schemas/plugin-content-tree-v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "content_tree_version": {
+      "$ref": "#/$defs/__schema0"
+    },
+    "entries": {
+      "$ref": "#/$defs/__schema2"
+    },
+    "hash_algorithm": {
+      "$ref": "#/$defs/__schema1"
+    }
+  },
+  "readOnly": true,
+  "required": ["content_tree_version", "hash_algorithm", "entries"],
+  "title": "SARA Plugin Bundle Content Tree v1",
+  "type": "object",
+  "x-sara-semantic-validator": {
+    "export": "sha256BundleContentTreeV1",
+    "package": "@sara/plugin-contracts",
+    "required_for_acceptance": true
+  }
+}

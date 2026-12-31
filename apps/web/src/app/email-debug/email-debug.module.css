@@ -1,0 +1,407 @@
+/* Mail pipeline workspace (/email-debug): placement and type roles; every control is an unchanged design-system part. */
+.page {
+  display: flex;
+  block-size: 100%;
+  min-block-size: 0;
+  flex-direction: column;
+  overflow: hidden;
+  background: hsl(var(--sara-color-bg-canvas));
+  color: hsl(var(--sara-color-text-primary));
+}
+
+.toolbar,
+.headline,
+.filterRow,
+.syncHead,
+.pager {
+  display: flex;
+  min-inline-size: 0;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-2) var(--sara-space-4);
+  padding: var(--sara-space-2) var(--sara-space-4);
+}
+
+.toolbar,
+.pager {
+  background: hsl(var(--sara-color-bg-surface));
+}
+
+.toolbar {
+  border-block-end: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+}
+
+.pager {
+  justify-content: space-between;
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+}
+
+/* A long segmented control scrolls inside its own box on a phone, never the page. */
+.scrollX {
+  max-inline-size: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.search {
+  min-inline-size: min(100%, var(--sara-measure-popover-xs));
+  flex: 1 1 var(--sara-measure-popover-xs);
+}
+
+.filters {
+  flex: none;
+  max-block-size: 50%;
+  overflow-y: auto;
+  border-block-end: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+  background: hsl(var(--sara-color-bg-surface-subtle));
+}
+
+.filterGrid {
+  display: grid;
+  gap: var(--sara-space-3);
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--sara-space-20) * 2)), 1fr));
+  padding: var(--sara-space-2) var(--sara-space-4);
+}
+
+.filterField {
+  display: grid;
+  min-inline-size: 0;
+  align-content: start;
+  gap: var(--sara-space-1);
+}
+
+.row,
+.option {
+  display: flex;
+  min-inline-size: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-2);
+}
+
+.option {
+  flex-wrap: nowrap;
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+}
+
+/* The whole card is the label, so a tap anywhere on it ticks the contact. */
+.contact {
+  display: block;
+  cursor: pointer;
+}
+
+.scroller:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: calc(-1 * var(--sara-border-width-focus));
+}
+
+.between {
+  justify-content: space-between;
+}
+
+.column {
+  display: flex;
+  min-inline-size: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sara-space-1);
+}
+
+/* Around a select: it takes the width of its value instead of the row. */
+.auto {
+  display: inline-flex;
+  flex: none;
+}
+
+.title {
+  margin: 0;
+  font-size: var(--sara-text-subsection-title-size);
+  font-weight: var(--sara-text-subsection-title-weight);
+  line-height: var(--sara-text-subsection-title-line-height);
+}
+
+.metric {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sara-space-1);
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+}
+
+.metric strong {
+  color: hsl(var(--sara-color-text-primary));
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--sara-text-body-strong-weight);
+}
+
+.fullLine {
+  margin: 0;
+  flex: 1 1 100%;
+  overflow-wrap: anywhere;
+}
+
+.notice {
+  flex: none;
+  padding: var(--sara-space-2) var(--sara-space-4);
+}
+
+.scroller {
+  min-block-size: 0;
+  flex: 1 1 auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--sara-space-4);
+}
+
+.feed,
+.drawer,
+.drawerMail,
+.contacts {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--sara-space-3);
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.drawer {
+  gap: var(--sara-space-5);
+}
+
+/* A received mail can be wider than the drawer: it scrolls in its own box and is never restyled. */
+.mailBody {
+  min-inline-size: 0;
+  overflow-x: auto;
+}
+
+.contacts {
+  gap: var(--sara-space-2);
+}
+
+.facts,
+.evidence,
+.syncRows {
+  display: grid;
+  gap: var(--sara-space-3);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, calc(var(--sara-space-20) * 2)), 1fr));
+}
+
+.evidence {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--sara-measure-popover-sm)), 1fr));
+}
+
+.fact,
+.evidenceBlock {
+  display: grid;
+  min-inline-size: 0;
+  align-content: start;
+  gap: var(--sara-space-1);
+}
+
+.evidenceBlock {
+  gap: var(--sara-space-2);
+}
+
+.factLabel {
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-metadata-size);
+  font-weight: var(--sara-text-label-weight);
+  line-height: var(--sara-text-metadata-line-height);
+}
+
+.factValue,
+.text,
+.strong {
+  overflow-wrap: anywhere;
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+}
+
+.factValue {
+  display: flex;
+  min-block-size: var(--sara-text-body-line-height);
+  align-items: center;
+}
+
+.factValue,
+.strong {
+  font-weight: var(--sara-text-body-strong-weight);
+}
+
+.text {
+  margin: 0;
+}
+
+.evidenceTitle {
+  margin: 0;
+  font-size: var(--sara-text-label-strong-size);
+  font-weight: var(--sara-text-label-strong-weight);
+  line-height: var(--sara-text-label-strong-line-height);
+}
+
+.meta,
+.dangerText {
+  margin: 0;
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.dangerText {
+  color: hsl(var(--sara-color-status-danger-text));
+}
+
+/* Sync strip ---------------------------------------------------------------------------------- */
+.sync {
+  flex: none;
+  max-block-size: 40%;
+  overflow-y: auto;
+  border-block-end: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+  background: hsl(var(--sara-color-bg-surface));
+}
+
+.sync[data-tone='danger'] {
+  border-color: hsl(var(--sara-color-status-danger-border));
+  background: hsl(var(--sara-color-status-danger-bg));
+}
+
+.sync[data-tone='warning'] {
+  border-color: hsl(var(--sara-color-status-warning-border));
+  background: hsl(var(--sara-color-status-warning-bg));
+}
+
+.sync[data-tone='info'] {
+  border-color: hsl(var(--sara-color-status-info-border));
+  background: hsl(var(--sara-color-status-info-bg));
+}
+
+.sync[data-tone='success'] {
+  border-color: hsl(var(--sara-color-status-success-border));
+  background: hsl(var(--sara-color-status-success-bg));
+}
+
+.syncText {
+  min-inline-size: 0;
+  flex: 1 1 var(--sara-measure-popover-sm);
+  overflow-wrap: anywhere;
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+}
+
+.syncRows {
+  padding: 0 var(--sara-space-4) var(--sara-space-3);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--sara-measure-popover-xl)), 1fr));
+}
+
+.syncRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-1) var(--sara-space-2);
+}
+
+.dot {
+  flex: none;
+  border-radius: var(--sara-radius-pill);
+  background: hsl(var(--sara-color-text-meta));
+  block-size: var(--sara-space-2);
+  inline-size: var(--sara-space-2);
+}
+
+.dot[data-tone='danger'] {
+  background: hsl(var(--sara-color-status-danger-icon));
+}
+
+.dot[data-tone='warning'] {
+  background: hsl(var(--sara-color-status-warning-icon));
+}
+
+.dot[data-tone='info'] {
+  background: hsl(var(--sara-color-status-info-icon));
+}
+
+.dot[data-tone='success'] {
+  background: hsl(var(--sara-color-status-success-icon));
+}
+
+/* Table mode ---------------------------------------------------------------------------------- */
+.tableView {
+  display: flex;
+  min-block-size: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  background: hsl(var(--sara-color-bg-surface));
+}
+
+.tableNote {
+  flex: none;
+  padding: var(--sara-space-2) var(--sara-space-4);
+}
+
+.tableStage {
+  min-block-size: 0;
+  flex: 1 1 0;
+}
+
+/* Fourteen columns: each keeps a readable width, the table scrolls inside its own container. */
+.subjectBox {
+  display: grid;
+  justify-items: start;
+  gap: var(--sara-space-1);
+  inline-size: var(--sara-measure-popover-xl);
+  overflow-wrap: anywhere;
+}
+
+.narrowCell {
+  min-inline-size: calc(var(--sara-space-20) * 2);
+}
+
+.wideCell {
+  min-inline-size: var(--sara-measure-popover-2xs);
+}
+
+/* Last on purpose: pushes to the end edge also next to a text role that resets its margins. */
+.end {
+  margin-inline-start: auto;
+}
+
+/* Phone: bars, filters and list scroll as one page; the paging bar stays at the bottom. Side by side they left the
+   list no room once the filters were open. */
+@media (width < 768px) {
+  .drawerSubject {
+    display: block;
+    margin-block-end: var(--sara-space-1);
+    color: hsl(var(--sara-color-text-primary));
+    font-size: var(--sara-text-subsection-title-size);
+    font-weight: var(--sara-text-subsection-title-weight);
+    line-height: var(--sara-text-subsection-title-line-height);
+    overflow-wrap: anywhere;
+  }
+
+  .page {
+    display: block;
+    overflow-y: auto;
+  }
+
+  .filters,
+  .sync {
+    max-block-size: none;
+    overflow: visible;
+  }
+
+  .scroller {
+    overflow: visible;
+  }
+
+  .tableView {
+    block-size: 70dvh;
+  }
+
+  .pager {
+    position: sticky;
+    z-index: var(--sara-z-sticky);
+    inset-block-end: 0;
+  }
+}

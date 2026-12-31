@@ -1,0 +1,90 @@
+/* Entry screen measures. Design source: "SARA Flow A Calm.dc.html", screen "1 Entry", read through
+   00-D §2.4 Rev 3. The 600px content measure and the 0 32px page padding are applied by
+   ChatScreen.module.css; this file owns only what sits inside them.
+
+   Two local constants have no token because no token exists for them: the 56px portrait (D-7) and
+   the reduced-motion loader cadence in ChatStateNotice.module.css. They are named here rather than
+   scattered as literals. */
+
+.entry {
+  --sara-chat-entry-portrait: 56px;
+
+  display: flex;
+  min-height: 100%;
+  flex-direction: column;
+}
+
+/* margin-block:auto centres the block in the scroller while it is short, and lets it grow from the
+   top once the copy or the chip row wraps past the viewport. */
+.inner {
+  width: 100%;
+  margin-block: auto;
+  padding-block: var(--sara-space-12) var(--sara-space-6);
+}
+
+.portrait {
+  display: block;
+  width: var(--sara-chat-entry-portrait);
+  height: var(--sara-chat-entry-portrait);
+  margin-block-end: var(--sara-space-5);
+}
+
+.portraitImage {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: var(--sara-radius-pill);
+  object-fit: cover;
+}
+
+/* 30/38 artefact serif. Flow A draws 32/41; 00-D §2.2 rules the nearest token, not a new one.
+
+   The headline carries the gap down to the chips itself since the paragraph was cut (2026-08-13).
+   It inherits the space the paragraph used to end on, so the chip row sits where it always sat and
+   the screen keeps its calm rather than closing up around the headline. */
+.headline {
+  margin: 0 0 var(--sara-space-6);
+  color: hsl(var(--sara-color-text-primary));
+  font-family: var(--sara-text-artifact-title-family);
+  font-size: var(--sara-text-artifact-title-size);
+  font-weight: var(--sara-text-artifact-title-weight);
+  letter-spacing: var(--sara-text-artifact-title-letter-spacing);
+  line-height: var(--sara-text-artifact-title-line-height);
+  text-wrap: pretty;
+}
+
+.starters {
+  display: flex;
+  flex-wrap: wrap;
+  /* Reserve the existing five-chip stack while the saved view loads; no sample placeholders. */
+  min-block-size: calc(var(--sara-density-hit-target) * 5 + var(--sara-space-2) * 4);
+  align-content: flex-start;
+  gap: var(--sara-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.startersError {
+  margin: var(--sara-space-2) 0 0;
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.starterItem {
+  display: flex;
+  min-width: 0;
+}
+
+/* Mobile 390 is a single column with the same measures; only the outer padding narrows, and that
+   belongs to ChatScreen. The chip row simply wraps to one chip per line. */
+@media (width < 768px) {
+  .inner {
+    padding-block: var(--sara-space-8) var(--sara-space-5);
+  }
+
+  .starterItem {
+    width: 100%;
+  }
+}

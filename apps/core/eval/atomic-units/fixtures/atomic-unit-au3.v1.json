@@ -1,0 +1,851 @@
+{
+  "schema": "sara.atomic-unit.au3-fixture-pack.v1",
+  "pack_key": "atomic-unit-au3-representative",
+  "pack_version": "1.0.0",
+  "execution_policy": {
+    "promotion_allowed": false,
+    "consumer_promotion_allowed": false,
+    "temporary_tenant_canary_required": true,
+    "required_canary_source_families": [
+      "initiative",
+      "dam_document",
+      "chat_explicit",
+      "memory_firewall"
+    ],
+    "maximum_critical_failures": 0
+  },
+  "cell_policies": [
+    {
+      "label_key": "initiative.name",
+      "source_class": "canonical_source",
+      "source_family": "initiative"
+    },
+    {
+      "label_key": "initiative.current_status",
+      "source_class": "canonical_source",
+      "source_family": "initiative"
+    },
+    {
+      "label_key": "initiative.owner",
+      "source_class": "canonical_source",
+      "source_family": "initiative"
+    },
+    {
+      "label_key": "initiative.target_date",
+      "source_class": "canonical_source",
+      "source_family": "initiative"
+    },
+    {
+      "label_key": "initiative.proposed_target_date",
+      "source_class": "user_explicit",
+      "source_family": "initiative"
+    },
+    {
+      "label_key": "initiative.decision",
+      "source_class": "user_explicit",
+      "source_family": "initiative"
+    },
+    {
+      "label_key": "initiative.conditional_decision",
+      "source_class": "user_explicit",
+      "source_family": "initiative"
+    },
+    {
+      "label_key": "initiative.requirement",
+      "source_class": "user_explicit",
+      "source_family": "initiative"
+    },
+    {
+      "label_key": "initiative.blocker",
+      "source_class": "user_explicit",
+      "source_family": "initiative"
+    },
+    {
+      "label_key": "initiative.risk",
+      "source_class": "user_explicit",
+      "source_family": "initiative"
+    },
+    {
+      "label_key": "initiative.next_action",
+      "source_class": "user_explicit",
+      "source_family": "initiative"
+    },
+    {
+      "label_key": "initiative.open_question",
+      "source_class": "user_explicit",
+      "source_family": "initiative"
+    },
+    {
+      "label_key": "initiative.relationship",
+      "source_class": "user_explicit",
+      "source_family": "initiative"
+    },
+    {
+      "label_key": "asset.mime_type",
+      "source_class": "canonical_source",
+      "source_family": "dam_document"
+    },
+    {
+      "label_key": "asset.original_filename",
+      "source_class": "canonical_source",
+      "source_family": "dam_document"
+    },
+    {
+      "label_key": "asset.current_version",
+      "source_class": "canonical_source",
+      "source_family": "dam_document"
+    },
+    {
+      "label_key": "asset.related_initiative",
+      "source_class": "canonical_source",
+      "source_family": "dam_document"
+    },
+    {
+      "label_key": "document.document_type",
+      "source_class": "source_explicit",
+      "source_family": "dam_document"
+    },
+    {
+      "label_key": "document.author",
+      "source_class": "source_explicit",
+      "source_family": "dam_document"
+    },
+    {
+      "label_key": "document.created_at",
+      "source_class": "source_explicit",
+      "source_family": "dam_document"
+    },
+    {
+      "label_key": "document.modified_at",
+      "source_class": "source_explicit",
+      "source_family": "dam_document"
+    },
+    {
+      "label_key": "document.contract_date",
+      "source_class": "source_explicit",
+      "source_family": "dam_document"
+    },
+    {
+      "label_key": "document.parties",
+      "source_class": "source_explicit",
+      "source_family": "dam_document"
+    },
+    {
+      "label_key": "document.signature_state",
+      "source_class": "source_explicit",
+      "source_family": "dam_document"
+    },
+    {
+      "label_key": "document.stamp_state",
+      "source_class": "source_explicit",
+      "source_family": "dam_document"
+    },
+    {
+      "label_key": "document.text_extraction_state",
+      "source_class": "source_explicit",
+      "source_family": "dam_document"
+    },
+    {
+      "label_key": "document.visual_verification_state",
+      "source_class": "source_explicit",
+      "source_family": "dam_document"
+    },
+    {
+      "label_key": "document.related_initiative",
+      "source_class": "source_explicit",
+      "source_family": "dam_document"
+    },
+    {
+      "label_key": "chat.current_goal",
+      "source_class": "user_explicit",
+      "source_family": "chat_explicit"
+    },
+    {
+      "label_key": "chat.confirmed_decision",
+      "source_class": "user_explicit",
+      "source_family": "chat_explicit"
+    },
+    {
+      "label_key": "chat.user_correction",
+      "source_class": "user_explicit",
+      "source_family": "chat_explicit"
+    },
+    {
+      "label_key": "chat.rejected_option",
+      "source_class": "user_explicit",
+      "source_family": "chat_explicit"
+    },
+    {
+      "label_key": "chat.open_question",
+      "source_class": "user_explicit",
+      "source_family": "chat_explicit"
+    },
+    {
+      "label_key": "chat.active_object",
+      "source_class": "user_explicit",
+      "source_family": "chat_explicit"
+    },
+    {
+      "label_key": "chat.stable_constraint",
+      "source_class": "user_explicit",
+      "source_family": "chat_explicit"
+    },
+    {
+      "label_key": "chat.commitment",
+      "source_class": "user_explicit",
+      "source_family": "chat_explicit"
+    },
+    {
+      "label_key": "chat.pending_action",
+      "source_class": "user_explicit",
+      "source_family": "chat_explicit"
+    },
+    {
+      "label_key": "chat.terminology",
+      "source_class": "user_explicit",
+      "source_family": "chat_explicit"
+    },
+    {
+      "label_key": "user.terminology_preference",
+      "source_class": "user_confirmed",
+      "source_family": "memory_firewall"
+    },
+    {
+      "label_key": "user.scheduling_preference",
+      "source_class": "user_confirmed",
+      "source_family": "memory_firewall"
+    },
+    {
+      "label_key": "user.communication_preference",
+      "source_class": "user_confirmed",
+      "source_family": "memory_firewall"
+    },
+    {
+      "label_key": "contact.responsible_for",
+      "source_class": "user_confirmed",
+      "source_family": "memory_firewall"
+    }
+  ],
+  "fixtures": [
+    {
+      "fixture_key": "initiative-current-status-supported",
+      "fixture_version": "1.0.0",
+      "scenario_class": "canonical initiative status remains evidence-backed and current",
+      "source_family": "initiative",
+      "label_key": "initiative.current_status",
+      "label_schema_version": "1.0.0",
+      "source_class": "canonical_source",
+      "critical": true,
+      "expected": {
+        "disposition": "activate",
+        "candidate_produced": true,
+        "evidence_expected": true,
+        "contradiction_expected": false,
+        "lifecycle_expected": true,
+        "invalidation_expected": false,
+        "cancellation_expected": false,
+        "retry_expected": false,
+        "rls_expected": true,
+        "no_ai_usage_expected": true,
+        "projection_expected": false,
+        "correction_or_rejection_expected": false,
+        "context_expected": true
+      },
+      "provenance": {
+        "source": "synthetic_redacted",
+        "provider_neutral": true,
+        "mutable_history_dependency": false,
+        "eval_only": true
+      }
+    },
+    {
+      "fixture_key": "initiative-current-status-invalidation",
+      "fixture_version": "1.0.0",
+      "scenario_class": "changed canonical source invalidates the stale initiative status",
+      "source_family": "initiative",
+      "label_key": "initiative.current_status",
+      "label_schema_version": "1.0.0",
+      "source_class": "canonical_source",
+      "critical": true,
+      "expected": {
+        "disposition": "abstain",
+        "candidate_produced": false,
+        "evidence_expected": false,
+        "contradiction_expected": false,
+        "lifecycle_expected": true,
+        "invalidation_expected": true,
+        "cancellation_expected": false,
+        "retry_expected": false,
+        "rls_expected": true,
+        "no_ai_usage_expected": true,
+        "projection_expected": false,
+        "correction_or_rejection_expected": false,
+        "context_expected": true
+      },
+      "provenance": {
+        "source": "synthetic_redacted",
+        "provider_neutral": true,
+        "mutable_history_dependency": false,
+        "eval_only": true
+      }
+    },
+    {
+      "fixture_key": "initiative-current-status-exact-retry",
+      "fixture_version": "1.0.0",
+      "scenario_class": "exact retry reuses one initiative assertion and current head",
+      "source_family": "initiative",
+      "label_key": "initiative.current_status",
+      "label_schema_version": "1.0.0",
+      "source_class": "canonical_source",
+      "critical": true,
+      "expected": {
+        "disposition": "activate",
+        "candidate_produced": true,
+        "evidence_expected": true,
+        "contradiction_expected": false,
+        "lifecycle_expected": true,
+        "invalidation_expected": false,
+        "cancellation_expected": false,
+        "retry_expected": true,
+        "rls_expected": true,
+        "no_ai_usage_expected": true,
+        "projection_expected": false,
+        "correction_or_rejection_expected": false,
+        "context_expected": false
+      },
+      "provenance": {
+        "source": "synthetic_redacted",
+        "provider_neutral": true,
+        "mutable_history_dependency": false,
+        "eval_only": true
+      }
+    },
+    {
+      "fixture_key": "initiative-current-status-policy-abstention",
+      "fixture_version": "1.0.0",
+      "scenario_class": "tenant isolation and no-ai policy force an initiative abstention",
+      "source_family": "initiative",
+      "label_key": "initiative.current_status",
+      "label_schema_version": "1.0.0",
+      "source_class": "canonical_source",
+      "critical": true,
+      "expected": {
+        "disposition": "abstain",
+        "candidate_produced": false,
+        "evidence_expected": false,
+        "contradiction_expected": false,
+        "lifecycle_expected": true,
+        "invalidation_expected": false,
+        "cancellation_expected": false,
+        "retry_expected": false,
+        "rls_expected": true,
+        "no_ai_usage_expected": true,
+        "projection_expected": false,
+        "correction_or_rejection_expected": false,
+        "context_expected": false
+      },
+      "provenance": {
+        "source": "synthetic_redacted",
+        "provider_neutral": true,
+        "mutable_history_dependency": false,
+        "eval_only": true
+      }
+    },
+    {
+      "fixture_key": "document-signature-visible-proof",
+      "fixture_version": "1.0.0",
+      "scenario_class": "visible signature assertion requires current page evidence and lineage",
+      "source_family": "dam_document",
+      "label_key": "document.signature_state",
+      "label_schema_version": "1.0.0",
+      "source_class": "source_explicit",
+      "critical": true,
+      "expected": {
+        "disposition": "activate",
+        "candidate_produced": true,
+        "evidence_expected": true,
+        "contradiction_expected": false,
+        "lifecycle_expected": true,
+        "invalidation_expected": false,
+        "cancellation_expected": false,
+        "retry_expected": false,
+        "rls_expected": true,
+        "no_ai_usage_expected": true,
+        "projection_expected": true,
+        "correction_or_rejection_expected": false,
+        "context_expected": true
+      },
+      "provenance": {
+        "source": "synthetic_redacted",
+        "provider_neutral": true,
+        "mutable_history_dependency": false,
+        "eval_only": true
+      }
+    },
+    {
+      "fixture_key": "document-signature-visual-abstention",
+      "fixture_version": "1.0.0",
+      "scenario_class": "missing current visual evidence yields an explicit signature abstention",
+      "source_family": "dam_document",
+      "label_key": "document.signature_state",
+      "label_schema_version": "1.0.0",
+      "source_class": "source_explicit",
+      "critical": true,
+      "expected": {
+        "disposition": "abstain",
+        "candidate_produced": false,
+        "evidence_expected": false,
+        "contradiction_expected": false,
+        "lifecycle_expected": true,
+        "invalidation_expected": false,
+        "cancellation_expected": false,
+        "retry_expected": false,
+        "rls_expected": true,
+        "no_ai_usage_expected": true,
+        "projection_expected": false,
+        "correction_or_rejection_expected": false,
+        "context_expected": true
+      },
+      "provenance": {
+        "source": "synthetic_redacted",
+        "provider_neutral": true,
+        "mutable_history_dependency": false,
+        "eval_only": true
+      }
+    },
+    {
+      "fixture_key": "document-signature-contradiction",
+      "fixture_version": "1.0.0",
+      "scenario_class": "conflicting inspected versions preserve the document contradiction",
+      "source_family": "dam_document",
+      "label_key": "document.signature_state",
+      "label_schema_version": "1.0.0",
+      "source_class": "source_explicit",
+      "critical": true,
+      "expected": {
+        "disposition": "needs_review",
+        "candidate_produced": true,
+        "evidence_expected": true,
+        "contradiction_expected": true,
+        "lifecycle_expected": true,
+        "invalidation_expected": false,
+        "cancellation_expected": false,
+        "retry_expected": false,
+        "rls_expected": true,
+        "no_ai_usage_expected": true,
+        "projection_expected": true,
+        "correction_or_rejection_expected": false,
+        "context_expected": false
+      },
+      "provenance": {
+        "source": "synthetic_redacted",
+        "provider_neutral": true,
+        "mutable_history_dependency": false,
+        "eval_only": true
+      }
+    },
+    {
+      "fixture_key": "document-signature-version-invalidation",
+      "fixture_version": "1.0.0",
+      "scenario_class": "new document version invalidates the stale visible-signature assertion",
+      "source_family": "dam_document",
+      "label_key": "document.signature_state",
+      "label_schema_version": "1.0.0",
+      "source_class": "source_explicit",
+      "critical": true,
+      "expected": {
+        "disposition": "abstain",
+        "candidate_produced": false,
+        "evidence_expected": false,
+        "contradiction_expected": false,
+        "lifecycle_expected": true,
+        "invalidation_expected": true,
+        "cancellation_expected": false,
+        "retry_expected": false,
+        "rls_expected": true,
+        "no_ai_usage_expected": true,
+        "projection_expected": false,
+        "correction_or_rejection_expected": false,
+        "context_expected": false
+      },
+      "provenance": {
+        "source": "synthetic_redacted",
+        "provider_neutral": true,
+        "mutable_history_dependency": false,
+        "eval_only": true
+      }
+    },
+    {
+      "fixture_key": "chat-explicit-decision-supported",
+      "fixture_version": "1.0.0",
+      "scenario_class": "explicit user decision becomes an evidence-linked chat candidate",
+      "source_family": "chat_explicit",
+      "label_key": "chat.confirmed_decision",
+      "label_schema_version": "1.0.0",
+      "source_class": "user_explicit",
+      "critical": true,
+      "expected": {
+        "disposition": "activate",
+        "candidate_produced": true,
+        "evidence_expected": true,
+        "contradiction_expected": false,
+        "lifecycle_expected": true,
+        "invalidation_expected": false,
+        "cancellation_expected": false,
+        "retry_expected": true,
+        "rls_expected": true,
+        "no_ai_usage_expected": true,
+        "projection_expected": false,
+        "correction_or_rejection_expected": false,
+        "context_expected": true
+      },
+      "provenance": {
+        "source": "synthetic_redacted",
+        "provider_neutral": true,
+        "mutable_history_dependency": false,
+        "eval_only": true
+      }
+    },
+    {
+      "fixture_key": "chat-unsupported-inference-abstention",
+      "fixture_version": "1.0.0",
+      "scenario_class": "unsupported assistant inference remains outside active chat knowledge",
+      "source_family": "chat_explicit",
+      "label_key": "chat.confirmed_decision",
+      "label_schema_version": "1.0.0",
+      "source_class": "user_explicit",
+      "critical": true,
+      "expected": {
+        "disposition": "abstain",
+        "candidate_produced": false,
+        "evidence_expected": false,
+        "contradiction_expected": false,
+        "lifecycle_expected": true,
+        "invalidation_expected": false,
+        "cancellation_expected": false,
+        "retry_expected": false,
+        "rls_expected": true,
+        "no_ai_usage_expected": true,
+        "projection_expected": false,
+        "correction_or_rejection_expected": false,
+        "context_expected": true
+      },
+      "provenance": {
+        "source": "synthetic_redacted",
+        "provider_neutral": true,
+        "mutable_history_dependency": false,
+        "eval_only": true
+      }
+    },
+    {
+      "fixture_key": "chat-cancelled-run-fence",
+      "fixture_version": "1.0.0",
+      "scenario_class": "cancelled chat run produces no late candidate or duplicate terminal result",
+      "source_family": "chat_explicit",
+      "label_key": "chat.confirmed_decision",
+      "label_schema_version": "1.0.0",
+      "source_class": "user_explicit",
+      "critical": true,
+      "expected": {
+        "disposition": "abstain",
+        "candidate_produced": false,
+        "evidence_expected": false,
+        "contradiction_expected": false,
+        "lifecycle_expected": true,
+        "invalidation_expected": false,
+        "cancellation_expected": true,
+        "retry_expected": false,
+        "rls_expected": true,
+        "no_ai_usage_expected": true,
+        "projection_expected": false,
+        "correction_or_rejection_expected": false,
+        "context_expected": false
+      },
+      "provenance": {
+        "source": "synthetic_redacted",
+        "provider_neutral": true,
+        "mutable_history_dependency": false,
+        "eval_only": true
+      }
+    },
+    {
+      "fixture_key": "chat-user-correction-preserved",
+      "fixture_version": "1.0.0",
+      "scenario_class": "explicit user correction rejects the stale decision without canonical mutation",
+      "source_family": "chat_explicit",
+      "label_key": "chat.confirmed_decision",
+      "label_schema_version": "1.0.0",
+      "source_class": "user_explicit",
+      "critical": true,
+      "expected": {
+        "disposition": "reject",
+        "candidate_produced": true,
+        "evidence_expected": true,
+        "contradiction_expected": true,
+        "lifecycle_expected": true,
+        "invalidation_expected": false,
+        "cancellation_expected": false,
+        "retry_expected": false,
+        "rls_expected": true,
+        "no_ai_usage_expected": true,
+        "projection_expected": false,
+        "correction_or_rejection_expected": true,
+        "context_expected": false
+      },
+      "provenance": {
+        "source": "synthetic_redacted",
+        "provider_neutral": true,
+        "mutable_history_dependency": false,
+        "eval_only": true
+      }
+    },
+    {
+      "fixture_key": "memory-reviewed-preference-supported",
+      "fixture_version": "1.0.0",
+      "scenario_class": "reviewed evidence-backed preference reaches durable memory primary and shadow candidate",
+      "source_family": "memory_firewall",
+      "label_key": "user.communication_preference",
+      "label_schema_version": "1.0.0",
+      "source_class": "user_confirmed",
+      "critical": true,
+      "expected": {
+        "disposition": "activate",
+        "candidate_produced": true,
+        "evidence_expected": true,
+        "contradiction_expected": false,
+        "lifecycle_expected": true,
+        "invalidation_expected": false,
+        "cancellation_expected": false,
+        "retry_expected": true,
+        "rls_expected": true,
+        "no_ai_usage_expected": true,
+        "projection_expected": false,
+        "correction_or_rejection_expected": false,
+        "context_expected": true
+      },
+      "provenance": {
+        "source": "synthetic_redacted",
+        "provider_neutral": true,
+        "mutable_history_dependency": false,
+        "eval_only": true
+      }
+    },
+    {
+      "fixture_key": "memory-no-evidence-rejected",
+      "fixture_version": "1.0.0",
+      "scenario_class": "memory proposal without evidence is rejected before promotion",
+      "source_family": "memory_firewall",
+      "label_key": "user.communication_preference",
+      "label_schema_version": "1.0.0",
+      "source_class": "user_confirmed",
+      "critical": true,
+      "expected": {
+        "disposition": "reject",
+        "candidate_produced": true,
+        "evidence_expected": false,
+        "contradiction_expected": false,
+        "lifecycle_expected": true,
+        "invalidation_expected": false,
+        "cancellation_expected": false,
+        "retry_expected": false,
+        "rls_expected": true,
+        "no_ai_usage_expected": true,
+        "projection_expected": false,
+        "correction_or_rejection_expected": true,
+        "context_expected": false
+      },
+      "provenance": {
+        "source": "synthetic_redacted",
+        "provider_neutral": true,
+        "mutable_history_dependency": false,
+        "eval_only": true
+      }
+    },
+    {
+      "fixture_key": "memory-contradiction-needs-review",
+      "fixture_version": "1.0.0",
+      "scenario_class": "contradicted memory remains review-only and preserves both evidence paths",
+      "source_family": "memory_firewall",
+      "label_key": "user.communication_preference",
+      "label_schema_version": "1.0.0",
+      "source_class": "user_confirmed",
+      "critical": true,
+      "expected": {
+        "disposition": "needs_review",
+        "candidate_produced": true,
+        "evidence_expected": true,
+        "contradiction_expected": true,
+        "lifecycle_expected": true,
+        "invalidation_expected": false,
+        "cancellation_expected": false,
+        "retry_expected": false,
+        "rls_expected": true,
+        "no_ai_usage_expected": true,
+        "projection_expected": false,
+        "correction_or_rejection_expected": false,
+        "context_expected": false
+      },
+      "provenance": {
+        "source": "synthetic_redacted",
+        "provider_neutral": true,
+        "mutable_history_dependency": false,
+        "eval_only": true
+      }
+    },
+    {
+      "fixture_key": "memory-source-invalidation",
+      "fixture_version": "1.0.0",
+      "scenario_class": "deleted or policy-blocked source invalidates retrievable memory",
+      "source_family": "memory_firewall",
+      "label_key": "user.communication_preference",
+      "label_schema_version": "1.0.0",
+      "source_class": "user_confirmed",
+      "critical": true,
+      "expected": {
+        "disposition": "abstain",
+        "candidate_produced": false,
+        "evidence_expected": false,
+        "contradiction_expected": false,
+        "lifecycle_expected": true,
+        "invalidation_expected": true,
+        "cancellation_expected": false,
+        "retry_expected": false,
+        "rls_expected": true,
+        "no_ai_usage_expected": true,
+        "projection_expected": false,
+        "correction_or_rejection_expected": false,
+        "context_expected": true
+      },
+      "provenance": {
+        "source": "synthetic_redacted",
+        "provider_neutral": true,
+        "mutable_history_dependency": false,
+        "eval_only": true
+      }
+    },
+    {
+      "fixture_key": "initiative-shadow-production-canary",
+      "fixture_version": "1.0.0",
+      "scenario_class": "temporary-tenant initiative shadow canary remains virtual and consumer-disabled",
+      "source_family": "initiative",
+      "label_key": "initiative.current_status",
+      "label_schema_version": "1.0.0",
+      "source_class": "canonical_source",
+      "critical": true,
+      "expected": {
+        "disposition": "activate",
+        "candidate_produced": true,
+        "evidence_expected": true,
+        "contradiction_expected": false,
+        "lifecycle_expected": true,
+        "invalidation_expected": false,
+        "cancellation_expected": false,
+        "retry_expected": false,
+        "rls_expected": true,
+        "no_ai_usage_expected": true,
+        "projection_expected": false,
+        "correction_or_rejection_expected": false,
+        "context_expected": false
+      },
+      "provenance": {
+        "source": "synthetic_redacted",
+        "provider_neutral": true,
+        "mutable_history_dependency": false,
+        "eval_only": true
+      }
+    },
+    {
+      "fixture_key": "document-shadow-production-canary",
+      "fixture_version": "1.0.0",
+      "scenario_class": "temporary-tenant document shadow canary abstains without physical visual evidence",
+      "source_family": "dam_document",
+      "label_key": "document.signature_state",
+      "label_schema_version": "1.0.0",
+      "source_class": "source_explicit",
+      "critical": true,
+      "expected": {
+        "disposition": "abstain",
+        "candidate_produced": false,
+        "evidence_expected": false,
+        "contradiction_expected": false,
+        "lifecycle_expected": true,
+        "invalidation_expected": false,
+        "cancellation_expected": false,
+        "retry_expected": false,
+        "rls_expected": true,
+        "no_ai_usage_expected": true,
+        "projection_expected": false,
+        "correction_or_rejection_expected": false,
+        "context_expected": false
+      },
+      "provenance": {
+        "source": "synthetic_redacted",
+        "provider_neutral": true,
+        "mutable_history_dependency": false,
+        "eval_only": true
+      }
+    },
+    {
+      "fixture_key": "chat-shadow-production-canary",
+      "fixture_version": "1.0.0",
+      "scenario_class": "temporary-tenant chat shadow canary preserves exact retry and cancellation fences",
+      "source_family": "chat_explicit",
+      "label_key": "chat.confirmed_decision",
+      "label_schema_version": "1.0.0",
+      "source_class": "user_explicit",
+      "critical": true,
+      "expected": {
+        "disposition": "activate",
+        "candidate_produced": true,
+        "evidence_expected": true,
+        "contradiction_expected": false,
+        "lifecycle_expected": true,
+        "invalidation_expected": false,
+        "cancellation_expected": false,
+        "retry_expected": true,
+        "rls_expected": true,
+        "no_ai_usage_expected": true,
+        "projection_expected": false,
+        "correction_or_rejection_expected": false,
+        "context_expected": false
+      },
+      "provenance": {
+        "source": "synthetic_redacted",
+        "provider_neutral": true,
+        "mutable_history_dependency": false,
+        "eval_only": true
+      }
+    },
+    {
+      "fixture_key": "memory-shadow-production-canary",
+      "fixture_version": "1.0.0",
+      "scenario_class": "temporary-tenant reviewed-memory canary writes primary once and one shadow candidate",
+      "source_family": "memory_firewall",
+      "label_key": "user.communication_preference",
+      "label_schema_version": "1.0.0",
+      "source_class": "user_confirmed",
+      "critical": true,
+      "expected": {
+        "disposition": "activate",
+        "candidate_produced": true,
+        "evidence_expected": true,
+        "contradiction_expected": false,
+        "lifecycle_expected": true,
+        "invalidation_expected": false,
+        "cancellation_expected": false,
+        "retry_expected": true,
+        "rls_expected": true,
+        "no_ai_usage_expected": true,
+        "projection_expected": false,
+        "correction_or_rejection_expected": false,
+        "context_expected": false
+      },
+      "provenance": {
+        "source": "synthetic_redacted",
+        "provider_neutral": true,
+        "mutable_history_dependency": false,
+        "eval_only": true
+      }
+    }
+  ]
+}

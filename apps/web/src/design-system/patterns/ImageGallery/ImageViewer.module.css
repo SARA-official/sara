@@ -1,0 +1,154 @@
+/* The full screen viewer (owner's choice 3A, 2026-12-30): one dark ground, the picture between two bars. */
+.viewer {
+  --viewer-opacity: 1;
+
+  position: fixed;
+  inset: 0;
+  z-index: var(--sara-z-dialog);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  color: hsl(var(--sara-color-text-primary));
+  animation: viewer-fade var(--sara-motion-toast-fade-in) ease-out;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* The ground is its own layer: pulling the picture down thins it and shows the page behind. */
+.viewer::before {
+  position: absolute;
+  inset: 0;
+  background: hsl(var(--sara-color-bg-canvas));
+  content: '';
+  opacity: var(--viewer-opacity);
+}
+
+.bar {
+  position: relative;
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sara-space-2);
+  padding-block: 6px;
+  padding-inline: max(var(--sara-space-2), env(safe-area-inset-left)) max(var(--sara-space-2), env(safe-area-inset-right));
+  opacity: var(--viewer-opacity);
+}
+
+.top {
+  padding-block-start: calc(6px + env(safe-area-inset-top));
+}
+
+.bottom {
+  padding-block-end: calc(14px + env(safe-area-inset-bottom));
+}
+
+.middle {
+  flex: 1;
+  min-inline-size: 0;
+  font-size: var(--sara-text-body-large-size);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--sara-text-body-large-line-height);
+  text-align: center;
+}
+
+.name {
+  display: block;
+  overflow: hidden;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.meta {
+  display: block;
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-size);
+  line-height: 17px;
+}
+
+/* Every finger belongs to the viewer: the page behind neither scrolls nor zooms. */
+.stage {
+  position: relative;
+  flex: 1;
+  min-block-size: 0;
+  touch-action: none;
+  cursor: grab;
+  animation: viewer-grow var(--sara-motion-side-drawer-width) var(--sara-ease-standard);
+}
+
+.stage:active {
+  cursor: grabbing;
+}
+
+/* A zoomed picture stays between the bars, so the name and the buttons remain readable. At rest it may leave them:
+   pulled down, it passes over the lower bar. */
+.stage[data-zoomed='true'] {
+  overflow: hidden;
+}
+
+.stage[data-animate='true'] {
+  transition: transform var(--sara-motion-dismiss-collapse) var(--sara-ease-standard);
+}
+
+.track {
+  display: flex;
+  block-size: 100%;
+  will-change: transform;
+}
+
+.track[data-animate='true'] {
+  transition: transform var(--sara-motion-enter) var(--sara-ease-standard);
+}
+
+.slide {
+  display: grid;
+  flex: 0 0 100%;
+  /* `100%` row: the picture's percentage height needs a definite track, otherwise a tall one overflows. */
+  grid-template-rows: 100%;
+  min-inline-size: 0;
+  block-size: 100%;
+  padding: var(--sara-space-1) var(--sara-space-3);
+  place-items: center;
+}
+
+.slide img {
+  display: block;
+  inline-size: auto;
+  block-size: auto;
+  max-inline-size: 100%;
+  max-block-size: 100%;
+  border-radius: var(--sara-radius-xs);
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+
+.slide img[data-animate='true'] {
+  transition: transform var(--sara-motion-side-drawer-width) var(--sara-ease-standard);
+}
+
+.notice {
+  margin: 0;
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-large-size);
+  text-align: center;
+}
+
+@keyframes viewer-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes viewer-grow {
+  from {
+    scale: 0.94;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .viewer,
+  .stage {
+    animation: none;
+  }
+}

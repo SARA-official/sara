@@ -1,0 +1,69 @@
+# Small check of the public repository, on GitHub's own runners. It needs no secrets.
+# Both jobs are skipped in a private repository: minutes cost money there, and our own tests run on our own machine.
+name: Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  secrets:
+    name: Secret scan
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Gitleaks
+        env:
+          VERSION: 8.28.0
+          SHA256: a65b5253807a68ac0cafa4414031fd740aeb55f54fb7e55f386acb52e6a840eb
+        run: |
+          curl -sSfL -o gitleaks.tgz "https://github.com/gitleaks/gitleaks/releases/download/v${VERSION}/gitleaks_${VERSION}_linux_x64.tar.gz"
+          echo "${SHA256}  gitleaks.tgz" | sha256sum -c -
+          mkdir "$RUNNER_TEMP/bin" && tar -xzf gitleaks.tgz -C "$RUNNER_TEMP/bin" gitleaks && rm gitleaks.tgz
+          # Reviewed test values are listed in .gitleaksignore, which each update writes again.
+          "$RUNNER_TEMP/bin/gitleaks" dir . --no-banner --redact
+
+  code:
+    name: Install, types and a few tests
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CI: "1"
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # The web app and the server still have known type errors, so only the parts without any are checked.
+      - name: Types of the shared packages and the plugin services
+        run: pnpm --filter "./packages/*" --filter "./apps/plugin-*" typecheck
+      - name: Tests of the web app
+        run: pnpm -C apps/web exec vitest run src/i18n src/features/onboarding src/components/modules src/features/today/model
+      - name: Tests of the server
+        run: pnpm -C apps/core exec vitest run src/ai-runtime/profiles src/onboarding src/utils
+        env:
+          DATABASE_URL: postgresql://none:none@127.0.0.1:1/none
+          REDIS_URL: redis://127.0.0.1:1
+          SUPABASE_URL: http://127.0.0.1:1
+          SUPABASE_JWT_SECRET: ${{ github.sha }}
+          SUPABASE_ANON_KEY: unit-test
+          SUPABASE_SERVICE_ROLE_KEY: unit-test
+          NODE_ENV: test
+      - name: Tests of the installation commands
+        run: node --test scripts/foss/*.test.mjs

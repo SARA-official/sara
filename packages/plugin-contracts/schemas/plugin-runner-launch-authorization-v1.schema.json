@@ -1,0 +1,144 @@
+{
+  "$comment": "This JSON Schema validates shape only; it does not enforce the canonical Zod lifetime rule or equality with an external release attestation. Structural acceptance requires the validators named by x-sara-semantic-validator. Those semantic checks do not establish launch authority; authenticated Core transport, runtime-nominal Core authority, and the exact externally authenticated release attestation remain mandatory.",
+  "$defs": {
+    "__schema0": {
+      "const": 1,
+      "type": "number"
+    },
+    "__schema1": {
+      "format": "uuid",
+      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+      "type": "string"
+    },
+    "__schema2": {
+      "const": "sara-core",
+      "type": "string"
+    },
+    "__schema3": {
+      "format": "date-time",
+      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+      "type": "string"
+    },
+    "__schema4": {
+      "maxLength": 100,
+      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+      "type": "string"
+    },
+    "__schema5": {
+      "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$",
+      "type": "string"
+    },
+    "__schema6": {
+      "pattern": "^[a-f0-9]{64}$",
+      "type": "string"
+    },
+    "__schema7": {
+      "maxLength": 500,
+      "minLength": 1,
+      "pattern": "^(?!\\.{1,2}(?:\\/|$))[A-Za-z0-9._-]+(?:\\/(?!\\.{1,2}(?:\\/|$))[A-Za-z0-9._-]+)*$",
+      "type": "string"
+    }
+  },
+  "$id": "https://getsara.pro/schemas/plugin-runner-launch-authorization-v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "authorization_id": {
+      "$ref": "#/$defs/__schema1"
+    },
+    "backend_entrypoint": {
+      "$ref": "#/$defs/__schema7"
+    },
+    "backend_entrypoint_sha256": {
+      "$ref": "#/$defs/__schema6"
+    },
+    "bundle_sha256": {
+      "$ref": "#/$defs/__schema6"
+    },
+    "content_tree_sha256": {
+      "$ref": "#/$defs/__schema6"
+    },
+    "expires_at": {
+      "$ref": "#/$defs/__schema3"
+    },
+    "immutable_release_id": {
+      "$ref": "#/$defs/__schema1"
+    },
+    "installation_id": {
+      "$ref": "#/$defs/__schema1"
+    },
+    "issued_at": {
+      "$ref": "#/$defs/__schema3"
+    },
+    "issuer": {
+      "$ref": "#/$defs/__schema2"
+    },
+    "manifest_sha256": {
+      "$ref": "#/$defs/__schema6"
+    },
+    "permission_snapshot_sha256": {
+      "$ref": "#/$defs/__schema6"
+    },
+    "plugin_id": {
+      "$ref": "#/$defs/__schema1"
+    },
+    "plugin_slug": {
+      "$ref": "#/$defs/__schema4"
+    },
+    "plugin_version": {
+      "$ref": "#/$defs/__schema5"
+    },
+    "plugin_version_id": {
+      "$ref": "#/$defs/__schema1"
+    },
+    "release_verification_attestation_id": {
+      "$ref": "#/$defs/__schema1"
+    },
+    "release_verification_attestation_sha256": {
+      "$ref": "#/$defs/__schema6"
+    },
+    "schema_version": {
+      "$ref": "#/$defs/__schema0"
+    },
+    "tenant_id": {
+      "$ref": "#/$defs/__schema1"
+    }
+  },
+  "readOnly": true,
+  "required": [
+    "schema_version",
+    "authorization_id",
+    "issuer",
+    "issued_at",
+    "expires_at",
+    "tenant_id",
+    "installation_id",
+    "plugin_id",
+    "plugin_version_id",
+    "plugin_slug",
+    "plugin_version",
+    "immutable_release_id",
+    "bundle_sha256",
+    "content_tree_sha256",
+    "manifest_sha256",
+    "release_verification_attestation_id",
+    "release_verification_attestation_sha256",
+    "backend_entrypoint",
+    "backend_entrypoint_sha256",
+    "permission_snapshot_sha256"
+  ],
+  "title": "SARA Plugin Runner Launch Authorization v1",
+  "type": "object",
+  "x-sara-semantic-validator": {
+    "authenticated_core_transport_required": true,
+    "exact_release_attestation_digest_required": true,
+    "json_schema_shape_only": true,
+    "non_authoritative_release_binding_helper": "runnerLaunchAuthorizationV1MatchesReleaseAttestationShape",
+    "package": "@sara/plugin-contracts",
+    "release_shape_comparison_does_not_prove_launch_authority": true,
+    "required_for_structural_acceptance": true,
+    "runtime_nominal_core_authority_required": true,
+    "schema_validation_does_not_prove_launch_authority": true,
+    "strict_cross_field_schema_export": "RunnerLaunchAuthorizationSchema"
+  }
+}

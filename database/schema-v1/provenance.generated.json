@@ -1,0 +1,22 @@
+{
+  "schema": "sara.schema-v1-baseline-provenance.v1",
+  "generated_by": "scripts/schema-v1/build-baseline-package.mjs",
+  "database": "sara_v1_work",
+  "database_oid": "16677",
+  "system_identifier": "7684664267114528807",
+  "source_restore_sha256": "2a3d6a5ae1a81f555fb6449c629cb6613debee9352eaa64561eeb69183a6389a",
+  "source_schema_dump_sha256": "4693d26a1f1ee42a4877851076033e2e16df93f52e8c52d34f8408ece6b87aee",
+  "cutover": {
+    "manifest_file_sha256": "5745138e09c48242aa685574362eb424caabe20c2a532d94a80d14d18cc62ee0",
+    "manifest_sha256": "2c54195d7b0c6adf1eb741abce73db3cdbd269e89c48ad255366a2834c8a9e80",
+    "upgrade_sha256": "3d39b6d430dc550dec18f170d46e55d5cc759f964c63ca4a50aefc4c81352690",
+    "finalizer_sha256": "f5f765c5483dde7f7c4fb2219aa63dde1d3b81c35e1e0787d9d0bc151a4a0139",
+    "verify_data_sha256": "8e478dea198ea7b684e362da9c2e8498c152a837b0ffaa5c67f53bca7d5cecb7"
+  },
+  "preservation": {
+    "table_count": 20,
+    "before_sha256": "c4457041bebd88e9d7390ca8848dde45f127749af335da831bcc24aec13a9758",
+    "after_sha256": "99852eb1bfe63bff97e50ec37642cadbb0c5eca8e9d48968662c60b1013092cc"
+  },
+  "sha256": "93d117ffe99a16c09959ffff81d31c834e7a9609c00effaee5f4e42897a183a3"
+}

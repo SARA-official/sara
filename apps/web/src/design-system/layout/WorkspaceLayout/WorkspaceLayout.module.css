@@ -1,0 +1,199 @@
+.root {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  grid-template-rows: minmax(0, 1fr);
+  overflow: hidden;
+  background: hsl(var(--sara-color-bg-canvas));
+}
+
+.root[data-has-header='true'] {
+  grid-template-rows: var(--sara-measure-command-bar) minmax(0, 1fr);
+}
+
+.root[data-has-bottom-bar='true'] {
+  grid-template-rows: minmax(0, 1fr) var(--sara-density-hit-target);
+}
+
+.root[data-has-header='true'][data-has-bottom-bar='true'] {
+  grid-template-rows:
+    var(--sara-measure-command-bar) minmax(0, 1fr)
+    var(--sara-density-hit-target);
+}
+
+.root[data-has-aside='true'] {
+  grid-template-columns: auto minmax(0, 1fr);
+}
+
+.root[data-has-aside='true'] > .header,
+.root[data-has-aside='true'] > .bottomBar {
+  grid-column: 1 / -1;
+}
+
+.root[data-has-aside='true'] > .scrollOwner {
+  grid-column: 2;
+}
+
+/* A sibling scroll owner: it never scrolls with the main region, and its scrollbar is transparent
+   until the pane itself is being scrolled. Engines that ignore scrollbar styling keep their own
+   overlay scrollbar without losing any scrolling behaviour. */
+.aside {
+  grid-column: 1;
+  min-width: 0;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+  outline: none;
+}
+
+.aside[data-scrolling='true'] {
+  scrollbar-color: hsl(var(--sara-color-border-strong)) transparent;
+}
+
+.aside::-webkit-scrollbar {
+  width: 8px;
+}
+
+.aside::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.aside::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: var(--sara-radius-pill);
+  background-clip: content-box;
+  background-color: transparent;
+}
+
+.aside[data-scrolling='true']::-webkit-scrollbar-thumb {
+  background-color: hsl(var(--sara-color-border-strong));
+}
+
+@media (max-width: 767px) {
+  .root[data-has-aside='true'] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .root[data-has-aside='true'] > .scrollOwner {
+    grid-column: 1;
+  }
+
+  .aside {
+    display: none;
+  }
+}
+
+.header,
+.bottomBar {
+  position: relative;
+  z-index: var(--sara-z-sticky);
+  min-width: 0;
+  overflow: hidden;
+  background: hsl(var(--sara-color-bg-surface));
+}
+
+.header {
+  border-block-end: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+}
+
+.bottomBar {
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+}
+
+.scrollOwner {
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: var(--sara-space-6);
+  outline: none;
+}
+
+.root[data-has-header='true'] .scrollOwner {
+  scroll-padding-block-start: calc(var(--sara-measure-command-bar) + var(--sara-space-4));
+}
+
+.root[data-has-bottom-bar='true'] .scrollOwner {
+  scroll-padding-block-end: calc(var(--sara-density-hit-target) + var(--sara-space-4));
+}
+
+.scrollOwner:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: calc(-1 * var(--sara-border-width-focus));
+}
+
+/* The tasks board has its own focusable lane scroller. Keep the workspace focus cue in the board
+   content, where it does not appear as a full-height line against the page edge. */
+.scrollOwner:has([data-sara-tasks-pane='board']):focus-visible {
+  outline: none;
+}
+
+:global(:root:not([data-sara-focus-modality='pointer']))
+  .scrollOwner:not([data-sara-focus-origin='pointer']):has([data-sara-tasks-pane='board']):focus-visible
+  [data-sara-tasks-pane='board'] {
+  box-shadow: inset 0 0 0 var(--sara-border-width-focus) hsl(var(--sara-color-border-focus));
+}
+
+/* Phone with a floating footer: the main region scrolls on behind it (`--sara-footer-underlap`, AppFrame) and
+   its padding brings the last row above it. A bottom bar keeps its place on top of the footer; the region
+   runs on behind both. Without a floating footer every one of these lengths is 0. */
+@media (width < 768px) {
+  .root {
+    height: calc(100% + var(--sara-footer-underlap, 0px));
+    margin-block-end: calc(-1 * var(--sara-footer-underlap, 0px));
+  }
+
+  .scrollOwner {
+    padding-block-end: var(--sara-footer-underlap, 0px);
+    scroll-padding-block-end: calc(var(--sara-space-6) + var(--sara-footer-underlap, 0px));
+  }
+
+  .root[data-has-bottom-bar='true'] {
+    padding-block-end: var(--sara-footer-underlap, 0px);
+  }
+
+  .root[data-has-bottom-bar='true'] > .scrollOwner {
+    /* The bar's height, as long as something runs behind it at all. */
+    --workspace-behind: calc(
+      min(var(--sara-density-hit-target), var(--sara-footer-underlap, 0px)) + var(--sara-footer-underlap, 0px)
+    );
+
+    margin-block-end: calc(-1 * var(--workspace-behind));
+    padding-block-end: var(--workspace-behind);
+    scroll-padding-block-end: calc(var(--sara-density-hit-target) + var(--sara-space-4) + var(--sara-footer-underlap, 0px));
+  }
+}
+
+.previewFrame {
+  height: calc(var(--sara-space-24) * 4);
+  overflow: hidden;
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-lg);
+}
+
+.previewSlot {
+  display: flex;
+  height: 100%;
+  align-items: center;
+  padding-inline: var(--sara-space-4);
+  color: hsl(var(--sara-color-text-primary));
+  font-family: var(--sara-text-label-family);
+  font-size: var(--sara-text-label-size);
+}
+
+.previewContent {
+  display: grid;
+  min-height: calc(var(--sara-space-24) * 5);
+  gap: var(--sara-space-4);
+  align-content: start;
+  padding: var(--sara-space-6);
+}
+
+.previewContent > * {
+  margin: 0;
+}

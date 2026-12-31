@@ -1,0 +1,721 @@
+/*
+ * Companies index. Same list surface as the contacts index (features/contacts/list/contacts-index.module.css):
+ * same rail, head, section line, row height and states. Layout and text roles only; every control is canonical.
+ */
+
+/* ── Window bar ─────────────────────────────────────────────────────────── */
+.search {
+  min-inline-size: 0;
+  flex: 1 8 auto;
+}
+
+/* ── Rail pane: the layout's side pane owns its scrolling, the list scrolls separately ── */
+.rail {
+  inline-size: var(--sara-measure-sidebar);
+  min-block-size: 100%;
+  border-inline-end: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default));
+  background: hsl(var(--sara-color-bg-recessed));
+}
+
+.railUnknown {
+  padding-inline: var(--sara-space-2);
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-metadata-size);
+}
+
+/* ── Page ───────────────────────────────────────────────────────────────── */
+.page {
+  min-block-size: 100%;
+  padding-block-end: var(--sara-space-12);
+  background: hsl(var(--sara-color-bg-canvas));
+  color: hsl(var(--sara-color-text-primary));
+  container-name: companies-list;
+  container-type: inline-size;
+}
+
+.mobileTitle {
+  display: none;
+}
+
+.hint,
+.notice,
+.summary {
+  margin-inline: var(--sara-space-8);
+}
+
+.hint,
+.summary {
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-text-label-line-height);
+}
+
+.hint {
+  max-inline-size: var(--sara-measure-wide-content);
+  margin-block: var(--sara-space-3) 0;
+}
+
+.notice {
+  inline-size: auto;
+  max-inline-size: var(--sara-measure-wide-content);
+  margin-block: var(--sara-space-3) 0;
+}
+
+.noticeRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-2) var(--sara-space-3);
+}
+
+.noticeLink {
+  color: inherit;
+  text-decoration: underline;
+}
+
+.message {
+  padding: var(--sara-space-6) var(--sara-space-8);
+}
+
+/* Nothing to list: in the middle, as in contacts and files. */
+.emptyArea {
+  display: grid;
+  padding: var(--sara-space-12) var(--sara-space-4);
+  place-items: center;
+}
+
+.summary {
+  padding-block-start: var(--sara-space-5);
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ── Selection bar ──────────────────────────────────────────────────────── */
+.selectionBar {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: calc(var(--sara-z-content) + 1);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-2);
+  padding: var(--sara-space-2) var(--sara-space-8);
+  border-block-end: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default));
+  background: hsl(var(--sara-color-bg-canvas));
+}
+
+.selectionCount {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--sara-space-2);
+  font-size: var(--sara-text-label-strong-size);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--sara-text-label-strong-weight);
+}
+
+.selectionNote {
+  flex: 1 1 100%;
+  margin: 0;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+/* ── Table ──────────────────────────────────────────────────────────────── */
+.table {
+  --company-name-col: minmax(var(--sara-measure-popover-2xs), 1.8fr);
+  --company-count-col: minmax(var(--sara-space-20), 0.7fr);
+  --company-type-col: minmax(var(--sara-space-16), 0.5fr);
+  --company-text-col: minmax(calc(var(--sara-space-20) + var(--sara-space-16)), 1.1fr);
+  --company-last-col: calc(var(--sara-space-24) + var(--sara-space-3));
+  --company-grid: var(--company-name-col) var(--company-count-col) var(--company-type-col)
+    var(--company-text-col) var(--company-last-col);
+
+  inline-size: 100%;
+  max-inline-size: calc(2 * var(--sara-measure-content));
+  padding-inline: var(--sara-space-5);
+}
+
+.table[data-column-mode='details'] {
+  --company-grid: var(--company-name-col) var(--company-count-col) var(--company-type-col)
+    var(--company-text-col) var(--company-text-col) var(--company-last-col);
+}
+
+.table[data-column-mode='activity'] {
+  --company-type-col: minmax(var(--sara-space-20), 0.7fr);
+  --company-text-col: minmax(calc(2 * var(--sara-space-20)), 1.6fr);
+}
+
+.table[data-column-mode='trash'] {
+  --company-last-col: calc(2 * var(--sara-space-20));
+  --company-grid: minmax(0, 1fr) var(--company-last-col);
+}
+
+.tableHead,
+.tableRow {
+  display: grid;
+  grid-template-columns: var(--company-grid);
+  align-items: center;
+  gap: var(--sara-space-4);
+  padding: var(--sara-measure-dense-row-padding-block) var(--sara-space-3);
+}
+
+.tableHead {
+  position: sticky;
+  inset-block-start: 0;
+  /* Under the scrim of the phone footer (`--sara-z-sticky` minus 1). */
+  z-index: var(--sara-z-content);
+  padding-block: var(--sara-space-3) var(--sara-space-2);
+  border-block-end: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default));
+  background: hsl(var(--sara-color-bg-canvas));
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  font-weight: var(--sara-text-label-strong-weight);
+}
+
+.headSlot {
+  display: flex;
+  min-inline-size: 0;
+  align-items: center;
+}
+
+.headSlot[aria-sort] {
+  color: hsl(var(--sara-color-text-primary));
+}
+
+.headSlot[data-align='end'] {
+  justify-content: flex-end;
+}
+
+/* The sort button fills its box; only as wide as its text it ends on the edge of the values. */
+.headEnd {
+  flex: none;
+}
+
+.headLabel {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sectionRow {
+  padding: var(--sara-space-4) var(--sara-space-3) var(--sara-space-1);
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  font-weight: var(--sara-text-label-strong-weight);
+}
+
+.sectionRow:first-child {
+  padding-block-start: var(--sara-space-2);
+}
+
+.tableRow {
+  position: relative;
+  border-radius: var(--sara-radius-md);
+}
+
+.tableRow[data-opens] {
+  cursor: pointer;
+}
+
+.tableRow:hover,
+.tableRow:focus-within {
+  background: hsl(var(--sara-color-bg-panel));
+}
+
+.tableRow[data-selected='true'] {
+  background: hsl(var(--sara-color-bg-row-selected));
+  /* The accent bar of `ListRow`, as in the contacts list. */
+  box-shadow: inset calc(var(--sara-space-0-5) * 1.5) 0 0 hsl(var(--sara-color-action-primary));
+}
+
+.identityCell {
+  display: flex;
+  min-inline-size: 0;
+  align-items: center;
+  gap: var(--sara-space-3);
+}
+
+/* The mark keeps the place; the checkbox lies centred over it and never moves the row. */
+.mark {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.portrait {
+  display: inline-flex;
+}
+
+.box {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  display: inline-flex;
+  opacity: 0;
+  transform: translate(-50%, -50%);
+}
+
+/* With a mouse only the mark selects; the row around it opens the company. */
+@media (width >= 768px) and (hover: hover) {
+  .box:not(:has(:focus-visible)) {
+    clip-path: inset(calc((var(--sara-control-height-lg) - var(--sara-control-height-sm)) / 2));
+  }
+}
+
+.tableRow:hover .portrait:not(:only-child),
+.tableRow:focus-within .portrait:not(:only-child),
+.table[data-selecting] .portrait:not(:only-child) {
+  visibility: hidden;
+}
+
+.tableRow:hover .box,
+.tableRow:focus-within .box,
+.table[data-selecting] .box {
+  opacity: 1;
+}
+
+.companyIdentity {
+  display: grid;
+  min-inline-size: 0;
+  flex: 1 1 auto;
+}
+
+.companyNameLine {
+  display: flex;
+  min-inline-size: 0;
+  align-items: center;
+  gap: var(--sara-space-2);
+}
+
+.companyName {
+  min-inline-size: 0;
+  flex: 0 1 auto;
+  overflow: hidden;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-window-title-size);
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+a.companyName:hover {
+  text-decoration: underline;
+  text-underline-offset: var(--sara-space-0-5);
+}
+
+.companyDomain,
+.subline {
+  overflow: hidden;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.subline {
+  display: none;
+}
+
+/* Not a favourite: the star shows only while the row is used. */
+.favourite {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.favourite[data-on='false'] {
+  position: absolute;
+  inset-inline-end: 0;
+  opacity: 0;
+}
+
+.tableRow:hover .favourite[data-on='false'],
+.tableRow:focus-within .favourite[data-on='false'] {
+  position: relative;
+  opacity: 1;
+}
+
+/* The row's actions take their room only while the row is used, so a name is not cut for them.
+   An open menu keeps its button in place. Out of the flow they are still in the keyboard order. */
+.rowActions {
+  position: absolute;
+  z-index: 1;
+  inset-inline-end: 0;
+  display: inline-flex;
+  opacity: 0;
+  flex-shrink: 0;
+  align-items: center;
+}
+
+.tableRow:hover .rowActions,
+.tableRow:focus-within .rowActions,
+.rowActions:has([aria-expanded='true']) {
+  position: relative;
+  opacity: 1;
+}
+
+.quickPeekButton {
+  display: inline-flex;
+}
+
+/* No hover on touch: the menu is always there and holds "add to favourites", so an empty star takes no room. */
+@media (hover: none) {
+  .favourite[data-on='false'] {
+    display: none;
+  }
+
+  .rowActions {
+    position: relative;
+    opacity: 1;
+  }
+
+  .quickPeekButton {
+    display: none;
+  }
+
+  /* A set star and the menu each keep their full 44 px beside each other. */
+  .companyIdentity:has(.favourite[data-on='true']) + .rowActions {
+    margin-inline-start: var(--sara-space-2);
+  }
+}
+
+.dataCell {
+  min-inline-size: 0;
+  overflow: hidden;
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-label-size);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dataCell[data-empty='true'],
+.unavailableValue,
+.emptyValue {
+  color: hsl(var(--sara-color-text-muted));
+}
+
+.endCell {
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.websiteLink {
+  display: inline-flex;
+  max-inline-size: 100%;
+  align-items: center;
+  gap: var(--sara-space-2);
+  color: inherit;
+  text-decoration: none;
+}
+
+.websiteLink span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.websiteLink:hover {
+  color: hsl(var(--sara-color-text-link));
+  text-decoration: underline;
+}
+
+.projectValue,
+.previewValue {
+  display: inline-flex;
+  max-inline-size: 100%;
+  align-items: center;
+  gap: var(--sara-space-1);
+}
+
+.projectValue strong,
+.previewValue strong {
+  flex-shrink: 0;
+  font-weight: var(--sara-text-label-weight);
+}
+
+.previewText {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.statusDot {
+  inline-size: var(--sara-space-2);
+  block-size: var(--sara-space-2);
+  flex: none;
+  border-radius: var(--sara-radius-pill);
+  background: hsl(var(--sara-color-text-muted));
+}
+
+.projectValue[data-status='in_progress'] .statusDot,
+.projectValue[data-status='active'] .statusDot {
+  background: hsl(var(--sara-color-action-primary));
+}
+
+.projectValue[data-status='planned'] .statusDot,
+.projectValue[data-status='review'] .statusDot {
+  background: hsl(var(--sara-color-status-warning-icon));
+}
+
+.projectValue[data-status='done'] .statusDot {
+  background: hsl(var(--sara-color-status-success-icon));
+}
+
+.mailDate {
+  white-space: nowrap;
+}
+
+/* ── Loading ────────────────────────────────────────────────────────────── */
+.skeletons {
+  display: grid;
+  max-inline-size: calc(2 * var(--sara-measure-content));
+  padding: var(--sara-space-4) var(--sara-space-5);
+}
+
+.skeletonRow {
+  display: grid;
+  grid-template-columns: var(--sara-control-height-sm) minmax(0, 1fr) minmax(0, 0.5fr);
+  align-items: center;
+  gap: var(--sara-space-3);
+  padding: var(--sara-space-2) var(--sara-space-3);
+}
+
+.skeletonName {
+  max-inline-size: var(--sara-measure-popover-2xs);
+}
+
+/* ── Total under the list ───────────────────────────────────────────────── */
+.pager {
+  display: flex;
+  block-size: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sara-space-3);
+  padding-inline: var(--sara-space-4);
+  background: hsl(var(--sara-color-bg-panel));
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-label-size);
+  font-variant-numeric: tabular-nums;
+}
+
+.pager > div {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+}
+
+/* ── Quick peek ─────────────────────────────────────────────────────────── */
+/* Flex, not grid: a sticky footer cannot leave its own grid row. */
+.quickPeek {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-5);
+}
+
+.quickPeekIdentity {
+  display: flex;
+  min-inline-size: 0;
+  align-items: center;
+  gap: var(--sara-space-3);
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-size);
+  overflow-wrap: anywhere;
+}
+
+.quickPeekFacts {
+  display: grid;
+  margin: 0;
+}
+
+.quickPeekFacts > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  align-items: baseline;
+  gap: var(--sara-space-3);
+  padding-block: var(--sara-space-2);
+  border-block-end: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+}
+
+.quickPeekFacts dt {
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.quickPeekFacts dd {
+  min-inline-size: 0;
+  margin: 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  overflow-wrap: anywhere;
+}
+
+.quickPeekFacts a {
+  color: hsl(var(--sara-color-text-link));
+}
+
+/* Always in sight: sticks to the bottom edge of the sheet and cancels its inset, like the footer of the company form. */
+.quickPeekActions {
+  --company-peek-bottom: calc(-1 * max(var(--sara-space-5), env(safe-area-inset-bottom)));
+
+  position: sticky;
+  z-index: var(--sara-z-content);
+  inset-block-end: var(--company-peek-bottom);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sara-space-2);
+  margin: 0 calc(-1 * var(--sara-space-5)) var(--company-peek-bottom);
+  padding: var(--sara-space-3) var(--sara-space-5);
+  border-block-start: var(--sara-border-width-default) solid hsl(var(--sara-color-border-quiet));
+  background: hsl(var(--sara-color-bg-surface-subtle));
+}
+
+/* ── Column reduction: keep what fits, move the rest under the name ─────── */
+@container companies-list (max-width: 900px) {
+  .table[data-column-mode='details'],
+  .table[data-column-mode='activity'],
+  .table[data-column-mode='profile'],
+  .table[data-column-mode='relationship'] {
+    --company-grid: var(--company-name-col) var(--company-count-col) var(--company-text-col)
+      var(--company-last-col);
+  }
+
+  .table:not([data-column-mode='profile']) [data-col='type'],
+  .table[data-column-mode='profile'] [data-col='key'],
+  .table [data-col='industry'] {
+    display: none;
+  }
+}
+
+@container companies-list (max-width: 650px) {
+  .table[data-column-mode='details'],
+  .table[data-column-mode='activity'],
+  .table[data-column-mode='profile'],
+  .table[data-column-mode='relationship'] {
+    --company-grid: minmax(0, 1.4fr) var(--company-text-col) var(--company-last-col);
+  }
+
+  .table:not([data-column-mode='profile']) [data-col='projects'],
+  .table[data-column-mode='profile'] [data-col='type'] {
+    display: none;
+  }
+}
+
+@media (max-width: 767px) {
+  /* With a filter set the trigger keeps its count and gives the word's room to the search. */
+  .filterLabel {
+    display: none;
+  }
+
+  .table {
+    padding-inline: var(--sara-space-2);
+  }
+
+  .table[data-column-mode='details'],
+  .table[data-column-mode='activity'],
+  .table[data-column-mode='profile'],
+  .table[data-column-mode='relationship'] {
+    --company-grid: minmax(0, 1fr) auto;
+  }
+
+  .table[data-column-mode='trash'] {
+    --company-grid: minmax(0, 1fr) calc(var(--sara-space-20) + var(--sara-space-16));
+  }
+
+  .table[data-column-mode] [data-col='projects'],
+  .table[data-column-mode] [data-col='key'] {
+    display: none;
+  }
+
+  /* The head is one row of sort controls: a column whose value moved under the name can still be sorted here. */
+  .tableHead {
+    display: flex;
+  }
+
+  .table[data-column-mode] .headSlot[data-col='key'][data-sortable] {
+    display: flex;
+    margin-inline-start: var(--sara-space-2);
+  }
+
+  .headSlot[data-col='last'] {
+    margin-inline-start: auto;
+  }
+
+  .subline {
+    display: block;
+  }
+
+  .tableHead,
+  .tableRow {
+    gap: var(--sara-space-2);
+    padding-inline: var(--sara-space-2);
+  }
+
+  .skeletonRow {
+    padding-inline: var(--sara-space-2);
+  }
+
+  .sectionRow {
+    padding-inline: var(--sara-space-2);
+  }
+
+  .tableRow {
+    min-block-size: var(--sara-density-hit-target);
+  }
+
+  .hint,
+  .notice,
+  .summary {
+    margin-inline: var(--sara-space-4);
+  }
+
+  .message {
+    padding: var(--sara-space-5) var(--sara-space-4);
+  }
+
+  .selectionBar {
+    padding-inline: var(--sara-space-4);
+  }
+
+  .skeletons {
+    padding-inline: var(--sara-space-2);
+  }
+
+  .mobileTitle {
+    display: flex;
+    align-items: baseline;
+    gap: var(--sara-space-2);
+    padding: var(--sara-space-3) var(--sara-space-4) 0;
+    font-size: var(--sara-text-body-large-size);
+    font-weight: var(--sara-text-body-strong-weight);
+  }
+
+  .quickPeekActions {
+    /* The sticky action row includes the safe area once, even at the end of the list. */
+    inset-block-end: calc(-1 * (var(--sara-space-2) + var(--sara-drawer-bottom-inset)));
+    margin-inline: calc(-1 * var(--sara-space-2));
+    margin-block-end: calc(-1 * (var(--sara-space-2) + var(--sara-drawer-bottom-inset)));
+    padding-inline: var(--sara-space-2);
+    padding-block-end: max(var(--sara-space-3), var(--sara-drawer-bottom-inset));
+  }
+
+  .quickPeekActions > * {
+    flex: 1 1 0;
+  }
+
+  .mobileTitle small {
+    color: hsl(var(--sara-color-text-muted));
+    font-size: var(--sara-text-metadata-size);
+    font-weight: var(--sara-text-body-weight);
+  }
+
+  .rowActions {
+    position: relative;
+    opacity: 1;
+  }
+}

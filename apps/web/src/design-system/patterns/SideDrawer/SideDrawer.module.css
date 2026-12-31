@@ -1,0 +1,189 @@
+/*
+ * SideDrawer. Numbers from the approved composer prototype (cmp.css) and handoff section 3. Sizes,
+ * colours, shadow, layers and motion come from tokens (measures.css, overlays.css, motion.css, z-index.css).
+ */
+.panel {
+  position: fixed;
+  top: var(--sara-side-drawer-top);
+  right: 0;
+  bottom: 0;
+  z-index: calc(var(--sara-z-overlay) + 1);
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  background: hsl(var(--sara-color-bg-surface));
+  border-inline-start: 1px solid hsl(var(--sara-color-border-default));
+  box-shadow: var(--sara-shadow-side-drawer);
+  transition: inline-size var(--sara-motion-side-drawer-width) var(--sara-ease-standard);
+  animation: side-drawer-in var(--sara-motion-side-drawer-enter) var(--sara-ease-standard) both;
+}
+
+.panel[data-stop='full'] {
+  box-shadow: var(--sara-shadow-side-drawer-full);
+}
+
+/* No width transition while the finger drags: the drawer follows it 1:1. */
+.panel[data-dragging='true'] {
+  transition: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+@keyframes side-drawer-in {
+  from {
+    transform: translateX(var(--sara-space-4));
+    opacity: 0;
+  }
+
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+.scrim {
+  position: fixed;
+  top: var(--sara-side-drawer-top);
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: var(--sara-z-overlay);
+  background: var(--sara-side-drawer-scrim);
+  animation: side-drawer-fade var(--sara-motion-side-drawer-enter) ease both;
+}
+
+@keyframes side-drawer-fade {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+/* The resize strip sits on the inner edge, half outside the panel. */
+.grip {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(var(--sara-drawer-handle-strip, var(--sara-space-4)) / -2);
+  z-index: 3;
+}
+
+.header {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: calc(var(--sara-space-2) + var(--sara-space-0-5));
+  min-block-size: var(--sara-measure-side-drawer-header);
+  padding-inline: var(--sara-space-4) calc(var(--sara-space-2) + var(--sara-space-0-5));
+  border-block-end: 1px solid hsl(var(--sara-color-border-default));
+}
+
+.header[data-tone='panel'] {
+  background: hsl(var(--sara-color-bg-panel));
+}
+
+.titleBlock {
+  flex: 1;
+  min-inline-size: 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-family: var(--sara-text-body-strong-family);
+  font-size: var(--sara-text-body-strong-size);
+  line-height: var(--sara-text-body-strong-line-height);
+  font-weight: var(--sara-text-body-strong-weight);
+}
+
+.actions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: calc(var(--sara-space-2) + var(--sara-space-0-5));
+}
+
+.body {
+  flex: 1;
+  min-block-size: 0;
+  overflow: auto;
+  color: hsl(var(--sara-color-text-primary));
+}
+
+.footer {
+  flex: none;
+  border-block-start: 1px solid hsl(var(--sara-color-border-default));
+}
+
+/* Docked below the scrolling body, above the footer line (the composer's SARA bar). */
+.dock {
+  flex: none;
+}
+
+/* Minimised: a bar at the bottom right. */
+.minimized {
+  position: fixed;
+  right: var(--sara-space-6);
+  bottom: 0;
+  z-index: calc(var(--sara-z-overlay) + 1);
+  display: flex;
+  align-items: center;
+  gap: calc(var(--sara-space-2) + var(--sara-space-0-5));
+  inline-size: var(--sara-measure-side-drawer-minimized-inline);
+  max-inline-size: calc(100vw - 2 * var(--sara-space-4));
+  block-size: var(--sara-measure-side-drawer-minimized-block);
+  padding-inline: calc(var(--sara-space-3) + var(--sara-space-0-5)) var(--sara-space-2);
+  background: hsl(var(--sara-color-bg-surface));
+  border: 1px solid hsl(var(--sara-color-border-default));
+  border-block-end: 0;
+  border-radius: var(--sara-radius-lg) var(--sara-radius-lg) 0 0;
+  box-shadow: var(--sara-shadow-side-drawer-minimized);
+  cursor: pointer;
+  animation: side-drawer-in var(--sara-motion-side-drawer-enter) var(--sara-ease-standard) both;
+}
+
+.minimizedMain {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 1px;
+  min-inline-size: 0;
+  block-size: 100%;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.minimizedMain:focus-visible {
+  outline: 2px solid hsl(var(--sara-color-border-focus));
+  outline-offset: -2px;
+  border-radius: var(--sara-radius-sm);
+}
+
+.minimizedTitle,
+.minimizedSubtitle {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--sara-text-body-small-family);
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.minimizedTitle {
+  flex: none;
+  max-inline-size: 100%;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-label-size);
+  font-weight: var(--sara-text-label-strong-weight);
+}
+
+.minimizedSubtitle {
+  min-inline-size: 0;
+  color: hsl(var(--sara-color-text-muted));
+}

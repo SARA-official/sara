@@ -1,0 +1,115 @@
+.root {
+  display: grid;
+  min-inline-size: 0;
+  align-content: start;
+  gap: var(--sara-space-1);
+  color: hsl(var(--sara-color-text-primary));
+  font-family: var(--sara-text-body-family);
+}
+
+.root[data-appearance='card'] {
+  border: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-lg);
+  padding: var(--sara-space-3) var(--sara-space-4);
+  background: hsl(var(--sara-color-bg-surface));
+}
+
+.root[data-appearance='card'][data-size='sm'] {
+  padding: var(--sara-space-2) var(--sara-space-3);
+}
+
+/* An (i) does not make the head higher, and its glyph ends on the edge of the text. */
+.head {
+  --sara-info-button-align: center;
+  --sara-info-button-margin-block: calc((var(--sara-text-body-small-line-height) - var(--sara-control-height-xs)) / 2);
+  --sara-info-button-margin-end: calc((var(--sara-icon-size-md) - var(--sara-control-height-xs)) / 2);
+
+  display: flex;
+  min-inline-size: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sara-space-2);
+}
+
+.label,
+.hint {
+  min-inline-size: 0;
+  color: hsl(var(--sara-color-text-secondary));
+  font-family: var(--sara-text-body-small-family);
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+  overflow-wrap: break-word;
+}
+
+.info {
+  display: inline-flex;
+  flex: none;
+}
+
+.value {
+  min-inline-size: 0;
+  font-family: var(--sara-text-section-title-family);
+  font-size: var(--sara-text-section-title-size);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--sara-text-section-title-weight);
+  line-height: var(--sara-text-section-title-line-height);
+  overflow-wrap: anywhere;
+}
+
+.root[data-size='sm'] .value {
+  font-size: var(--sara-text-subsection-title-size);
+  line-height: var(--sara-text-subsection-title-line-height);
+}
+
+.root[data-tone='info'] .value {
+  color: hsl(var(--sara-color-status-info-text));
+}
+
+.root[data-tone='success'] .value {
+  color: hsl(var(--sara-color-status-success-text));
+}
+
+.root[data-tone='warning'] .value {
+  color: hsl(var(--sara-color-status-warning-text));
+}
+
+.root[data-tone='danger'] .value {
+  color: hsl(var(--sara-color-status-danger-text));
+}
+
+.icon {
+  display: inline-block;
+  margin-inline-end: var(--sara-space-1);
+  vertical-align: text-bottom;
+}
+
+.interactive {
+  cursor: pointer;
+  text-align: start;
+}
+
+.interactive[data-appearance='plain'] {
+  border: 0;
+  background: transparent;
+}
+
+.interactive:hover {
+  background: hsl(var(--sara-color-bg-surface-inset));
+}
+
+.interactive[data-appearance='card'][aria-pressed='true'],
+.interactive[data-appearance='card'][aria-pressed='true']:hover {
+  border-color: hsl(var(--sara-color-border-focus));
+  background: hsl(var(--sara-color-bg-row-selected));
+}
+
+.interactive:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: var(--sara-space-0-5);
+}
+
+.previewGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(9 * var(--sara-space-5))), 1fr));
+  gap: var(--sara-space-3);
+}

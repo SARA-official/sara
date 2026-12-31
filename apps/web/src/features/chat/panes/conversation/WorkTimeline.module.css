@@ -1,0 +1,410 @@
+/* The 2px warm spine that holds a run's steps (canon: components/chat/WorkTimeline). */
+
+/*
+ * The rail runs unbroken from the first step to the live line.
+ *
+ * `.root` therefore carries no gap: the 2px rule is drawn by `.spine` and `.status` together, and
+ * any gap between them would cut it. Their block padding is what keeps the rule from ending flush
+ * against the first and last glyph.
+ */
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin-block: var(--sara-space-4);
+}
+
+/* The initiating turn already establishes the group. Its anchored timeline needs only an 8px
+   readable inset, not the standalone 16px top margin on top of a 24px inter-turn tail. */
+.root[data-anchored='true'] {
+  margin-block-start: var(--sara-space-2);
+}
+
+.spine {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: var(--sara-space-0-5) 0 0 var(--sara-space-4);
+  border-inline-start: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-quiet));
+  /*
+   * The canon draws the steps as a stack with no air between them and the substance inside each row
+   * (`examples/SARA Flow A Calm.dc.html:372` — adjacent rows, 13px block padding, a rule between).
+   * The spine rendering keeps its rail instead of a card, so the compact rhythm arrives as a
+   * one-step gap plus the row's own block padding rather than as adjacency plus a rule. What went
+   * away is the 8px that, next to a 13px line of text, made seven rows read as seven islands.
+   */
+  gap: var(--sara-space-1);
+  list-style: none;
+}
+
+.step {
+  min-width: 0;
+}
+
+.stepTrigger {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sara-space-2);
+  width: 100%;
+  padding: var(--sara-space-1) var(--sara-space-2) var(--sara-space-1) 0;
+  border: 0;
+  border-radius: var(--sara-radius-xs);
+  background: transparent;
+  color: hsl(var(--sara-color-text-muted));
+  font: inherit;
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+  cursor: pointer;
+  text-align: start;
+}
+
+.stepTrigger[data-has-detail='false'] {
+  cursor: default;
+}
+
+.stepTrigger:hover:not(:disabled) {
+  color: hsl(var(--sara-color-text-primary));
+}
+
+.stepTrigger:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: var(--sara-space-0-5);
+}
+
+/*
+ * The 44px interactive floor applies to rows that are actually interactive.
+ *
+ * A step without detail is a disabled button — a status line wearing a button's markup — and giving
+ * it a finger-sized hit target bought nothing and cost 31px of air per row. Seven of them turned a
+ * dense trace into a sparse column. A row that opens a detail panel keeps the full floor.
+ */
+@media (pointer: coarse) {
+  .stepTrigger[data-has-detail='true'] {
+    min-block-size: var(--sara-density-hit-target);
+    align-items: center;
+  }
+}
+
+.stepIcon {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  /* The glyph rides the first line of a row that may now be two lines tall. */
+  block-size: var(--sara-text-metadata-line-height);
+  color: hsl(var(--sara-color-agent-accent));
+}
+
+.stepIcon[data-running='true'] {
+  animation: chat-step-spin var(--sara-motion-spinner) linear infinite;
+}
+
+.stepLabel {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--sara-border-width-hairline);
+}
+
+/* The step's own name and its status, on one printed line. */
+.stepHeadline {
+  display: flex;
+  min-width: 0;
+  align-items: baseline;
+  gap: var(--sara-space-1);
+}
+
+.stepName {
+  min-width: 0;
+  overflow: hidden;
+  color: hsl(var(--sara-color-text-primary));
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/*
+ * An untranslated runtime identifier is marked as one rather than dressed up as a sentence.
+ *
+ * It is set in the interface's monospace face at the same size, which is how a reader tells
+ * `search_emails` — a name the runtime gave the step — from copy someone wrote. The day an emitter
+ * starts sending a display key, that row stops being an identifier and this rule stops applying to
+ * it, with no other change anywhere.
+ */
+.stepName[data-identifier='true'] {
+  font-family: var(--sara-font-mono);
+  color: hsl(var(--sara-color-text-secondary));
+}
+
+.stepSeparator,
+.stepStatus {
+  flex-shrink: 0;
+  color: hsl(var(--sara-color-text-muted));
+}
+
+/* A grouped row's count. Rendered like the citation ordinal (`#{n}`): a number is language-neutral
+   chrome, printed verbatim rather than through a catalogue key. The count itself still reaches
+   assistive technology, through the row's visually-hidden label. */
+.stepRepeat {
+  flex-shrink: 0;
+  color: hsl(var(--sara-color-text-muted));
+  font-variant-numeric: tabular-nums;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: var(--sara-border-width-hairline);
+  height: var(--sara-border-width-hairline);
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Why a step failed, in the reader's language. */
+.stepReason {
+  min-width: 0;
+  color: hsl(var(--sara-color-text-secondary));
+  overflow-wrap: anywhere;
+}
+
+.stepRetry {
+  color: hsl(var(--sara-color-text-muted));
+}
+
+.stepChevron {
+  display: inline-flex;
+  flex-shrink: 0;
+  color: hsl(var(--sara-color-text-muted));
+}
+
+/* The 66px label column of the canon's detail rows. */
+.detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-1);
+  margin: var(--sara-space-2) 0 var(--sara-space-1);
+  padding: var(--sara-space-2) var(--sara-space-3);
+  border: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+  border-radius: var(--sara-radius-xs);
+  background: hsl(var(--sara-color-bg-surface-subtle));
+}
+
+.detailRow {
+  display: flex;
+  gap: var(--sara-space-2);
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+}
+
+.detailLabel {
+  flex: 0 0 66px;
+  margin: 0;
+  color: hsl(var(--sara-color-text-muted));
+  font-weight: var(--sara-text-label-strong-weight);
+}
+
+.detailValue {
+  min-width: 0;
+  margin: 0;
+  color: hsl(var(--sara-color-text-secondary));
+  overflow-wrap: anywhere;
+}
+
+/*
+ * The live line is a row of the same rail, not a paragraph hanging beside it.
+ *
+ * It carries the identical 2px rule and the identical `space-4` inset, so its glyph and its text
+ * land on the same two vertical lines the steps above use. Before this it had the inset but not the
+ * rule, which put it 2px to the left of every step and made the block look broken exactly where a
+ * reader is looking hardest.
+ */
+.status {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sara-space-2);
+  margin: 0;
+  padding: var(--sara-space-1) 0 var(--sara-space-0-5) var(--sara-space-4);
+  border-inline-start: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-quiet));
+  color: hsl(var(--sara-color-agent-accent));
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+}
+
+/* The spinner rides the first line, the way a step's icon does. */
+.status > .spinner,
+.status > svg {
+  block-size: var(--sara-text-metadata-line-height);
+}
+
+/* A stalled run says so. It never keeps spinning. */
+.status[data-activity='stalled'] {
+  color: hsl(var(--sara-color-text-muted));
+}
+
+.spinner {
+  display: inline-flex;
+  animation: chat-step-spin var(--sara-motion-spinner) linear infinite;
+}
+
+/* Below the rail, indented to the same text column the rows use — rule width included. */
+.retry {
+  margin-block-start: var(--sara-space-2);
+  padding-inline-start: calc(var(--sara-space-4) + var(--sara-border-width-focus));
+}
+
+.debugDetails {
+  margin-block-start: var(--sara-space-2);
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+}
+
+.debugSummary {
+  width: fit-content;
+  cursor: pointer;
+}
+
+.debugDetails[data-summary-hidden='true'] {
+  margin-block-start: 0;
+}
+
+.debugDetails[data-summary-hidden='true'] > .debugSummary {
+  display: none;
+}
+
+.debugSummary:focus-visible {
+  border-radius: var(--sara-radius-xs);
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: var(--sara-space-0-5);
+}
+
+.debugEvents {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-2);
+  max-block-size: min(calc(var(--sara-space-24) * 3), 40dvh);
+  margin: var(--sara-space-2) 0 0;
+  padding-inline: var(--sara-space-5) var(--sara-space-2);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+.debugEvent {
+  min-width: 0;
+}
+
+.debugEvent > time {
+  margin-inline-start: var(--sara-space-2);
+}
+
+/* The parts of the run details: same size as their rows, stronger, with air above. */
+.debugDetails :is(h4, h5) {
+  margin: var(--sara-space-2) 0 0;
+  color: hsl(var(--sara-color-text-secondary));
+  font: inherit;
+  font-weight: var(--sara-text-label-strong-weight);
+}
+
+.debugDetails h4 {
+  margin-block-start: var(--sara-space-4);
+  color: hsl(var(--sara-color-text-primary));
+}
+
+.debugEventLabel {
+  color: hsl(var(--sara-color-text-secondary));
+  font-weight: var(--sara-text-label-strong-weight);
+}
+
+.debugFields {
+  display: grid;
+  grid-template-columns: minmax(72px, max-content) minmax(0, 1fr);
+  gap: var(--sara-space-0-5) var(--sara-space-2);
+  margin: var(--sara-space-1) 0 0;
+}
+
+.debugFields > div {
+  display: contents;
+}
+
+.debugFields dt,
+.debugFields dd {
+  min-width: 0;
+  margin: 0;
+}
+
+.debugFields dt {
+  color: hsl(var(--sara-color-text-muted));
+}
+
+.debugFields dd,
+.debugRuntimeText {
+  overflow-wrap: anywhere;
+  color: hsl(var(--sara-color-text-secondary));
+  font-family: var(--sara-font-mono);
+  white-space: pre-wrap;
+}
+
+@keyframes chat-step-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Reduced motion turns both spinners into static glyphs — the canon behaviour, matched by every
+   other spinner on this screen (`states/ChatStateNotice`, `sources/SourcesRail`). The step's own
+   status line and the timeline's `role="status"` announcements still say a run is open, so nothing
+   is carried by the rotation alone. */
+@media (prefers-reduced-motion: reduce) {
+  .spinner,
+  .stepIcon[data-running='true'] {
+    animation: none;
+  }
+}
+
+:global([data-reduced-motion='always']) .spinner,
+:global([data-reduced-motion='always']) .stepIcon[data-running='true'] {
+  animation: none;
+}
+
+/* Same metadata rhythm as the existing detail rows; the disclosure uses the shared hit floor. */
+.sourceReferences {
+  font: inherit;
+}
+
+.sourceReferencesSummary {
+  box-sizing: border-box;
+  min-block-size: var(--sara-density-hit-target);
+  padding-block: var(--sara-space-1);
+  color: hsl(var(--sara-color-agent-accent));
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.sourceReferencesSummary:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: var(--sara-border-width-focus);
+  border-radius: var(--sara-radius-xs);
+}
+
+.sourceReferenceList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-2);
+  margin: 0;
+  padding-inline-start: var(--sara-space-5);
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+  font-weight: var(--sara-text-label-strong-weight);
+  overflow-wrap: anywhere;
+}
+
+/* Failure belongs to this physical call, never to a later successful reply. */
+.debugEvent[data-failed='true'] {
+  border-inline-start: var(--sara-border-width-focus) solid hsl(var(--sara-color-status-danger-border));
+  padding-inline-start: var(--sara-space-2);
+  color: hsl(var(--sara-color-status-danger-text));
+}

@@ -1,0 +1,54 @@
+.figure {
+  margin: 0;
+}
+
+.caption {
+  margin-block-end: var(--sara-space-2);
+  color: hsl(var(--sara-color-text-secondary));
+  font-family: var(--sara-text-label-family);
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-text-label-line-height);
+}
+
+/* A phone-wide room on the page tone, so the pill's fill reads as "in the page". */
+.stage {
+  position: relative;
+  max-inline-size: 390px;
+  padding-block-start: var(--sara-space-12, 48px);
+  background: hsl(var(--sara-color-bg-canvas));
+  border: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+}
+
+.global,
+.cell {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: hsl(var(--sara-color-text-primary));
+}
+
+.global {
+  inline-size: 44px;
+  block-size: 44px;
+  border-radius: var(--sara-radius-pill);
+  background: hsl(var(--sara-color-action-primary));
+  color: hsl(var(--sara-color-action-primary-text));
+  font-weight: 700;
+}
+
+.cell {
+  inline-size: 44px;
+  block-size: 44px;
+}
+
+.disc {
+  display: grid;
+  place-items: center;
+  inline-size: 36px;
+  block-size: 36px;
+  border-radius: var(--sara-radius-pill);
+  background: hsl(var(--sara-color-action-primary));
+  color: hsl(var(--sara-color-action-primary-text));
+}

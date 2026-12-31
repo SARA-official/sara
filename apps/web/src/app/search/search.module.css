@@ -1,0 +1,17 @@
+.page {
+  display: grid;
+  inline-size: 100%;
+  /* The search and the card below it share the reading width; the inline padding comes on top. */
+  max-inline-size: calc(var(--sara-measure-wide-content) + 2 * var(--sara-space-6));
+  min-inline-size: 0;
+  align-content: start;
+  gap: var(--sara-space-6);
+  margin-inline: auto;
+  padding: var(--sara-space-6);
+}
+
+@media (width < 768px) {
+  .page {
+    padding: var(--sara-space-4);
+  }
+}

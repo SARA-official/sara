@@ -1,0 +1,114 @@
+.page {
+  display: grid;
+  gap: var(--sara-space-6);
+  max-inline-size: 72rem;
+  margin-inline: auto;
+  padding: var(--sara-space-6) var(--sara-space-4) var(--sara-space-8);
+}
+
+.intro {
+  display: grid;
+  gap: var(--sara-space-3);
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sara-space-2);
+}
+
+.hint {
+  margin: 0;
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: var(--sara-space-3);
+}
+
+.events {
+  display: grid;
+  gap: var(--sara-space-3);
+}
+
+.event {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--sara-space-3);
+}
+
+.mark {
+  display: inline-flex;
+  padding: var(--sara-space-2);
+  border-radius: var(--sara-radius-xs);
+  background: hsl(var(--sara-color-bg-surface-subtle));
+  color: hsl(var(--sara-color-text-secondary));
+}
+
+.mark[data-tone='info'] {
+  background: hsl(var(--sara-color-status-info-bg));
+  color: hsl(var(--sara-color-status-info-text));
+}
+
+.mark[data-tone='success'] {
+  background: hsl(var(--sara-color-status-success-bg));
+  color: hsl(var(--sara-color-status-success-text));
+}
+
+.mark[data-tone='warning'] {
+  background: hsl(var(--sara-color-status-warning-bg));
+  color: hsl(var(--sara-color-status-warning-text));
+}
+
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-1) var(--sara-space-2);
+}
+
+.name {
+  min-inline-size: 0;
+  font-size: var(--sara-text-body-strong-size);
+  font-weight: var(--sara-text-body-strong-weight);
+  line-height: var(--sara-text-body-strong-line-height);
+  overflow-wrap: anywhere;
+}
+
+.summary {
+  margin: var(--sara-space-1) 0 0;
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  display: grid;
+  gap: var(--sara-space-1);
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-metadata-size);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--sara-text-metadata-line-height);
+  text-align: end;
+}
+
+/* Phone: date and trace go under the text, on one line, aligned with it. */
+@media (max-width: 767px) {
+  .event {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    grid-column: 2;
+    gap: var(--sara-space-1) var(--sara-space-3);
+    text-align: start;
+  }
+}

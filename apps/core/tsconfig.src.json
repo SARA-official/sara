@@ -1,0 +1,21 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": ".cache/tsc/source.tsbuildinfo"
+  },
+  "include": ["src/**/*.ts", "vitest.config.ts"],
+  "exclude": [
+    "node_modules",
+    "dist",
+    ".turbo",
+    "src/scripts/**",
+    "src/seeds/**",
+    "src/tests/**",
+    "src/**/__tests__/**",
+    "src/**/*.test.ts",
+    "src/**/*.spec.ts",
+    "src/**/*.js",
+    "src/**/*.spec.js",
+    "src/**/*.test.js"
+  ]
+}

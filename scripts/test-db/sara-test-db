@@ -1,0 +1,1574 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPOSITORY_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+DATA_ROOT="/srv/sara/.sara-test-postgres"
+DISK_IMAGE="$DATA_ROOT/postgres-test.ext4"
+MOUNT_ROOT="$DATA_ROOT/mnt"
+PGDATA_HOST="$MOUNT_ROOT/pgdata"
+# Host-global lifecycle state, and deliberately never a path inside the checkout.
+#
+# The container name, the host port and the bounded disk image below are one
+# host singleton on purpose. The state that records who owns that singleton
+# therefore has to be a singleton too. It used to live inside the checkout, so
+# every git worktree held its own lock, its own recorded container identity and
+# its own password for the one shared container: two sessions each believed they
+# owned the lifecycle, and the loser failed on an identity or password assertion
+# instead of a plain "busy". Recorded as a finding on.
+STATE_ROOT="$DATA_ROOT/state"
+PASSWORD_FILE="$STATE_ROOT/postgres-password"
+PASSWORD_MOUNT="/run/secrets/sara-test-postgres-password"
+CONTAINER_ID_FILE="$STATE_ROOT/container-id"
+LOCK_FILE="$STATE_ROOT/lifecycle.lock"
+# Written under the held lock and removed when the lock is released normally, so
+# an owner record that survives into the next acquisition is proof that the
+# previous holder died. See reconcile_crashed_lifecycle.
+LOCK_OWNER_FILE="$STATE_ROOT/lifecycle.owner"
+SCHEMA_SNAPSHOT="$SCRIPT_DIR/schema/public-schema.sql"
+SCHEMA_SNAPSHOT_METADATA="$SCRIPT_DIR/schema/public-schema.metadata.json"
+SNAPSHOT_STALENESS_CHECK="$SCRIPT_DIR/snapshot-staleness.mjs"
+IDENTITY_SQL="$SCRIPT_DIR/init/99-sara-test-identity.sql"
+FIXTURES_SQL="$SCRIPT_DIR/fixtures.sql"
+FIXTURE_RUNTIME_GRANTS_SQL="$SCRIPT_DIR/fixture-runtime-grants.sql"
+BASELINE_RUNNER="$REPOSITORY_ROOT/scripts/db-baseline/cli.mjs"
+SHARED_FORWARD_FIXTURE="$SCRIPT_DIR/shared-forward-fixture.mjs"
+BASELINE_MANIFEST="database/baseline/manifest.json"
+FORWARD_MANIFEST="database/forward/manifest.json"
+SCHEMA_V1_MANIFEST="$REPOSITORY_ROOT/database/schema-v1/manifest.json"
+SCHEMA_V1_PROVENANCE="$REPOSITORY_ROOT/database/schema-v1/provenance.generated.json"
+SCHEMA_V1_BASELINE_GENERATOR="$REPOSITORY_ROOT/scripts/schema-v1/build-baseline-package.mjs"
+SCHEMA_V1_CLI="$REPOSITORY_ROOT/scripts/db-v1/cli.mjs"
+SCHEMA_V1_FILES=(
+  "$REPOSITORY_ROOT/database/schema-v1/platform-and-roles.sql"
+  "$REPOSITORY_ROOT/database/schema-v1/schema.sql"
+  "$REPOSITORY_ROOT/database/schema-v1/reference-seeds.sql"
+  "$REPOSITORY_ROOT/database/schema-v1/verify.sql"
+)
+
+CONTAINER_NAME="sara-postgres-test"
+CONTAINER_IDENTITY="sara-local-postgres-test-v1"
+IMAGE="public.ecr.aws/supabase/postgres@sha256:f6dd23c95fbc45779ad135b9d18a1e74ad1d70fa3212380e49bce91abea20bee"
+HOST_ADDRESS="127.0.0.1"
+# 25432 is below the host ephemeral floor (net.ipv4.ip_local_port_range starts
+# at 32768), so the kernel can never hand it to an outbound connection as a
+# source port. The port used before this change sat inside that range: on
+# 2026-07-29 Caddy held it toward a preview upstream and this database could
+# not bind while `ss -ltnp` showed no listener at all. A sysctl reservation
+# fixes that only for ports already inside the range; a port below the floor
+# needs no reservation and cannot regress. Recovery specification 9.5.
+HOST_PORT="25432"
+LIVE_HOST_PORT="54322"
+EPHEMERAL_PORT_FLOOR="32768"
+POSTGRES_USER="supabase_admin"
+# Specification section 9.2 names this role sara_test_migration_executor_<suffix>.
+# The frozen capability contract it must satisfy asserts
+# `session_user = 'sara_migration_executor'` and raises 'unexpected migration
+# session user' otherwise, so a suffixed role would fail the very contract the
+# test exists to exercise. The canonical name is therefore used, and isolation
+# comes from where it lives: a single-instance container behind an flock, on a
+# loopback-only reserved port, in a per-run sara_test_rehearsal_* database, with
+# a per-run random password that is cleared at cleanup.
+EXECUTOR_ROLE="sara_migration_executor"
+BASE_DATABASE="sara_test_base"
+TEMPLATE_DATABASE="sara_test_rehearsal_template"
+DISK_SIZE="8G"
+
+# Callers are interactive test runs, so contention waits rather than failing
+# immediately - but it waits out loud and it waits for a bounded time. A run
+# holding the lifecycle for hours (--timeout goes to 10800) must not turn a
+# colleague's `pnpm test-db status` into an unexplained hang. Set
+# SARA_TEST_DB_LOCK_WAIT_SECONDS=0 for fail-fast, which is what an unattended
+# orchestration wants.
+LOCK_WAIT_SECONDS="${SARA_TEST_DB_LOCK_WAIT_SECONDS:-900}"
+LOCK_PROGRESS_SECONDS="30"
+
+# `run` cleanup executes from EXIT/INT/TERM traps. Keep every value read by
+# those traps initialized outside run_command's dynamic local scope: an
+# interrupted parent command can unwind that scope before Bash dispatches the
+# EXIT callback, and `set -u` must never turn cleanup itself into the failure.
+RUN_CLEANUP_NEEDED='false'
+RUN_CLEANUP_PROFILE='standard'
+RUN_CLEANUP_MODE='clone'
+RUN_PLATFORM_LOGIN=false
+RUN_CLEANUP_WAS_RUNNING='false'
+RUN_CLEANUP_DATABASE=''
+RUN_COMMAND_PROCESS_GROUP=''
+
+die() {
+  printf '[sara-test-db] ERROR: %s\n' "$*" >&2
+  exit 1
+}
+
+log() {
+  printf '[sara-test-db] %s\n' "$*"
+}
+
+# Lock contention and crash takeover report on stderr: `status` output is parsed
+# by the proof scripts, and an operator notice is not part of that contract.
+notice() {
+  printf '[sara-test-db] %s\n' "$*" >&2
+}
+
+require_root() {
+  [[ "$(id -u)" == "0" ]] || die 'root is required for the bounded loopback filesystem.'
+}
+
+require_tools() {
+  local tool
+  for tool in date docker findmnt flock losetup mkfs.ext4 mount mountpoint node openssl ps psql sha256sum ss stat timeout truncate umount; do
+    command -v "$tool" >/dev/null 2>&1 || die "required tool is unavailable: $tool"
+  done
+}
+
+validate_static_boundary() {
+  [[ "$HOST_ADDRESS" == "127.0.0.1" ]] || die 'test PostgreSQL must bind only to 127.0.0.1.'
+  [[ "$HOST_PORT" != "$LIVE_HOST_PORT" ]] || die "refusing live PostgreSQL port $LIVE_HOST_PORT."
+  [[ "$HOST_PORT" -lt "$EPHEMERAL_PORT_FLOOR" ]] ||
+    die "test port $HOST_PORT is inside the ephemeral range and can be stolen as a source port."
+  [[ "$BASE_DATABASE" == sara_test_* ]] || die 'base database name is not visibly test-only.'
+  [[ "$TEMPLATE_DATABASE" == sara_test_* ]] || die 'template database name is not visibly test-only.'
+  [[ "$DATA_ROOT" == "/srv/sara/.sara-test-postgres" ]] || die 'unexpected test data root.'
+  [[ "$MOUNT_ROOT" == "$DATA_ROOT/mnt" ]] || die 'unexpected test mount root.'
+  # The lock, the recorded container identity and the password guard one
+  # host-global container on one host-global port. Anchoring them inside the
+  # checkout is the defect this assertion exists to stop from returning.
+  [[ "$STATE_ROOT" == "$DATA_ROOT/state" ]] ||
+    die 'test lifecycle state root must be host-global, not per-worktree.'
+  [[ "$STATE_ROOT" != "$REPOSITORY_ROOT"/* ]] ||
+    die 'test lifecycle state root must not live inside a repository checkout.'
+  [[ "$LOCK_WAIT_SECONDS" =~ ^[0-9]{1,5}$ ]] ||
+    die 'SARA_TEST_DB_LOCK_WAIT_SECONDS must be a whole number of seconds, 0-99999.'
+}
+
+container_id_by_name() {
+  docker ps --no-trunc -aq --filter "name=^/${CONTAINER_NAME}$" | head -n 1
+}
+
+recorded_container_id() {
+  [[ -f "$CONTAINER_ID_FILE" ]] && tr -d '\n' < "$CONTAINER_ID_FILE" || true
+}
+
+assert_owned_container() {
+  local actual_id recorded_id label
+  actual_id="$(container_id_by_name)"
+  [[ -n "$actual_id" ]] || die "container $CONTAINER_NAME does not exist."
+  recorded_id="$(recorded_container_id)"
+  [[ -n "$recorded_id" ]] || die 'container exists without a recorded exact identity.'
+  [[ "$actual_id" == "$recorded_id" ]] || die 'container name resolves to an unrecorded identity.'
+  label="$(docker inspect "$actual_id" --format '{{index .Config.Labels "com.getsara.test-db.identity"}}')"
+  [[ "$label" == "$CONTAINER_IDENTITY" ]] || die 'container identity label does not match.'
+  printf '%s\n' "$actual_id"
+}
+
+# Write the exact container identity so that a crash between `docker create` and
+# this call cannot leave an unowned container: the file is renamed into place in
+# one step, and it is written before the container is ever started.
+record_container_id() {
+  local container_id="$1"
+  local temporary
+  [[ "$container_id" =~ ^[0-9a-f]{64}$ ]] ||
+    die 'docker did not return an exact 64-character container identity.'
+  umask 077
+  temporary="$(mktemp "$STATE_ROOT/container-id.XXXXXXXX")"
+  printf '%s\n' "$container_id" > "$temporary"
+  chmod 0600 "$temporary"
+  mv -f "$temporary" "$CONTAINER_ID_FILE"
+}
+
+# The container's exact runtime contract, verified while it is still `created`
+# and therefore before it can serve a single connection.
+assert_created_container() {
+  local container_id="$1"
+  local profile="$2"
+  local observed
+  observed="$(
+    docker inspect "$container_id" --format \
+      '{{.Config.Image}}|{{index .Config.Labels "com.getsara.test-db.identity"}}|{{index .Config.Labels "com.getsara.test-db.profile"}}|{{.State.Status}}|{{range $port, $bindings := .HostConfig.PortBindings}}{{range $bindings}}{{$port}}@{{.HostIP}}:{{.HostPort}}{{end}}{{end}}'
+  )"
+  [[ "$observed" == "$IMAGE|$CONTAINER_IDENTITY|$profile|created|5432/tcp@$HOST_ADDRESS:$HOST_PORT" ]] ||
+    die "created container does not match its exact contract: $observed"
+  assert_password_mount "$container_id"
+  local data_mount
+  data_mount="$(
+    docker inspect "$container_id" --format \
+      '{{range .Mounts}}{{if eq .Destination "/var/lib/postgresql/data"}}{{.Source}}|{{.Type}}|{{.RW}}{{end}}{{end}}'
+  )"
+  [[ "$data_mount" == "$PGDATA_HOST|bind|true" ]] ||
+    die 'created container data mount does not match the bounded test filesystem.'
+}
+
+# The historical defect this closes: a bind failure left a `Created` container
+# whose identity had never been recorded, and `down` then refused to remove it,
+# so every later `status` and `run` failed until someone ran `docker rm` by
+# hand. The identity label is stronger ownership proof than the state file - it
+# can only have come from this script - so an unstarted container carrying it is
+# adopted rather than orphaned. A container that has actually run is never
+# adopted: refusing to remove that one is the check doing its job.
+adopt_unrecorded_created_container() {
+  local actual_id label status started
+  actual_id="$(container_id_by_name)"
+  [[ -n "$actual_id" ]] || return 1
+  label="$(docker inspect "$actual_id" --format '{{index .Config.Labels "com.getsara.test-db.identity"}}' 2>/dev/null || true)"
+  [[ "$label" == "$CONTAINER_IDENTITY" ]] || return 1
+  status="$(docker inspect "$actual_id" --format '{{.State.Status}}' 2>/dev/null || true)"
+  [[ "$status" == 'created' ]] || return 1
+  started="$(docker inspect "$actual_id" --format '{{.State.StartedAt}}' 2>/dev/null || true)"
+  [[ "$started" == '0001-01-01T00:00:00Z' ]] || return 1
+  log "adopting an unrecorded never-started container ($actual_id)"
+  record_container_id "$actual_id"
+  return 0
+}
+
+assert_port_available() {
+  ss -ltnH "sport = :$HOST_PORT" | grep -q . &&
+    die "an unexpected listener already owns test port $HOST_PORT."
+  return 0
+}
+
+assert_mount_owned() {
+  local source loops
+  mountpoint -q "$MOUNT_ROOT" || die 'test filesystem is not mounted.'
+  source="$(findmnt -n -o SOURCE --target "$MOUNT_ROOT")"
+  loops="$(losetup -j "$DISK_IMAGE" | cut -d: -f1)"
+  grep -Fxq "$source" <<< "$loops" || die 'test mount does not belong to the bounded disk image.'
+}
+
+ensure_password() {
+  if [[ ! -f "$PASSWORD_FILE" ]]; then
+    umask 077
+    openssl rand -hex 24 > "$PASSWORD_FILE"
+  fi
+  chmod 0600 "$PASSWORD_FILE"
+  assert_password_file
+}
+
+assert_password_file() {
+  local metadata
+  [[ -f "$PASSWORD_FILE" && ! -L "$PASSWORD_FILE" ]] ||
+    die 'test PostgreSQL password must be a regular non-symlink file.'
+  metadata="$(stat -Lc '%u:%g:%a:%h' "$PASSWORD_FILE")"
+  [[ "$metadata" == '0:0:600:1' ]] ||
+    die 'test PostgreSQL password file must be root-owned, mode 0600, and single-linked.'
+}
+
+assert_password_mount() {
+  local container_id="$1"
+  local mount_contract
+  mount_contract="$(
+    docker inspect "$container_id" --format \
+      '{{range .Mounts}}{{if eq .Destination "/run/secrets/sara-test-postgres-password"}}{{.Source}}|{{.Type}}|{{.RW}}{{end}}{{end}}'
+  )"
+  [[ "$mount_contract" == "$PASSWORD_FILE|bind|false" ]] ||
+    die 'test PostgreSQL password mount does not match the exact root-only read-only secret.'
+}
+
+read_mounted_password() {
+  local container_id password
+  container_id="$(assert_owned_container)"
+  assert_password_file
+  assert_password_mount "$container_id"
+  password="$(
+    timeout --signal=TERM --kill-after=5 15 \
+      docker exec "$container_id" sh -ceu '
+        secret_file="$1"
+        metadata="$(stat -Lc "%u:%g:%a:%h" "$secret_file")"
+        [ "$metadata" = "0:0:600:1" ]
+        [ "$(wc -c < "$secret_file")" -eq 49 ]
+        LC_ALL=C grep -Eq "^[0-9a-f]{48}$" "$secret_file"
+        tr -d "\n" < "$secret_file"
+      ' sh "$PASSWORD_MOUNT"
+  )"
+  [[ "$password" =~ ^[0-9a-f]{48}$ ]] ||
+    die 'mounted test PostgreSQL password failed its format contract.'
+  printf '%s' "$password"
+  unset password
+}
+
+ensure_filesystem() {
+  mkdir -p "$STATE_ROOT" "$DATA_ROOT" "$MOUNT_ROOT"
+  chmod 0700 "$STATE_ROOT" "$DATA_ROOT" "$MOUNT_ROOT"
+  if [[ ! -f "$DISK_IMAGE" ]]; then
+    log "creating bounded sparse $DISK_SIZE test filesystem"
+    umask 077
+    truncate -s "$DISK_SIZE" "$DISK_IMAGE"
+    mkfs.ext4 -q -F -L sara_pg_test "$DISK_IMAGE"
+  fi
+  if mountpoint -q "$MOUNT_ROOT"; then
+    assert_mount_owned
+  else
+    mount -o loop,nosuid,nodev,noexec "$DISK_IMAGE" "$MOUNT_ROOT"
+    assert_mount_owned
+  fi
+  mkdir -p "$PGDATA_HOST"
+  chown 101:102 "$PGDATA_HOST"
+  chmod 0700 "$PGDATA_HOST"
+}
+
+# `docker create` pulls implicitly when the image is absent, which puts an unretried network
+# call on the critical path of every database gate. Measured twice on 2026-09-16, hours apart:
+# `toomanyrequests: Rate exceeded` from the public registry, once on a push to dev and once on a
+# pull request. Neither was a defect in this repository; both cost a full re-run of a chain whose
+# longest job takes ~54 minutes.
+#
+# Pulling explicitly, with backoff, turns a transient registry limit into a short wait instead of
+# a red gate. On a host that already holds the pinned digest — which every self-hosted runner does
+# — this returns immediately and costs nothing, so the fast path stays fast.
+#
+# The digest is pinned, so a retry can never silently acquire a different image: docker resolves
+# the same content or fails.
+ensure_image_present() {
+  if docker image inspect "$IMAGE" >/dev/null 2>&1; then
+    return 0
+  fi
+  local attempt delay output
+  delay=5
+  for attempt in 1 2 3 4 5; do
+    if output="$(docker pull "$IMAGE" 2>&1)"; then
+      return 0
+    fi
+    # Report the registry's own words rather than a generic failure: "rate exceeded" and
+    # "manifest unknown" call for very different responses, and only one of them is worth waiting out.
+    printf '[sara-test-db] image pull attempt %d/5 failed: %s\n' "$attempt" \
+      "$(printf '%s' "$output" | tail -1)" >&2
+    if [[ $attempt -lt 5 ]]; then
+      printf '[sara-test-db] retrying in %ds\n' "$delay" >&2
+      sleep "$delay"
+      delay=$(( delay * 2 ))
+    fi
+  done
+  die "could not pull the pinned PostgreSQL image after 5 attempts; last registry response: $(printf '%s' "$output" | tail -1)"
+}
+
+profile_resources() {
+  case "$1" in
+    standard) printf '%s\n' '2|3g' ;;
+    heavy) printf '%s\n' '3|4g' ;;
+    *) die "unknown resource profile: $1" ;;
+  esac
+}
+
+wait_ready() {
+  local container_id="$1"
+  local attempt running health
+  for attempt in $(seq 1 180); do
+    running="$(docker inspect "$container_id" --format '{{.State.Running}}')"
+    health="$(docker inspect "$container_id" --format '{{if .State.Health}}{{.State.Health.Status}}{{else}}none{{end}}')"
+    if [[ "$running" == 'true' && "$health" == 'healthy' ]] &&
+      docker exec "$container_id" pg_isready -q -U "$POSTGRES_USER" -d "$BASE_DATABASE"; then
+      return
+    fi
+    sleep 1
+  done
+  docker logs --tail 80 "$container_id" >&2 || true
+  die 'test PostgreSQL did not become healthy within 180 seconds.'
+}
+
+psql_in() {
+  local database="$1"
+  shift
+  local container_id
+  container_id="$(assert_owned_container)"
+  docker exec -i "$container_id" psql -X -h "$HOST_ADDRESS" -v ON_ERROR_STOP=1 \
+    -U "$POSTGRES_USER" -d "$database" "$@"
+}
+
+assert_database_identity() {
+  local database="$1"
+  local identity
+  identity="$(
+    psql_in "$database" -Atc \
+      "SELECT identity FROM public.sara_test_server_identity WHERE singleton IS TRUE"
+  )"
+  [[ "$identity" == "$CONTAINER_IDENTITY" ]] ||
+    die "database $database is missing the required test-server identity."
+}
+
+assert_governed_database_identity() {
+  local database="$1"
+  local identity
+  identity="$(
+    psql_in "$database" -Atc \
+      "SELECT identity FROM sara_test_control.server_identity WHERE singleton IS TRUE"
+  )"
+  [[ "$identity" == "$CONTAINER_IDENTITY" ]] ||
+    die "database $database is missing the required governed test-server identity."
+}
+
+# The provisioning role's contract, stated as the capabilities fixture
+# construction actually needs.
+#
+# This deliberately no longer asserts `rolsuper = true`. That assertion was the
+# reason a superuser-only test looked correct: every governed apply ran through
+# this connection, every v1 role assertion short-circuited on rolsuper, and the
+# non-superuser branch that runs in production was the one branch no test ever
+# reached. Recovery specification sections 5.3 and 9.2. The governed apply now
+# runs as SARA_TEST_EXECUTOR_DATABASE_URL's non-superuser login instead, and
+# assert_test_executor_role below is what holds that line.
+assert_test_admin_role() {
+  local role_contract
+  role_contract="$(
+    psql_in "$BASE_DATABASE" -Atc \
+      "SELECT current_database()
+         || '|' || current_user
+         || '|' || rolcanlogin::text
+         || '|' || rolcreaterole::text
+         || '|' || rolcreatedb::text
+         || '|' || has_database_privilege(rolname, current_database(), 'CREATE')::text
+       FROM pg_roles WHERE rolname = '$POSTGRES_USER'"
+  )"
+  [[ "$role_contract" == "$BASE_DATABASE|$POSTGRES_USER|true|true|true|true" ]] ||
+    die 'test PostgreSQL provisioning role lacks its exact fixture-construction capabilities.'
+}
+
+# The governed executor contract, asserted against the role the migration runner
+# will actually authenticate as. A superuser here is a hard failure, not a
+# convenience: it is exactly the state that let the crashing assertion ship.
+assert_test_executor_role() {
+  local database="$1"
+  local role="$2"
+  local observed
+  observed="$(
+    psql_in "$database" -Atc \
+      "SELECT rolcanlogin::text
+         || '|' || rolsuper::text
+         || '|' || rolbypassrls::text
+         || '|' || rolcreatedb::text
+         || '|' || rolcreaterole::text
+         || '|' || rolinherit::text
+         || '|' || rolreplication::text
+       FROM pg_roles WHERE rolname = '$role'"
+  )"
+  [[ "$observed" == 'true|false|false|false|false|false|false' ]] ||
+    die "governed test executor $role does not match the frozen production role contract."
+}
+
+reconcile_test_admin_password() {
+  local container_id
+  container_id="$(assert_owned_container)"
+  assert_password_file
+  assert_password_mount "$container_id"
+  assert_test_admin_role
+  assert_database_identity "$BASE_DATABASE"
+
+  (
+    set -Eeuo pipefail
+    local password pgpass observed_identity
+    password="$(read_mounted_password)"
+    umask 077
+    pgpass="$(mktemp "$STATE_ROOT/postgres-pgpass.XXXXXXXX")"
+    printf '%s:%s:%s:%s:%s\n' \
+      "$HOST_ADDRESS" "$HOST_PORT" "$BASE_DATABASE" "$POSTGRES_USER" "$password" > "$pgpass"
+    trap 'unset password; rm -f "$pgpass"' EXIT
+
+    probe_identity() {
+      PGPASSFILE="$pgpass" \
+        timeout --signal=TERM --kill-after=5 15 \
+        psql -X -h "$HOST_ADDRESS" -p "$HOST_PORT" \
+          -U "$POSTGRES_USER" -d "$BASE_DATABASE" -Atc \
+          'SELECT identity FROM public.sara_test_server_identity WHERE singleton IS TRUE'
+    }
+
+    observed_identity="$(probe_identity 2>/dev/null || true)"
+    if [[ "$observed_identity" != "$CONTAINER_IDENTITY" ]]; then
+      printf "ALTER ROLE supabase_admin PASSWORD '%s';\n" "$password" |
+        timeout --signal=TERM --kill-after=5 15 \
+          docker exec -i "$container_id" psql -X -h "$HOST_ADDRESS" -v ON_ERROR_STOP=1 \
+            -U "$POSTGRES_USER" -d "$BASE_DATABASE" >/dev/null
+      observed_identity="$(probe_identity)"
+    fi
+
+    [[ "$observed_identity" == "$CONTAINER_IDENTITY" ]] ||
+      die 'test administrator credential failed its external TCP identity proof.'
+  )
+
+  log 'test administrator credential verified'
+}
+
+ensure_test_roles() {
+  apply_sql_file "$BASE_DATABASE" "$IDENTITY_SQL" 30
+}
+
+database_exists() {
+  local database="$1"
+  psql_in postgres -Atc "SELECT 1 FROM pg_database WHERE datname = '$database'" | grep -qx 1
+}
+
+drop_database() {
+  local database="$1"
+  [[ "$database" =~ ^sara_test_(template|run|rehearsal|restore)_[a-z0-9_]*$ || "$database" == "$TEMPLATE_DATABASE" ]] ||
+    die "refusing to drop unsafe database name: $database"
+  if database_exists "$database"; then
+    local container_id
+    container_id="$(assert_owned_container)"
+    timeout --signal=TERM --kill-after=10 30 \
+      docker exec "$container_id" dropdb -h "$HOST_ADDRESS" --force --if-exists -U "$POSTGRES_USER" \
+      --maintenance-db=postgres "$database"
+  fi
+}
+
+create_database_from() {
+  local source_database="$1"
+  local target_database="$2"
+  [[ "$target_database" =~ ^sara_test_(template|run|rehearsal|restore)[a-z0-9_]*$ ]] ||
+    die "refusing unsafe target database name: $target_database"
+  local container_id
+  container_id="$(assert_owned_container)"
+  timeout --signal=TERM --kill-after=10 60 \
+    docker exec "$container_id" createdb -h "$HOST_ADDRESS" -U "$POSTGRES_USER" \
+    --maintenance-db=postgres \
+    --template="$source_database" "$target_database"
+}
+
+schema_hash() {
+  assert_schema_v1_prerequisites
+  {
+    sha256sum "$SCHEMA_V1_MANIFEST"
+    sha256sum "$SCHEMA_V1_PROVENANCE"
+    sha256sum "$SCHEMA_V1_BASELINE_GENERATOR"
+    sha256sum "${SCHEMA_V1_FILES[@]}"
+    sha256sum "$REPOSITORY_ROOT/scripts/db-v1/cli.mjs"
+    sha256sum "$REPOSITORY_ROOT/scripts/db-v1/lib.mjs"
+    sha256sum "$REPOSITORY_ROOT/scripts/db-v1/register-epoch.sql"
+    sha256sum "$REPOSITORY_ROOT/scripts/db-v1/board-ownership-transfer.sql"
+    sha256sum "$REPOSITORY_ROOT/scripts/db-v1/board-reference-grant-scope.mjs"
+    sha256sum "$REPOSITORY_ROOT/scripts/db-v1/flyway.conf"
+    sha256sum "$REPOSITORY_ROOT/scripts/db-v1/flyway.lock.json"
+    sha256sum "$REPOSITORY_ROOT/scripts/db-v1/expected-history.generated.json"
+    sha256sum "$REPOSITORY_ROOT/scripts/db-v1/generate-expected-history.mjs"
+    find "$REPOSITORY_ROOT/database/migrations" -maxdepth 1 -type f -name '*.sql' \
+      -print0 | sort -z | xargs -0 -r sha256sum
+    sha256sum "$IDENTITY_SQL"
+    sha256sum "$FIXTURES_SQL"
+  } | sha256sum | cut -d' ' -f1
+}
+
+assert_schema_v1_prerequisites() {
+  local file
+  [[ -f "$SCHEMA_V1_MANIFEST" ]] ||
+    die "Schema V1 prerequisite is missing: $SCHEMA_V1_MANIFEST"
+  [[ -f "$SCHEMA_V1_PROVENANCE" ]] ||
+    die "Schema V1 prerequisite is missing: $SCHEMA_V1_PROVENANCE"
+  [[ -f "$SCHEMA_V1_BASELINE_GENERATOR" ]] ||
+    die "Schema V1 prerequisite is missing: $SCHEMA_V1_BASELINE_GENERATOR"
+  [[ -f "$SCHEMA_V1_CLI" ]] || die "Schema V1 runner is missing: $SCHEMA_V1_CLI"
+  for file in "${SCHEMA_V1_FILES[@]}"; do
+    [[ -f "$file" ]] || die "Schema V1 prerequisite is missing: $file"
+  done
+  [[ -d "$REPOSITORY_ROOT/database/migrations" ]] ||
+    die "Schema V1 Flyway directory is missing: $REPOSITORY_ROOT/database/migrations"
+}
+
+run_schema_v1_command() (
+  local database="$1"
+  local command="$2"
+  local password database_url identity pgpass
+  local observed_database observed_role observed_database_oid observed_server_address
+  local observed_server_port observed_system_identifier
+  [[ "$database" =~ ^sara_test_(template|run|rehearsal|restore)[a-z0-9_]*$ ]] ||
+    die "refusing Schema V1 command for unsafe database name: $database"
+  [[ "$command" == 'fresh' || "$command" == 'adopt-v1' ||
+    "$command" == 'prepare-adoption-restore' || "$command" == 'verify' ]] ||
+    die "unsupported Schema V1 lifecycle command: $command"
+  assert_schema_v1_prerequisites
+  assert_governed_database_identity "$database"
+
+  password="$(read_mounted_password)"
+  database_url="postgresql://$POSTGRES_USER@$HOST_ADDRESS:$HOST_PORT/$database"
+  umask 077
+  pgpass="$(mktemp "$STATE_ROOT/schema-v1-pgpass.XXXXXXXX")"
+  printf '%s:%s:%s:%s:%s\n' \
+    "$HOST_ADDRESS" "$HOST_PORT" "$database" "$POSTGRES_USER" "$password" > "$pgpass"
+  trap 'unset password database_url identity; rm -f "$pgpass"' EXIT
+  identity="$(
+    PGPASSFILE="$pgpass" psql -X "$database_url" -At -F '|' -v ON_ERROR_STOP=1 -c \
+      "SELECT current_database()::text,
+              current_user::text,
+              database_record.oid::text,
+              pg_catalog.inet_server_addr()::text,
+              pg_catalog.inet_server_port()::text,
+              control.system_identifier::text
+         FROM pg_catalog.pg_database AS database_record
+         CROSS JOIN pg_catalog.pg_control_system() AS control
+        WHERE database_record.datname = current_database()"
+  )"
+  IFS='|' read -r observed_database observed_role observed_database_oid \
+    observed_server_address observed_server_port observed_system_identifier <<< "$identity"
+  [[ "$observed_database" == "$database" && "$observed_role" == "$POSTGRES_USER" ]] ||
+    die 'Schema V1 target URL identity differs from the requested disposable database.'
+  [[ "$observed_database_oid" =~ ^[1-9][0-9]*$ && "$observed_system_identifier" =~ ^[0-9]+$ ]] ||
+    die 'Schema V1 target did not return an exact database and cluster identity.'
+  [[ -n "$observed_server_address" && "$observed_server_port" == '5432' ]] ||
+    die 'Schema V1 target did not return the expected PostgreSQL server endpoint.'
+
+  PGPASSFILE="$pgpass" \
+    SARA_DB_V1_DATABASE_URL="$database_url" \
+    SARA_DB_V1_DATABASE_PASSWORD_FILE="$PASSWORD_FILE" \
+    SARA_DB_V1_TARGET_CLASS='disposable' \
+    SARA_DB_V1_EXPECT_DATABASE="$observed_database" \
+    SARA_DB_V1_EXPECT_ROLE="$observed_role" \
+    SARA_DB_V1_EXPECT_SERVER_ADDRESS="$observed_server_address" \
+    SARA_DB_V1_EXPECT_SERVER_PORT="$observed_server_port" \
+    SARA_DB_V1_EXPECT_SYSTEM_IDENTIFIER="$observed_system_identifier" \
+    SARA_DB_V1_EXPECT_DATABASE_OID="$observed_database_oid" \
+    SARA_DB_V1_DISPOSABLE_PROOF="disposable:$observed_system_identifier:$observed_database_oid" \
+    timeout --signal=TERM --kill-after=10 1200 \
+    node "$SCHEMA_V1_CLI" "$command"
+)
+
+export_schema_v1_runtime_environment() {
+  local database="$1"
+  local database_url identity
+  local observed_database observed_role observed_database_oid observed_server_address
+  local observed_server_port observed_system_identifier observed_client_address observed_client_family
+
+  assert_governed_database_identity "$database"
+  database_url="postgresql://$POSTGRES_USER@$HOST_ADDRESS:$HOST_PORT/$database"
+  identity="$(
+    psql -X "$database_url" -At -F '|' -v ON_ERROR_STOP=1 -c \
+      "SELECT current_database()::text,
+              current_user::text,
+              database_record.oid::text,
+              pg_catalog.inet_server_addr()::text,
+              pg_catalog.inet_server_port()::text,
+              control.system_identifier::text,
+              pg_catalog.host(pg_catalog.inet_client_addr())::text,
+              pg_catalog.family(pg_catalog.inet_client_addr())::text
+         FROM pg_catalog.pg_database AS database_record
+         CROSS JOIN pg_catalog.pg_control_system() AS control
+        WHERE database_record.datname = current_database()"
+  )"
+  IFS='|' read -r observed_database observed_role observed_database_oid \
+    observed_server_address observed_server_port observed_system_identifier \
+    observed_client_address observed_client_family <<< "$identity"
+  [[ "$observed_database" == "$database" && "$observed_role" == "$POSTGRES_USER" ]] ||
+    die 'Schema V1 runtime identity differs from the requested disposable database.'
+  [[ "$observed_database_oid" =~ ^[1-9][0-9]*$ && "$observed_system_identifier" =~ ^[0-9]+$ ]] ||
+    die 'Schema V1 runtime did not return an exact database and cluster identity.'
+  [[ -n "$observed_server_address" && "$observed_server_port" == '5432' ]] ||
+    die 'Schema V1 runtime did not return the expected PostgreSQL server endpoint.'
+  configure_disposable_executor_hba \
+    "$database" "$observed_client_address" "$observed_client_family"
+
+  export SARA_DB_V1_DATABASE_URL="$database_url"
+  export SARA_DB_V1_DATABASE_PASSWORD_FILE="$PASSWORD_FILE"
+  export SARA_DB_V1_TARGET_CLASS='disposable'
+  export SARA_DB_V1_EXPECT_DATABASE="$observed_database"
+  export SARA_DB_V1_EXPECT_ROLE="$observed_role"
+  export SARA_DB_V1_EXPECT_SERVER_ADDRESS="$observed_server_address"
+  export SARA_DB_V1_EXPECT_SERVER_PORT="$observed_server_port"
+  export SARA_DB_V1_EXPECT_SYSTEM_IDENTIFIER="$observed_system_identifier"
+  export SARA_DB_V1_EXPECT_DATABASE_OID="$observed_database_oid"
+  export SARA_DB_V1_DISPOSABLE_PROOF="disposable:$observed_system_identifier:$observed_database_oid"
+}
+
+configure_disposable_executor_hba() {
+  local database="$1"
+  local client_address="$2"
+  local client_family="$3"
+  local prefix netmask container_id hba_file observed expected
+
+  [[ "$database" =~ ^sara_test_(template|run|rehearsal|restore)[a-z0-9_]*$ ]] ||
+    die "refusing executor HBA setup for unsafe database name: $database"
+  if [[ "$client_family" == '4' &&
+    "$client_address" =~ ^[0-9]{1,3}(\.[0-9]{1,3}){3}$ ]]; then
+    prefix='32'
+    netmask='255.255.255.255'
+  elif [[ "$client_family" == '6' && "$client_address" =~ ^[0-9a-fA-F:]+$ ]]; then
+    prefix='128'
+    netmask='ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff'
+  else
+    die 'Schema V1 runtime returned an invalid executor client address.'
+  fi
+
+  container_id="$(assert_owned_container)"
+  hba_file="$(psql_in "$database" -Atc "SELECT pg_catalog.current_setting('hba_file')")"
+  [[ "$hba_file" == '/etc/postgresql/pg_hba.conf' ]] ||
+    die 'governed test PostgreSQL uses an unexpected HBA path.'
+
+  {
+    printf '%s\n' '# BEGIN SARA TEST EXECUTOR HBA'
+    printf '%s\n' 'local all sara_migration_executor reject'
+    printf 'host %s sara_migration_executor %s/%s scram-sha-256\n' \
+      "$database" "$client_address" "$prefix"
+    printf '%s\n' 'host all sara_migration_executor 0.0.0.0/0 reject'
+    printf '%s\n' 'host all sara_migration_executor ::/0 reject'
+    printf '%s\n' '# END SARA TEST EXECUTOR HBA'
+  } | docker exec -i --user 0 "$container_id" sh -ceu '
+    target=/etc/postgresql/pg_hba.conf
+    [ -f "$target" ] && [ ! -L "$target" ] && [ "$(stat -c %h "$target")" = 1 ]
+    temporary="$(mktemp /etc/postgresql/.sara-test-pg-hba.XXXXXXXX)"
+    trap '\''rm -f "$temporary"'\'' EXIT
+    cat > "$temporary"
+    awk '\''
+      /^# BEGIN SARA TEST EXECUTOR HBA$/ { skip = 1; next }
+      /^# END SARA TEST EXECUTOR HBA$/ { skip = 0; next }
+      !skip { print }
+    '\'' "$target" >> "$temporary"
+    chown 101:102 "$temporary"
+    chmod 0600 "$temporary"
+    mv -f "$temporary" "$target"
+    trap - EXIT
+  '
+
+  [[ "$(psql_in "$database" -Atc 'SELECT pg_catalog.pg_reload_conf()')" == 't' ]] ||
+    die 'governed test PostgreSQL refused the executor HBA reload.'
+  observed="$(
+    psql_in "$database" -Atc \
+      "SELECT pg_catalog.concat_ws(
+                '|',
+                rule_number::text,
+                type,
+                coalesce(pg_catalog.array_to_string(database, ','), ''),
+                coalesce(pg_catalog.array_to_string(user_name, ','), ''),
+                coalesce(address, ''),
+                coalesce(netmask, ''),
+                auth_method,
+                coalesce(pg_catalog.array_to_string(options, ','), ''),
+                coalesce(error, '')
+              )
+         FROM pg_catalog.pg_hba_file_rules
+        WHERE rule_number BETWEEN 1 AND 4
+        ORDER BY rule_number"
+  )"
+  expected="$(
+    printf '%s\n' \
+      '1|local|all|sara_migration_executor|||reject||' \
+      "2|host|$database|sara_migration_executor|$client_address|$netmask|scram-sha-256||" \
+      '3|host|all|sara_migration_executor|0.0.0.0|0.0.0.0|reject||' \
+      '4|host|all|sara_migration_executor|::|::|reject||'
+  )"
+  [[ "$observed" == "$expected" ]] ||
+    die 'governed test PostgreSQL did not load the exact executor HBA contract.'
+  [[ "$(psql_in "$database" -Atc \
+    'SELECT count(*) FROM pg_catalog.pg_hba_file_rules WHERE error IS NOT NULL')" == '0' ]] ||
+    die 'governed test PostgreSQL executor HBA contains a parse error.'
+}
+
+assert_clone_snapshot_current() {
+  [[ -f "$SNAPSHOT_STALENESS_CHECK" ]] ||
+    die "snapshot staleness check is missing: $SNAPSHOT_STALENESS_CHECK"
+  node "$SNAPSHOT_STALENESS_CHECK" --root "$REPOSITORY_ROOT"
+}
+
+apply_sql_file() {
+  local database="$1"
+  local file="$2"
+  local timeout_seconds="${3:-180}"
+  local container_id
+  container_id="$(assert_owned_container)"
+  timeout --signal=TERM --kill-after=10 "$timeout_seconds" \
+    docker exec -i "$container_id" psql -X -h "$HOST_ADDRESS" --quiet -v ON_ERROR_STOP=1 \
+    -U "$POSTGRES_USER" \
+    -d "$database" < "$file"
+}
+
+apply_repository_migrations() {
+  local database="$1"
+  local file
+  while IFS= read -r -d '' file; do
+    log "migration $(basename "$file")"
+    apply_sql_file "$database" "$file" 180
+  done < <(find "$REPOSITORY_ROOT/supabase/migrations" -maxdepth 1 -type f -name '*.sql' -print0 | sort -z)
+  apply_sql_file "$database" "$IDENTITY_SQL" 30
+  apply_sql_file "$database" "$FIXTURES_SQL" 60
+  apply_sql_file "$database" "$FIXTURE_RUNTIME_GRANTS_SQL" 30
+}
+
+prepare_baseline_clone() {
+  local database="$1"
+  [[ "$database" =~ ^sara_test_rehearsal_[a-z0-9_]+$ ]] ||
+    die "refusing baseline preparation for unsafe database name: $database"
+  psql_in "$database" <<'SQL'
+BEGIN;
+
+DO $marker_check$
+DECLARE
+  observed_count INTEGER;
+  observed_singleton BOOLEAN;
+  observed_identity TEXT;
+BEGIN
+  SELECT count(*), bool_and(singleton IS TRUE), min(identity)
+  INTO observed_count, observed_singleton, observed_identity
+  FROM public.sara_test_server_identity;
+
+  IF observed_count <> 1
+    OR observed_singleton IS DISTINCT FROM TRUE
+    OR observed_identity <> 'sara-local-postgres-test-v1'
+  THEN
+    RAISE EXCEPTION 'baseline clone is missing the exact public test-server marker';
+  END IF;
+END
+$marker_check$;
+
+CREATE SCHEMA sara_test_control AUTHORIZATION supabase_admin;
+
+CREATE TABLE sara_test_control.server_identity (
+  singleton BOOLEAN PRIMARY KEY DEFAULT TRUE CHECK (singleton),
+  identity TEXT NOT NULL
+);
+
+ALTER TABLE sara_test_control.server_identity OWNER TO supabase_admin;
+
+INSERT INTO sara_test_control.server_identity (singleton, identity)
+SELECT singleton, identity
+FROM public.sara_test_server_identity;
+
+REVOKE ALL ON SCHEMA sara_test_control
+FROM PUBLIC, anon, authenticated, sara_app;
+REVOKE ALL ON TABLE sara_test_control.server_identity
+FROM PUBLIC, anon, authenticated, sara_app;
+
+DROP SCHEMA public CASCADE;
+COMMIT;
+SQL
+}
+
+prepare_reviewed_live_clone() {
+  local database="$1"
+  [[ "$database" =~ ^sara_test_rehearsal_[a-z0-9_]+$ ]] ||
+    die "refusing reviewed-live preparation for unsafe database name: $database"
+  psql_in "$database" <<'SQL'
+BEGIN;
+
+DO $marker_check$
+DECLARE
+  observed_count INTEGER;
+  observed_singleton BOOLEAN;
+  observed_identity TEXT;
+BEGIN
+  SELECT count(*), bool_and(singleton IS TRUE), min(identity)
+  INTO observed_count, observed_singleton, observed_identity
+  FROM public.sara_test_server_identity;
+
+  IF observed_count <> 1
+    OR observed_singleton IS DISTINCT FROM TRUE
+    OR observed_identity <> 'sara-local-postgres-test-v1'
+  THEN
+    RAISE EXCEPTION 'reviewed-live clone is missing the exact public test-server marker';
+  END IF;
+END
+$marker_check$;
+
+CREATE SCHEMA sara_test_control AUTHORIZATION supabase_admin;
+
+CREATE TABLE sara_test_control.server_identity (
+  singleton BOOLEAN PRIMARY KEY DEFAULT TRUE CHECK (singleton),
+  identity TEXT NOT NULL
+);
+
+ALTER TABLE sara_test_control.server_identity OWNER TO supabase_admin;
+
+INSERT INTO sara_test_control.server_identity (singleton, identity)
+SELECT singleton, identity
+FROM public.sara_test_server_identity;
+
+REVOKE ALL ON SCHEMA sara_test_control
+FROM PUBLIC, anon, authenticated, sara_app;
+REVOKE ALL ON TABLE sara_test_control.server_identity
+FROM PUBLIC, anon, authenticated, sara_app;
+
+-- Keep the template-created public schema. Its pg_init_privs record is part of
+-- the reviewed Database v2 extension contract and cannot be reconstructed by a
+-- logical dump after DROP SCHEMA.
+DROP TABLE public.sara_test_server_identity CASCADE;
+COMMIT;
+SQL
+}
+
+apply_canonical_baseline() {
+  local database="$1"
+  [[ "$database" =~ ^sara_test_rehearsal_[a-z0-9_]+$ ]] ||
+    die "refusing canonical baseline for unsafe database name: $database"
+  [[ -f "$BASELINE_RUNNER" ]] || die "baseline runner is missing: $BASELINE_RUNNER"
+  [[ -f "$REPOSITORY_ROOT/$BASELINE_MANIFEST" ]] ||
+    die "baseline manifest is missing: $BASELINE_MANIFEST"
+  [[ -f "$REPOSITORY_ROOT/$FORWARD_MANIFEST" ]] ||
+    die "forward manifest is missing: $FORWARD_MANIFEST"
+
+  local password baseline_url
+  password="$(read_mounted_password)"
+  baseline_url="postgresql://$POSTGRES_USER:$password@$HOST_ADDRESS:$HOST_PORT/$database"
+  SARA_BASELINE_DATABASE_URL="$baseline_url" \
+    timeout --signal=TERM --kill-after=10 600 \
+    node "$BASELINE_RUNNER" run \
+      --root "$REPOSITORY_ROOT" \
+      --baseline-manifest "$BASELINE_MANIFEST" \
+      --forward-manifest "$FORWARD_MANIFEST"
+  unset password baseline_url
+
+  apply_sql_file "$database" "$IDENTITY_SQL" 30
+  apply_sql_file "$database" "$FIXTURES_SQL" 60
+}
+
+# Database v2 pre-adoption fixture.
+#
+# Components 00-30 establish the reviewed schema/security/seed base. The
+# fixture's executor stage then applies the explicit reviewed pre-v2 migrations
+# through 20260728010000 without creating any ledger. The 20260729 migration
+# stays pending so the v2 integration suite can adopt, plan, apply, and verify
+# the real cut boundary.
+build_shared_forward_fixture() {
+  local database="$1"
+  local executor_role="$2"
+  local executor_password="$3"
+  [[ "$database" =~ ^sara_test_rehearsal_[a-z0-9_]+$ ]] ||
+    die "refusing shared-forward preparation for unsafe database name: $database"
+  [[ -f "$SHARED_FORWARD_FIXTURE" ]] ||
+    die "shared-forward fixture builder is missing: $SHARED_FORWARD_FIXTURE"
+  [[ -f "$REPOSITORY_ROOT/$BASELINE_MANIFEST" ]] ||
+    die "baseline manifest is missing: $BASELINE_MANIFEST"
+
+  local password fixture_url
+  password="$(read_mounted_password)"
+  fixture_url="postgresql://$POSTGRES_USER:$password@$HOST_ADDRESS:$HOST_PORT/$database"
+  SARA_BASELINE_DATABASE_URL="$fixture_url" \
+    SARA_TEST_EXECUTOR_ROLE="$executor_role" \
+    SARA_TEST_EXECUTOR_PASSWORD="$executor_password" \
+    SARA_TEST_POSTGRES_IMAGE="$IMAGE" \
+    timeout --signal=TERM --kill-after=10 600 \
+    node "$SHARED_FORWARD_FIXTURE" \
+    --root "$REPOSITORY_ROOT" \
+    --baseline-manifest "$BASELINE_MANIFEST" \
+    --forward-manifest "$FORWARD_MANIFEST" \
+    --stage components
+  unset password fixture_url
+
+  apply_sql_file "$database" "$IDENTITY_SQL" 30
+  apply_sql_file "$database" "$FIXTURES_SQL" 60
+
+  password="$(read_mounted_password)"
+  fixture_url="postgresql://$POSTGRES_USER:$password@$HOST_ADDRESS:$HOST_PORT/$database"
+  SARA_BASELINE_DATABASE_URL="$fixture_url" \
+    SARA_TEST_EXECUTOR_ROLE="$executor_role" \
+    SARA_TEST_EXECUTOR_PASSWORD="$executor_password" \
+    SARA_TEST_CONTAINER_NAME="$CONTAINER_NAME" \
+    SARA_TEST_CONTAINER_ID="$(assert_owned_container)" \
+    SARA_TEST_POSTGRES_IMAGE="$IMAGE" \
+    timeout --signal=TERM --kill-after=10 300 \
+    node "$SHARED_FORWARD_FIXTURE" \
+    --root "$REPOSITORY_ROOT" \
+    --baseline-manifest "$BASELINE_MANIFEST" \
+    --forward-manifest "$FORWARD_MANIFEST" \
+    --stage executor
+  unset password fixture_url
+
+  assert_test_executor_role "$database" "$executor_role"
+}
+
+build_template() {
+  local expected_hash current_hash=''
+  expected_hash="$(schema_hash)"
+  if database_exists "$TEMPLATE_DATABASE"; then
+    current_hash="$(
+      psql_in "$TEMPLATE_DATABASE" -Atc \
+        "SELECT COALESCE(schema_hash, '') FROM public.sara_test_server_identity WHERE singleton IS TRUE" \
+        2>/dev/null || true
+    )"
+  fi
+  if [[ "$current_hash" == "$expected_hash" ]]; then
+    assert_database_identity "$TEMPLATE_DATABASE"
+    log "template is current ($expected_hash)"
+    return
+  fi
+
+  drop_database "$TEMPLATE_DATABASE"
+  create_database_from "$BASE_DATABASE" "$TEMPLATE_DATABASE"
+  assert_database_identity "$TEMPLATE_DATABASE"
+  prepare_baseline_clone "$TEMPLATE_DATABASE"
+  log 'installing the immutable Schema V1 package and Flyway history'
+  run_schema_v1_command "$TEMPLATE_DATABASE" fresh
+  apply_sql_file "$TEMPLATE_DATABASE" "$IDENTITY_SQL" 30
+  apply_sql_file "$TEMPLATE_DATABASE" "$FIXTURES_SQL" 60
+  psql_in "$TEMPLATE_DATABASE" -c \
+    "UPDATE public.sara_test_server_identity SET schema_hash = '$expected_hash', updated_at = NOW() WHERE singleton IS TRUE" \
+    >/dev/null
+  assert_database_identity "$TEMPLATE_DATABASE"
+  log "template built ($expected_hash)"
+}
+
+up() {
+  local profile="${1:-standard}"
+  local existing_id resources cpus memory container_id running profile_label
+  resources="$(profile_resources "$profile")"
+  cpus="${resources%%|*}"
+  memory="${resources##*|}"
+  existing_id="$(container_id_by_name)"
+  if [[ -n "$existing_id" ]]; then
+    container_id="$(assert_owned_container)"
+    profile_label="$(docker inspect "$container_id" --format '{{index .Config.Labels "com.getsara.test-db.profile"}}')"
+    [[ "$profile_label" == "$profile" ]] ||
+      die "test PostgreSQL is already defined with profile $profile_label; run down first."
+    ensure_filesystem
+    running="$(docker inspect "$container_id" --format '{{.State.Running}}')"
+    if [[ "$running" != 'true' ]]; then docker start "$container_id" >/dev/null; fi
+    wait_ready "$container_id"
+    ensure_test_roles
+    assert_database_identity "$BASE_DATABASE"
+    reconcile_test_admin_password
+    log "running on $HOST_ADDRESS:$HOST_PORT with profile $profile"
+    return
+  fi
+
+  ensure_filesystem
+  ensure_password
+  [[ -f "$IDENTITY_SQL" ]] || die 'identity initialization SQL is missing.'
+  assert_port_available
+  ensure_image_present
+  # Creation performs no host port bind, so the exact identity is recorded
+  # before anything can fail. The bind happens at start below, and by then the
+  # container is owned and removable. A detached single-call start would bind
+  # and return the identity together, which is the recorded defect.
+  container_id="$(
+    docker create \
+      --name "$CONTAINER_NAME" \
+      --label "com.getsara.test-db.identity=$CONTAINER_IDENTITY" \
+      --label "com.getsara.test-db.profile=$profile" \
+      --restart=no \
+      --cpus="$cpus" \
+      --memory="$memory" \
+      --memory-swap="$memory" \
+      --pids-limit=256 \
+      --publish "$HOST_ADDRESS:$HOST_PORT:5432" \
+      --mount "type=bind,src=$PGDATA_HOST,dst=/var/lib/postgresql/data" \
+      --mount "type=bind,src=$PASSWORD_FILE,dst=$PASSWORD_MOUNT,readonly" \
+      --mount "type=bind,src=$IDENTITY_SQL,dst=/docker-entrypoint-initdb.d/99-sara-test-identity.sql,readonly" \
+      --env POSTGRES_USER="$POSTGRES_USER" \
+      --env POSTGRES_DB="$BASE_DATABASE" \
+      --env POSTGRES_PASSWORD_FILE=/run/secrets/sara-test-postgres-password \
+      --env PGDATA=/var/lib/postgresql/data \
+      "$IMAGE" \
+      postgres \
+      -D /etc/postgresql \
+      -c listen_addresses='*' \
+      -c max_connections=30 \
+      -c shared_buffers=256MB \
+      -c max_wal_size=1GB \
+      -c temp_file_limit=1GB
+  )"
+  record_container_id "$container_id"
+  assert_created_container "$container_id" "$profile"
+  if ! docker start "$container_id" >/dev/null; then
+    docker logs --tail 40 "$container_id" >&2 || true
+    die "test PostgreSQL container failed to start; the container is owned and 'pnpm test-db down' will remove it."
+  fi
+  wait_ready "$container_id"
+  ensure_test_roles
+  assert_database_identity "$BASE_DATABASE"
+  reconcile_test_admin_password
+  log "running on $HOST_ADDRESS:$HOST_PORT with profile $profile"
+}
+
+down() {
+  local actual_id recorded_id loop_device
+  actual_id="$(container_id_by_name)"
+  recorded_id="$(recorded_container_id)"
+  if [[ -n "$actual_id" && "$actual_id" != "$recorded_id" ]]; then
+    adopt_unrecorded_created_container || true
+    recorded_id="$(recorded_container_id)"
+  fi
+  if [[ -n "$actual_id" ]]; then
+    [[ -n "$recorded_id" && "$actual_id" == "$recorded_id" ]] ||
+      die 'refusing to remove an unrecorded container that has already run.'
+    assert_owned_container >/dev/null
+    timeout --signal=TERM --kill-after=10 30 docker rm -f "$actual_id" >/dev/null
+  elif [[ -n "$recorded_id" ]]; then
+    log 'recorded container is already absent'
+  fi
+  rm -f "$CONTAINER_ID_FILE"
+
+  if mountpoint -q "$MOUNT_ROOT"; then
+    assert_mount_owned
+    sync -f "$PGDATA_HOST" || true
+    umount "$MOUNT_ROOT"
+  fi
+  while IFS= read -r loop_device; do
+    [[ -n "$loop_device" ]] && losetup -d "$loop_device"
+  done < <(losetup -j "$DISK_IMAGE" | cut -d: -f1)
+  if ss -ltnH "sport = :$HOST_PORT" | grep -q .; then
+    die "listener remains on test port $HOST_PORT after shutdown."
+  fi
+  log 'stopped; bounded filesystem retained'
+}
+
+reset() (
+  local profile="${1:-standard}"
+  local cleanup_needed='true'
+  assert_schema_v1_prerequisites
+  cleanup_reset() {
+    if [[ "$cleanup_needed" == 'true' ]]; then
+      down || true
+      cleanup_needed='false'
+    fi
+  }
+  trap 'cleanup_reset' EXIT INT TERM
+
+  down
+  [[ -z "$(container_id_by_name)" ]] || die 'container cleanup did not complete.'
+  mountpoint -q "$MOUNT_ROOT" && die 'test filesystem is still mounted.'
+  [[ "$DISK_IMAGE" == "$DATA_ROOT/postgres-test.ext4" ]] || die 'unexpected disk image target.'
+  rm -f "$DISK_IMAGE" "$PASSWORD_FILE"
+  up "$profile"
+  build_template
+  down
+  cleanup_needed='false'
+  trap - EXIT INT TERM
+  log 'reset complete; test PostgreSQL is stopped and bootstrapped'
+)
+
+bootstrap() (
+  local profile="${1:-standard}"
+  local was_running='false'
+  assert_schema_v1_prerequisites
+  if [[ -n "$(container_id_by_name)" ]] &&
+    [[ "$(docker inspect "$(container_id_by_name)" --format '{{.State.Running}}')" == 'true' ]]; then
+    was_running='true'
+  fi
+  cleanup_bootstrap() {
+    if [[ "$was_running" == 'false' ]]; then
+      down || true
+    fi
+  }
+  trap 'cleanup_bootstrap' EXIT INT TERM
+
+  up "$profile"
+  build_template
+  cleanup_bootstrap
+  was_running='true'
+  trap - EXIT INT TERM
+)
+
+prepare_upgrade_source() (
+  local fixture_path="${1:-}"
+  local database="${2:-sara_test_restore_upgrade_ci}"
+  [[ -n "$fixture_path" && -f "$fixture_path" && ! -L "$fixture_path" ]] ||
+    die 'prepare-upgrade-source requires a regular, non-symlink fixture file.'
+  [[ "$database" =~ ^sara_test_restore_[a-z0-9_]+$ ]] ||
+    die 'Upgrade restore source must use the isolated sara_test_restore_* database contract.'
+  assert_schema_v1_prerequisites
+
+  up standard
+  drop_database "$database"
+  create_database_from "$BASE_DATABASE" "$database"
+  assert_database_identity "$database"
+  prepare_baseline_clone "$database"
+  run_schema_v1_command "$database" prepare-adoption-restore
+  assert_governed_database_identity "$database"
+
+  local container_id
+  container_id="$(assert_owned_container)"
+  timeout --signal=TERM --kill-after=10 900 \
+    docker exec -i "$container_id" pg_restore -h "$HOST_ADDRESS" \
+      -U "$POSTGRES_USER" -d "$database" --exit-on-error --single-transaction < "$fixture_path"
+
+  assert_governed_database_identity "$database"
+  local source_state
+  source_state="$(
+    psql_in "$database" -Atc \
+      "SELECT (
+         to_regclass('public.sara_v1_epoch') IS NULL
+         AND EXISTS (
+           SELECT 1
+           FROM pg_catalog.pg_class AS relation
+           JOIN pg_catalog.pg_namespace AS namespace ON namespace.oid = relation.relnamespace
+           WHERE namespace.nspname = 'public' AND relation.relkind IN ('r', 'p')
+         )
+       )::text"
+  )"
+  [[ "$source_state" == 'true' ]] ||
+    die 'Upgrade fixture is empty or already registered as Schema V1.'
+  log "private Upgrade source restored into governed database $database"
+)
+
+run_command() (
+  local profile='standard'
+  local mode='schema-v1'
+  local deadline='900'
+  while [[ $# -gt 0 ]]; do
+    case "$1" in
+      --profile)
+        profile="${2:-}"
+        shift 2
+        ;;
+      --mode)
+        mode="${2:-}"
+        shift 2
+        ;;
+      --timeout)
+        deadline="${2:-}"
+        shift 2
+        ;;
+      --)
+        shift
+        break
+        ;;
+      *) die "unknown run option: $1" ;;
+    esac
+  done
+  [[ "$profile" == 'standard' || "$profile" == 'heavy' ]] || die 'run profile must be standard or heavy.'
+  [[ "$mode" == 'schema-v1' || "$mode" == 'schema-v1-upgrade' || "$mode" == 'clone' ||
+    "$mode" == 'migration' || "$mode" == 'baseline' || "$mode" == 'shared-forward' ]] ||
+    die 'run mode must be schema-v1, schema-v1-upgrade, clone, migration, baseline, or shared-forward.'
+  [[ "$deadline" =~ ^[1-9][0-9]{1,4}$ ]] || die 'run timeout must be 10-10800 seconds.'
+  (( deadline >= 10 && deadline <= 10800 )) || die 'run timeout must be 10-10800 seconds.'
+  local -a command=("$@")
+  if [[ ${#command[@]} -eq 0 ]]; then
+    command=(pnpm test:integration:core)
+  fi
+
+  if [[ "$mode" == 'schema-v1' || "$mode" == 'schema-v1-upgrade' || "$mode" == 'clone' ]]; then
+    assert_schema_v1_prerequisites
+  fi
+  if [[ "$mode" == 'schema-v1-upgrade' ]]; then
+    [[ -n "${SARA_SCHEMA_V1_UPGRADE_SOURCE_DATABASE:-}" ]] ||
+      die 'SARA_SCHEMA_V1_UPGRADE_SOURCE_DATABASE is required for Schema V1 Upgrade evidence.'
+    [[ "$SARA_SCHEMA_V1_UPGRADE_SOURCE_DATABASE" =~ ^sara_test_restore_[a-z0-9_]+$ ]] ||
+      die 'Schema V1 Upgrade source must use the isolated sara_test_restore_* database contract.'
+  fi
+
+  local database='' suffix status=1 executor_password='' schema_v1_pgpass=''
+  RUN_CLEANUP_PROFILE="$profile"
+  RUN_CLEANUP_MODE="$mode"
+  RUN_CLEANUP_WAS_RUNNING='false'
+  RUN_CLEANUP_DATABASE=''
+  RUN_COMMAND_PROCESS_GROUP=''
+  RUN_CLEANUP_NEEDED='true'
+  if [[ -n "$(container_id_by_name)" ]] &&
+    [[ "$(docker inspect "$(container_id_by_name)" --format '{{.State.Running}}')" == 'true' ]]; then
+    RUN_CLEANUP_WAS_RUNNING='true'
+  fi
+
+  cleanup_run() {
+    local cleanup_status=0 database="$RUN_CLEANUP_DATABASE"
+    if [[ -n "$schema_v1_pgpass" ]]; then
+      rm -f "$schema_v1_pgpass" || cleanup_status=$?
+      schema_v1_pgpass=''
+      unset PGPASSFILE
+    fi
+    if [[ "$RUN_CLEANUP_NEEDED" == 'true' ]]; then
+      if [[ "$RUN_PLATFORM_LOGIN" == true ]]; then
+        psql_in postgres -c 'ALTER ROLE sara_platform_admin NOLOGIN PASSWORD NULL' \
+          >/dev/null || cleanup_status=$?
+        RUN_PLATFORM_LOGIN=false
+      fi
+      if [[ "$RUN_CLEANUP_MODE" == 'shared-forward' ]] && [[ -n "$(container_id_by_name)" ]]; then
+        # The per-run executor credential dies with the run. The role stays:
+        # provisioning is idempotent and the next run mints a new password.
+        psql_in postgres -c "ALTER ROLE \"$EXECUTOR_ROLE\" NOLOGIN PASSWORD NULL" \
+          > /dev/null 2>&1 || true
+      fi
+      if [[ -n "$database" ]]; then
+        drop_database "$database" || cleanup_status=$?
+      fi
+      if [[ "$RUN_CLEANUP_PROFILE" == 'heavy' || "$RUN_CLEANUP_WAS_RUNNING" == 'false' ]]; then
+        down || cleanup_status=$?
+      fi
+      RUN_CLEANUP_NEEDED='false'
+    fi
+    return "$cleanup_status"
+  }
+
+  terminate_run_command() {
+    local observed_process_group
+    [[ -n "$RUN_COMMAND_PROCESS_GROUP" ]] || return 0
+    observed_process_group="$(
+      ps -o pgid= -p "$RUN_COMMAND_PROCESS_GROUP" 2>/dev/null | tr -d '[:space:]'
+    )"
+    if [[ "$observed_process_group" == "$RUN_COMMAND_PROCESS_GROUP" ]] &&
+      kill -0 -- "-$RUN_COMMAND_PROCESS_GROUP" 2>/dev/null; then
+      kill -TERM -- "-$RUN_COMMAND_PROCESS_GROUP" 2>/dev/null || true
+    else
+      kill -TERM "$RUN_COMMAND_PROCESS_GROUP" 2>/dev/null || true
+    fi
+    wait "$RUN_COMMAND_PROCESS_GROUP" 2>/dev/null || true
+    RUN_COMMAND_PROCESS_GROUP=''
+  }
+
+  interrupt_run() {
+    local exit_status="$1"
+    trap - INT TERM
+    terminate_run_command
+    cleanup_run || true
+    trap - EXIT
+    exit "$exit_status"
+  }
+  trap 'cleanup_run' EXIT
+  trap 'interrupt_run 130' INT
+  trap 'interrupt_run 143' TERM
+
+  up "$profile"
+  suffix="$(printf '%s_%s' "$$" "$RANDOM" | tr '[:upper:]' '[:lower:]')"
+  if [[ "$mode" == 'schema-v1' || "$mode" == 'clone' ]]; then
+    build_template
+    database="sara_test_run_$suffix"
+    RUN_CLEANUP_DATABASE="$database"
+    create_database_from "$TEMPLATE_DATABASE" "$database"
+  elif [[ "$mode" == 'schema-v1-upgrade' ]]; then
+    database="sara_test_rehearsal_upgrade_$suffix"
+    RUN_CLEANUP_DATABASE="$database"
+    database_exists "$SARA_SCHEMA_V1_UPGRADE_SOURCE_DATABASE" ||
+      die "Schema V1 Upgrade source database does not exist in the isolated test server: $SARA_SCHEMA_V1_UPGRADE_SOURCE_DATABASE"
+    assert_governed_database_identity "$SARA_SCHEMA_V1_UPGRADE_SOURCE_DATABASE"
+    create_database_from "$SARA_SCHEMA_V1_UPGRADE_SOURCE_DATABASE" "$database"
+    assert_governed_database_identity "$database"
+    run_schema_v1_command "$database" adopt-v1
+    apply_sql_file "$database" "$IDENTITY_SQL" 30
+  elif [[ "$mode" == 'migration' ]]; then
+    database="sara_test_rehearsal_$suffix"
+    RUN_CLEANUP_DATABASE="$database"
+    create_database_from "$BASE_DATABASE" "$database"
+    apply_repository_migrations "$database"
+  elif [[ "$mode" == 'shared-forward' ]]; then
+    database="sara_test_rehearsal_$suffix"
+    RUN_CLEANUP_DATABASE="$database"
+    executor_password="$(openssl rand -hex 24)"
+    create_database_from "$BASE_DATABASE" "$database"
+    assert_database_identity "$database"
+    prepare_reviewed_live_clone "$database"
+    build_shared_forward_fixture "$database" "$EXECUTOR_ROLE" "$executor_password"
+  else
+    database="sara_test_rehearsal_$suffix"
+    RUN_CLEANUP_DATABASE="$database"
+    create_database_from "$BASE_DATABASE" "$database"
+    assert_database_identity "$database"
+    prepare_baseline_clone "$database"
+    apply_canonical_baseline "$database"
+  fi
+  assert_database_identity "$database"
+
+  local password
+  password="$(read_mounted_password)"
+  export SARA_TEST_ADMIN_DATABASE_URL="postgresql://$POSTGRES_USER:$password@$HOST_ADDRESS:$HOST_PORT/$database"
+  export TEST_DATABASE_URL="$SARA_TEST_ADMIN_DATABASE_URL"
+  export SARA_INTEGRATION_TESTS='1'
+  export SARA_TEST_DATABASE_IDENTITY="$CONTAINER_IDENTITY"
+  export SARA_TEST_DATABASE_NAME="$database"
+  export SARA_TEST_CONTAINER_NAME="$CONTAINER_NAME"
+  export SARA_TEST_CONTAINER_ID="$(assert_owned_container)"
+  export SARA_TEST_POSTGRES_IMAGE="$IMAGE"
+  export SARA_TEST_HOST_ADDRESS="$HOST_ADDRESS"
+  export SARA_TEST_HOST_PORT="$HOST_PORT"
+  if [[ "$mode" == 'schema-v1' || "$mode" == 'schema-v1-upgrade' ]]; then
+    umask 077
+    schema_v1_pgpass="$(mktemp "$STATE_ROOT/schema-v1-run-pgpass.XXXXXXXX")"
+    printf '%s:%s:%s:%s:%s\n' \
+      "$HOST_ADDRESS" "$HOST_PORT" "$database" "$POSTGRES_USER" "$password" > "$schema_v1_pgpass"
+    export PGPASSFILE="$schema_v1_pgpass"
+    export_schema_v1_runtime_environment "$database"
+  fi
+  unset password
+  if [[ "$mode" == 'schema-v1' ]]; then
+    # The admin pool checks session_user, which SET ROLE cannot simulate. Mint a
+    # separate login only in the verified test cluster under its lifecycle lock.
+    local platform_password
+    platform_password="$(openssl rand -hex 24)"
+    psql_in "$database" >/dev/null <<'SQL'
+SELECT 'CREATE ROLE sara_platform_admin NOLOGIN'
+WHERE NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'sara_platform_admin') \gexec
+GRANT sara_app TO sara_platform_admin;
+SQL
+    RUN_PLATFORM_LOGIN=true
+    # psql hashes the password client-side. Keep plaintext out of SQL and argv.
+    printf '\\password sara_platform_admin\n%s\n%s\n' "$platform_password" "$platform_password" |
+      psql_in "$database" >/dev/null
+    psql_in "$database" -c 'ALTER ROLE sara_platform_admin LOGIN' >/dev/null
+    export PLATFORM_ADMIN_DATABASE_URL="postgresql://sara_platform_admin:$platform_password@$HOST_ADDRESS:$HOST_PORT/$database"
+    unset platform_password
+    SUPABASE_JWT_SECRET="$(openssl rand -hex 32)"
+    export SUPABASE_JWT_SECRET
+  fi
+  if [[ "$mode" == 'shared-forward' ]]; then
+    # Specification section 9.2: the governed apply must never authenticate as
+    # supabase_admin. The executor URL is a separate variable rather than a
+    # redefinition of TEST_DATABASE_URL so that a suite reaching for the
+    # superuser connection to run the governed apply is a visible choice in its
+    # own source, not an invisible default.
+    export SARA_TEST_EXECUTOR_ROLE="$EXECUTOR_ROLE"
+    export SARA_TEST_EXECUTOR_DATABASE_URL="postgresql://$EXECUTOR_ROLE:$executor_password@$HOST_ADDRESS:$HOST_PORT/$database"
+    unset executor_password
+  fi
+
+  set +e
+  timeout --signal=TERM --kill-after=10 "$deadline" "${command[@]}" &
+  RUN_COMMAND_PROCESS_GROUP=$!
+  wait "$RUN_COMMAND_PROCESS_GROUP"
+  status=$?
+  RUN_COMMAND_PROCESS_GROUP=''
+  set -e
+  cleanup_run || status=$?
+  trap - EXIT INT TERM
+  return "$status"
+)
+
+status() {
+  local actual_id disk_usage='absent' mount_state='unmounted'
+  actual_id="$(container_id_by_name)"
+  [[ -f "$DISK_IMAGE" ]] && disk_usage="$(du -h "$DISK_IMAGE" | cut -f1) allocated of $DISK_SIZE"
+  mountpoint -q "$MOUNT_ROOT" && mount_state='mounted'
+  if [[ -z "$actual_id" ]]; then
+    printf 'state=stopped\nport=%s:%s\ndisk=%s\nfilesystem=%s\n' \
+      "$HOST_ADDRESS" "$HOST_PORT" "$disk_usage" "$mount_state"
+    return
+  fi
+  # status must stay usable when ownership is in doubt: reporting the problem is
+  # what tells an operator which command to run next. Dying here is what made
+  # the 2026-07-29 bind failure look like a broken environment.
+  if [[ "$actual_id" != "$(recorded_container_id)" ]]; then
+    adopt_unrecorded_created_container || true
+  fi
+  actual_id="$(assert_owned_container)"
+  printf 'state=%s\ncontainer=%s\nport=%s:%s\ndisk=%s\nfilesystem=%s\n' \
+    "$(docker inspect "$actual_id" --format '{{if .State.Running}}running{{else}}stopped{{end}}')" \
+    "$actual_id" "$HOST_ADDRESS" "$HOST_PORT" "$disk_usage" "$mount_state"
+  docker stats --no-stream --format 'cpu={{.CPUPerc}} memory={{.MemUsage}} pids={{.PIDs}}' "$actual_id"
+}
+
+describe_lifecycle_lock_owner() {
+  local pid='' operation='' since=''
+  if [[ -f "$LOCK_OWNER_FILE" ]]; then
+    IFS=$'\t' read -r pid operation since < "$LOCK_OWNER_FILE" || true
+  fi
+  if [[ -z "$pid" ]]; then
+    printf 'an unrecorded lifecycle process'
+    return
+  fi
+  printf 'PID %s (%s) since %s' "$pid" "${operation:-unknown}" "${since:-an unrecorded time}"
+}
+
+record_lifecycle_lock_owner() {
+  local operation="$1"
+  local temporary
+  umask 077
+  temporary="$(mktemp "$STATE_ROOT/lifecycle.owner.XXXXXXXX")"
+  printf '%s\t%s\t%s\n' "$$" "$operation" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$temporary"
+  chmod 0600 "$temporary"
+  mv -f "$temporary" "$LOCK_OWNER_FILE"
+}
+
+# The kernel releases the flock itself when this process exits. Removing the
+# owner record is the part that has to be deliberate: its survival is exactly
+# what tells the next caller that this process died mid-lifecycle.
+release_lifecycle_lock() {
+  rm -f "$LOCK_OWNER_FILE"
+}
+
+# Crash takeover, reached only with the host-global lock already held - so no
+# other lifecycle can be running, and an owner record that is still here belongs
+# to a process that died without cleaning up.
+#
+# The container is removed only when it carries this lifecycle's identity label
+# (it can only have come from this script) and is not the currently recorded
+# owned container. An owned, consistent container is retained: a crashed caller
+# is not a reason to throw away a healthy warm database. A container without the
+# label is never touched at all.
+reconcile_crashed_lifecycle() {
+  local owner actual_id recorded_id label container_state
+  [[ -f "$LOCK_OWNER_FILE" ]] || return 0
+  owner="$(describe_lifecycle_lock_owner)"
+  rm -f "$LOCK_OWNER_FILE"
+  notice "crash takeover: the lifecycle lock was last held by $owner, which exited without releasing it"
+
+  actual_id="$(container_id_by_name)"
+  if [[ -z "$actual_id" ]]; then
+    notice 'crash takeover: no test container remains; nothing to reconcile'
+    return 0
+  fi
+  label="$(docker inspect "$actual_id" --format '{{index .Config.Labels "com.getsara.test-db.identity"}}' 2>/dev/null || true)"
+  if [[ "$label" != "$CONTAINER_IDENTITY" ]]; then
+    notice "crash takeover: container $actual_id carries no test-db identity label and is left untouched"
+    return 0
+  fi
+  recorded_id="$(recorded_container_id)"
+  if [[ -n "$recorded_id" && "$actual_id" == "$recorded_id" ]]; then
+    notice "crash takeover: container $actual_id is still the recorded owned container and is retained"
+    return 0
+  fi
+  container_state="$(docker inspect "$actual_id" --format '{{.State.Status}}' 2>/dev/null || true)"
+  notice "crash takeover: removing orphaned container $actual_id (state ${container_state:-unknown}) whose identity was never recorded"
+  timeout --signal=TERM --kill-after=10 30 docker rm -f "$actual_id" > /dev/null
+  rm -f "$CONTAINER_ID_FILE"
+  notice 'crash takeover: orphaned container removed; continuing'
+}
+
+# Held for the entire lifecycle this invocation performs - create, use or prove,
+# and cleanup - because every one of those touches the same host singleton.
+acquire_lifecycle_lock() {
+  local operation="$1"
+  local waited=0 announced='false'
+  umask 077
+  # Appended, never truncated. A truncating open empties the file even when
+  # flock then fails, which would erase the current holder's own record; the
+  # lock file therefore stays a pure token and carries no content of its own.
+  exec 9>> "$LOCK_FILE"
+  chmod 0600 "$LOCK_FILE"
+  while ! flock -n 9; do
+    if [[ "$announced" == 'false' ]]; then
+      announced='true'
+      if (( LOCK_WAIT_SECONDS == 0 )); then
+        die "test-db busy: lifecycle lock held by $(describe_lifecycle_lock_owner)."
+      fi
+      notice "test-db busy: lifecycle lock held by $(describe_lifecycle_lock_owner); waiting up to ${LOCK_WAIT_SECONDS}s"
+    elif (( waited > 0 && waited % LOCK_PROGRESS_SECONDS == 0 )); then
+      notice "test-db busy: still waiting for the lifecycle lock (${waited}s of ${LOCK_WAIT_SECONDS}s)"
+    fi
+    if (( waited >= LOCK_WAIT_SECONDS )); then
+      die "test-db busy: lifecycle lock still held by $(describe_lifecycle_lock_owner) after ${LOCK_WAIT_SECONDS}s. Wait for that run, or raise SARA_TEST_DB_LOCK_WAIT_SECONDS."
+    fi
+    sleep 1
+    waited=$(( waited + 1 ))
+  done
+  trap 'release_lifecycle_lock' EXIT
+  if [[ "$announced" == 'true' ]]; then
+    notice "lifecycle lock acquired after ${waited}s"
+  fi
+  reconcile_crashed_lifecycle
+  record_lifecycle_lock_owner "$operation"
+}
+
+usage() {
+  cat <<'USAGE'
+Usage:
+  pnpm test-db up [standard|heavy]
+  pnpm test-db bootstrap [standard|heavy]
+  pnpm test-db reset [standard|heavy]
+  pnpm test-db prepare-upgrade-source <private-dump-path> [sara_test_restore_name]
+  pnpm test-db run [--profile standard|heavy] [--mode schema-v1|schema-v1-upgrade|clone|migration|baseline|shared-forward] [--timeout seconds] -- <command...>
+
+Modes:
+  schema-v1         immutable Schema V1 package plus Flyway migrations (default)
+  schema-v1-upgrade clone the explicitly named isolated sara_test_restore_* source,
+                    adopt Schema V1 in place, then apply Flyway migrations
+  clone             compatibility alias for schema-v1; never uses the archived snapshot
+  migration         archived historical rehearsal over supabase/migrations
+  baseline          archived Database-v2 baseline plus forward chain
+  shared-forward    archived Database-v2 pre-adoption baseline: components 00-30, then the
+                  exact pre-v2 migration set; no fresh, v1, or v2
+                  ledger; governed executor exported as SARA_TEST_EXECUTOR_DATABASE_URL
+  pnpm test-db status
+  pnpm test-db down
+USAGE
+}
+
+main() {
+  require_root
+  require_tools
+  validate_static_boundary
+  mkdir -p "$DATA_ROOT" "$STATE_ROOT"
+  chmod 0700 "$DATA_ROOT" "$STATE_ROOT"
+
+  local operation="${1:-}"
+  shift || true
+  acquire_lifecycle_lock "${operation:-none}"
+  case "$operation" in
+    up) up "${1:-standard}" ;;
+    bootstrap) bootstrap "${1:-standard}" ;;
+    reset) reset "${1:-standard}" ;;
+    prepare-upgrade-source) prepare_upgrade_source "$@" ;;
+    run) run_command "$@" ;;
+    status) status ;;
+    down) down ;;
+    *) usage; exit 2 ;;
+  esac
+}
+
+main "$@"

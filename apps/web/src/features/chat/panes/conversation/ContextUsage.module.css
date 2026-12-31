@@ -1,0 +1,23 @@
+.details {
+  display: grid;
+  gap: var(--sara-space-1);
+  font-family: var(--sara-text-body-small-family);
+  font-size: var(--sara-text-body-small-size);
+  font-weight: var(--sara-text-body-small-weight);
+  line-height: var(--sara-text-body-small-line-height);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.details p {
+  margin: 0;
+}
+
+.cached {
+  color: hsl(var(--sara-color-text-secondary));
+}
+
+.fresh {
+  color: hsl(var(--sara-color-text-primary));
+  font-weight: var(--sara-text-body-strong-weight);
+}

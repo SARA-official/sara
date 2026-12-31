@@ -1,0 +1,183 @@
+/*
+ * Communication tab of `SingleContact v3`: one traffic card and a column of disclosures. Shared
+ * card, KPI, bar and row classes come from `../detail.module.css`; this file only adds the parts
+ * the design gives this tab alone (scope line, filter pills, the compact date row, list footers).
+ */
+.root {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sara-space-4);
+  max-width: 1000px;
+}
+/* Long hints and addresses shrink with an ellipsis instead of widening the column. */
+.root > *,
+.traffic > * {
+  min-width: 0;
+}
+
+/* ── Traffic card ─────────────────────────────────────────────────────────── */
+.traffic {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sara-space-2);
+}
+.trafficHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sara-space-1) var(--sara-space-3);
+}
+.trafficHead > h2 {
+  flex: 1 1 12rem;
+}
+.scopeLine {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--sara-text-body-small-size);
+  color: hsl(var(--sara-color-text-muted));
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+/* SARA's own sentence for a scope it cannot read yet: calm, not an alert. */
+.calm {
+  margin: 0;
+  font-family: var(--sara-font-artefact);
+  font-size: var(--sara-text-markdown-size);
+  line-height: var(--sara-text-markdown-line-height);
+  color: hsl(var(--sara-color-text-secondary));
+}
+
+.pills {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-2);
+  min-width: 0;
+}
+
+.filterRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-2) var(--sara-space-4);
+}
+.filterLabel {
+  flex: none;
+  white-space: nowrap;
+  font-size: var(--sara-text-body-small-size);
+  font-weight: var(--sara-text-body-strong-weight);
+  color: hsl(var(--sara-color-text-secondary));
+}
+.dates {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-2) var(--sara-space-3);
+}
+.dateField {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+}
+.tz {
+  font-size: var(--sara-text-body-small-size);
+  color: hsl(var(--sara-color-text-muted));
+}
+.note {
+  margin: 0;
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+  color: hsl(var(--sara-color-text-muted));
+}
+.alert {
+  margin: 0;
+  font-size: var(--sara-text-label-size);
+  color: hsl(var(--sara-color-status-danger-text));
+}
+/* Why a row cannot be answered from SARA: said in words, quieter than an action. */
+.replyReason {
+  color: hsl(var(--sara-color-text-muted));
+  font-style: italic;
+}
+
+/* ── Outgoing mail that is not finished yet ───────────────────────────────── */
+.sends {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.sends > * {
+  min-width: 0;
+}
+.sendState {
+  font-weight: var(--sara-text-body-strong-weight);
+  color: hsl(var(--sara-color-text-secondary));
+}
+.sendState[data-state='failed'] {
+  color: hsl(var(--sara-color-status-danger-text));
+}
+.sendState[data-state='delivery_unknown'] {
+  color: hsl(var(--sara-color-status-warning-text));
+}
+
+/* A reply-latency tile: a duration instead of a count, same tile as the counts. */
+
+/* Three tiles in a row, as in the design, and two on a phone. */
+.kpis.kpis {
+  display: grid;
+  gap: var(--sara-space-2);
+  grid-template-columns: repeat(auto-fill, minmax(max(calc(2 * var(--sara-space-20)), calc((100% - 2 * var(--sara-space-2)) / 3)), 1fr));
+  margin-top: var(--sara-space-1);
+}
+
+/* ── Disclosure bodies ────────────────────────────────────────────────────── */
+/* The disclosure body already draws the rule above the first row. */
+.listRows > li:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+.listNote {
+  margin: 0;
+  padding: 0 0 var(--sara-space-3);
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-text-label-line-height);
+  color: hsl(var(--sara-color-text-muted));
+}
+.listNote:last-child {
+  padding-bottom: 0;
+}
+.listFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-2) var(--sara-space-3);
+  padding-top: var(--sara-space-3);
+  border-top: var(--sara-border-width-default) solid hsl(var(--sara-color-border-quiet));
+  font-size: var(--sara-text-body-small-size);
+  color: hsl(var(--sara-color-text-muted));
+}
+/* Without rows the disclosure's own line is the only one. */
+.listFoot:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+.listFoot > button {
+  margin-left: auto;
+}
+
+@media (width < 768px) {
+  .scopeLine {
+    flex-basis: 100%;
+    text-align: left;
+  }
+  .dateField {
+    flex: 1 1 9rem;
+  }
+}
+
+/* Touch: neighbouring buttons share the gap between them as reach, so each says how wide it is. */
+@media (width < 768px), (pointer: coarse) {
+  .pills {
+    --sara-hit-neighbour-gap: var(--sara-space-2);
+  }
+}

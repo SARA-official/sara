@@ -1,0 +1,203 @@
+/* Layout of the profile rows and the photo control. All fields and buttons are canonical. */
+.panel {
+  padding-block-start: var(--sara-density-section-gap);
+}
+
+.nameGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sara-space-3);
+}
+
+.tabLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+}
+
+.limit {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr) var(--sara-space-24);
+  gap: var(--sara-space-2);
+}
+
+.numeric {
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+
+.photo {
+  position: relative;
+  display: flex;
+  flex: none;
+  border-radius: var(--sara-radius-pill);
+  cursor: pointer;
+}
+
+.photo[data-busy] {
+  pointer-events: none;
+}
+
+.photo:focus-within {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: var(--sara-space-0-5);
+}
+
+.photoOverlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--sara-radius-pill);
+  color: hsl(var(--sara-color-text-inverse));
+  background: hsl(var(--sara-color-bg-inverse));
+  opacity: 0;
+  transition: opacity var(--sara-motion-fast) var(--sara-ease-standard);
+}
+
+.photo:hover .photoOverlay,
+.photo:focus-within .photoOverlay,
+.photo[data-busy] .photoOverlay {
+  opacity: 0.8;
+}
+
+.photoBadge {
+  position: absolute;
+  inset-block-end: calc(var(--sara-space-1) * -1);
+  inset-inline-end: calc(var(--sara-space-1) * -1);
+  display: flex;
+  width: var(--sara-space-5);
+  height: var(--sara-space-5);
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--sara-radius-pill);
+  color: hsl(var(--sara-color-action-primary-text));
+  background: hsl(var(--sara-color-action-primary));
+}
+
+.photo[data-busy] .spinner {
+  display: inline-flex;
+  animation: profile-photo-spin var(--sara-motion-spinner) var(--sara-ease-spinner) infinite;
+}
+
+@keyframes profile-photo-spin {
+  to {
+    rotate: 1turn;
+  }
+}
+
+.fileInput {
+  position: absolute;
+  width: var(--sara-border-width-default);
+  height: var(--sara-border-width-default);
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.photoActions {
+  --sara-hit-neighbour-gap-block: var(--sara-space-1);
+
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sara-space-1);
+}
+
+.error {
+  color: hsl(var(--sara-color-status-danger-text));
+}
+
+.holidays {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-3);
+}
+
+.regions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.region {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-2);
+}
+
+.regionName {
+  flex: 1 1 0;
+  min-width: 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+}
+
+/* Phone: the country on its own line, region and remove button beside each other below it. */
+.region:has(.regionSelect) .regionName {
+  flex-basis: 100%;
+}
+
+.regionSelect {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.addCountry {
+  width: 100%;
+}
+
+.note {
+  margin: 0;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-line-height);
+}
+
+.note ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.note p {
+  margin: 0;
+}
+
+.skeletonLine {
+  width: 75%;
+}
+
+.slowBar {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: var(--sara-border-width-focus);
+  border-radius: var(--sara-radius-pill);
+  background: hsl(var(--sara-color-border-strong));
+}
+
+@media (min-width: 640px) {
+  .nameGrid {
+    grid-template-columns: minmax(0, 0.6fr) minmax(0, 1.4fr) minmax(0, 1.4fr) minmax(0, 0.6fr);
+  }
+
+  .region:has(.regionSelect) .regionName {
+    flex-basis: 0;
+  }
+
+  .regionSelect {
+    flex: 0 1 var(--sara-measure-sidebar);
+  }
+
+  .addCountry {
+    max-width: var(--sara-measure-side-rail);
+  }
+}

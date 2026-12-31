@@ -1,0 +1,115 @@
+/* Calm shell measures, 00-D §2.4 Rev 3. The 752px measure is uniform across the entry screen, the
+   message list and the composer; page padding is 0 32px. There is no header band on this route. */
+
+.column {
+  position: relative;
+  display: flex;
+  min-height: 100%;
+  flex-direction: column;
+  padding-inline: var(--sara-space-8);
+}
+
+/*
+ * The pane while files are dragged over it.
+ *
+ * An outline, not a border: a border would be laid out and the whole column would shift by its
+ * width at the instant the drag starts. `outline-offset` pulls it inside the padding so it reads as
+ * the pane's own edge. The colour is the focus colour — a drag over a target is that target being
+ * addressed, and the token set has no second "you are holding something over me" colour.
+ */
+.column[data-file-drag='true'] {
+  outline: var(--sara-border-width-focus) dashed hsl(var(--sara-color-border-focus));
+  outline-offset: calc(-1 * var(--sara-border-width-focus));
+}
+
+/*
+ * The one line the drag says, plus the limit the palette row already says.
+ *
+ * It floats over the column instead of joining it, and it takes no pointer events: the drop has to
+ * reach the pane underneath, and a cue that swallowed the drop would be the one thing that makes
+ * dropping impossible. The card is the same floating-surface treatment the source peek uses.
+ */
+.dropTarget {
+  position: absolute;
+  inset: var(--sara-space-2);
+  z-index: var(--sara-z-overlay);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sara-space-1);
+  pointer-events: none;
+  border-radius: var(--sara-radius-lg);
+  background: hsl(var(--sara-color-bg-surface));
+  box-shadow: var(--sara-shadow-popover);
+  padding: var(--sara-space-4) var(--sara-space-6);
+  text-align: center;
+}
+
+.dropTargetTitle {
+  margin: 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+  font-weight: var(--sara-text-label-strong-weight);
+}
+
+.dropTargetHint {
+  margin: 0;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+}
+
+.measure {
+  width: 100%;
+  max-width: calc(var(--sara-measure-wide-content) + var(--sara-space-8));
+  margin-inline: auto;
+}
+
+.conversation {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding-block-start: var(--sara-space-6);
+}
+
+/* A sticky field can never be scrolled out of the scroll owner's bottom scroll padding: with the
+   padding in place the browser scrolls the transcript on focus and on every keystroke trying to
+   reveal the one-line draft (390px: -315px on tap, -24px per character). */
+:global([data-sara-scroll-owner='split-primary']):has(.composer) {
+  scroll-padding-block-end: 0;
+}
+
+/* The input is the canonical dock (`InputDock`): what it does on a phone, and that it sticks, is there. Here
+   only its look beside a mouse: on the page's ground, in the conversation's measure. */
+@media (width >= 768px) {
+  .composer {
+    z-index: var(--sara-z-sticky);
+    display: grid;
+    /* One column that may shrink below its content: without it the implicit `auto` column grows
+       with the longest chip name and the composer becomes wider than its measure. */
+    grid-template-columns: minmax(0, 1fr);
+    background: hsl(var(--sara-color-bg-canvas));
+  }
+
+  .composer > * {
+    min-block-size: 0;
+    min-inline-size: 0;
+  }
+}
+
+.states {
+  padding-block: var(--sara-space-4);
+}
+
+/* D-2: the dossier is a result card in the reading column, not a fourth pane. It keeps the same
+   measure as the turns above it and hangs below the run that produced it. */
+.dossier {
+  padding-block: var(--sara-space-5) var(--sara-space-4);
+}
+
+@media (width < 768px) {
+  .column {
+    padding-inline: var(--sara-space-4);
+  }
+}

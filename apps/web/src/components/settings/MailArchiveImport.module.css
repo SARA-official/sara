@@ -1,0 +1,5 @@
+/* The file picker fills its parent: a bounded height so its list scrolls inside the dialog. */
+.picker {
+  block-size: var(--sara-measure-peek);
+  max-block-size: var(--sara-measure-mobile-sheet-max-block-size);
+}

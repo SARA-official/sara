@@ -1,0 +1,22 @@
+{
+  "schema": "sara.db-v2-schema-head.v1",
+  "public_security_inventory": {
+    "schema_acl": {
+      "count": 1,
+      "sha256": "d750ceed0f98f1b07d91ff2b77eda4eed5f1383299b4d62bcf9288afb6d8e62f"
+    },
+    "relations": {
+      "count": 472,
+      "sha256": "3740fc6823dce2d58cab771580a327ae27ab2c37cfa8452d9a62a62c30ad87b2"
+    },
+    "policies": {
+      "count": 707,
+      "sha256": "824a548ac0cabc0ad7aa461551198010c3e562862ed5ef33ad2234a13d705a01"
+    },
+    "function_acls": {
+      "count": 286,
+      "sha256": "fcaf390f7fd28a53820248b427b549bd58117f4d161b9e14d786bd1139979f5d"
+    }
+  },
+  "expected_public_fk_constraints": 1128
+}

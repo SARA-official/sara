@@ -1,0 +1,377 @@
+{
+  "title": "Heute",
+  "greeting": {
+    "morning": "Guten Morgen, {name}.",
+    "afternoon": "Guten Tag, {name}.",
+    "evening": "Guten Abend, {name}."
+  },
+  "day": {
+    "occurrences": "{count, plural, one {Ein Termin um {first}} other {# Termine · erster Start {first} · letzter Start {last}}}",
+    "seriesTimeline": "Die Zeitleiste zeigt den ersten Termin der Gruppe. Alle Termine im Kalender öffnen.",
+    "status": { "open": "offen", "tentative": "vielleicht", "declined": "abgelehnt" },
+    "appointmentCount": "{count, plural, one {# Termin} other {# Termine}}",
+    "allDay": "Ganztägig",
+    "untitled": "Termin ohne Titel",
+    "inCalendars": "in {count} Kalendern",
+    "showFollowingWeek": "Nächste Woche anzeigen",
+    "hideFollowingWeek": "Nächste Woche ausblenden",
+    "title": "Heute",
+    "nextDays": "Nächste Tage",
+    "calendar": "Kalender",
+    "now": "Jetzt {time}",
+    "overlap": "Überschneidung",
+    "blockFocus": "Für Fokus blocken",
+    "suggested": "Vorschlag",
+    "held": "Gehalten",
+    "heldNote": "Gehalten bis {time}. Nur was brennt, kommt durch.",
+    "hidden": "{count, plural, one {# ausgeblendeter Termin heute} other {# ausgeblendete Termine heute}} · Sichtbarkeit verwalten",
+    "hiddenOverlap": "{count, plural, one {# möglicher Terminkonflikt} other {# mögliche Terminkonflikte}}",
+    "noEvents": "Heute keine Termine",
+    "nextAppointment": "Nächster Termin: {title}"
+  },
+  "sections": {
+    "call": {
+      "title": "Deine Entscheidung",
+      "description": "Nichts hier bewegt sich, bis du entscheidest"
+    },
+    "fix": {
+      "title": "Eine Korrektur",
+      "description": "Etwas, das ich falsch gemacht habe"
+    },
+    "prep": {
+      "title": "Für dich vorbereitet",
+      "description": "Recherche erledigt, nächster Schritt bereit"
+    },
+    "know": {
+      "title": "Gut zu wissen",
+      "description": "Keine Entscheidung nötig"
+    },
+    "done": {
+      "title": "Erledigt",
+      "description": "Bestätigte Ergebnisse"
+    }
+  },
+  "showMore": "{count} weitere anzeigen",
+  "loadMoreFailed": "Die weiteren Einträge konnten nicht geladen werden.",
+  "loadFailed": "Heute konnte nicht geladen werden.",
+  "retry": "Erneut versuchen",
+  "showLess": "Weniger anzeigen",
+  "openDecisions": "Alle Entscheidungen",
+  "basis": {
+    "confirmed": "Bestätigt",
+    "assumption": "Annahme",
+    "unchecked": "Nicht geprüft"
+  },
+  "item": {
+    "keepInQuestion": "beibehalten",
+    "keepAsIs": "Beibehalten",
+    "kept": "Antwort gespeichert. Alles bleibt wie bisher.",
+    "keepFailed": "Die Antwort konnte nicht gespeichert werden. Bitte prüfe die aktuelle Frage und versuche es erneut.",
+    "discuss": "Mit SARA besprechen",
+    "discussRequest": "Bitte hilf mir bei dieser Entscheidung und erkläre mir die Folgen der einzelnen Möglichkeiten.",
+    "cleanup": "Bereinigung mit SARA besprechen",
+    "cleanupRequest": "Bitte prüfe die Option „{option}“. Welche Termine und Personen wären betroffen? Zeig mir die Schritte, ohne etwas am Kalender zu ändern.",
+    "organizer": "Nachfrage mit SARA entwerfen",
+    "organizerRequest": "Bitte entwirf eine Nachricht für die Option „{option}“. Zeig mir den Entwurf hier, ohne ihn zu senden oder den Kalender zu ändern.",
+    "discussOption": "„{option}“ mit SARA besprechen",
+    "optionRequest": "Bitte besprich mit mir die Option „{option}“ und ihre Folgen. Führe sie noch nicht aus.",
+    "options": "Möglichkeiten",
+    "detailsSources": "Details · {count, plural, one {# Quelle} other {# Quellen}}",
+    "more": "Weitere Aktionen",
+    "laterAt": "Später · {date}, {time}",
+    "laterUnset": "Später · Arbeitsbeginn nicht festgelegt",
+    "toSara": "An SARA",
+    "referenceHeading": "# Neue Referenz:",
+    "referenceTitle": "## Titel: {title}",
+    "referenceLine": "{label}: {text}",
+    "deadline": "Frist",
+    "deadlineStatus": { "missing": "nicht belegt", "ambiguous": "mehrdeutig" },
+    "kinds": {
+      "decision": "Entscheidung",
+      "information": "Information",
+      "warning": "Warnung",
+      "task": "Aufgabe"
+    },
+    "openTask": "Aufgabe öffnen",
+    "openCalendar": "Im Kalender öffnen",
+    "openIntegrations": "Integrationen öffnen",
+    "openSource": "Öffnen",
+    "openMailNamed": "E-Mail „{name}“ öffnen",
+    "subscriptionSearchIncomplete": "Die Suche nach zugehörigen E-Mails ist unvollständig.",
+    "referenceFailed": "Die Referenz konnte nicht im Chat geöffnet werden.",
+    "factCheck": {
+      "status": {
+        "belegt": "Belegt",
+        "schwaecher_belegt": "Schwächer belegt",
+        "unbelegt": "Nicht belegt",
+        "nicht_geprueft": "Noch nicht geprüft"
+      },
+      "certainty": {
+        "confirmed": "bestätigt",
+        "reported_by_third_party": "von Dritten berichtet",
+        "likely_or_suspected": "wahrscheinlich oder vermutet",
+        "possible": "möglich",
+        "not_stated": "nicht angegeben"
+      },
+      "sourceCertainty": "Sicherheit der Quelle: {certainty}",
+      "sourceSays": "Die Quelle sagt: {quote}",
+      "serverAssignmentNotEvidenced": "Server-Zuordnung nicht belegt"
+    },
+    "sources": "Quellen · {count}",
+    "proposal": "Nächster Schritt",
+    "stillOpen": "Noch offen",
+    "overlapChoices": "Was wird verschoben?",
+    "expected": "Erwartet",
+    "whyShown": "Warum hier",
+    "details": "Details",
+    "done": "Erledigt",
+    "hide": "Ausblenden",
+    "later": "Später",
+    "discussInChat": "Im Chat besprechen",
+    "answerContext": "Zu „{title}“:"
+  },
+  "atHand": {
+    "title": "Griffbereit",
+    "leftOff": "Wo du aufgehört hast",
+    "continue": "Weiter",
+    "seeIt": "Ansehen",
+    "recent": "Zuletzt",
+    "recentCount": "{shown} von {total} angezeigt",
+    "fullHistory": "Ganzer Verlauf",
+    "tasks": "Aufgaben",
+    "tasksOpen": "{count} offen",
+    "allTasks": "Alle Aufgaben · {count}",
+    "allTasksUncounted": "Alle Aufgaben",
+    "thisWeek": "Diese Woche",
+    "priorities": "{count} Prioritäten",
+    "priorityDone": "{done} von {total}",
+    "next": "Als Nächstes: {text}",
+    "markDone": "Als erledigt markieren",
+    "markOpen": "Wieder öffnen",
+    "show": "Griffbereit einblenden",
+    "hide": "Spalte ausblenden",
+    "hint": "Zur Hand: dein Tag, Aufgaben, wo du aufgehört hast",
+    "resize": "Spaltenbreite ändern",
+    "resizeReset": "Ziehen zum Ändern, Doppelklick setzt zurück"
+  },
+  "composer": {
+    "placeholder": "Frag etwas, oder sag, was du heute erledigen willst",
+    "send": "Senden",
+    "show": "Eingabefeld zurückholen",
+    "phonePlaceholder": "Frag etwas",
+    "hide": "Eingabefeld verstecken",
+    "palette": "Alles: Dateien, Skills, Modell"
+  },
+  "index": {
+    "label": "Springen zu",
+    "call": "zu entscheiden",
+    "fix": "{count, plural, one {Korrektur} other {Korrekturen}}",
+    "prep": "vorbereitet",
+    "know": "wissenswert",
+    "work": "laufen",
+    "done": "erledigt"
+  },
+  "learned": {
+    "title": "Was ich gelernt habe",
+    "description": "Fakten, die ich aufgeschnappt habe. Bestätige sie, bevor ich mich darauf verlasse",
+    "from": "Aus {source}",
+    "confirm": "Bestätigen",
+    "correct": "Korrigieren",
+    "hide": "Ausblenden",
+    "confirmed": "Bestätigt",
+    "undo": "Rückgängig",
+    "retract": "Zurückziehen",
+    "retractTitle": "Diesen Eintrag zurückziehen?",
+    "retractDescription": "Ich verwende ihn dann nicht mehr. Der Verlauf bleibt erhalten, es wird nichts gelöscht.",
+    "retractCancel": "Abbrechen"
+  },
+  "work": {
+    "failed": "Fehlgeschlagen",
+    "title": "SARA bei der Arbeit",
+    "description": "Landet unter Erledigt, sobald es fertig ist",
+    "nothingElse": "Sonst läuft nichts.",
+    "sheetTitle": "SARA bei der Arbeit",
+    "bucket": {
+      "running": "Läuft gerade",
+      "since_last_visit": "Seit deinem letzten Besuch",
+      "earlier": "Früher"
+    }
+  },
+  "balance": "{total} heute · {call} zu entscheiden · {fix} Korrektur · {prep} vorbereitet · {know} wissenswert · {done} erledigt",
+  "setup": {
+    "saas": {
+      "mailbox": {
+        "title": "Postfach verbinden",
+        "description": "Dann kann ich dir hier zeigen, welche Mails und Termine heute wichtig sind.",
+        "action": "Verbinden"
+      },
+      "setup": {
+        "title": "Einrichtung fortsetzen",
+        "description": "Ein paar Fragen an dich sind noch offen.",
+        "action": "Fortsetzen"
+      }
+    },
+    "foss": {
+      "mailbox": {
+        "title": "Postfach verbinden",
+        "description": "Deine Installation läuft. Mit deinem Postfach kann ich dir hier zeigen, was heute wichtig ist.",
+        "action": "Verbinden"
+      },
+      "setup": {
+        "title": "Installation fertig einrichten",
+        "description": "Einige Schritte für deine Installation sind noch offen.",
+        "action": "Fortsetzen"
+      }
+    },
+    "dismiss": "Hinweis ausblenden",
+    "dismissFailed": "Der Hinweis konnte nicht ausgeblendet werden. Versuch es noch einmal."
+  },
+  "closeDay": "Für heute fertig",
+  "evening": {
+    "title": "Für heute fertig, {name}.",
+    "doneToday": "Heute erledigt",
+    "carriedOver": "Übertragen",
+    "tomorrow": "Morgen",
+    "reopen": "Tag wieder öffnen",
+    "titleUnnamed": "Guten Abend."
+  },
+  "done": {
+    "expand": "Details zeigen",
+    "collapse": "Einklappen"
+  },
+  "footer": {
+    "label": "Navigation Heute",
+    "chat": "Mit SARA chatten",
+    "chatShort": "SARA",
+    "switch": "Ansicht wechseln",
+    "brief": "Brief",
+    "menu": "Menü",
+    "menuLabel": "Menü öffnen",
+    "closeSheet": "Schließen"
+  },
+  "band": {
+    "badge": "Deine Entscheidung",
+    "title": "{count, plural, one {Eine Überschneidung} other {# Überschneidungen}}",
+    "sorted": "Erledigt",
+    "hint": "Wähle, was sich verschiebt, dann bereite ich andere Zeiten vor. Nichts wird abgesagt.",
+    "result": "{day} · {choice}",
+    "undo": "Rückgängig",
+    "ignore": "Überschneidung ignorieren"
+  },
+  "acted": {
+    "done": "Als erledigt markiert.",
+    "later": "Für später vorgemerkt.",
+    "hide": "Karte ausgeblendet.",
+    "undoFailed": "Die Aktion konnte nicht rückgängig gemacht werden.",
+    "result": "Erledigt: {action}",
+    "undo": "Rückgängig",
+    "toast": "{title} · {action}",
+    "failed": "Die Rückmeldung konnte nicht bestätigt werden."
+  },
+  "focus": {
+    "band": "Fokus bis {time} · nur was brennt",
+    "end": "Beenden"
+  },
+  "mail": {
+    "line": "Die Synchronisierung mit deinem {provider}-Konto ist gestört.",
+    "impact": "Bis das behoben ist, erreicht mich neue Post dieses Kontos nicht, der Brief kann also etwas übersehen.",
+    "fix": "Zu den Integrationen",
+    "unknownProvider": "Mail"
+  },
+  "stand": {
+    "prepare": "Überblick erstellen",
+    "noModel": "SARA braucht für den Überblick ein verbundenes Modell. Wähle es unter Automationen aus.",
+    "preparingOverview": "Überblick wird erstellt …",
+    "requestFailed": "Der Überblick konnte nicht angefordert werden.",
+    "overviewFailed": "SARA konnte den letzten Überblick nicht erstellen.",
+    "introUnavailable": "Es ist noch keine gültige Einleitung gespeichert.",
+    "editionAt": "Stand {date}, {time} (Wien).",
+    "label": "Stand",
+    "asOf": "Stand {time}",
+    "refreshing": "Stand {date}, {time} · wird aktualisiert",
+    "stale": "älterer Stand",
+    "pending": "Stand wird vorbereitet",
+    "unavailable": "Stand nicht verfügbar",
+    "languageUnknown": "Die Sprache der Einträge ist nicht gespeichert, deshalb wird nichts ausgeblendet.",
+    "languageUnknownCount": "Bei {count} Einträgen ist die Sprache nicht gespeichert, deshalb wird nichts ausgeblendet.",
+    "taskDigests": "{count} Aufgaben-Zusammenfassungen sind hier nicht aufgeführt",
+    "workExcluded": "{count} interne oder Test-Läufe sind hier nicht aufgeführt",
+    "originUnknown": "Bei {count} Einträgen ist der Ursprung unbekannt",
+    "sourcesUnresolved": "{count} Quellen konnten nicht aufgelöst werden",
+    "sourcesUnsupported": "{count} Quellen (z. B. Belege oder Artefakte) werden noch nicht angezeigt",
+    "deferral": {
+      "dayRuns": "Die eingestellte Zahl automatischer Today-Ausgaben für heute ist erreicht.",
+      "dayTokens": "Das Tageslimit für Today-Token ist erreicht.",
+      "dayCost": "Das Tageslimit für Today-Kosten ist erreicht.",
+      "usageUnknown": "Der Verbrauch einer vorherigen Ausgabe konnte noch nicht geklärt werden.",
+      "load": "Die automatische Ausgabe wartet wegen hoher Systemlast.",
+      "minimumGap": "Der Mindestabstand zur vorherigen Ausgabe ist noch nicht erreicht.",
+      "changesPending": "Die automatische Ausgabe wartet noch auf die letzten Änderungen.",
+      "publicationRefused": "Die letzte Ausgabe konnte nicht übernommen werden, weil sich Quellen oder Freigaben währenddessen geändert haben; sie wird beim nächsten Versuch erneut geprüft.",
+      "inputSize": "Die aktuellen Quellen überschreiten das eingestellte Eingabelimit.",
+      "providerQuota": "Der Modellanbieter lässt gerade keine weitere Ausgabe zu.",
+      "providerBudget": "Das Budget für den Modellanbieter ist vorerst ausgeschöpft.",
+      "retryAt": "Frühester automatischer Start: {date}, {time} Uhr (Wien); eine neue Ausgabe erscheint nach erfolgreicher Verarbeitung.",
+      "dueNextCycle": "Der Start wird im nächsten Prüfzyklus anhand der aktuellen Bedingungen geprüft.",
+      "startUnknown": "Der nächste automatische Start hängt von den aktuellen Bedingungen ab; ein Zeitpunkt steht noch nicht fest.",
+      "afterDayReset": "Automatische Ausgaben sind nach dem Tageswechsel um 00:00 Uhr (Wien) innerhalb deiner Arbeitszeit wieder möglich.",
+      "afterInputChange": "Die nächste Ausgabe ist möglich, sobald Quellenumfang und Eingabeeinstellung zusammenpassen.",
+      "afterProvider": "Die nächste Ausgabe ist möglich, sobald der Modellanbieter wieder Anfragen annimmt.",
+      "afterLoad": "Die nächste automatische Ausgabe folgt, sobald wieder Kapazität frei ist.",
+      "afterUsage": "Der nächste automatische Versuch folgt, sobald der Verbrauch geklärt ist.",
+      "nextCycle": "Der Start wird bei der nächsten automatischen Prüfung erneut bewertet."
+    }
+  },
+  "greetingUnnamed": {
+    "morning": "Guten Morgen.",
+    "afternoon": "Guten Tag.",
+    "evening": "Guten Abend."
+  },
+  "hints": {
+    "title": "Hinweise",
+    "description": "Was dir sonst entgeht",
+    "kinds": "Hinweisarten",
+    "settings": "Zu den Briefing-Einstellungen",
+    "kind": {
+      "holiday": "Feiertage mit Terminen",
+      "overlap": "Überschneidungen",
+      "mail": "Mails zu Terminen",
+      "calendar_change": "Verlegte oder gelöschte Termine"
+    }
+  },
+  "balanceParts": {
+    "total": "{count} heute",
+    "call": "{count} zu entscheiden",
+    "fix": "{count} Korrektur",
+    "prep": "{count} vorbereitet",
+    "know": "{count} wissenswert",
+    "done": "{count} erledigt"
+  },
+  "absence": {
+    "series": "{count, plural, one {Ein Termin um {first}} other {# Termine · erster Start {first} · letzter Start {last}}}",
+    "title": "Seit du weg warst",
+    "description": "Vor {count} Tagen warst du zuletzt da",
+    "lastVisit": "Letzter Besuch {time}",
+    "lastVisitUnknown": "Letzter Besuch nicht erfasst",
+    "incomplete": "Liste noch nicht vollständig",
+    "inventoryNotComplete": "Bestand „{source}“ noch nicht vollständig gelesen",
+    "deadlineExpired": "Frist abgelaufen",
+    "other": "Älter, später oder ohne Datum",
+    "more": "{count} weitere zeigen",
+    "less": "Weniger zeigen"
+  },
+  "prepared": {
+    "source": {
+      "background": "Im Hintergrund erstellt"
+    },
+    "showOlder": "{count} frühere Fassungen",
+    "hideOlder": "Frühere Fassungen ausblenden",
+    "revision": "Fassung {number}",
+    "matterUnknown": "Vorgangszuordnung noch nicht gespeichert; nach Arbeitsblatt zusammengefasst"
+  },
+  "provider": {
+    "google": "Google Mail",
+    "microsoft": "Microsoft 365",
+    "imap": "IMAP"
+  }
+}

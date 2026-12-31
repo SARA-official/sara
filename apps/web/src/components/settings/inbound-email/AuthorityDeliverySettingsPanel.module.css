@@ -1,0 +1,19 @@
+.form {
+  display: grid;
+  gap: var(--sara-space-4);
+}
+
+.field {
+  position: relative;
+  min-inline-size: 0;
+}
+
+.loading {
+  position: absolute;
+  inset: 0;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-start;
+}

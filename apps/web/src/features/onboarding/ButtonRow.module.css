@@ -1,0 +1,11 @@
+/* Button rows of onboarding and the connect form: the way out at the far left, the main button at the far right. */
+.row { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--sara-space-2); }
+
+/*
+ * The way out. The offset takes back the side space of the ghost button inside (md: its padding, quiet sm: its
+ * padding and the width it reserves for the heavier label), so the label starts where the text does.
+ */
+.out { display: flex; min-inline-size: 0; margin-inline-end: auto; margin-inline-start: calc(-1 * var(--sara-space-4)); }
+
+/* Two buttons on the right stay together when the row wraps. */
+.main { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--sara-space-2); min-inline-size: 0; }

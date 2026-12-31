@@ -1,0 +1,160 @@
+#!/usr/bin/env bash
+set -Eeuo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPOSITORY_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+DATABASE_URL="${TEST_DATABASE_URL:?TEST_DATABASE_URL is required}"
+TEST_IDENTITY="${SARA_TEST_DATABASE_IDENTITY:-sara-local-postgres-test-v1}"
+MODE="${1:-fresh}"
+[[ "$MODE" == 'fresh' || "$MODE" == 'adopt-v1' || "$MODE" == 'prepare-adoption-restore' ]] || {
+  printf '[schema-v1-ci] ERROR: mode must be fresh, adopt-v1, or prepare-adoption-restore.\n' >&2
+  exit 2
+}
+
+for file in \
+  database/schema-v1/manifest.json \
+  database/schema-v1/platform-and-roles.sql \
+  database/schema-v1/schema.sql \
+  database/schema-v1/reference-seeds.sql \
+  database/schema-v1/verify.sql \
+  scripts/db-v1/cli.mjs; do
+  [[ -f "$REPOSITORY_ROOT/$file" ]] || {
+    printf '[schema-v1-ci] ERROR: required Schema V1 input is missing: %s\n' "$file" >&2
+    exit 1
+  }
+done
+
+for name in \
+  SARA_DB_V1_EXPECT_DATABASE \
+  SARA_DB_V1_EXPECT_ROLE \
+  SARA_DB_V1_EXPECT_SERVER_ADDRESS \
+  SARA_DB_V1_EXPECT_SERVER_PORT \
+  SARA_DB_V1_EXPECT_SYSTEM_IDENTIFIER \
+  SARA_DB_V1_EXPECT_DATABASE_OID; do
+  [[ -n "${!name:-}" ]] || {
+    printf '[schema-v1-ci] ERROR: %s is required from the governed disposable target owner.\n' "$name" >&2
+    exit 1
+  }
+done
+
+# This is deliberately the first operation that can reach the supplied target.
+# It rejects shared/live endpoints before constructing a PostgreSQL client and
+# then proves the pinned container/runtime plus the caller-bound DB identity.
+SARA_DB_V1_DATABASE_URL="$DATABASE_URL" \
+  SARA_DB_V1_TARGET_CLASS='disposable' \
+  SARA_DB_V1_DISPOSABLE_PROOF="disposable:$SARA_DB_V1_EXPECT_SYSTEM_IDENTIFIER:$SARA_DB_V1_EXPECT_DATABASE_OID" \
+  node "$REPOSITORY_ROOT/scripts/db-v1/cli.mjs" prove-disposable-runtime >/dev/null
+
+prebootstrap_ready_sql="SELECT (
+  to_regnamespace('auth') IS NOT NULL
+  AND to_regclass('auth.users') IS NOT NULL
+  AND to_regrole('supabase_admin') IS NOT NULL
+  AND EXISTS (
+    SELECT 1
+    FROM pg_catalog.pg_roles
+    WHERE rolname = current_user
+      AND (rolsuper OR rolcreaterole)
+  )
+)::text"
+for attempt in $(seq 1 120); do
+  platform_ready="$(psql "$DATABASE_URL" -Atc "$prebootstrap_ready_sql" 2>/dev/null || true)"
+  [[ "$platform_ready" == 'true' ]] && break
+  if [[ "$attempt" -eq 120 ]]; then
+    printf '[schema-v1-ci] ERROR: pinned PostgreSQL platform initialization did not finish.\n' >&2
+    exit 1
+  fi
+  if (( attempt % 15 == 0 )); then
+    printf '[schema-v1-ci] waiting for pinned PostgreSQL platform initialization: %ss/120s\n' "$attempt"
+  fi
+  sleep 1
+done
+
+if [[ "$MODE" == 'fresh' || "$MODE" == 'prepare-adoption-restore' ]]; then
+  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 \
+    -f "$REPOSITORY_ROOT/scripts/test-db/init/99-sara-test-identity.sql"
+  psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -v test_identity="$TEST_IDENTITY" <<'SQL'
+BEGIN;
+CREATE SCHEMA sara_test_control AUTHORIZATION supabase_admin;
+CREATE TABLE sara_test_control.server_identity (
+  singleton BOOLEAN PRIMARY KEY DEFAULT TRUE CHECK (singleton),
+  identity TEXT NOT NULL
+);
+INSERT INTO sara_test_control.server_identity (singleton, identity)
+VALUES (TRUE, :'test_identity');
+DROP SCHEMA public CASCADE;
+COMMIT;
+SQL
+fi
+
+platform_ready_sql="SELECT (
+  to_regnamespace('auth') IS NOT NULL
+  AND to_regnamespace('extensions') IS NOT NULL
+  AND to_regnamespace('storage') IS NOT NULL
+  AND to_regclass('auth.identities') IS NOT NULL
+  AND to_regclass('auth.users') IS NOT NULL
+  AND to_regclass('storage.buckets') IS NOT NULL
+  AND to_regclass('storage.objects') IS NOT NULL
+  AND to_regprocedure('auth.jwt()') IS NOT NULL
+  AND to_regprocedure('auth.role()') IS NOT NULL
+  AND to_regprocedure('auth.uid()') IS NOT NULL
+  AND to_regrole('anon') IS NOT NULL
+  AND to_regrole('authenticated') IS NOT NULL
+  AND to_regrole('service_role') IS NOT NULL
+  AND to_regrole('supabase_admin') IS NOT NULL
+  AND to_regrole('supabase_auth_admin') IS NOT NULL
+  AND EXISTS (
+    SELECT 1
+    FROM pg_catalog.pg_roles
+    WHERE rolname = current_user
+      AND (rolsuper OR rolcreaterole)
+  )
+  AND (
+    SELECT count(*) = 5
+    FROM pg_catalog.pg_available_extensions
+    WHERE name IN ('btree_gist', 'pgcrypto', 'unaccent', 'uuid-ossp', 'vector')
+      AND default_version IS NOT NULL
+  )
+  AND (
+    SELECT count(*) = 3
+    FROM pg_catalog.pg_extension AS extension_record
+    JOIN pg_catalog.pg_namespace AS namespace
+      ON namespace.oid = extension_record.extnamespace
+    WHERE extension_record.extname IN ('btree_gist', 'pgcrypto', 'uuid-ossp')
+      AND namespace.nspname = 'extensions'
+      AND extension_record.extversion IS NOT NULL
+  )
+  AND NOT EXISTS (
+    SELECT 1
+    FROM pg_catalog.pg_extension AS extension_record
+    JOIN pg_catalog.pg_namespace AS namespace
+      ON namespace.oid = extension_record.extnamespace
+    WHERE extension_record.extname IN ('btree_gist', 'pgcrypto', 'uuid-ossp')
+      AND namespace.nspname <> 'extensions'
+  )
+)::text"
+for attempt in $(seq 1 120); do
+  platform_ready="$(psql "$DATABASE_URL" -Atc "$platform_ready_sql" 2>/dev/null || true)"
+  [[ "$platform_ready" == 'true' ]] && break
+  if [[ "$attempt" -eq 120 ]]; then
+    printf '[schema-v1-ci] ERROR: pinned PostgreSQL platform initialization did not finish.\n' >&2
+    exit 1
+  fi
+  if (( attempt % 15 == 0 )); then
+    printf '[schema-v1-ci] waiting for pinned PostgreSQL platform initialization: %ss/120s\n' "$attempt"
+  fi
+  sleep 1
+done
+
+SARA_DB_V1_DATABASE_URL="$DATABASE_URL" \
+  SARA_DB_V1_TARGET_CLASS='disposable' \
+  SARA_DB_V1_DISPOSABLE_PROOF="disposable:$SARA_DB_V1_EXPECT_SYSTEM_IDENTIFIER:$SARA_DB_V1_EXPECT_DATABASE_OID" \
+  node "$REPOSITORY_ROOT/scripts/db-v1/cli.mjs" "$MODE"
+
+if [[ "$MODE" == 'prepare-adoption-restore' ]]; then
+  exit 0
+fi
+
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 \
+  -f "$REPOSITORY_ROOT/scripts/test-db/init/99-sara-test-identity.sql"
+psql "$DATABASE_URL" -v ON_ERROR_STOP=1 \
+  -f "$REPOSITORY_ROOT/scripts/test-db/fixtures.sql"

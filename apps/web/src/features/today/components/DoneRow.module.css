@@ -1,0 +1,64 @@
+.row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sara-space-3);
+  color: hsl(var(--sara-color-text-muted));
+}
+
+.text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.title,
+.sub {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.title {
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-small-size);
+  font-weight: var(--sara-text-label-strong-weight);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.sub {
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-metadata-size);
+}
+
+.when {
+  flex-shrink: 0;
+  font-size: var(--sara-text-metadata-size);
+  font-variant-numeric: tabular-nums;
+}
+
+.open {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sara-space-1);
+}
+
+.open > :first-child {
+  inline-size: 100%;
+}
+
+/* The phone folds from the card's top band instead. */
+@media (max-width: 767px) {
+  .collapseDesktop {
+    display: none;
+  }
+}
+
+/* Phone: the date gets its own line; the complete title keeps the row's width. */
+@media (max-width: 767px) {
+  .row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--sara-space-1);
+  }
+}

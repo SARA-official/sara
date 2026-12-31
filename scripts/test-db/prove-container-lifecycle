@@ -1,0 +1,177 @@
+#!/usr/bin/env bash
+# Proof of the container create/start ownership contract, specification 9.4.
+#
+#   pnpm test-db:prove-container-lifecycle
+#
+# The defect this closes, recorded 2026-07-29: a detached single-call start both
+# bound the host port and returned the container ID, so a bind failure left a
+# `Created` container whose identity had never been written. `down` then refused
+# to remove it and `status` and `run` both failed until someone ran
+# `docker rm sara-postgres-test` by hand.
+#
+# Four cases, and the third is the one that matters most:
+#
+#   1. an occupied test port is refused BEFORE any container is created;
+#   2. an unrecorded, never-started container carrying this lifecycle's identity
+#      label is adopted and removed, instead of wedging the environment;
+#   3. an unrecorded container that HAS run is still refused. That refusal is
+#      the safety check working, and weakening it to fix case 2 would have been
+#      the wrong repair;
+#   4. the same already-run container IS removed when a surviving lock-owner
+#      record proves the previous holder of the host-global lifecycle lock died
+#      mid-run. Case 3 and case 4 differ in exactly one input - whether a crash
+#      is on record - which is what keeps the takeover from becoming a blanket
+#      permission to delete containers.
+#
+# Requires the test database to be stopped. Leaves it stopped.
+
+set -Eeuo pipefail
+
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+LIFECYCLE="$SCRIPT_DIR/sara-test-db"
+# Host-global, exactly like the singleton container and port it guards.
+STATE_ROOT="/srv/sara/.sara-test-postgres/state"
+CONTAINER_ID_FILE="$STATE_ROOT/container-id"
+LOCK_OWNER_FILE="$STATE_ROOT/lifecycle.owner"
+CONTAINER_NAME="sara-postgres-test"
+CONTAINER_IDENTITY="sara-local-postgres-test-v1"
+HOST_ADDRESS="127.0.0.1"
+HOST_PORT="25432"
+# The pinned image, already present because the lifecycle uses it. Deliberately
+# not a new image: this host runs production containers and disk is a budget.
+IMAGE="public.ecr.aws/supabase/postgres@sha256:f6dd23c95fbc45779ad135b9d18a1e74ad1d70fa3212380e49bce91abea20bee"
+
+BLOCKER_PID=''
+CHECKS=()
+
+die() {
+  printf '[prove-container-lifecycle] FAILED: %s\n' "$*" >&2
+  exit 1
+}
+
+pass() {
+  CHECKS+=("$1")
+  printf 'PASS %-42s %s\n' "$1" "$2"
+}
+
+cleanup() {
+  if [[ -n "$BLOCKER_PID" ]] && kill -0 "$BLOCKER_PID" 2>/dev/null; then
+    kill -TERM "$BLOCKER_PID" 2>/dev/null || true
+    wait "$BLOCKER_PID" 2>/dev/null || true
+  fi
+  docker rm -f "$CONTAINER_NAME" > /dev/null 2>&1 || true
+  rm -f "$CONTAINER_ID_FILE" "$LOCK_OWNER_FILE"
+}
+trap 'cleanup' EXIT INT TERM
+
+[[ "$(id -u)" == '0' ]] || die 'root is required'
+for tool in docker nc ss; do
+  command -v "$tool" > /dev/null 2>&1 || die "required tool is unavailable: $tool"
+done
+
+[[ -z "$(docker ps --no-trunc -aq --filter "name=^/${CONTAINER_NAME}$")" ]] ||
+  die 'a test container already exists; run pnpm test-db down first'
+
+mkdir -p "$STATE_ROOT"
+chmod 0700 "$STATE_ROOT"
+# Cases 1-3 assert the no-crash-on-record behaviour, so start from that state
+# explicitly instead of inheriting whatever an earlier session left behind.
+rm -f "$LOCK_OWNER_FILE"
+
+# Case 1: an occupied port is refused before anything is created.
+nc -l "$HOST_ADDRESS" "$HOST_PORT" > /dev/null 2>&1 &
+BLOCKER_PID=$!
+for _ in $(seq 1 50); do
+  ss -ltnH "sport = :$HOST_PORT" | grep -q . && break
+  sleep 0.1
+done
+ss -ltnH "sport = :$HOST_PORT" | grep -q . || die 'could not occupy the test port for the proof'
+
+set +e
+occupied_output="$("$LIFECYCLE" up standard 2>&1)"
+occupied_status=$?
+set -e
+[[ "$occupied_status" -ne 0 ]] || die 'the lifecycle started while the test port was occupied'
+grep -q 'unexpected listener already owns test port' <<< "$occupied_output" ||
+  die "expected a port-availability refusal, got: $occupied_output"
+[[ -z "$(docker ps --no-trunc -aq --filter "name=^/${CONTAINER_NAME}$")" ]] ||
+  die 'a container was created despite the port refusal'
+pass 'occupied-port-refused-before-create' 'no container created, exit non-zero'
+
+kill -TERM "$BLOCKER_PID" 2>/dev/null || true
+wait "$BLOCKER_PID" 2>/dev/null || true
+BLOCKER_PID=''
+
+# Case 2: an unrecorded, never-started container is adopted and removed.
+# Created directly with docker so that no identity is recorded, which is exactly
+# the state the historical bind failure produced.
+unrecorded_id="$(
+  docker create \
+    --name "$CONTAINER_NAME" \
+    --label "com.getsara.test-db.identity=$CONTAINER_IDENTITY" \
+    --label 'com.getsara.test-db.profile=standard' \
+    --entrypoint /bin/sh \
+    "$IMAGE" -c 'sleep 3600'
+)"
+rm -f "$CONTAINER_ID_FILE"
+[[ "$(docker inspect "$unrecorded_id" --format '{{.State.Status}}')" == 'created' ]] ||
+  die 'the proof container is not in the created state'
+
+status_output="$("$LIFECYCLE" status)"
+grep -q 'container=' <<< "$status_output" ||
+  die "status did not report the adopted container: $status_output"
+"$LIFECYCLE" down > /dev/null
+[[ -z "$(docker ps --no-trunc -aq --filter "name=^/${CONTAINER_NAME}$")" ]] ||
+  die 'down did not remove the adopted never-started container'
+pass 'unrecorded-created-container-adopted' 'status reported it and down removed it'
+
+# Case 3: an unrecorded container that has already run is still refused.
+ran_id="$(
+  docker create \
+    --name "$CONTAINER_NAME" \
+    --label "com.getsara.test-db.identity=$CONTAINER_IDENTITY" \
+    --label 'com.getsara.test-db.profile=standard' \
+    --entrypoint /bin/sh \
+    "$IMAGE" -c 'sleep 3600'
+)"
+docker start "$ran_id" > /dev/null
+rm -f "$CONTAINER_ID_FILE"
+[[ "$(docker inspect "$ran_id" --format '{{.State.StartedAt}}')" != '0001-01-01T00:00:00Z' ]] ||
+  die 'the proof container never recorded a start time'
+
+set +e
+refused_output="$("$LIFECYCLE" down 2>&1)"
+refused_status=$?
+set -e
+[[ "$refused_status" -ne 0 ]] || die 'down removed an unrecorded container that had already run'
+grep -q 'refusing to remove an unrecorded container that has already run' <<< "$refused_output" ||
+  die "expected the already-run refusal, got: $refused_output"
+[[ -n "$(docker ps --no-trunc -aq --filter "name=^/${CONTAINER_NAME}$")" ]] ||
+  die 'the already-run container was removed despite the refusal'
+pass 'unrecorded-started-container-refused' 'down refused and left it in place'
+
+# Case 4: the same already-run container IS reclaimed once a surviving owner
+# record proves the previous holder of the host-global lock died mid-lifecycle.
+# Nothing about the container changed between case 3 and case 4 - only the
+# recorded crash - which is what keeps the takeover narrow. The recorded PID is
+# deliberately one that cannot be alive: the crash signal is the record's
+# survival past an acquisition of the lock, not a liveness probe.
+printf '%s\t%s\t%s\n' '4294967295' 'run' '1970-01-01T00:00:00Z' > "$LOCK_OWNER_FILE"
+chmod 0600 "$LOCK_OWNER_FILE"
+
+takeover_output="$("$LIFECYCLE" status 2>&1)"
+grep -q 'crash takeover: removing orphaned container' <<< "$takeover_output" ||
+  die "expected a loud crash-takeover line, got: $takeover_output"
+[[ -z "$(docker ps --no-trunc -aq --filter "name=^/${CONTAINER_NAME}$")" ]] ||
+  die 'crash takeover did not remove the orphaned container'
+[[ ! -f "$LOCK_OWNER_FILE" ]] ||
+  die 'crash takeover left a stale lifecycle owner record behind'
+pass 'crashed-holder-orphan-taken-over' 'stale owner record cleared and container reclaimed'
+
+docker rm -f "$ran_id" > /dev/null 2>&1 || true
+rm -f "$CONTAINER_ID_FILE" "$LOCK_OWNER_FILE"
+
+trap - EXIT INT TERM
+cleanup
+printf '\n{"status":"passed","schema":"sara.db-test-container-lifecycle-proof.v1","checks":%s}\n' \
+  "$(printf '"%s",' "${CHECKS[@]}" | sed 's/^/[/; s/,$/]/')"

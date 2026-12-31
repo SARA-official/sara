@@ -1,0 +1,13 @@
+{
+  "schema": "sara.db-baseline.component.v1",
+  "id": "security-bootstrap",
+  "kind": "security-bootstrap",
+  "order": 20,
+  "data_policy": "ddl-only",
+  "requires": ["application-schema"],
+  "provenance": [
+    "docs/database-baseline/coordinator-contract-freeze-2026-07-23.md#dbb-cf-08-role-security-and-ownership-contract",
+    "docs/database-baseline/lane-b-platform-security.md#required-security-bootstrap-contract"
+  ],
+  "files": ["database/baseline/sql/20-security-bootstrap.sql"]
+}

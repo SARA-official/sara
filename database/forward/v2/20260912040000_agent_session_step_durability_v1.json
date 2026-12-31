@@ -1,0 +1,41 @@
+{
+  "schema": "sara.db-forward-manifest-chain.v1",
+  "baseline_manifest_sha256": "1ea9b3446f0834a7ed619593f81ef9d221fa31c649b7671725e1cb973a4e6934",
+  "parent": {
+    "path": "database/forward/v2/20260912030000_atomic_unit_representation_ownership_v1.json",
+    "sha256": "00ac61c278ea878a0a4cac10afe4f2c2174863aaafe6c29f8ee9152fa2e8d74e"
+  },
+  "migration": {
+    "id": "20260912040000_agent_session_step_durability_v1",
+    "path": "database/forward/migrations/20260912040000_agent_session_step_durability_v1.sql",
+    "sha256": "54bf9b8cd4e1a0e8af807d22b1e621b6f00e498a3192e8ccbfce634b814e0622",
+    "baseline_manifest_sha256": "1ea9b3446f0834a7ed619593f81ef9d221fa31c649b7671725e1cb973a4e6934",
+    "transaction_policy": "transactional",
+    "requires": ["20260912030000_atomic_unit_representation_ownership_v1"],
+    "purpose": "Add durable agent-session step state and run lease fields and indexes for recovery fencing",
+    "isolated_test_fixture": false
+  },
+  "schema_head": {
+    "schema": "sara.db-v2-schema-head.v1",
+    "public_security_inventory": {
+      "schema_acl": {
+        "count": 1,
+        "sha256": "d750ceed0f98f1b07d91ff2b77eda4eed5f1383299b4d62bcf9288afb6d8e62f"
+      },
+      "relations": {
+        "count": 477,
+        "sha256": "ae71f515e60b31c155960ba9af33543a2da3d982381c72a0e0ee80acb5d75856"
+      },
+      "policies": {
+        "count": 768,
+        "sha256": "2e0706261efd5e652b408872b0949aea07deb0801645b2b9464ff57dc94f5d92"
+      },
+      "function_acls": {
+        "count": 294,
+        "sha256": "4b8a5481e5a7aa3a2879e258fa779238ce8f6282059e28cddd14eebd158bf502"
+      }
+    },
+    "expected_public_fk_constraints": 1148
+  },
+  "sha256": "617af2487618ee56bc11d2eb5af7d59e72d5a194b6ff00e2e2803d2e90d70b64"
+}

@@ -1,0 +1,133 @@
+{
+  "$comment": "Structural validation only. Acceptance requires the canonical semantic validator identified by x-sara-semantic-validator.",
+  "$defs": {
+    "__schema0": {
+      "const": 1,
+      "type": "number"
+    },
+    "__schema1": {
+      "pattern": "^[a-f0-9]{64}$",
+      "type": "string"
+    }
+  },
+  "$id": "https://getsara.pro/schemas/plugin-detached-bundle-signature-v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "payload": {
+      "additionalProperties": false,
+      "properties": {
+        "bundle_sha256": {
+          "$ref": "#/$defs/__schema1"
+        },
+        "content_tree_sha256": {
+          "$ref": "#/$defs/__schema1"
+        },
+        "key_id": {
+          "maxLength": 200,
+          "minLength": 1,
+          "type": "string"
+        },
+        "manifest_sha256": {
+          "$ref": "#/$defs/__schema1"
+        },
+        "plugin_slug": {
+          "maxLength": 100,
+          "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+          "type": "string"
+        },
+        "plugin_version": {
+          "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$",
+          "type": "string"
+        },
+        "runtime_versions": {
+          "additionalProperties": false,
+          "properties": {
+            "bundle_signature_payload_version": {
+              "$ref": "#/$defs/__schema0"
+            },
+            "capability_rpc_version": {
+              "const": 1,
+              "type": "number"
+            },
+            "contracts_version": {
+              "const": 1,
+              "type": "number"
+            },
+            "event_specversion": {
+              "const": "1.0",
+              "type": "string"
+            },
+            "runtime_api_version": {
+              "const": 1,
+              "type": "number"
+            },
+            "trigger_input_version": {
+              "const": 1,
+              "type": "number"
+            }
+          },
+          "readOnly": true,
+          "required": [
+            "contracts_version",
+            "runtime_api_version",
+            "capability_rpc_version",
+            "event_specversion",
+            "trigger_input_version",
+            "bundle_signature_payload_version"
+          ],
+          "type": "object"
+        },
+        "signature_algorithm": {
+          "const": "ed25519",
+          "type": "string"
+        },
+        "signature_context": {
+          "const": "sara.plugin-bundle.v1",
+          "type": "string"
+        },
+        "signature_payload_version": {
+          "$ref": "#/$defs/__schema0"
+        }
+      },
+      "readOnly": true,
+      "required": [
+        "signature_payload_version",
+        "signature_context",
+        "signature_algorithm",
+        "key_id",
+        "plugin_slug",
+        "plugin_version",
+        "manifest_sha256",
+        "content_tree_sha256",
+        "bundle_sha256",
+        "runtime_versions"
+      ],
+      "type": "object"
+    },
+    "payload_sha256": {
+      "$ref": "#/$defs/__schema1"
+    },
+    "signature_base64": {
+      "maxLength": 88,
+      "minLength": 88,
+      "pattern": "^[A-Za-z0-9+/]{85}[AQgw]==$",
+      "type": "string"
+    },
+    "signature_format": {
+      "const": "sara.detached-ed25519.v1",
+      "type": "string"
+    }
+  },
+  "readOnly": true,
+  "required": ["signature_format", "payload", "payload_sha256", "signature_base64"],
+  "title": "SARA Plugin Detached Bundle Signature v1",
+  "type": "object",
+  "x-sara-semantic-validator": {
+    "export": "verifyDetachedBundleSignatureV1",
+    "package": "@sara/plugin-contracts",
+    "public_key_must_be_trusted": true,
+    "required_for_acceptance": true,
+    "required_trusted_inputs": ["public_key_base64", "expected_verification_context"]
+  }
+}

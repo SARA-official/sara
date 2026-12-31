@@ -1,0 +1,23 @@
+/* Brownfield shadcn aliases remain channel triplets for existing hsl(var(...)) consumers. */
+:root,
+.dark {
+  --background: var(--sara-color-bg-canvas);
+  --foreground: var(--sara-color-text-primary);
+  --card: var(--sara-color-bg-surface);
+  --card-foreground: var(--sara-color-text-primary);
+  --popover: var(--sara-color-bg-surface-raised);
+  --popover-foreground: var(--sara-color-text-primary);
+  --border: var(--sara-color-border-default);
+  --input: var(--sara-color-border-default);
+  --ring: var(--sara-color-border-focus);
+  --primary: var(--sara-color-action-primary);
+  --primary-foreground: var(--sara-color-action-primary-text);
+  --secondary: var(--sara-color-bg-muted);
+  --secondary-foreground: var(--sara-color-text-primary);
+  --muted: var(--sara-color-bg-muted);
+  --muted-foreground: var(--sara-color-text-muted);
+  --accent: var(--sara-color-bg-accent-subtle);
+  --accent-foreground: var(--sara-color-text-link);
+  --destructive: var(--sara-color-action-destructive);
+  --destructive-foreground: var(--sara-color-action-destructive-text);
+}

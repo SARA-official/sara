@@ -1,0 +1,10 @@
+{
+  "reviewed": false,
+  "signatureVerified": false,
+  "integrityVerified": false,
+  "immutableRelease": false,
+  "contentAddressedUiAssets": false,
+  "atomicReleaseSwitch": false,
+  "inPlaceMutation": true,
+  "executionMode": "in_process"
+}

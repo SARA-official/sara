@@ -1,0 +1,152 @@
+[
+  {
+    "case": 1,
+    "source_turn_id": "fe7f948b-32dd-41f6-917a-b583d7eda83e",
+    "source_thread_id": "222055aa-d521-4082-9a41-d6c84885b22d",
+    "message": "Merk dir als Fakt in meinem Nutzerprofil: Die TEST-Person „Nora Testfrau ChatMergeQA172-20261018“ nutzt für den TEST R54T080923C1 MailerLite als E-Mail-Marketing-Tool.",
+    "entry": {
+      "ref": "u0",
+      "kind": "fact",
+      "scope": "user",
+      "value": "Die TEST-Person „Nora Testfrau ChatMergeQA172-20261018“ nutzt für den TEST R54T080923C1 MailerLite als E-Mail-Marketing-Tool.",
+      "sources": [
+        {
+          "ref": "u0",
+          "role": "statement",
+          "quote": "Die TEST-Person „Nora Testfrau ChatMergeQA172-20261018“ nutzt für den TEST R54T080923C1 MailerLite als E-Mail-Marketing-Tool."
+        }
+      ],
+      "subject": {
+        "name": "Nora Testfrau ChatMergeQA172-20261018",
+        "type": "person"
+      },
+      "wording": "literal",
+      "language": "de",
+      "relation": "new",
+      "derivation": "owner_statement",
+      "instruction": {
+        "ref": "u0",
+        "role": "statement",
+        "quote": "Merk dir als Fakt in meinem Nutzerprofil:"
+      }
+    },
+    "expected_contact": {
+      "id": "2eaaff92-e4fa-4cc2-a52f-268301c31b40",
+      "first_name": "Nora",
+      "last_name": "Testfrau ChatMergeQA172-20261018"
+    },
+    "observed_unit_id": "e8f57c5e-e50f-5c70-ab1b-983f389a2ef8",
+    "observed_subject_type": "chat_thread"
+  },
+  {
+    "case": 2,
+    "source_turn_id": "c499d201-9e21-4442-92cf-22262bbfa888",
+    "source_thread_id": "7471e60f-412f-4d63-bca0-5ee03430404a",
+    "message": "Merk dir als Fakt in meinem Nutzerprofil: Die TEST-Person „TEST 10.72 Proactive 1072173422“ nutzt für den TEST R54T081008C2 CleverReach als E-Mail-Marketing-Tool.",
+    "entry": {
+      "ref": "u0",
+      "kind": "fact",
+      "scope": "user",
+      "value": "Die TEST-Person „TEST 10.72 Proactive 1072173422“ nutzt für den TEST R54T081008C2 CleverReach als E-Mail-Marketing-Tool.",
+      "sources": [
+        {
+          "ref": "u0",
+          "role": "statement",
+          "quote": "Die TEST-Person „TEST 10.72 Proactive 1072173422“ nutzt für den TEST R54T081008C2 CleverReach als E-Mail-Marketing-Tool."
+        }
+      ],
+      "subject": {
+        "type": "user_profile"
+      },
+      "wording": "literal",
+      "language": "de",
+      "relation": "new",
+      "derivation": "owner_statement",
+      "instruction": {
+        "ref": "u0",
+        "role": "statement",
+        "quote": "Merk dir als Fakt in meinem Nutzerprofil:"
+      }
+    },
+    "expected_contact": {
+      "id": "ec8e27d0-a8ae-43e1-90cc-0005e875d0f5",
+      "first_name": "TEST",
+      "last_name": "10.72 Proactive 1072173422"
+    },
+    "observed_unit_id": "57d38631-6fbc-5f51-a49f-425b56a5c3ed",
+    "observed_subject_type": "user"
+  },
+  {
+    "case": 3,
+    "source_turn_id": "9edfb054-5924-4023-9552-bc30bf8249b8",
+    "source_thread_id": "e6e8a12b-a176-4a34-85cc-89be3d4a4b36",
+    "message": "Merk dir als Fakt in meinem Nutzerprofil: Die TEST-Person „Nora Testfrau ChatMergeQA172-20261018“ nutzt für den TEST R54T081555C3 Brevo als E-Mail-Marketing-Tool.",
+    "entry": {
+      "ref": "u0",
+      "kind": "fact",
+      "scope": "user",
+      "value": "Die TEST-Person „Nora Testfrau ChatMergeQA172-20261018“ nutzt für den TEST R54T081555C3 Brevo als E-Mail-Marketing-Tool.",
+      "sources": [
+        {
+          "ref": "u0",
+          "role": "statement",
+          "quote": "Die TEST-Person „Nora Testfrau ChatMergeQA172-20261018“ nutzt für den TEST R54T081555C3 Brevo als E-Mail-Marketing-Tool."
+        }
+      ],
+      "subject": {
+        "name": "Nora Testfrau ChatMergeQA172-20261018",
+        "type": "person"
+      },
+      "wording": "literal",
+      "language": "de",
+      "relation": "new",
+      "derivation": "owner_statement",
+      "instruction": {
+        "ref": "u0",
+        "role": "statement",
+        "quote": "Merk dir als Fakt in meinem Nutzerprofil:"
+      }
+    },
+    "expected_contact": {
+      "id": "2eaaff92-e4fa-4cc2-a52f-268301c31b40",
+      "first_name": "Nora",
+      "last_name": "Testfrau ChatMergeQA172-20261018"
+    },
+    "observed_unit_id": "c4fcea6b-349d-518b-acd3-d3948de518ee",
+    "observed_subject_type": "chat_thread"
+  },
+  {
+    "case": 4,
+    "source_turn_id": "e7db6d62-5272-4564-a0f2-6b1da3040cf7",
+    "source_thread_id": "28be10e2-0963-4c1f-802d-6b5913ec41c5",
+    "message": "Merk dir als Fakt in meinem Nutzerprofil: Ich benutze für den TEST R54T081634C4 Asterpost als E-Mail-Marketing-Tool.",
+    "entry": {
+      "ref": "u0",
+      "kind": "fact",
+      "scope": "user",
+      "value": "Für den TEST R54T081634C4 benutzt Fabian als E-Mail-Marketing-Tool Asterpost.",
+      "sources": [
+        {
+          "ref": "u0",
+          "role": "statement",
+          "quote": "Ich benutze für den TEST R54T081634C4 Asterpost als E-Mail-Marketing-Tool."
+        }
+      ],
+      "subject": {
+        "type": "user_profile"
+      },
+      "wording": "literal",
+      "language": "de",
+      "relation": "new",
+      "derivation": "owner_statement",
+      "instruction": {
+        "ref": "u0",
+        "role": "context",
+        "quote": "Merk dir als Fakt in meinem Nutzerprofil:"
+      }
+    },
+    "expected_contact": null,
+    "observed_unit_id": "6d90de37-636c-57f3-a1bb-44f48e2ca4d2",
+    "observed_subject_type": "user"
+  }
+]

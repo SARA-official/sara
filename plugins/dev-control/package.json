@@ -1,0 +1,34 @@
+{
+  "name": "@sara/dev-control",
+  "version": "0.7.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/adapters/src/index.d.ts",
+      "default": "./dist/adapters/src/index.js"
+    },
+    "./bridge": {
+      "types": "./dist/bridge/src/index.d.ts",
+      "default": "./dist/bridge/src/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json && tsc -p projector/tsconfig.build.json && node build-bundle.mjs",
+    "lint": "eslint adapters/src adapters/test bridge/src bridge/test projector/src projector/test",
+    "test": "pnpm build && vitest run --config bridge/vitest.config.ts && vitest run --config projector/vitest.config.ts && pnpm test:sqlite && pnpm test:exports",
+    "test:exports": "node scripts/verify-package-exports.mjs",
+    "test:sqlite": "node --test bridge/test/durable-spool.node.test.mjs bridge/test/sqlite-command-results.node.test.mjs bridge/test/command-dispatcher.node.test.mjs bridge/test/bridge-runtime.node.test.mjs",
+    "typecheck": "tsc --noEmit -p bridge/tsconfig.json && tsc --noEmit -p projector/tsconfig.json"
+  },
+  "engines": {
+    "node": ">=22.0.0 <23.0.0"
+  },
+  "dependencies": {
+    "@sara/plugin-sdk": "workspace:*"
+  },
+  "devDependencies": {
+    "@sara/plugin-contracts": "workspace:*",
+    "esbuild": "^0.27.2"
+  }
+}

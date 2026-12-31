@@ -1,0 +1,67 @@
+.grid {
+  display: grid;
+  grid-template-columns: var(--sara-space-12) minmax(
+      calc(var(--sara-space-24) * 2 + var(--sara-space-12)),
+      1fr
+    ) repeat(11, calc(var(--sara-space-20) + var(--sara-space-2)));
+  align-items: center;
+  width: 100%;
+  min-width: var(--sara-space-0);
+  gap: var(--sara-space-0);
+}
+.grid > span {
+  min-width: var(--sara-space-0);
+  overflow-wrap: anywhere;
+}
+.grid > span:nth-child(n + 5) {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.heading {
+  box-sizing: border-box;
+  padding-inline-start: var(--sara-space-2);
+  padding-inline-end: calc(var(--sara-space-2) + var(--sara-space-3) + var(--sara-icon-size-sm));
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+}
+.heading > span {
+  overflow-wrap: normal;
+  padding-inline-start: var(--sara-space-1);
+}
+.heading > span:first-child {
+  padding-inline-start: var(--sara-space-0);
+}
+.metric {
+  white-space: nowrap;
+  font-size: var(--sara-text-metadata-size);
+}
+.mobileLabel {
+  display: none;
+}
+@media (max-width: 1100px) {
+  .heading {
+    display: none;
+  }
+  .grid {
+    grid-template-columns: repeat(2, minmax(var(--sara-space-0), 1fr));
+    gap: var(--sara-space-2);
+  }
+  .grid > span:nth-child(n + 5) {
+    text-align: left;
+  }
+  .config {
+    grid-column: span 2;
+  }
+  .metric {
+    white-space: normal;
+    font-size: inherit;
+  }
+  .mobileLabel {
+    display: inline;
+  }
+}
+
+/* The configuration text must not touch the series in the next column. */
+.grid > .config {
+  padding-inline-end: var(--sara-space-2);
+}

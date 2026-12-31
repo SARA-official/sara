@@ -1,0 +1,50 @@
+/* Trash list: layout only; table, buttons and notices are canonical. */
+.trash,
+.skeletons {
+  display: grid;
+  gap: var(--sara-space-3);
+}
+.trash {
+  justify-items: start;
+}
+.trash > * {
+  max-width: 100%;
+}
+.trash > [data-table-scroll-container] {
+  width: 100%;
+}
+/* Dates and the restore button never break; a narrow screen scrolls the table instead. */
+.oneLine {
+  width: max-content;
+  white-space: nowrap;
+}
+/* Core sends an identifier here: one line, the full value on hover. */
+.by {
+  max-width: calc(var(--sara-space-24) + var(--sara-space-12));
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.messages {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pages {
+  --sara-hit-neighbour-gap: var(--sara-space-2);
+
+  display: flex;
+  gap: var(--sara-space-2);
+}
+/* Wide enough apart that each button keeps its full 44 px on the phone. */
+@media (max-width: 767px) {
+  .pages {
+    --sara-hit-neighbour-gap: var(--sara-space-3);
+
+    gap: var(--sara-space-3);
+  }
+}
+.empty {
+  width: 100%;
+  margin-block: var(--sara-space-12);
+}

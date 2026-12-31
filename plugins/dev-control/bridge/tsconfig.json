@@ -1,0 +1,15 @@
+{
+  "extends": "../../../tsconfig.json",
+  "compilerOptions": {
+    "baseUrl": "..",
+    "composite": false,
+    "incremental": false,
+    "noEmit": true,
+    "paths": {
+      "@sara/dev-control": ["adapters/src/index.ts"],
+      "@sara/dev-control/bridge": ["bridge/src/index.ts"]
+    },
+    "types": ["node", "vitest/globals"]
+  },
+  "include": ["src/**/*.ts", "test/**/*.ts", "../adapters/src/**/*.ts", "../adapters/test/**/*.ts"]
+}

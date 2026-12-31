@@ -1,0 +1,15 @@
+{
+  "release_state": "test",
+  "dispatch": {
+    "dispatch_id": "00000000-0000-4000-8000-000000000102",
+    "status": "failed",
+    "retryable": true,
+    "attempts": 1,
+    "error": {
+      "code": "PLUGIN_RUNNER_CRASH",
+      "message": "Fixture child exited without a result.",
+      "retryable": true
+    }
+  },
+  "assertions": ["nonzero_exit", "parent_process_survives"]
+}

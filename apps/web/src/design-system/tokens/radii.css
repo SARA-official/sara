@@ -1,0 +1,15 @@
+/*
+ * One stable role per SARA geometry rung: selection marks, controls, fields, rows, cards, agent
+ * cards, pills. The 2xs rung exists for small square selection marks (checkbox box) that read as
+ * circles at any larger radius.
+ */
+:root {
+  --sara-radius-2xs: 4px;
+  --sara-radius-xs: 8px;
+  --sara-radius-sm: 9px;
+  --sara-radius-md: 10px;
+  --sara-radius-lg: 12px;
+  --sara-radius-xl: 16px;
+  --sara-radius-sheet: 20px;
+  --sara-radius-pill: 9999px;
+}

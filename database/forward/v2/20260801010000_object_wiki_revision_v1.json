@@ -1,0 +1,41 @@
+{
+  "schema": "sara.db-forward-manifest-chain.v1",
+  "baseline_manifest_sha256": "1ea9b3446f0834a7ed619593f81ef9d221fa31c649b7671725e1cb973a4e6934",
+  "parent": {
+    "path": "database/forward/v2/20260801000000_semantic_payload_encryption_scope_v1.json",
+    "sha256": "1ea5069436303278129858d81533938dc713dd39aceaed9dceeb495f9a6f2c5f"
+  },
+  "migration": {
+    "id": "20260801010000_object_wiki_revision_v1",
+    "path": "database/forward/migrations/20260801010000_object_wiki_revision_v1.sql",
+    "sha256": "0127179a3e791e6c61ee485ce7ebc9e0edd9272732f914cac02456eb9674207f",
+    "baseline_manifest_sha256": "1ea9b3446f0834a7ed619593f81ef9d221fa31c649b7671725e1cb973a4e6934",
+    "transaction_policy": "transactional",
+    "requires": ["20260801000000_semantic_payload_encryption_scope_v1"],
+    "purpose": "Add the inactive tenant-workspace Wiki revision ledger without enabling Semantic Memory consumers",
+    "isolated_test_fixture": false
+  },
+  "schema_head": {
+    "schema": "sara.db-v2-schema-head.v1",
+    "public_security_inventory": {
+      "schema_acl": {
+        "count": 1,
+        "sha256": "d750ceed0f98f1b07d91ff2b77eda4eed5f1383299b4d62bcf9288afb6d8e62f"
+      },
+      "relations": {
+        "count": 473,
+        "sha256": "3e3189f47403d701d6e1d6888d6a5a92eb3ac72307e9d2824feb3b6ccc9928f8"
+      },
+      "policies": {
+        "count": 729,
+        "sha256": "1f85e098e6fe7b3ce37000769da8dc592657072422de6057ec309434fb228b76"
+      },
+      "function_acls": {
+        "count": 289,
+        "sha256": "d0913bf74ff4440cf1b2547cd3b1dd6d8310dd6223bd70f9b91d389f69087c0a"
+      }
+    },
+    "expected_public_fk_constraints": 1135
+  },
+  "sha256": "50e937b27857edcce034ad785e4e9de276a086cbd4f3fd816017e2db4aa9812a"
+}

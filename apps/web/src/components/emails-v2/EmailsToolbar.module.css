@@ -1,0 +1,217 @@
+/* Layout only: the bar positions design-system controls and never restyles them. */
+.bar {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-3);
+  block-size: calc(var(--sara-space-10) + var(--sara-space-1));
+  min-inline-size: 0;
+  padding-inline: var(--sara-space-4);
+  border-block-end: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-divider));
+  background: hsl(var(--sara-color-bg-recessed));
+  container-type: inline-size;
+  /* Nothing is cut off: the bar gives room in stages (see EmailsToolbar.tsx). Only when even the last stage does not fit
+     (data-stage="5") it scrolls sideways; the three quick chips never collapse. */
+  overflow: hidden;
+}
+
+.bar[data-stage="5"] {
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.bar > * {
+  flex-shrink: 0;
+}
+
+.bar > .search {
+  flex-shrink: 1;
+}
+
+.bar > .spacer {
+  flex-shrink: 1;
+}
+
+.bar[data-reserve-toggle] {
+  /* Chat rail re-open button edge (28 px wide) plus a gap: the floating toggle never covers the search field. */
+  padding-inline-start: calc(
+    var(--sara-navigation-icon-axis) + var(--sara-control-height-xs) / 2 + var(--sara-space-3)
+  );
+}
+
+.search {
+  flex: 1 1 var(--sara-space-24);
+  /* Floor values come from EmailsToolbar.tsx (the measurement uses the same numbers). */
+  min-inline-size: var(--bar-search-floor);
+  max-inline-size: 260px;
+}
+
+.count {
+  flex: 0 0 auto;
+  /* text-muted on bg-recessed: 4.77:1 (light), above the 4.5:1 floor; text-meta fell below it. */
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-metadata-size);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  /* The box is reserved while the count is unknown (pending search total) so the neighbours never move when
+     the number arrives: one line high, and wide enough for the longest of the three states (empty, lower bound,
+     exact): "99.999 of 99.999+" is about 6 (digits+separator, 7 px = 1ch each) x 2 + " of "/" von " (<= 3.9ch) = 16ch. */
+  min-block-size: 1lh;
+  min-inline-size: 16ch;
+}
+
+.countShort {
+  display: none;
+}
+
+/* Zero-size boxes of known width (16ch long form, 8ch short form) so the measurement knows both widths in every stage. */
+.probeLong,
+.probeShort {
+  position: absolute;
+  visibility: hidden;
+  pointer-events: none;
+  block-size: 0;
+}
+
+.probeLong {
+  inline-size: 16ch;
+}
+
+.probeShort {
+  inline-size: 8ch;
+}
+
+.chips {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--sara-space-2);
+  white-space: nowrap;
+}
+
+.chipRow {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--sara-space-2);
+}
+
+.chipRow[data-collapsed] {
+  /* Kept mounted so its natural width stays measurable, but out of the flow, out of sight and out of the tab order. */
+  position: absolute;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Stage 2 and up: the short count. (The long form stays mounted and measurable.) */
+.bar[data-stage="2"] .countLong,
+.bar[data-stage="3"] .countLong,
+.bar[data-stage="4"] .countLong,
+.bar[data-stage="5"] .countLong {
+  position: absolute;
+  visibility: hidden;
+}
+
+.bar[data-stage="2"] .countShort,
+.bar[data-stage="3"] .countShort,
+.bar[data-stage="4"] .countShort,
+.bar[data-stage="5"] .countShort {
+  display: inline;
+}
+
+.bar[data-stage="2"] .count,
+.bar[data-stage="3"] .count,
+.bar[data-stage="4"] .count,
+.bar[data-stage="5"] .count {
+  min-inline-size: 8ch;
+}
+
+.bar[data-stage="4"] > .search,
+.bar[data-stage="5"] > .search {
+  min-inline-size: var(--bar-search-floor-small);
+}
+
+/* First frame: before the first measurement (server render, paint until hydration) the secondary chips start collapsed
+   whenever the bar is narrower than everything needs: padding 32 + search 128 + count 112 + chips 770 + tools 104 +
+   button 136 + 5 gaps x 12 + safety 16 = 1358, content box 1326. After that the measurement decides. */
+@container (max-width: 1325.98px) {
+  .bar:not([data-measured]) .chipRow:not([data-bar-primary]) {
+    position: absolute;
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+
+.popoverChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sara-space-2);
+  padding-block-end: var(--sara-space-3);
+  margin-block-end: var(--sara-space-3);
+  border-block-end: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-divider));
+}
+
+.chipCount {
+  margin-inline-start: var(--sara-space-1);
+  font-variant-numeric: tabular-nums;
+}
+
+.hintTarget {
+  display: inline-flex;
+  border-radius: var(--sara-radius-pill);
+}
+
+.tools {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--sara-space-1);
+}
+
+.filterWrap {
+  position: relative;
+  display: inline-flex;
+}
+
+.filterBadge {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  min-inline-size: var(--sara-space-4);
+  block-size: var(--sara-space-4);
+  padding-inline: var(--sara-space-1);
+  border-radius: var(--sara-radius-pill);
+  color: hsl(var(--sara-color-action-primary-text));
+  background: hsl(var(--sara-color-action-primary));
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-space-4);
+  text-align: center;
+  pointer-events: none;
+}
+
+.spacer {
+  flex: 1 1 0;
+  min-inline-size: 0;
+}
+
+/* Before the first measurement only: the short count on a narrow bar. */
+@container (max-width: 760px) {
+  .bar:not([data-measured]) .count {
+    min-inline-size: 8ch;
+  }
+
+  .bar:not([data-measured]) .countLong {
+    display: none;
+  }
+
+  .bar:not([data-measured]) .countShort {
+    display: inline;
+  }
+}
+
+/* The phone has no toolbar (EmailsPhoneSheets replaces it), but the server render has no viewport and paints it first.
+   Same width as MOBILE_NAVIGATION_QUERY: below it the component renders nothing here after hydration anyway. */
+@media (width < 768px) {
+  .bar {
+    display: none;
+  }
+}

@@ -1,0 +1,28 @@
+-- Give the development vocabulary match a covering index on the unit join column.
+--
+-- Measurement first (Demo, read only, 11.12.2026, EXPLAIN (ANALYZE, BUFFERS) of the function body
+-- from V20261211160000 as sara_migration_admin, the role that runs inside the SECURITY DEFINER
+-- function, and of the same form as supabase_admin):
+--   The trigram predicate is already an INDEX CONDITION, not a filter, in both roles:
+--     Bitmap Index Scan on atomic_unit_dev_vocabulary_binding_trgm_idx
+--       Index Cond: (lexeme %> q_1.term)
+--   The literal form is the same: Index Cond on atomic_unit_dev_vocabulary_trgm_idx for
+--   (lexeme ~~ ('%' || token || '%')).  The pg_trgm functions are therefore NOT the cause; no
+--   LEAKPROOF flag is touched here (the S13/S15 pattern does not apply, `atomic_unit_dev_vocabulary`
+--   is not under FORCE ROW LEVEL SECURITY and its owner reads it without a policy).
+--
+-- The named cause is the join into the 3.0M-row atomic_unit_dev_lexeme table.  `admitted_lexemes`
+-- probes that table once per admitted binding unit (460 probes) and fetches `lexeme` from the heap,
+-- because the only usable index is atomic_unit_dev_lexeme_unit_idx (tenant_id, workspace_key,
+-- unit_id) and `lexeme` is not in it.  Measured with 424 prompt words: 81,049 row fetches,
+-- 2,808 shared buffers, 270 ms of the 450 ms function time (the node alone, warm).  On the live path
+-- the phase `knowledge.atomic.vocabulary_match_ms` averages 2,339.7 ms (pg_stat_statements, 446
+-- calls) because those random heap fetches hit cold pages; the 120-word case measures 230 ms warm.
+--
+-- The index below is additive and answers exactly that probe from the index (index-only scan, no
+-- heap fetch); the result rows do not change, because the index only carries `lexeme` along.
+-- Built CONCURRENTLY like V20261211210000__atomic_unit_search_tsv_gin_v1.sql, so no table lock.
+--
+-- Reversal: DROP INDEX CONCURRENTLY IF EXISTS public.atomic_unit_dev_lexeme_unit_lexeme_idx;
+CREATE INDEX CONCURRENTLY IF NOT EXISTS atomic_unit_dev_lexeme_unit_lexeme_idx
+  ON public.atomic_unit_dev_lexeme (tenant_id, workspace_key, unit_id) INCLUDE (lexeme);

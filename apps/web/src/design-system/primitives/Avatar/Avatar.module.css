@@ -1,0 +1,136 @@
+.root {
+  position: relative;
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--sara-radius-pill);
+  color: hsl(var(--sara-color-text-secondary));
+  background: hsl(var(--sara-color-bg-surface-subtle));
+  font-family: var(--sara-text-label-strong-family);
+  font-weight: var(--sara-text-label-strong-weight);
+}
+
+/* The picture fills the whole circle. The hairline lies over its edge and takes nothing from it; it is
+   translucent, so it belongs to every picture and to the initials' ground alike. */
+.root::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 var(--sara-border-width-hairline)
+    var(--avatar-line, hsl(var(--sara-color-text-primary) / 14%));
+  pointer-events: none;
+}
+
+.primary {
+  color: hsl(var(--sara-color-text-primary));
+}
+
+.secondary {
+  color: hsl(var(--sara-color-text-secondary));
+}
+
+.ghost {
+  --avatar-line: transparent;
+}
+
+.danger {
+  --avatar-line: hsl(var(--sara-color-status-danger-border));
+}
+
+.xxs {
+  width: var(--sara-space-5);
+  height: var(--sara-space-5);
+  font-size: var(--sara-text-metadata-size);
+}
+
+/* compact: 22 px, the portrait beside a field in a docked bar. A portrait this small has no hairline. */
+.compact {
+  --avatar-line: transparent;
+
+  width: calc(var(--sara-space-5) + var(--sara-space-0-5));
+  height: calc(var(--sara-space-5) + var(--sara-space-0-5));
+  font-size: var(--sara-text-metadata-size);
+}
+
+/* chat: 26 px, or as large as the conversation says (`--sara-avatar-chat-size`): on a phone it grows with the screen. */
+.chat {
+  width: var(--sara-avatar-chat-size, var(--sara-control-height-2xs));
+  height: var(--sara-avatar-chat-size, var(--sara-control-height-2xs));
+  font-size: var(--sara-text-metadata-size);
+}
+
+.xs {
+  width: var(--sara-control-height-xs);
+  height: var(--sara-control-height-xs);
+  font-size: var(--sara-text-metadata-size);
+}
+
+.sm {
+  width: var(--sara-control-height-sm);
+  height: var(--sara-control-height-sm);
+  font-size: var(--sara-text-label-size);
+}
+
+.md {
+  width: var(--sara-control-height-md);
+  height: var(--sara-control-height-md);
+  font-size: var(--sara-text-body-size);
+}
+
+.lg {
+  width: var(--sara-control-height-lg);
+  height: var(--sara-control-height-lg);
+  font-size: var(--sara-text-subsection-title-size);
+}
+
+/* disc: 48 px, SARA in the floating phone footer, as large as the menu button beside her. */
+.disc {
+  width: var(--sara-space-12);
+  height: var(--sara-space-12);
+  font-size: var(--sara-text-subsection-title-size);
+}
+
+/* stage: 56 px, or as large as the scene says (`--sara-avatar-stage-size`): SARA's portrait at the centre of a scene (chat waiting stage). The ring around it is
+   the scene's own, so the portrait has no frame. */
+.stage {
+  --avatar-line: transparent;
+
+  width: var(--sara-avatar-stage-size, calc(var(--sara-space-12) + var(--sara-space-2)));
+  height: var(--sara-avatar-stage-size, calc(var(--sara-space-12) + var(--sara-space-2)));
+  font-size: var(--sara-text-subsection-title-size);
+}
+
+.image,
+.fallback {
+  width: 100%;
+  height: 100%;
+}
+
+.image {
+  position: absolute;
+  inset: 0;
+  object-fit: cover;
+}
+
+.fallback {
+  display: grid;
+  place-items: center;
+}
+
+.image[data-pending] {
+  opacity: 0;
+}
+
+.root[data-shape='square'] {
+  border-radius: var(--sara-radius-xs);
+}
+
+/* xl: the portrait of a profile header. */
+.xl {
+  width: var(--sara-space-16);
+  height: var(--sara-space-16);
+  font-size: var(--sara-text-section-title-size);
+}

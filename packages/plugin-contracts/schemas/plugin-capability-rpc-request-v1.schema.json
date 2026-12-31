@@ -1,0 +1,687 @@
+{
+  "$comment": "Structural validation only. Acceptance requires the canonical semantic validator identified by x-sara-semantic-validator.",
+  "$defs": {
+    "__schema0": {
+      "const": 1,
+      "type": "number"
+    },
+    "__schema1": {
+      "pattern": "^rpc_[A-Za-z0-9_-]{8,200}$",
+      "type": "string"
+    },
+    "__schema10": {
+      "$ref": "#/$defs/__schema4"
+    },
+    "__schema11": {
+      "additionalProperties": false,
+      "properties": {
+        "max_rows": {
+          "maximum": 10000,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "parameters": {
+          "items": {
+            "$ref": "#/$defs/__schema12"
+          },
+          "maxItems": 1000,
+          "readOnly": true,
+          "type": "array"
+        },
+        "sql": {
+          "maxLength": 100000,
+          "minLength": 1,
+          "pattern": "^(?![\\s\\S]*sr1_[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048])[\\s\\S]*$",
+          "type": "string"
+        },
+        "timeout_ms": {
+          "maximum": 30000,
+          "minimum": 1,
+          "type": "integer"
+        }
+      },
+      "readOnly": true,
+      "required": ["sql"],
+      "type": "object"
+    },
+    "__schema12": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "pattern": "^(?![\\s\\S]*sr1_[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048])[\\s\\S]*$",
+          "type": "string"
+        }
+      ]
+    },
+    "__schema13": {
+      "const": 1,
+      "type": "number"
+    },
+    "__schema14": {
+      "const": "storage.transaction.v1",
+      "type": "string"
+    },
+    "__schema15": {
+      "$ref": "#/$defs/__schema4"
+    },
+    "__schema16": {
+      "additionalProperties": false,
+      "properties": {
+        "statements": {
+          "items": {
+            "$ref": "#/$defs/__schema11"
+          },
+          "maxItems": 100,
+          "minItems": 1,
+          "readOnly": true,
+          "type": "array"
+        }
+      },
+      "readOnly": true,
+      "required": ["statements"],
+      "type": "object"
+    },
+    "__schema17": {
+      "const": 1,
+      "type": "number"
+    },
+    "__schema18": {
+      "const": "secrets.get.v1",
+      "type": "string"
+    },
+    "__schema19": {
+      "$ref": "#/$defs/__schema4"
+    },
+    "__schema2": {
+      "const": "runtime.log.v1",
+      "type": "string"
+    },
+    "__schema20": {
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "pattern": "^[A-Z][A-Z0-9_]{0,159}$",
+          "type": "string"
+        }
+      },
+      "readOnly": true,
+      "required": ["key"],
+      "type": "object"
+    },
+    "__schema21": {
+      "const": 1,
+      "type": "number"
+    },
+    "__schema22": {
+      "const": "network.fetch.v1",
+      "type": "string"
+    },
+    "__schema23": {
+      "$ref": "#/$defs/__schema4"
+    },
+    "__schema24": {
+      "additionalProperties": false,
+      "properties": {
+        "authorization": {
+          "additionalProperties": false,
+          "properties": {
+            "scheme": {
+              "const": "bearer",
+              "type": "string"
+            },
+            "secret_reference": {
+              "additionalProperties": false,
+              "properties": {
+                "attempt_id": {
+                  "$ref": "#/$defs/__schema25"
+                },
+                "handle_id": {
+                  "maxLength": 47,
+                  "minLength": 47,
+                  "pattern": "^sr1_[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048]$",
+                  "type": "string"
+                },
+                "installation_id": {
+                  "$ref": "#/$defs/__schema25"
+                },
+                "issued_for_rpc_id": {
+                  "$ref": "#/$defs/__schema1"
+                },
+                "kind": {
+                  "const": "secret_handle",
+                  "type": "string"
+                },
+                "permission_epoch": {
+                  "maximum": 9007199254740991,
+                  "minimum": 0,
+                  "type": "integer"
+                },
+                "reference_version": {
+                  "const": 1,
+                  "type": "number"
+                },
+                "tenant_id": {
+                  "$ref": "#/$defs/__schema25"
+                }
+              },
+              "readOnly": true,
+              "required": [
+                "reference_version",
+                "kind",
+                "handle_id",
+                "issued_for_rpc_id",
+                "tenant_id",
+                "installation_id",
+                "attempt_id",
+                "permission_epoch"
+              ],
+              "type": "object"
+            }
+          },
+          "readOnly": true,
+          "required": ["scheme", "secret_reference"],
+          "type": "object"
+        },
+        "body_base64": {
+          "maxLength": 174764,
+          "type": "string"
+        },
+        "headers": {
+          "additionalProperties": {
+            "maxLength": 8192,
+            "pattern": "^(?![\\s\\S]*sr1_[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048])[\\s\\S]*$",
+            "type": "string"
+          },
+          "propertyNames": {
+            "pattern": "^(?!(?:authorization|proxy-authorization|cookie)$)[a-z0-9][a-z0-9-]{0,99}$",
+            "type": "string"
+          },
+          "type": "object"
+        },
+        "max_response_bytes": {
+          "maximum": 131072,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "method": {
+          "enum": ["GET", "POST", "PUT", "PATCH", "DELETE"],
+          "type": "string"
+        },
+        "timeout_ms": {
+          "maximum": 30000,
+          "minimum": 1,
+          "type": "integer"
+        },
+        "url": {
+          "format": "uri",
+          "maxLength": 2048,
+          "pattern": "^(?![\\s\\S]*sr1_[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048])[\\s\\S]*$",
+          "type": "string"
+        }
+      },
+      "readOnly": true,
+      "required": ["url"],
+      "type": "object"
+    },
+    "__schema25": {
+      "format": "uuid",
+      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+      "type": "string"
+    },
+    "__schema26": {
+      "const": 1,
+      "type": "number"
+    },
+    "__schema27": {
+      "const": "events.emit.v1",
+      "type": "string"
+    },
+    "__schema28": {
+      "$ref": "#/$defs/__schema4"
+    },
+    "__schema29": {
+      "additionalProperties": false,
+      "properties": {
+        "data": {
+          "$ref": "#/$defs/__schema6"
+        },
+        "subject": {
+          "anyOf": [
+            {
+              "maxLength": 500,
+              "pattern": "^(?![\\s\\S]*sr1_[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048])[\\s\\S]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "type": {
+          "maxLength": 240,
+          "pattern": "^[a-z][a-z0-9_-]*(?:\\.[a-z][a-z0-9_-]*)*\\.v[1-9][0-9]*$",
+          "type": "string"
+        }
+      },
+      "readOnly": true,
+      "required": ["type", "data"],
+      "type": "object"
+    },
+    "__schema3": {
+      "$ref": "#/$defs/__schema4"
+    },
+    "__schema30": {
+      "const": 1,
+      "type": "number"
+    },
+    "__schema31": {
+      "const": "core.tasks.read.v1",
+      "type": "string"
+    },
+    "__schema32": {
+      "$ref": "#/$defs/__schema4"
+    },
+    "__schema33": {
+      "additionalProperties": false,
+      "properties": {
+        "input": {
+          "$ref": "#/$defs/__schema6"
+        }
+      },
+      "readOnly": true,
+      "required": ["input"],
+      "type": "object"
+    },
+    "__schema34": {
+      "const": 1,
+      "type": "number"
+    },
+    "__schema35": {
+      "const": "core.tasks.command.v1",
+      "type": "string"
+    },
+    "__schema36": {
+      "$ref": "#/$defs/__schema4"
+    },
+    "__schema37": {
+      "const": 1,
+      "type": "number"
+    },
+    "__schema38": {
+      "const": "core.notifications.create.v1",
+      "type": "string"
+    },
+    "__schema39": {
+      "$ref": "#/$defs/__schema4"
+    },
+    "__schema4": {
+      "maximum": 1000000,
+      "minimum": 1,
+      "type": "integer"
+    },
+    "__schema40": {
+      "const": 1,
+      "type": "number"
+    },
+    "__schema41": {
+      "const": "core.entities.open_link.v1",
+      "type": "string"
+    },
+    "__schema42": {
+      "$ref": "#/$defs/__schema4"
+    },
+    "__schema43": {
+      "const": 1,
+      "type": "number"
+    },
+    "__schema44": {
+      "const": "core.ai.generate.v1",
+      "type": "string"
+    },
+    "__schema45": {
+      "$ref": "#/$defs/__schema4"
+    },
+    "__schema5": {
+      "additionalProperties": false,
+      "properties": {
+        "level": {
+          "enum": ["debug", "info", "warn", "error"],
+          "type": "string"
+        },
+        "message": {
+          "maxLength": 4000,
+          "minLength": 1,
+          "pattern": "^(?![\\s\\S]*sr1_[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048])[\\s\\S]*$",
+          "type": "string"
+        },
+        "metadata": {
+          "$ref": "#/$defs/__schema6"
+        }
+      },
+      "readOnly": true,
+      "required": ["level", "message"],
+      "type": "object"
+    },
+    "__schema6": {
+      "$ref": "#/$defs/__schema7"
+    },
+    "__schema7": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "pattern": "^(?![\\s\\S]*sr1_[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048])[\\s\\S]*$",
+          "type": "string"
+        },
+        {
+          "items": {
+            "$ref": "#/$defs/__schema7"
+          },
+          "type": "array"
+        },
+        {
+          "additionalProperties": {
+            "$ref": "#/$defs/__schema7"
+          },
+          "propertyNames": {
+            "pattern": "^(?![\\s\\S]*sr1_[A-Za-z0-9_-]{42}[AEIMQUYcgkosw048])[\\s\\S]*$",
+            "type": "string"
+          },
+          "type": "object"
+        }
+      ]
+    },
+    "__schema8": {
+      "const": 1,
+      "type": "number"
+    },
+    "__schema9": {
+      "const": "storage.query.v1",
+      "type": "string"
+    }
+  },
+  "$id": "https://getsara.pro/schemas/plugin-capability-rpc-request-v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "oneOf": [
+    {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/__schema1"
+        },
+        "method": {
+          "$ref": "#/$defs/__schema2"
+        },
+        "operation_sequence": {
+          "$ref": "#/$defs/__schema3"
+        },
+        "params": {
+          "$ref": "#/$defs/__schema5"
+        },
+        "v": {
+          "$ref": "#/$defs/__schema0"
+        }
+      },
+      "readOnly": true,
+      "required": ["v", "id", "method", "params"],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/__schema1"
+        },
+        "method": {
+          "$ref": "#/$defs/__schema9"
+        },
+        "operation_sequence": {
+          "$ref": "#/$defs/__schema10"
+        },
+        "params": {
+          "$ref": "#/$defs/__schema11"
+        },
+        "v": {
+          "$ref": "#/$defs/__schema8"
+        }
+      },
+      "readOnly": true,
+      "required": ["v", "id", "method", "params"],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/__schema1"
+        },
+        "method": {
+          "$ref": "#/$defs/__schema14"
+        },
+        "operation_sequence": {
+          "$ref": "#/$defs/__schema15"
+        },
+        "params": {
+          "$ref": "#/$defs/__schema16"
+        },
+        "v": {
+          "$ref": "#/$defs/__schema13"
+        }
+      },
+      "readOnly": true,
+      "required": ["v", "id", "method", "params"],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/__schema1"
+        },
+        "method": {
+          "$ref": "#/$defs/__schema18"
+        },
+        "operation_sequence": {
+          "$ref": "#/$defs/__schema19"
+        },
+        "params": {
+          "$ref": "#/$defs/__schema20"
+        },
+        "v": {
+          "$ref": "#/$defs/__schema17"
+        }
+      },
+      "readOnly": true,
+      "required": ["v", "id", "method", "params"],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/__schema1"
+        },
+        "method": {
+          "$ref": "#/$defs/__schema22"
+        },
+        "operation_sequence": {
+          "$ref": "#/$defs/__schema23"
+        },
+        "params": {
+          "$ref": "#/$defs/__schema24"
+        },
+        "v": {
+          "$ref": "#/$defs/__schema21"
+        }
+      },
+      "readOnly": true,
+      "required": ["v", "id", "method", "params"],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/__schema1"
+        },
+        "method": {
+          "$ref": "#/$defs/__schema27"
+        },
+        "operation_sequence": {
+          "$ref": "#/$defs/__schema28"
+        },
+        "params": {
+          "$ref": "#/$defs/__schema29"
+        },
+        "v": {
+          "$ref": "#/$defs/__schema26"
+        }
+      },
+      "readOnly": true,
+      "required": ["v", "id", "method", "params"],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/__schema1"
+        },
+        "method": {
+          "$ref": "#/$defs/__schema31"
+        },
+        "operation_sequence": {
+          "$ref": "#/$defs/__schema32"
+        },
+        "params": {
+          "$ref": "#/$defs/__schema33"
+        },
+        "v": {
+          "$ref": "#/$defs/__schema30"
+        }
+      },
+      "readOnly": true,
+      "required": ["v", "id", "method", "params"],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/__schema1"
+        },
+        "method": {
+          "$ref": "#/$defs/__schema35"
+        },
+        "operation_sequence": {
+          "$ref": "#/$defs/__schema36"
+        },
+        "params": {
+          "$ref": "#/$defs/__schema33"
+        },
+        "v": {
+          "$ref": "#/$defs/__schema34"
+        }
+      },
+      "readOnly": true,
+      "required": ["v", "id", "method", "params"],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/__schema1"
+        },
+        "method": {
+          "$ref": "#/$defs/__schema38"
+        },
+        "operation_sequence": {
+          "$ref": "#/$defs/__schema39"
+        },
+        "params": {
+          "$ref": "#/$defs/__schema33"
+        },
+        "v": {
+          "$ref": "#/$defs/__schema37"
+        }
+      },
+      "readOnly": true,
+      "required": ["v", "id", "method", "params"],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/__schema1"
+        },
+        "method": {
+          "$ref": "#/$defs/__schema41"
+        },
+        "operation_sequence": {
+          "$ref": "#/$defs/__schema42"
+        },
+        "params": {
+          "$ref": "#/$defs/__schema33"
+        },
+        "v": {
+          "$ref": "#/$defs/__schema40"
+        }
+      },
+      "readOnly": true,
+      "required": ["v", "id", "method", "params"],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/__schema1"
+        },
+        "method": {
+          "$ref": "#/$defs/__schema44"
+        },
+        "operation_sequence": {
+          "$ref": "#/$defs/__schema45"
+        },
+        "params": {
+          "$ref": "#/$defs/__schema33"
+        },
+        "v": {
+          "$ref": "#/$defs/__schema43"
+        }
+      },
+      "readOnly": true,
+      "required": ["v", "id", "method", "params"],
+      "type": "object"
+    }
+  ],
+  "title": "SARA Plugin Capability RPC Request v1",
+  "x-sara-semantic-validator": {
+    "allowed_secret_reference_positions": [
+      "network.fetch.v1.params.authorization.secret_reference"
+    ],
+    "canonical_handle_literals_forbidden_outside_allowed_positions": true,
+    "encoded_or_transformed_strings_are_ordinary_non_resolvable_data": true,
+    "export": "validateCapabilityRpcRequestV1",
+    "package": "@sara/plugin-contracts",
+    "plaintext_dlp_guarantee": false,
+    "required_for_acceptance": true
+  }
+}

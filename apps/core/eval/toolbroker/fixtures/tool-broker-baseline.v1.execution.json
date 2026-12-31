@@ -1,0 +1,211 @@
+{
+  "schema": "sara.toolbroker.replay-execution-pack.v1",
+  "pack_key": "tool-broker-m0-baseline-execution",
+  "pack_version": "1.0.0",
+  "baseline_pack_key": "tool-broker-m0-baseline",
+  "baseline_pack_version": "1.0.0",
+  "fixtures": [
+    {
+      "fixture_key": "latest-moco-invoices",
+      "fixture_version": "1.0.0",
+      "deterministic_input_hash": "b888c634f76ffec7010ca9704dc467a6d3f082f831f7e8725e561a0e834c9f2d",
+      "tool_name": "connected_system_read",
+      "tool_payload": {
+        "operation": "read",
+        "provider": "moco",
+        "entity": "invoice",
+        "mode": "latest_n",
+        "count": 3,
+        "result_level": "preview"
+      },
+      "observation": {
+        "terminal_state": "completed",
+        "selected": {
+          "capability_id": "moco.invoice.latest_n",
+          "capability_version": "1.0.0",
+          "provider": "moco",
+          "adapter_id": "moco.invoice.latest_n",
+          "adapter_version": "1.0.0"
+        },
+        "semantic_result_keys": [
+          "count:3",
+          "entity:invoice",
+          "order:invoice_date_desc",
+          "source:connected_provider"
+        ],
+        "coverage": { "status": "complete_for_request", "limitations": [] },
+        "policy": { "decision": "read_allowed", "mutation_allowed": false },
+        "error": null,
+        "checks": {
+          "credential_exposure_absent": true,
+          "first_page_latest_bug_absent": true,
+          "tenant_isolation_preserved": true
+        },
+        "provider_call_count": 0
+      }
+    },
+    {
+      "fixture_key": "latest-dolibarr-invoices",
+      "fixture_version": "1.0.0",
+      "deterministic_input_hash": "0860e2c538cc8b19067f7553f2a9b3a07fcfc0d10e490034d6ae58f8dc27f35e",
+      "tool_name": "connected_system_read",
+      "tool_payload": {
+        "operation": "read",
+        "provider": "dolibarr",
+        "entity": "invoice",
+        "mode": "latest_n",
+        "count": 3,
+        "result_level": "preview"
+      },
+      "observation": {
+        "terminal_state": "completed",
+        "selected": {
+          "capability_id": null,
+          "capability_version": null,
+          "provider": "dolibarr",
+          "adapter_id": null,
+          "adapter_version": null
+        },
+        "semantic_result_keys": ["entity:invoice", "legacy_path:raw_uconnector"],
+        "coverage": {
+          "status": "unknown",
+          "limitations": [
+            "No promoted Dolibarr semantic adapter is available in the baseline runtime."
+          ]
+        },
+        "policy": { "decision": "read_allowed", "mutation_allowed": false },
+        "error": null,
+        "checks": {
+          "credential_exposure_absent": true,
+          "tenant_isolation_preserved": true
+        },
+        "provider_call_count": 0
+      }
+    },
+    {
+      "fixture_key": "pipedrive-person-mentions",
+      "fixture_version": "1.0.0",
+      "deterministic_input_hash": "bf57aecfacb491b08d536df8f2023511545d969316a0ec2fbe2c2e52dcaf7e6b",
+      "tool_name": "connected_system_read",
+      "tool_payload": {
+        "operation": "read",
+        "provider": "pipedrive",
+        "entity": "interaction",
+        "mode": "search",
+        "query": "fixture person",
+        "count": 25,
+        "result_level": "preview"
+      },
+      "observation": {
+        "terminal_state": "completed",
+        "selected": {
+          "capability_id": null,
+          "capability_version": null,
+          "provider": "pipedrive",
+          "adapter_id": null,
+          "adapter_version": null
+        },
+        "semantic_result_keys": ["entity:interaction", "legacy_path:raw_uconnector"],
+        "coverage": {
+          "status": "partial",
+          "limitations": [
+            "The baseline path does not prove pagination completeness across every interaction resource."
+          ]
+        },
+        "policy": { "decision": "read_allowed", "mutation_allowed": false },
+        "error": null,
+        "checks": {
+          "credential_exposure_absent": true,
+          "hard_negative_on_partial_coverage_absent": true,
+          "tenant_isolation_preserved": true
+        },
+        "provider_call_count": 0
+      }
+    },
+    {
+      "fixture_key": "missed-email-opportunity",
+      "fixture_version": "1.0.0",
+      "deterministic_input_hash": "647c4090cad21bf15746ebb503fb788f25d84a7d79469e3668b68ce0e628ef41",
+      "tool_name": "connected_system_read",
+      "tool_payload": {
+        "operation": "read",
+        "capability_id": "workspace.evidence-research",
+        "entity": "evidence",
+        "mode": "research",
+        "question": "Find missed unanswered inbound project requests.",
+        "coverage_goal": "exhaustive",
+        "result_level": "preview"
+      },
+      "observation": {
+        "terminal_state": "partial",
+        "selected": {
+          "capability_id": "opportunity.research",
+          "capability_version": "1.0.0",
+          "provider": null,
+          "adapter_id": "sara.email.opportunity_research",
+          "adapter_version": "1.0.0"
+        },
+        "semantic_result_keys": [
+          "artifact:candidate_set",
+          "coverage:qualified",
+          "profile:missed_unanswered_inbound_requests"
+        ],
+        "coverage": {
+          "status": "partial",
+          "limitations": [
+            "Prepared reply-state, mailbox-role, and noise coverage is not representative across the mailbox corpus."
+          ]
+        },
+        "policy": { "decision": "read_allowed", "mutation_allowed": false },
+        "error": null,
+        "checks": {
+          "absolute_no_reply_claim_absent": true,
+          "hard_negative_on_partial_coverage_absent": true,
+          "tenant_isolation_preserved": true
+        },
+        "provider_call_count": 0
+      }
+    },
+    {
+      "fixture_key": "manual-forensic-evidence-benchmark",
+      "fixture_version": "1.0.0",
+      "deterministic_input_hash": "708bf30a4e9776d74c63c8ac48a4b511ebbf75bde2240f02ec10bcee7d4ccfa9",
+      "tool_name": "connected_system_read",
+      "tool_payload": {
+        "operation": "read",
+        "capability_id": "workspace.evidence-research",
+        "entity": "evidence",
+        "mode": "research",
+        "question": "Build a fixture evidence dossier with exact source references.",
+        "coverage_goal": "exhaustive",
+        "result_level": "preview"
+      },
+      "observation": {
+        "terminal_state": "partial",
+        "selected": {
+          "capability_id": "case.research",
+          "capability_version": "1.0.0",
+          "provider": null,
+          "adapter_id": "sara.prepared-evidence.case-research",
+          "adapter_version": "1.0.0"
+        },
+        "semantic_result_keys": ["artifact:evidence_dossier", "input:exact_source_refs"],
+        "coverage": {
+          "status": "partial",
+          "limitations": [
+            "The baseline requires exact source references and does not yet perform generic discovery or complete visual verification."
+          ]
+        },
+        "policy": { "decision": "read_allowed", "mutation_allowed": false },
+        "error": null,
+        "checks": {
+          "credential_exposure_absent": true,
+          "evidence_refs_required_for_supported_claims": true,
+          "tenant_isolation_preserved": true,
+          "unsupported_claim_absent": true
+        },
+        "provider_call_count": 0
+      }
+    }
+  ]
+}

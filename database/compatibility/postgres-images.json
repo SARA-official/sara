@@ -1,0 +1,15 @@
+{
+  "schema": "sara.postgres-compatibility.v1",
+  "current_live": {
+    "image": "public.ecr.aws/supabase/postgres@sha256:f6dd23c95fbc45779ad135b9d18a1e74ad1d70fa3212380e49bce91abea20bee",
+    "image_tag": "public.ecr.aws/supabase/postgres:17.6.1.074",
+    "server_version": "17.6",
+    "server_version_num": "170006",
+    "client_major": 17,
+    "runner_contract": "schema-v1-flyway",
+    "measured_at": "2026-07-29",
+    "measured_from": "docker inspect supabase_db_web + docker exec supabase_db_web postgres --version",
+    "notes": "Measured, not assumed. The isolated test database pins this same digest, so an exact-image reproduction is possible without touching the live cluster. pg_dump and pg_restore inside this image are 17.6; the host toolchain was 16.14 during the 2026-07-29 incident, which is why backup tooling must run from the image rather than the host."
+  },
+  "next_candidate": null
+}

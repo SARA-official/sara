@@ -1,0 +1,400 @@
+/* Company header */
+.header {
+  margin-block-end: var(--sara-space-5);
+  padding-block-end: var(--sara-space-5);
+  border-block-end: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default));
+}
+
+.logo {
+  display: grid;
+  inline-size: var(--sara-control-height-lg);
+  block-size: var(--sara-control-height-lg);
+  place-items: center;
+  overflow: hidden;
+  border-radius: var(--sara-radius-xs);
+}
+
+.logo :global(img) {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.actions,
+.formActions {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--sara-space-2);
+}
+
+.cardActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sara-space-2);
+}
+
+/* A small button beside a card title: the box counts as high as the title line, so both share one middle. */
+.headAction {
+  display: inline-flex;
+  margin-block: calc(
+    (var(--sara-text-label-strong-line-height) - var(--sara-control-height-xs)) / 2
+  );
+}
+
+.meta {
+  display: inline-flex;
+  min-inline-size: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-1) var(--sara-space-2);
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.meta a {
+  display: inline-flex;
+  min-inline-size: 0;
+  align-items: center;
+  gap: var(--sara-space-1);
+  color: hsl(var(--sara-color-text-link));
+  text-decoration: none;
+}
+
+.meta a:hover,
+.rowLink:hover {
+  text-decoration: underline;
+}
+
+/* Rows of a panel: they run to both edges of the PanelCard, whose inline inset is space-4. */
+.rows {
+  display: grid;
+  margin: 0;
+  margin-inline: calc(-1 * var(--sara-space-4));
+  padding: 0;
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+  list-style: none;
+}
+
+/* The last divider falls onto the card's own bottom border; `data-nested` rows do not end their card. */
+.rows:last-child:not([data-nested]) {
+  margin-block-end: calc(-1 * var(--sara-space-3) - var(--sara-border-width-hairline));
+  overflow: hidden;
+  border-end-start-radius: var(--sara-radius-lg);
+  border-end-end-radius: var(--sara-radius-lg);
+}
+
+.linkRow,
+.contactRow {
+  display: grid;
+  min-block-size: var(--sara-density-hit-target);
+  align-items: center;
+  gap: var(--sara-space-1) var(--sara-space-3);
+  padding: var(--sara-space-3) var(--sara-space-4);
+  border-block-end: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+  color: hsl(var(--sara-color-text-primary));
+}
+
+.linkRow {
+  position: relative;
+  grid-template-columns: minmax(0, 1fr) auto;
+  text-decoration: none;
+}
+
+.linkRow:hover {
+  background: hsl(var(--sara-color-bg-surface-inset));
+}
+
+.linkRow > .projectGrid {
+  grid-column: 1 / -1;
+}
+
+.contactRow {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr) auto;
+}
+
+.contactName {
+  display: flex;
+  min-inline-size: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-1) var(--sara-space-2);
+}
+
+.contactFacts {
+  display: flex;
+  min-inline-size: 0;
+  flex-wrap: wrap;
+  gap: var(--sara-space-1) var(--sara-space-2);
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.contactFacts a {
+  display: inline-flex;
+  min-inline-size: 0;
+  align-items: center;
+  gap: var(--sara-space-1);
+  color: inherit;
+  text-decoration: none;
+}
+
+.contactFacts a:hover {
+  color: hsl(var(--sara-color-text-link));
+}
+
+.contactFacts a > span {
+  overflow-wrap: anywhere;
+}
+
+.copy {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--sara-space-0-5);
+}
+
+.rowTitle,
+.rowLink {
+  position: relative;
+  min-inline-size: 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-strong-size);
+  font-weight: var(--sara-text-body-strong-weight);
+  line-height: var(--sara-text-body-strong-line-height);
+  overflow-wrap: anywhere;
+  text-decoration: none;
+}
+
+.rowText {
+  min-inline-size: 0;
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+  overflow-wrap: anywhere;
+}
+
+/* Two lines of a long text. Only in a row that opens the whole text, and with the text as `title`. */
+.rowPreview {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.rowMeta {
+  display: flex;
+  min-inline-size: 0;
+  align-items: center;
+  gap: var(--sara-space-1);
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.badges {
+  display: flex;
+  min-inline-size: 0;
+  flex-wrap: wrap;
+  gap: var(--sara-space-1);
+}
+
+.projectGrid,
+.suggestionGrid {
+  display: grid;
+  min-inline-size: 0;
+  align-items: center;
+  gap: var(--sara-space-2) var(--sara-space-3);
+}
+
+.projectGrid {
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.6fr) minmax(0, 1fr) minmax(0, 0.8fr);
+}
+
+.suggestionGrid {
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 0.7fr) minmax(0, 0.8fr);
+}
+
+.projectMetrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sara-space-2);
+}
+
+.projectMetrics > span {
+  display: grid;
+  min-inline-size: 0;
+  align-content: start;
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-small-size);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.projectMetrics small {
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+}
+
+.projectControls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--sara-space-2) var(--sara-space-3);
+}
+
+.projectSearch {
+  flex: 1 1 var(--sara-measure-popover-2xs);
+}
+
+/* A field takes the width of its value, not the whole row. */
+.projectSort {
+  flex: none;
+}
+
+.titleCount {
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-metadata-size);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--sara-text-metadata-weight);
+}
+
+/* Quiet explanation under a list. */
+.note {
+  margin: 0;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.addForm {
+  display: grid;
+  gap: var(--sara-space-3);
+  padding: var(--sara-space-3);
+  border-radius: var(--sara-radius-md);
+  background: hsl(var(--sara-color-bg-surface-inset));
+}
+
+.stats,
+.overviewWorkGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sara-space-4);
+}
+
+.deliveryCounts {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(calc(var(--sara-space-24) + var(--sara-space-4)), 1fr)
+  );
+  gap: var(--sara-space-3);
+}
+
+.dialogForm {
+  display: grid;
+  gap: var(--sara-space-4);
+}
+
+.planState {
+  display: grid;
+  gap: var(--sara-space-4);
+}
+
+.planAssignment {
+  display: grid;
+  max-inline-size: var(--sara-measure-content);
+  justify-items: start;
+  gap: var(--sara-space-2);
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+}
+
+.planSections {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sara-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.planSections li {
+  padding: var(--sara-space-3);
+  border-radius: var(--sara-radius-sm);
+  background: hsl(var(--sara-color-bg-surface-inset));
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-label-size);
+  font-weight: var(--sara-text-label-weight);
+  line-height: var(--sara-text-label-line-height);
+}
+
+.planPicker {
+  display: grid;
+  inline-size: 100%;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--sara-space-2);
+}
+
+/* The note editor brings its own frame; it fills the card edge to edge and scrolls inside. */
+.planEditor {
+  block-size: min(72vh, calc(1.5 * var(--sara-measure-content)));
+  min-block-size: var(--sara-measure-prose);
+  margin-inline: calc(-1 * var(--sara-space-4));
+  overflow: hidden;
+  border-block: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+}
+
+.loading {
+  display: grid;
+  gap: var(--sara-space-3);
+}
+
+.loadingRow {
+  display: grid;
+  gap: var(--sara-space-1);
+}
+
+.loadingTitle {
+  max-inline-size: 45%;
+}
+
+.loadingText {
+  max-inline-size: 75%;
+}
+
+@media (width < 768px) {
+  /* The buttons in a card head take the whole width of the card, one under the other, each with its full 44 px. */
+  .cardActions {
+    --sara-hit-neighbour-gap: var(--sara-space-3);
+
+    display: grid;
+    inline-size: var(--sara-measure-content);
+    max-inline-size: 100%;
+    gap: var(--sara-space-3);
+  }
+
+  .overviewWorkGrid,
+  .projectGrid,
+  .suggestionGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .stats {
+    gap: var(--sara-space-3);
+  }
+
+  .contactRow {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .contactFacts {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+}

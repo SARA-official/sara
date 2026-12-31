@@ -1,0 +1,28 @@
+{
+  "en": {
+    "invoice": "Invoice",
+    "payment_request": "Payment request",
+    "payment_received": "Payment received",
+    "payment_failed": "Payment failed",
+    "counterparty": "Counterparty",
+    "amount": "Amount",
+    "due": "Due",
+    "reference": "Reference",
+    "unknown": "not specified",
+    "minorUnits": "minor units",
+    "source": "Mail processing"
+  },
+  "de": {
+    "invoice": "Rechnung",
+    "payment_request": "Zahlungsaufforderung",
+    "payment_received": "Zahlung eingegangen",
+    "payment_failed": "Zahlung fehlgeschlagen",
+    "counterparty": "Gegenpartei",
+    "amount": "Betrag",
+    "due": "Fälligkeit",
+    "reference": "Referenz",
+    "unknown": "nicht angegeben",
+    "minorUnits": "Währungsuntereinheiten",
+    "source": "Mail-Verarbeitung"
+  }
+}

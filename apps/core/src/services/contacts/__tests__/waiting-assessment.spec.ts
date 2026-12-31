@@ -1,0 +1,184 @@
+import { describe, expect, it } from 'vitest'
+import { assessWaiting, needsAttention, type WaitingEvidence } from '../attention/assessment'
+import { computeCommunicationMetrics } from '../read/metrics/communicationMetrics'
+
+const principalId = '00000000-0000-4000-8000-000000000011'
+const accountId = '00000000-0000-4000-8000-000000000021'
+const now = '2030-01-01T00:00:00.000Z'
+const thread = (id: string, lastSender: 'us' | 'them' | null = null) => ({
+  id,
+  accountId,
+  sourceVersion: 'v1',
+  lastSender,
+})
+const evidence = (
+  threadId: string,
+  value: 'us' | 'them' | 'none',
+  source: 'manual' | 'canonical' = 'canonical',
+  version = 1
+): WaitingEvidence => ({
+  threadId,
+  accountId,
+  sourceVersion: 'v1',
+  value,
+  reasonCode: 'explicit_obligation',
+  evidenceRefs: [`email_message:${threadId}`],
+  ownerRef: value === 'none' ? null : value === 'us' ? principalId : 'contact:contact',
+  waitingSince: now,
+  nextDueAt: null,
+  source,
+  version,
+  validFrom: '2029-01-01T00:00:00.000Z',
+  validUntil: null,
+  assessedSourceVersion: 'v1',
+})
+const run = (
+  threads: ReturnType<typeof thread>[],
+  facts: WaitingEvidence[],
+  coverage: 'complete' | 'partial' | 'unknown' = 'complete'
+) =>
+  assessWaiting({
+    principalId,
+    accountIds: [accountId],
+    threads,
+    evidence: facts,
+    coverage,
+    evaluatedAt: now,
+  })
+
+describe('W02-A2 waiting assessment', () => {
+  it('T01 keeps obligation independent of last sender', () => {
+    expect(run([thread('a', 'them')], [evidence('a', 'them')]).value).toBe('them')
+    expect(run([thread('b', 'us')], [evidence('b', 'none')]).value).toBe('none')
+    expect(run([thread('c', 'them')], []).value).toBeNull()
+  })
+
+  it('T02 keeps both sides and every thread count', () => {
+    const ids = ['a', 'b', 'c', 'd', 'e']
+    const result = run(
+      ids.map((id) => thread(id)),
+      ids.map((id, index) => evidence(id, index < 2 ? 'us' : 'them'))
+    )
+    expect(result.counts).toEqual({ us: 2, them: 3, none: 0, unknown: 0 })
+    expect(result.value).toBe('us')
+    expect(result.bothSides).toBe(true)
+  })
+
+  it('T03 preserves unknown when thread or source coverage is incomplete', () => {
+    expect(run([thread('a')], [], 'partial')).toMatchObject({
+      value: null,
+      quality: 'unknown',
+      counts: { unknown: 1 },
+    })
+    expect(run([thread('a')], [evidence('a', 'none')], 'partial')).toMatchObject({
+      value: null,
+      quality: 'unknown',
+      counts: { none: 1 },
+    })
+    expect(run([], [], 'complete')).toMatchObject({ value: 'none', quality: 'complete' })
+  })
+
+  it('manual version wins over imported assessment, expires explicitly, and flags newer source', () => {
+    const manual = evidence('a', 'them', 'manual', 2)
+    expect(run([thread('a')], [evidence('a', 'us'), manual]).value).toBe('them')
+    expect(
+      run([thread('a')], [{ ...manual, validUntil: '2029-06-01T00:00:00.000Z' }]).value
+    ).toBeNull()
+    const stale = assessWaiting({
+      principalId,
+      accountIds: [accountId],
+      threads: [{ ...thread('a'), sourceVersion: 'v2' }],
+      evidence: [manual],
+      coverage: 'complete',
+      evaluatedAt: now,
+    })
+    expect(stale).toMatchObject({
+      value: 'them',
+      quality: 'partial',
+      reasonCode: 'assessment_stale',
+    })
+  })
+
+  it('T04 excludes unowned conflicts and includes evidenced due action', () => {
+    const scope = { tenantId: 'tenant', contactId: 'contact', principalId }
+    const common = {
+      priority: 1,
+      createdAt: now,
+      lifecycle: 'open' as const,
+      scope,
+      evidenceRefs: ['task:1'],
+      action: { type: 'open_task', target: '/tasks/1' },
+    }
+    const rows = needsAttention(
+      [
+        { ...common, id: 'gap', reason: 'due_task', ownerRef: 'other', dueAt: now },
+        { ...common, id: 'promise', reason: 'due_task', ownerRef: principalId, dueAt: now },
+        {
+          ...common,
+          id: 'no-target',
+          reason: 'approval',
+          ownerRef: principalId,
+          dueAt: null,
+          action: null,
+        },
+      ],
+      scope
+    )
+    expect(rows.map((row) => row.id)).toEqual(['promise'])
+  })
+
+  it('T05 replay and reordered input produce the same version and result', () => {
+    const first = run([thread('a'), thread('b')], [evidence('a', 'us'), evidence('b', 'them')])
+    const replay = run([thread('b'), thread('a')], [evidence('b', 'them'), evidence('a', 'us')])
+    expect(first).toEqual(replay)
+  })
+})
+
+describe('W02-A2 communication metrics', () => {
+  const base = { coverage: 'complete' as const, from: '2029-10-03T00:00:00.000Z', to: now, now }
+  it('deduplicates accounts, excludes noise, and reports basis points on direct messages', () => {
+    const messages = [
+      {
+        id: 'a',
+        sourceIdentity: 'message-1',
+        occurredAt: '2029-12-01T00:00:00.000Z',
+        direction: 'inbound' as const,
+        isAutoGenerated: false,
+      },
+      {
+        id: 'b',
+        sourceIdentity: 'message-1',
+        occurredAt: '2029-12-01T00:00:00.000Z',
+        direction: 'inbound' as const,
+        isAutoGenerated: false,
+      },
+      {
+        id: 'c',
+        sourceIdentity: null,
+        occurredAt: '2029-12-02T00:00:00.000Z',
+        direction: 'outbound' as const,
+        isAutoGenerated: false,
+      },
+      {
+        id: 'd',
+        sourceIdentity: null,
+        occurredAt: '2029-12-03T00:00:00.000Z',
+        direction: 'other' as const,
+        isAutoGenerated: false,
+      },
+    ]
+    const result = computeCommunicationMetrics({ ...base, messages })
+    expect(result.counts).toEqual({ inbound: 1, outbound: 1, total: 2, relation: 'exact' })
+    expect([result.inBps, result.outBps]).toEqual([5000, 5000])
+    expect(result.goneQuiet).toBe(false)
+    expect(result.lastSender).toBe('outbound')
+  })
+
+  it('does not turn partial absence into never answered or quiet certainty', () => {
+    const result = computeCommunicationMetrics({ ...base, coverage: 'partial', messages: [] })
+    expect(result.counts.relation).toBe('lower_bound')
+    expect(result.neverAnsweredRecorded).toBeNull()
+    expect(result.goneQuiet).toBeNull()
+    expect(result.frequent).toBeNull()
+  })
+})

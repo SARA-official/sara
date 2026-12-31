@@ -1,0 +1,681 @@
+/* Tokens only: every size, colour and radius below comes from a --sara-* token. */
+
+.shell {
+  display: flex;
+  flex-direction: column;
+  min-block-size: 100%;
+  /* One 16 px inset for rows, toolbar and message: hairlines and text line up (prototype .cmp-body). */
+  padding-inline: var(--sara-space-4);
+}
+
+.layer {
+  block-size: 100%;
+  min-block-size: 0;
+}
+
+.titleBlock {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--sara-space-2) + var(--sara-space-0-5));
+  min-inline-size: 0;
+}
+
+.titleText {
+  display: grid;
+  min-inline-size: 0;
+}
+
+.title {
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-window-title-size);
+  font-weight: var(--sara-text-window-title-weight);
+  line-height: calc(var(--sara-space-4) + var(--sara-space-0-5));
+}
+
+.title,
+.subtitle {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.subtitle {
+  color: hsl(var(--sara-color-text-muted));
+  font-family: var(--sara-text-label-family);
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-space-4);
+  font-weight: var(--sara-text-body-small-weight);
+}
+
+/* Keyboard focus: the row (or the body) shows it with the focus colour on its hairline; the bare fields show nothing themselves. */
+.row:has(:focus-visible) {
+  border-block-end-color: hsl(var(--sara-color-border-focus));
+}
+
+.messageWrap:has(:focus-visible) {
+  box-shadow: inset 0 var(--sara-border-width-focus) 0 hsl(var(--sara-color-border-focus));
+}
+
+/* One row per element, never taller than the 44 px control height. */
+.row {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--sara-space-2) + var(--sara-space-0-5));
+  block-size: var(--sara-control-height-lg);
+  border-block-end: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+}
+
+/* To, Cc and Bcc grow with their chips instead of keeping the single 44 px line. The label and the Cc / Bcc link
+   sit on the first line (a 44 px band each), not on the middle of a taller row. */
+.recipientRow {
+  align-items: flex-start;
+  block-size: auto;
+  min-block-size: var(--sara-control-height-lg);
+}
+
+.recipientRow > .label,
+.recipientValue > .ccLink {
+  display: flex;
+  align-items: center;
+  block-size: var(--sara-control-height-lg);
+}
+
+.recipientValue {
+  align-items: flex-start;
+}
+
+/* Drafts row: full width band, its own tint (prototype .cmp-drafts). */
+.draftsRow {
+  margin-inline: calc(-1 * var(--sara-space-4));
+  padding-inline: var(--sara-space-4);
+  background: hsl(var(--sara-color-bg-surface-subtle));
+}
+
+.draftsLabel {
+  flex: none;
+  color: hsl(var(--sara-color-text-muted));
+  font-family: var(--sara-text-body-small-family);
+  font-size: var(--sara-text-body-small-size);
+  font-weight: var(--sara-text-label-strong-weight);
+}
+
+.label {
+  flex: none;
+  inline-size: calc(var(--sara-space-12) + var(--sara-space-1));
+  color: hsl(var(--sara-color-text-muted));
+  font-family: var(--sara-text-label-family);
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-text-label-line-height);
+  font-weight: var(--sara-text-body-small-weight);
+}
+
+.value {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--sara-space-2);
+  min-inline-size: 0;
+}
+
+.recipient {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sara-space-1);
+  min-inline-size: 0;
+}
+
+/* The To chip: pill on the panel tone (prototype .cmp-to). */
+.toChip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sara-space-1);
+  min-inline-size: 0;
+  min-block-size: var(--sara-control-height-2xs);
+  padding-inline: calc(var(--sara-space-2) + var(--sara-space-0-5)) var(--sara-space-0-5);
+  border-radius: var(--sara-radius-pill);
+  background: hsl(var(--sara-color-bg-panel));
+  color: hsl(var(--sara-color-text-secondary));
+  font-family: var(--sara-text-label-family);
+  font-size: var(--sara-text-label-size);
+  font-weight: var(--sara-text-body-small-weight);
+}
+
+/* The 28 px remove button sits inside the 26 px chip: placement only. */
+.toRemove {
+  display: inline-flex;
+  flex: none;
+  margin-block: calc(-1 * var(--sara-space-0-5));
+}
+
+.toChipName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.fromText {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--sara-text-body-family);
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  color: hsl(var(--sara-color-text-primary));
+}
+
+/* Placement only: the link keeps its natural width and its row. */
+.ccLink {
+  flex: none;
+  margin-inline-start: auto;
+}
+
+.scroll {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+/*
+ * Wraps each bare Input. The wrapper owns typography, the row cue and focus: the field inside shows
+ * nothing itself, the wrapper shows focus by border colour (:focus-within). 16 px type on touch.
+ */
+.fieldWrap {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  min-inline-size: 0;
+  block-size: var(--sara-control-height-lg);
+  color: hsl(var(--sara-color-text-primary));
+  font-family: var(--sara-text-body-family);
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+}
+
+.subject {
+  font-size: var(--sara-text-window-title-size);
+  font-weight: var(--sara-text-window-title-weight);
+}
+
+/* Phone: the subject is a field like the others, not a heading (same size and weight as To and From). */
+@media (max-width: 759.98px) {
+  .subject {
+    font-size: var(--sara-text-body-size);
+    font-weight: var(--sara-text-body-weight);
+  }
+}
+
+@media (pointer: coarse) {
+  .fieldWrap,
+  .messageWrap,
+  .saraField {
+    font-size: var(--sara-space-4);
+  }
+}
+
+.draftChips {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+  flex: 1;
+  min-inline-size: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.chip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: var(--sara-space-2);
+  max-inline-size: 100%;
+  min-block-size: calc(var(--sara-control-height-sm) + var(--sara-space-0-5));
+  padding-inline: var(--sara-space-1) var(--sara-space-1);
+  border: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-md);
+  background: hsl(var(--sara-color-bg-surface));
+  color: hsl(var(--sara-color-text-primary));
+  font-family: var(--sara-text-label-family);
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-text-label-line-height);
+}
+
+.chipType {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  inline-size: var(--sara-space-6);
+  block-size: var(--sara-space-6);
+  border-radius: calc(var(--sara-radius-2xs) + var(--sara-space-0-5));
+  background: hsl(var(--sara-color-bg-panel));
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-eyebrow-size);
+  font-weight: var(--sara-text-eyebrow-weight);
+}
+
+.chipSize {
+  flex: none;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+}
+
+.chipName {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-inline-size: calc(var(--sara-space-24) * 2);
+}
+
+.attachList {
+  display: grid;
+  gap: var(--sara-space-1);
+  min-inline-size: calc(var(--sara-space-24) * 2);
+}
+
+.attachSummary {
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+}
+
+.attachItem {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sara-space-2);
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.toolbarSlot {
+  position: sticky;
+  top: 0;
+  z-index: var(--sara-z-content);
+  background: hsl(var(--sara-color-bg-surface));
+}
+
+/* The editor shows nothing on focus but the caret; typography lives here, the Textarea inherits it. */
+.messageWrap {
+  display: grid; /* the bare Textarea stretches to the wrapper height */
+  min-block-size: calc(var(--sara-space-10) * 5);
+  padding-block: calc(var(--sara-space-3) + var(--sara-space-0-5));
+  color: hsl(var(--sara-color-text-primary));
+  font-family: var(--sara-text-body-family);
+  font-size: var(--sara-text-window-title-size);
+  line-height: calc(var(--sara-space-5) + var(--sara-border-width-hairline));
+}
+
+/* The mail body editor (Tiptap): typography is inherited from .messageWrap, like the bare Textarea before it. */
+.editor {
+  display: grid;
+  min-inline-size: 0;
+}
+
+.editor > :global(.ProseMirror) {
+  min-block-size: 100%;
+  outline: none;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.editor[data-disabled='true'] {
+  color: hsl(var(--sara-color-text-muted));
+}
+
+.editor :global(.ProseMirror) p {
+  margin: 0 0 var(--mail-paragraph-spacing, var(--sara-space-2));
+}
+
+.editor :global(.ProseMirror) > p:only-child:has(> br:only-child)::before {
+  content: var(--mail-body-placeholder);
+  float: inline-start;
+  block-size: 0;
+  color: hsl(var(--sara-color-text-meta));
+  pointer-events: none;
+}
+
+.editor :global(.ProseMirror) :is(h1, h2, h3) {
+  margin: 0 0 var(--sara-space-3);
+  font-family: var(--sara-text-section-title-family);
+  font-weight: var(--sara-text-section-title-weight);
+  line-height: var(--sara-text-section-title-line-height);
+}
+
+.editor :global(.ProseMirror) h1 {
+  font-size: var(--sara-text-page-title-size);
+}
+
+.editor :global(.ProseMirror) h2 {
+  font-size: var(--sara-text-section-title-size);
+}
+
+.editor :global(.ProseMirror) h3 {
+  font-size: var(--sara-text-subsection-title-size);
+}
+
+.editor :global(.ProseMirror) :is(ul, ol) {
+  margin: 0 0 var(--sara-space-2);
+  padding-inline-start: var(--sara-space-6);
+}
+
+.editor :global(.ProseMirror) ul {
+  list-style: disc;
+}
+
+.editor :global(.ProseMirror) ol {
+  list-style: decimal;
+}
+
+.editor :global(.ProseMirror) li > p {
+  margin: 0;
+}
+
+.editor :global(.ProseMirror) blockquote {
+  margin: 0 0 var(--sara-space-2);
+  padding-inline-start: var(--sara-space-3);
+  border-inline-start: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-strong));
+  color: hsl(var(--sara-color-text-secondary));
+}
+
+.editor :global(.ProseMirror) hr {
+  margin-block: var(--sara-space-3);
+  border: 0;
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+}
+
+.editor :global(.ProseMirror) a {
+  color: hsl(var(--sara-color-text-link));
+  text-decoration: underline;
+}
+
+.quoteRow {
+  padding-block-end: var(--sara-space-2);
+}
+
+/* Docked outside the scroll body (SideDrawer dock slot): padding 0 16 8, inner card (prototype .cmp-askdock). */
+.saraDock {
+  padding: 0 var(--sara-space-4) var(--sara-space-2);
+  background: hsl(var(--sara-color-bg-surface));
+}
+
+.saraCard {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--sara-space-2);
+  min-block-size: var(--sara-control-height-lg);
+  padding: calc(var(--sara-space-1) + var(--sara-space-0-5)) calc(var(--sara-space-1) + var(--sara-space-0-5)) calc(var(--sara-space-1) + var(--sara-space-0-5)) calc(var(--sara-space-2) + var(--sara-space-0-5));
+  border-radius: var(--sara-radius-lg);
+  background: hsl(var(--sara-color-bg-surface-subtle));
+}
+
+.saraChips {
+  display: flex;
+  flex: 0 1 auto;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--sara-space-2);
+  min-inline-size: 0;
+  max-inline-size: 62%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+/* On desktop the suggestions scroll within their single row. */
+.saraChips::-webkit-scrollbar {
+  display: none;
+}
+
+.saraChips > * {
+  flex: none;
+}
+
+/* The field: prototype .cmp-ask textarea (h30 growing to 54, radius 8, border line2, 12.5/18). The primitive is bare, this box is the host's. */
+.saraField {
+  display: flex;
+  position: relative;
+  flex: 0 1 calc(var(--sara-space-24) + var(--sara-space-12) + var(--sara-space-1) + var(--sara-space-0-5));
+  align-items: center;
+  min-inline-size: calc(var(--sara-space-24) + var(--sara-space-1));
+  min-block-size: calc(var(--sara-control-height-xs) + var(--sara-space-0-5));
+  padding-block: var(--sara-space-1);
+  padding-inline: calc(var(--sara-space-2) + var(--sara-space-0-5)) calc(var(--sara-space-6) + var(--sara-space-1));
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-xs);
+  background: hsl(var(--sara-color-bg-surface));
+  color: hsl(var(--sara-color-text-primary));
+  font-family: var(--sara-text-label-family);
+  font-size: var(--sara-text-label-size);
+  font-weight: var(--sara-text-body-weight);
+  line-height: calc(var(--sara-space-4) + var(--sara-space-0-5));
+  max-block-size: calc(var(--sara-space-10) + var(--sara-space-1));
+  overflow-y: auto;
+}
+
+.saraField:focus-within {
+  border-color: hsl(var(--sara-color-border-focus));
+}
+
+/* The clear X sits inside the field's right padding, top right (prototype .cmp-ask .x: 24 px box, right 3, top 3; the 2xs button is 26 px, centred on the same point); shown with the open bar. */
+.saraClear {
+  position: absolute;
+  inset-block-start: var(--sara-border-width-hairline);
+  inset-inline-end: var(--sara-border-width-hairline);
+  display: none;
+}
+
+.saraCard[data-open='true'] .saraClear {
+  display: inline-flex;
+}
+
+/* Focus or text opens the field to the full row and puts the send arrow in; the chips give way (prototype .cmp-ask.one). */
+.saraGo {
+  display: none;
+}
+
+.saraCard[data-open='true'] .saraField {
+  flex: 1 1 auto;
+}
+
+.saraCard[data-open='true'] .saraChips {
+  display: none;
+}
+
+.saraCard[data-open='true'] .saraGo {
+  display: inline-flex;
+}
+
+/* Keep suggestions whole on phones. When they cannot fit next to the field, the
+   field takes the rest of the first row and the suggestions wrap beneath it. */
+@media (max-width: 759.98px) {
+  .saraDock {
+    padding: 0 var(--sara-space-3) calc(var(--sara-space-1) + var(--sara-space-0-5));
+  }
+
+  .saraCard:not([data-open]) {
+    flex-wrap: wrap;
+  }
+
+  .saraCard:not([data-open]) .saraField {
+    padding-inline-end: calc(var(--sara-space-2) + var(--sara-space-0-5));
+  }
+
+  .saraChips {
+    flex-wrap: wrap;
+    max-inline-size: 100%;
+    overflow: visible;
+  }
+
+  .saraField {
+    flex: 1 1 calc(var(--sara-space-24) + var(--sara-space-16) + var(--sara-space-2));
+    min-inline-size: calc(var(--sara-space-24) + var(--sara-space-16) + var(--sara-space-2));
+    font-size: var(--sara-text-body-size);
+  }
+
+  .saraCard[data-open='true'] .saraField {
+    min-inline-size: 0;
+  }
+}
+
+.status {
+  display: grid;
+  gap: var(--sara-space-2);
+  margin-block: calc(var(--sara-space-3) + var(--sara-space-0-5));
+}
+
+/* One card per delivery state (prototype .cmp-state); the panel inside draws no card of its own. */
+.deliveryCard {
+  display: grid;
+  gap: var(--sara-space-2);
+  padding: calc(var(--sara-space-3) + var(--sara-space-0-5));
+  border: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-lg);
+  background: hsl(var(--sara-color-bg-surface-subtle));
+}
+
+.deliveryCard[data-card='warning'] {
+  border-color: hsl(var(--sara-color-status-warning-border));
+  background: hsl(var(--sara-color-status-warning-bg));
+}
+
+.deliveryCard[data-card='danger'] {
+  border-color: hsl(var(--sara-color-status-danger-border));
+  background: hsl(var(--sara-color-status-danger-bg));
+}
+
+.loading {
+  display: grid;
+  gap: var(--sara-space-3);
+  padding: var(--sara-space-4);
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sara-space-2);
+  min-block-size: var(--sara-control-height-lg);
+  padding: var(--sara-space-1) var(--sara-space-4);
+}
+
+.saved {
+  display: inline-flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--sara-space-1);
+  min-inline-size: var(--sara-space-24);
+  color: hsl(var(--sara-color-text-muted));
+  font-family: var(--sara-text-label-family);
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-text-label-line-height);
+}
+
+/* The discard question wraps instead of truncating. */
+.confirm {
+  color: hsl(var(--sara-color-text-primary));
+  white-space: normal;
+}
+
+/* Marked, not yet wired elements: visible, inert, one focus stop with the tooltip. */
+.marked,
+.markedBlock {
+  display: inline-flex;
+  align-items: center;
+  cursor: default;
+}
+
+.markedBlock {
+  display: flex;
+  inline-size: 100%;
+}
+
+.markedInner {
+  display: contents;
+  pointer-events: none;
+}
+
+/* A block child (toolbar) fills the row; otherwise it shrinks to its content and its hairline ends early. */
+.markedBlock > .markedInner > * {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+.pickerHost {
+  block-size: 100%;
+  min-block-size: 0;
+}
+
+.skeleton {
+  display: block;
+  inline-size: 100%;
+}
+
+/*
+ * Phone type floors (decided 2026-11-12: "kaum lesbar"): scoped to the message and actions, no
+ * component is restyled. Field text and editor 16 (also no iOS zoom on focus), field labels 15,
+ * body small and metadata 14 (the SARA chips).
+ */
+.phoneBody,
+.phoneBottom {
+  --sara-text-body-size: max(16px, calc(13px * var(--sara-text-scale-factor)));
+  --sara-text-window-title-size: max(16px, calc(13.5px * var(--sara-text-scale-factor)));
+  --sara-text-label-size: max(15px, calc(12.5px * var(--sara-text-scale-factor)));
+  --sara-text-label-strong-size: max(15px, calc(12.5px * var(--sara-text-scale-factor)));
+  --sara-text-body-small-size: max(14px, calc(11.5px * var(--sara-text-scale-factor)));
+  --sara-text-metadata-size: max(14px, calc(11px * var(--sara-text-scale-factor)));
+}
+
+.phoneBody {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  color: hsl(var(--sara-color-text-primary));
+}
+
+.phoneBottom {
+  background: hsl(var(--sara-color-bg-surface));
+}
+
+@media (max-width: 759.98px) {
+  /* Let the attachment row grow when the file and its processing state need
+     another line. Keep the label aligned with the action on the first line. */
+  .row:has(.scroll) {
+    align-items: flex-start;
+    block-size: auto;
+    min-block-size: var(--sara-control-height-lg);
+    padding-block: var(--sara-space-2);
+  }
+
+  .row:has(.scroll) > .label {
+    line-height: var(--sara-control-height-xs);
+  }
+
+  .scroll,
+  .scroll .chip {
+    flex-wrap: wrap;
+    row-gap: var(--sara-space-1);
+  }
+
+  .scroll {
+    overflow: visible;
+  }
+
+  .scroll .chipName {
+    overflow-wrap: anywhere;
+    white-space: normal;
+    max-inline-size: 100%;
+  }
+
+  /* Keep each action intact. An extra reload action in a conflicted draft can
+     push the last actions onto a second line instead of off the screen. */
+  .footer {
+    justify-content: flex-end;
+  }
+
+  .saved {
+    min-inline-size: min-content;
+  }
+
+  .quoteRow {
+    display: none;
+  }
+}

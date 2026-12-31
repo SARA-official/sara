@@ -1,0 +1,17 @@
+/* Density affects rhythm, never typography, color, or the 44px interactive hit floor. */
+:root,
+[data-density='comfortable'] {
+  --sara-density-factor: 1;
+  --sara-density-row-gap: var(--sara-space-3);
+  --sara-density-section-gap: var(--sara-space-6);
+  --sara-density-control-step: 0;
+  --sara-density-hit-target: 44px;
+}
+
+[data-density='compact'] {
+  --sara-density-factor: 0.875;
+  --sara-density-row-gap: 10.5px;
+  --sara-density-section-gap: 21px;
+  --sara-density-control-step: -1;
+  --sara-density-hit-target: 44px;
+}

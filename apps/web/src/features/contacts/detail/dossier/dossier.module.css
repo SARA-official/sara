@@ -1,0 +1,415 @@
+/*
+ * "What SARA knows" — SingleContact v3 dossier card. Builds on `detail.module.css` (prose,
+ * dot, statementMeta); only what the dossier alone needs lives here. Theme tokens only.
+ */
+
+/* ── Head: SARA's title, source count, age, re-read ─────────────────────── */
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-2) var(--sara-space-3);
+}
+.title {
+  flex: 1 1 var(--sara-measure-sidebar);
+  min-width: 0;
+  margin: 0;
+  font-family: var(--sara-font-artefact);
+  font-size: var(--sara-text-section-title-size);
+  font-weight: var(--sara-text-body-weight);
+  line-height: var(--sara-text-section-title-line-height);
+  color: hsl(var(--sara-color-text-primary));
+  text-wrap: pretty;
+}
+.headMeta {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--sara-space-2);
+  font-size: var(--sara-text-body-small-size);
+  font-variant-numeric: tabular-nums;
+  color: hsl(var(--sara-color-text-muted));
+  white-space: nowrap;
+}
+
+.stateLine {
+  margin: var(--sara-space-2) 0 0;
+  padding: var(--sara-space-2) var(--sara-space-3);
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-quiet));
+  border-radius: var(--sara-radius-md);
+  background: hsl(var(--sara-color-bg-panel));
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-text-label-line-height);
+  color: hsl(var(--sara-color-text-secondary));
+}
+
+.stateLine p {
+  margin: 0;
+}
+.stateLine p + p {
+  margin-top: var(--sara-space-1);
+}
+.stateBadge {
+  font-weight: var(--sara-text-body-strong-weight);
+  color: hsl(var(--sara-color-text-primary));
+}
+.summary {
+  margin-top: var(--sara-space-3);
+}
+.caveat {
+  margin: 0;
+  padding-bottom: var(--sara-space-2);
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+  color: hsl(var(--sara-color-text-muted));
+}
+.note {
+  margin: var(--sara-space-2) 0 0;
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+  color: hsl(var(--sara-color-text-muted));
+}
+/* A shortfall stated beside the control it qualifies, so it is read before the control is used. */
+.inlineNote {
+  margin-left: var(--sara-space-2);
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+  color: hsl(var(--sara-color-text-muted));
+  overflow-wrap: anywhere;
+}
+.alert {
+  margin: var(--sara-space-2) 0 0;
+  font-size: var(--sara-text-label-size);
+  color: hsl(var(--sara-color-status-danger-text));
+}
+
+/* ── Chapter chips ────────────────────────────────────────────────────────── */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sara-space-2);
+  margin: var(--sara-space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ── Chapters and statements ─────────────────────────────────────────────── */
+.chapter {
+  padding-top: var(--sara-space-4);
+}
+.chapterHead {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sara-space-2);
+  margin: 0;
+  padding-bottom: var(--sara-space-1);
+  scroll-margin-top: calc(var(--sara-space-24) + var(--sara-space-10));
+  font-family: var(--sara-font-artefact);
+  font-size: var(--sara-text-markdown-size);
+  font-weight: var(--sara-text-body-weight);
+  color: hsl(var(--sara-color-text-primary));
+}
+.chapterHead:focus,
+.chapterHead:focus-visible {
+  outline: none;
+}
+.chapterNote {
+  margin: 0;
+  padding: var(--sara-space-2) 0;
+  border-top: var(--sara-border-width-default) solid hsl(var(--sara-color-border-quiet));
+  font-size: var(--sara-text-label-size);
+  color: hsl(var(--sara-color-text-muted));
+}
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.statement {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sara-space-3);
+  padding: var(--sara-space-2) 0;
+  border-top: var(--sara-border-width-default) solid hsl(var(--sara-color-border-quiet));
+}
+.statement > [data-dot] {
+  flex-shrink: 0;
+}
+.statementBody {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+.statementText {
+  margin: 0;
+  overflow-wrap: anywhere;
+  font-family: var(--sara-font-artefact);
+  font-size: var(--sara-text-body-large-size);
+  line-height: var(--sara-text-body-large-line-height);
+  color: hsl(var(--sara-color-text-primary));
+  text-wrap: pretty;
+}
+.statement[data-tone='conflict'] .statementText {
+  color: hsl(var(--sara-color-status-warning-text));
+}
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-1) var(--sara-space-2);
+  padding-top: var(--sara-space-1);
+  font-size: var(--sara-text-metadata-size);
+  font-variant-numeric: tabular-nums;
+  color: hsl(var(--sara-color-text-muted));
+}
+.stateLabel {
+  font-weight: var(--sara-text-body-strong-weight);
+  color: hsl(var(--sara-color-text-secondary));
+}
+.statement[data-tone='conflict'] .stateLabel {
+  color: hsl(var(--sara-color-status-warning-text));
+}
+.technical {
+  margin: var(--sara-space-2) 0 0;
+  padding: var(--sara-space-2);
+  border-radius: var(--sara-radius-xs);
+  background: hsl(var(--sara-color-bg-panel));
+  font-family: var(--sara-font-mono);
+  font-size: var(--sara-text-code-size);
+  line-height: var(--sara-text-code-line-height);
+  overflow-wrap: anywhere;
+  color: hsl(var(--sara-color-text-secondary));
+}
+.technical p {
+  margin: 0;
+}
+
+.itemActions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--sara-space-1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .itemActions,
+  .reveal {
+    opacity: 0;
+    transition: opacity var(--sara-motion-fast) var(--sara-ease-standard);
+  }
+  .statement:hover .itemActions,
+  .statement:focus-within .itemActions,
+  .statement:hover .reveal,
+  .statement:focus-within .reveal,
+  .reveal[data-open] {
+    opacity: 1;
+  }
+}
+.historical {
+  flex-shrink: 0;
+  max-width: 9.5rem;
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+  color: hsl(var(--sara-color-text-muted));
+}
+.form {
+  display: grid;
+  gap: var(--sara-space-2);
+  margin-top: var(--sara-space-2);
+  padding: var(--sara-space-2) var(--sara-space-3);
+  border-radius: var(--sara-radius-md);
+  background: hsl(var(--sara-color-bg-panel));
+  font-size: var(--sara-text-label-size);
+  color: hsl(var(--sara-color-text-secondary));
+}
+.form p {
+  margin: 0;
+}
+.formRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-2);
+}
+.itemState {
+  margin: var(--sara-space-2) 0 0;
+  font-size: var(--sara-text-body-small-size);
+  color: hsl(var(--sara-color-text-secondary));
+}
+.itemState[role='alert'] {
+  color: hsl(var(--sara-color-status-danger-text));
+}
+
+.viewList .statementText {
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  color: hsl(var(--sara-color-text-secondary));
+}
+
+/* ── Empty / not-yet-written ──────────────────────────────────────────────── */
+.empty {
+  margin-top: var(--sara-space-3);
+}
+
+/* ── What this page leaves out ────────────────────────────────────────────── */
+.callout {
+  margin-top: var(--sara-space-4);
+}
+.calloutTitle {
+  display: block;
+  margin: 0;
+  font-size: var(--sara-text-eyebrow-size);
+  font-weight: var(--sara-text-eyebrow-weight);
+  letter-spacing: var(--sara-text-eyebrow-letter-spacing);
+  text-transform: uppercase;
+}
+.calloutList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.calloutList > li {
+  padding-top: var(--sara-space-1);
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-text-label-line-height);
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+.idList {
+  margin: var(--sara-space-2) 0 0;
+  padding: var(--sara-space-2);
+  border-radius: var(--sara-radius-xs);
+  background: hsl(var(--sara-color-bg-surface));
+  font-family: var(--sara-font-mono);
+  font-size: var(--sara-text-code-size);
+  line-height: var(--sara-text-code-line-height);
+  color: hsl(var(--sara-color-text-secondary));
+  overflow-wrap: anywhere;
+}
+.idList ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* ── The recorded relationship: the choice and its save button on one line ─── */
+.relationship {
+  margin-bottom: var(--sara-space-4);
+}
+.relationshipForm {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--sara-space-3);
+}
+.relationshipField {
+  flex: 0 1 var(--sara-measure-side-rail);
+  min-width: 0;
+}
+
+/* ── Folds at the foot of the card ────────────────────────────────────────── */
+.folds {
+  margin-top: var(--sara-space-2);
+}
+.foldBody {
+  font-size: var(--sara-text-label-size);
+  color: hsl(var(--sara-color-text-secondary));
+}
+.foldBody > * + * {
+  margin-top: var(--sara-space-2);
+}
+.foldBody p {
+  margin: 0;
+}
+.nested {
+  margin-top: var(--sara-space-2);
+}
+.about {
+  display: grid;
+  gap: var(--sara-space-1);
+  overflow-wrap: anywhere;
+}
+
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.rows > li {
+  display: grid;
+  grid-template-columns: var(--sara-space-20) minmax(0, 1fr) auto;
+  gap: var(--sara-space-1) var(--sara-space-3);
+  align-items: baseline;
+  padding: var(--sara-space-2) 0;
+  border-top: var(--sara-border-width-default) solid hsl(var(--sara-color-border-quiet));
+}
+.rows > li:first-child {
+  border-top: 0;
+}
+.rowId {
+  font-size: var(--sara-text-metadata-size);
+  font-weight: var(--sara-text-body-strong-weight);
+  font-variant-numeric: tabular-nums;
+  color: hsl(var(--sara-color-text-link));
+  overflow-wrap: anywhere;
+}
+.rowLine {
+  min-width: 0;
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-text-label-line-height);
+  color: hsl(var(--sara-color-text-primary));
+  overflow-wrap: anywhere;
+}
+.rowSub {
+  display: block;
+  font-size: var(--sara-text-metadata-size);
+  color: hsl(var(--sara-color-text-muted));
+}
+.rowWhen {
+  font-size: var(--sara-text-metadata-size);
+  font-variant-numeric: tabular-nums;
+  color: hsl(var(--sara-color-text-muted));
+  text-align: right;
+  white-space: nowrap;
+}
+
+@media (width < 768px) {
+  .title {
+    flex-basis: 100%;
+    font-size: var(--sara-text-chat-reply-size);
+    line-height: var(--sara-text-chat-reply-line-height);
+  }
+  .chapterHead {
+    scroll-margin-top: calc(var(--sara-space-24) + var(--sara-space-4));
+  }
+  .statement {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--sara-space-2) var(--sara-space-3);
+  }
+  .itemActions,
+  .historical {
+    grid-column: 2;
+    flex-wrap: wrap;
+    max-width: 100%;
+  }
+  .rows > li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .rows > li > .rowId {
+    grid-column: 1 / -1;
+  }
+}
+
+/* A Select lays its field out in a row; the field takes the whole width of it. */
+.fieldFill {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+/* Touch: neighbouring buttons share the gap between them as reach, so each says how wide it is. */
+@media (width < 768px), (pointer: coarse) {
+  .itemActions {
+    --sara-hit-neighbour-gap: var(--sara-space-3);
+
+    gap: var(--sara-space-3);
+  }
+}

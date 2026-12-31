@@ -1,0 +1,24 @@
+{
+  "id": "msg_123",
+  "model": "claude-sonnet-4-5",
+  "stop_reason": "tool_use",
+  "content": [
+    {
+      "type": "thinking",
+      "thinking": "internal thinking placeholder",
+      "signature": "sig"
+    },
+    {
+      "type": "tool_use",
+      "id": "toolu_1",
+      "name": "email_thread_lookup_one",
+      "input": {
+        "thread_id": "thread_1"
+      }
+    }
+  ],
+  "usage": {
+    "input_tokens": 11,
+    "output_tokens": 7
+  }
+}

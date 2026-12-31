@@ -1,0 +1,34 @@
+_format_version: '2.1'
+_transform: true
+
+services:
+  - name: sara-auth
+    url: http://auth:9999/
+    routes:
+      - name: sara-auth-v1
+        paths:
+          - /auth/v1/
+        strip_path: true
+        preserve_host: true
+    plugins:
+      - name: cors
+
+  - name: sara-storage
+    url: http://storage:5000/
+    routes:
+      - name: sara-storage-v1
+        paths:
+          - /storage/v1/
+        strip_path: true
+        preserve_host: true
+    plugins:
+      - name: cors
+
+  - name: sara-rest-internal
+    url: http://rest:3000/
+    routes:
+      - name: sara-rest-v1
+        paths:
+          - /rest/v1/
+        strip_path: true
+        preserve_host: true

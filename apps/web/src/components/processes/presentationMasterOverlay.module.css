@@ -1,0 +1,141 @@
+/* Zone overlay of an uploaded master template ("Vorlage aus Datei"): boxes that stand absolutely
+   over a page image. Drawing and placement only. */
+
+.pageList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-4);
+  margin-block-start: var(--sara-space-3);
+}
+
+.page {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: var(--sara-space-4);
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+  padding-block: var(--sara-space-3);
+}
+
+.pageHead {
+  display: flex;
+  inline-size: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-2);
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-text-label-line-height);
+}
+
+.roles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sara-space-1) var(--sara-space-3);
+}
+
+.role {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sara-space-1);
+}
+
+/* The page image keeps the slide ratio; the boxes are percentages of it. */
+.stage {
+  position: relative;
+  inline-size: 100%;
+  max-inline-size: calc(var(--sara-space-24) * 5);
+  flex: none;
+  overflow: hidden;
+  border: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-xs);
+  background: hsl(var(--sara-color-bg-surface));
+  touch-action: none;
+}
+
+.pageImage {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+
+.box {
+  position: absolute;
+  box-sizing: border-box;
+  border: var(--sara-border-width-focus) solid hsl(var(--sara-color-action-primary));
+  background: transparent;
+  cursor: move;
+}
+
+.box:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: var(--sara-space-0-5);
+}
+
+/* Hatched: this rectangle is never written to, so it must read as "not editable". */
+.boxProtected {
+  border-style: dashed;
+  border-color: hsl(var(--sara-color-status-danger-text));
+  background-image: repeating-linear-gradient(
+    45deg,
+    color-mix(in srgb, hsl(var(--sara-color-status-danger-text)) 25%, transparent) 0
+      var(--sara-space-1),
+    transparent var(--sara-space-1) var(--sara-space-2)
+  );
+  cursor: default;
+}
+
+.boxLabel {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  border-end-end-radius: var(--sara-radius-xs);
+  padding-inline: var(--sara-space-1);
+  background: hsl(var(--sara-color-bg-control));
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+  pointer-events: none;
+}
+
+/* Resize corner: half of it stands outside the box. */
+.handle {
+  position: absolute;
+  inset-block-end: calc(-0.5 * var(--sara-space-3));
+  inset-inline-end: calc(-0.5 * var(--sara-space-3));
+  inline-size: var(--sara-space-3);
+  block-size: var(--sara-space-3);
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-strong));
+  border-radius: var(--sara-radius-2xs);
+  background: hsl(var(--sara-color-bg-control));
+  cursor: nwse-resize;
+}
+
+.zonePanel {
+  display: flex;
+  min-inline-size: 0;
+  flex: 1 1 calc(var(--sara-space-20) * 4);
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sara-space-3);
+}
+
+.zoneRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-2);
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.zoneIn {
+  display: inline-block;
+  inline-size: calc(var(--sara-space-16) + var(--sara-space-3));
+}
+
+.zoneRole {
+  display: inline-block;
+  inline-size: calc(var(--sara-space-20) * 1.8);
+}

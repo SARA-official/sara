@@ -1,0 +1,152 @@
+/* The private page: a reading column. What a section holds keeps its own look; this is the frame. */
+
+.page {
+  display: grid;
+  inline-size: 100%;
+  max-inline-size: calc(var(--sara-measure-wide-content) + var(--sara-space-12));
+  gap: var(--sara-space-6);
+  margin-inline: auto;
+  padding: var(--sara-space-8) var(--sara-space-4);
+}
+
+.wide {
+  max-inline-size: calc(var(--sara-measure-wide-content) + var(--sara-measure-side-rail));
+}
+
+.kicker {
+  margin: 0;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-eyebrow-size);
+  font-weight: var(--sara-text-eyebrow-weight);
+  letter-spacing: var(--sara-text-eyebrow-letter-spacing);
+  line-height: var(--sara-text-eyebrow-line-height);
+  text-transform: uppercase;
+}
+
+/* The kicker belongs to the title below it, not to the page rhythm. */
+.page > .kicker {
+  margin-block-end: calc(var(--sara-space-1) - var(--sara-space-6));
+}
+
+.sections,
+.section {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--sara-space-6);
+}
+
+.section + .section {
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+  padding-block-start: var(--sara-space-6);
+}
+
+.columns {
+  display: grid;
+  gap: var(--sara-space-8);
+}
+
+@media (min-width: 768px) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  }
+}
+
+.cover {
+  display: grid;
+  gap: var(--sara-space-3);
+  border: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+  border-radius: var(--sara-radius-lg);
+  background: hsl(var(--sara-color-bg-surface));
+  padding: var(--sara-space-12) var(--sara-space-8);
+  justify-items: center;
+  text-align: center;
+}
+
+.coverTitle {
+  margin: 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-artifact-title-size);
+  font-weight: var(--sara-text-page-title-weight);
+  line-height: var(--sara-text-artifact-title-line-height);
+  overflow-wrap: anywhere;
+}
+
+.coverSummary {
+  max-inline-size: var(--sara-measure-prose);
+  margin: 0;
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+}
+
+.figure {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--sara-space-2);
+  margin: 0;
+  justify-items: start;
+}
+
+.figure > * {
+  max-inline-size: 100%;
+}
+
+.fill {
+  inline-size: 100%;
+}
+
+.caption {
+  margin: 0;
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.document {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--sara-space-3);
+  justify-items: start;
+}
+
+.image {
+  inline-size: auto;
+  max-block-size: var(--sara-measure-prose);
+  border: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+  border-radius: var(--sara-radius-md);
+  object-fit: contain;
+}
+
+.pdf {
+  inline-size: 100%;
+  block-size: min(80dvh, var(--sara-measure-wide-content));
+  border: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+  border-radius: var(--sara-radius-md);
+}
+
+/* A section without content says so in one quiet frame, so the reading order stays visible. */
+.neutral {
+  inline-size: 100%;
+  border: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+  border-radius: var(--sara-radius-md);
+  background: hsl(var(--sara-color-bg-surface-subtle));
+  padding: var(--sara-space-4);
+}
+
+.loading {
+  display: grid;
+  inline-size: 100%;
+  gap: var(--sara-space-3);
+}
+
+.loadingTitle {
+  inline-size: 55%;
+}
+
+.loadingShort {
+  inline-size: 70%;
+}
+
+.loadingBlock {
+  block-size: calc(var(--sara-space-24) + var(--sara-space-24));
+}

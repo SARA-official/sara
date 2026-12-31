@@ -1,0 +1,41 @@
+{
+  "schema": "sara.db-forward-manifest-chain.v1",
+  "baseline_manifest_sha256": "1ea9b3446f0834a7ed619593f81ef9d221fa31c649b7671725e1cb973a4e6934",
+  "parent": {
+    "path": "database/forward/v2/20260906000000_email_qualification_autovacuum_insert_v1.json",
+    "sha256": "2a3968e4c897581774711d18700e591c3fbd5766af63af13ded546233f796ddc"
+  },
+  "migration": {
+    "id": "20260911000000_task_due_scan_index_v1",
+    "path": "database/forward/migrations/20260911000000_task_due_scan_index_v1.sql",
+    "sha256": "c57e9ec56e7b427138d1f2fd7a9363fa5c4e0bc26713653195e3e76515ab7680",
+    "baseline_manifest_sha256": "1ea9b3446f0834a7ed619593f81ef9d221fa31c649b7671725e1cb973a4e6934",
+    "transaction_policy": "transactional",
+    "requires": ["20260906000000_email_qualification_autovacuum_insert_v1"],
+    "purpose": "Govern the tenant-scoped task due-date scan index with its reviewed definition and forced row-level security postcondition",
+    "isolated_test_fixture": false
+  },
+  "schema_head": {
+    "schema": "sara.db-v2-schema-head.v1",
+    "public_security_inventory": {
+      "schema_acl": {
+        "count": 1,
+        "sha256": "d750ceed0f98f1b07d91ff2b77eda4eed5f1383299b4d62bcf9288afb6d8e62f"
+      },
+      "relations": {
+        "count": 474,
+        "sha256": "5cac344f9b223d5b3beee8ff9536dfa8921103637cef7e1bd3a0f7bfec2fc9d0"
+      },
+      "policies": {
+        "count": 765,
+        "sha256": "53f2998e2b5017ce39248885cb858df7e5755d1ae9368b9c0fdd720a3203d36f"
+      },
+      "function_acls": {
+        "count": 291,
+        "sha256": "7350c82db280ffd6974f1350888c996a84b5204d42e6f70207377e52a6d85272"
+      }
+    },
+    "expected_public_fk_constraints": 1141
+  },
+  "sha256": "a79d7e23ab772dd0b7f482132a51c09af35427f1751873a460789913637364f6"
+}

@@ -1,0 +1,77 @@
+/*
+ * Dense popover choice list (prototype v7 menu list: Columns by, Sort by). Moved from
+ * features/tasks popovers.module.css; the menu-body overrides the feature applied to every caller
+ * (section gap 0, title padding 8px 9px 4px) are part of the canonical look now.
+ */
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+}
+
+.sectionTitle {
+  margin: 0;
+  padding: var(--sara-space-2) var(--sara-measure-dense-row-padding-inline) var(--sara-space-1);
+  color: hsl(var(--sara-color-text-secondary));
+  font-family: var(--sara-text-eyebrow-family);
+  font-size: var(--sara-text-eyebrow-size);
+  font-weight: var(--sara-text-eyebrow-weight);
+  letter-spacing: var(--sara-text-eyebrow-letter-spacing);
+  line-height: var(--sara-text-eyebrow-line-height);
+  text-transform: uppercase;
+}
+
+.choices {
+  display: flex;
+  flex-direction: column;
+}
+
+/* One choice: 7px 9px, radius 8, 12.5 text, check (13) on the right; selected 600. */
+.choice {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-measure-dense-row-gap);
+  inline-size: 100%;
+  padding: var(--sara-measure-dense-row-padding-block) var(--sara-measure-dense-row-padding-inline);
+  border: 0;
+  border-radius: var(--sara-radius-xs);
+  background: transparent;
+  color: hsl(var(--sara-color-text-primary));
+  cursor: pointer;
+  font-family: var(--sara-text-label-family);
+  font-size: var(--sara-text-label-size);
+  font-weight: var(--sara-text-body-weight);
+  line-height: var(--sara-text-label-line-height);
+  text-align: start;
+}
+
+.choice[data-pending] {
+  cursor: default;
+}
+
+.choice:not([data-pending]):hover {
+  background: hsl(var(--sara-color-bg-hover));
+}
+
+.choice:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: calc(-1 * var(--sara-border-width-focus));
+}
+
+.choice[data-checked] {
+  font-weight: var(--sara-text-label-strong-weight);
+}
+
+.rowLabel {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.choiceCheck {
+  display: inline-flex;
+  flex: 0 0 auto;
+  justify-content: center;
+  inline-size: var(--sara-icon-size-sm);
+  color: hsl(var(--sara-color-action-primary));
+}

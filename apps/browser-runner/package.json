@@ -1,0 +1,30 @@
+{
+  "name": "@sara/browser-runner",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Out-of-process Playwright Chromium runner for SARA web browsing (sara.web.browse@1).",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./src/index.ts"
+    }
+  },
+  "scripts": {
+    "lint": "eslint src/ test/",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run --config vitest.config.ts"
+  },
+  "dependencies": {
+    "playwright-core": "^1.58.2"
+  },
+  "devDependencies": {
+    "@types/node": "^25.0.0",
+    "typescript": "^5.7.3",
+    "vitest": "^1.0.0"
+  },
+  "engines": {
+    "node": ">=22.0.0 <23.0.0"
+  }
+}

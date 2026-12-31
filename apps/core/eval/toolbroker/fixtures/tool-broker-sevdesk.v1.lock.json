@@ -1,0 +1,10 @@
+{
+  "schema": "sara.toolbroker.baseline-replay-lock.v1",
+  "pack_key": "tool-broker-sevdesk",
+  "pack_version": "1.0.0",
+  "content_hash": "0e57dd83dd9131fbfeebba10f22437378e6b2397f9f814f8275bb1a2c5946af0",
+  "fixture_hashes": {
+    "latest-sevdesk-invoices@1.0.0": "c5dfb3099eaf5342522cc287c8d47cc337da15c006caa2550c8ccf862fc60bde",
+    "sevdesk-invoice-search@1.0.0": "c6b14a73dab3d12feef2f7f0ad0e1741df0d69e2407d3291dfabe88d35112d2b"
+  }
+}

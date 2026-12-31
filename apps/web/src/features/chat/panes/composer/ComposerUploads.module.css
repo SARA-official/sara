@@ -1,0 +1,275 @@
+/* Chips sit inside the door, above the field. They never widen it and never add a control row.
+   Every element on the way down to the file name may shrink (`min-inline-size: 0`), so a long name
+   is shortened with an ellipsis instead of pushing the field's controls out of the door.
+
+   Decided 2026-12-09 (A1): thumbnails in one row that scrolls sideways, 10px apart, with room above
+   and to the end for the corner X (the prototype's `.thumbs`). */
+
+.row {
+  display: flex;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  gap: 10px;
+  overflow-x: auto;
+  margin: 0;
+  padding: 6px 6px 0 0;
+  list-style: none;
+  scrollbar-width: none;
+}
+
+.row::-webkit-scrollbar {
+  display: none;
+}
+
+/* One fixed measure for uploading and ready, so a chip does not change width when its transfer
+   ends: 2.5 × --sara-space-24 (240px), or the door's width when that is narrower. */
+.chip {
+  position: relative;
+  display: flex;
+  box-sizing: border-box;
+  min-inline-size: 0;
+  inline-size: min(100%, calc(var(--sara-space-24) * 2.5));
+  align-items: center;
+  gap: var(--sara-space-2);
+  overflow: hidden;
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-quiet));
+  border-radius: var(--sara-radius-xs);
+  background: hsl(var(--sara-color-bg-surface-subtle));
+  padding: var(--sara-space-1) var(--sara-space-2);
+}
+
+.chip[data-upload-status='failed'] {
+  border-color: hsl(var(--sara-color-status-warning-border));
+}
+
+.chip[data-upload-status='needs-choice'] {
+  border-color: hsl(var(--sara-color-status-warning-border));
+}
+
+/* A refusal is a sentence with a limit in it: it gets the door's full width and wraps. */
+.chip[data-upload-refused] {
+  inline-size: 100%;
+}
+
+.chip[data-duplicate-question] {
+  inline-size: 100%;
+  align-items: flex-start;
+  overflow: visible;
+}
+
+/* The primitive's own heading repeats the name and status the chip already shows; it stays for
+   assistive technology only. What is visible is the track, on the chip's lower edge. */
+.chip .progress {
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline: 0;
+  gap: 0;
+}
+
+.chip .progress > :first-child {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  border: 0;
+  clip-path: inset(50%);
+}
+
+.chipBody {
+  display: flex;
+  min-inline-size: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+
+.chipName {
+  overflow: hidden;
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+  color: hsl(var(--sara-color-text-primary));
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.chipStatus {
+  overflow: hidden;
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+  color: hsl(var(--sara-color-text-muted));
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.duplicateQuestion,
+.duplicateDetail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-1);
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+  color: hsl(var(--sara-color-text-secondary));
+  overflow-wrap: anywhere;
+}
+
+.duplicateButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sara-space-1);
+  padding-block-start: var(--sara-space-1);
+}
+
+.duplicateButton {
+  min-block-size: var(--sara-density-hit-target);
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-quiet));
+  border-radius: var(--sara-radius-xs);
+  background: hsl(var(--sara-color-bg-surface));
+  color: hsl(var(--sara-color-text-primary));
+  padding-inline: var(--sara-space-2);
+  font: inherit;
+  cursor: pointer;
+}
+
+.duplicateButton:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: var(--sara-space-0-5);
+}
+
+/* Same type as the status line, but never clipped: the sentence carries the limit. */
+.chipError {
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+  color: hsl(var(--sara-color-text-muted));
+  overflow-wrap: anywhere;
+}
+
+.chipLink {
+  color: hsl(var(--sara-color-text-link));
+  font-weight: var(--sara-text-metadata-weight);
+  text-decoration: none;
+}
+
+.chipLink:focus-visible {
+  border-radius: var(--sara-radius-2xs);
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: var(--sara-space-0-5);
+}
+
+.chipActions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--sara-space-1);
+}
+
+.chipAction {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--sara-icon-size-md);
+  block-size: var(--sara-icon-size-md);
+  border: 0;
+  border-radius: var(--sara-radius-2xs);
+  background: transparent;
+  color: hsl(var(--sara-color-text-secondary));
+  cursor: pointer;
+}
+
+/* The visual glyph stays small; the interactive box is the full hit target. */
+.chipAction::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  inline-size: var(--sara-density-hit-target);
+  block-size: var(--sara-density-hit-target);
+  transform: translate(-50%, -50%);
+}
+
+.chipAction:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: var(--sara-space-1);
+}
+
+/* Thumbnail of an attached image: a fixed square so the chip keeps its height with or without one. */
+.thumb {
+  flex: none;
+  inline-size: var(--sara-space-10);
+  block-size: var(--sara-space-10);
+  border-radius: var(--sara-radius-xs);
+  object-fit: cover;
+}
+
+/* ------------------------------------------------------------------------------------------------
+ * A1 thumbnails. A refusal and a duplicate question keep the full-width sentence chip above: they
+ * carry a limit or a choice, and a thumbnail would clip it.
+ * ---------------------------------------------------------------------------------------------- */
+
+.chip:not([data-upload-refused]):not([data-duplicate-question]) {
+  flex: 0 0 auto;
+  overflow: visible;
+  border-radius: var(--sara-radius-md);
+}
+
+/* An image is its own picture: 56 x 56, the name stays for assistive technology only. */
+.chip[data-upload-kind='image']:not([data-upload-refused]):not([data-duplicate-question]) {
+  inline-size: 56px;
+  block-size: 56px;
+  border-color: hsl(var(--sara-color-border-default));
+  padding: 0;
+}
+
+.chip[data-upload-kind='image']:not([data-upload-refused]):not([data-duplicate-question]) .thumb {
+  inline-size: 100%;
+  block-size: 100%;
+  border-radius: var(--sara-radius-sm);
+}
+
+.chip[data-upload-kind='image']:not([data-upload-refused]):not([data-duplicate-question]) .chipBody {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* Any other file: a small card, name over type and size. */
+.chip[data-upload-kind='file']:not([data-upload-refused]):not([data-duplicate-question]) {
+  inline-size: auto;
+  max-inline-size: 220px;
+  min-block-size: 56px;
+  border-color: hsl(var(--sara-color-border-default));
+  background: hsl(var(--sara-color-bg-surface-inset));
+  padding: var(--sara-space-2) var(--sara-space-3);
+}
+
+.chip[data-upload-kind='file']:not([data-upload-refused]):not([data-duplicate-question]) .chipName {
+  font-size: 12px;
+  font-weight: var(--sara-text-label-strong-weight);
+  line-height: 16px;
+}
+
+.chip[data-upload-kind='file']:not([data-upload-refused]):not([data-duplicate-question]) .chipStatus {
+  font-size: 12px;
+  line-height: 16px;
+}
+
+/* The corner X (and Retry beside it): 22px, round, dark on light and light on dark. */
+.chip:not([data-upload-refused]):not([data-duplicate-question]) .chipActions {
+  position: absolute;
+  inset-block-start: -6px;
+  inset-inline-end: -6px;
+  z-index: 1;
+}
+
+.chip:not([data-upload-refused]):not([data-duplicate-question]) .chipAction {
+  inline-size: 22px;
+  block-size: 22px;
+  border-radius: var(--sara-radius-pill);
+  background: hsl(var(--sara-color-text-primary));
+  color: hsl(var(--sara-color-bg-surface));
+}

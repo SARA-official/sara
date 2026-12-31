@@ -1,0 +1,376 @@
+/*
+ * Composer shell and attachment chips. Numbers: numbers.md, section 3 (Todo).
+ * Bottom row = 30 px high: three 28 px icon buttons (gap 4), hint 12 px after them, actions right.
+ */
+
+.media {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.media[data-dragging='true'] {
+  outline: var(--sara-border-width-focus) dashed hsl(var(--sara-color-border-focus));
+  outline-offset: var(--sara-space-2);
+  border-radius: var(--sara-radius-xs);
+}
+
+.fileInput {
+  position: absolute;
+  width: var(--sara-border-width-hairline);
+  height: var(--sara-border-width-hairline);
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.toolRow {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  min-height: var(--sara-measure-toolbar-button);
+  margin-top: var(--sara-space-3);
+}
+
+.tools {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--sara-space-1);
+}
+
+.hint {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  margin-inline: var(--sara-space-3);
+  color: var(--work-text-muted, hsl(var(--sara-color-text-muted)));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--sara-space-2);
+  margin-inline-start: auto;
+}
+
+
+.recording {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: var(--sara-space-2);
+  min-width: 0;
+  margin-inline: var(--sara-space-3);
+}
+
+.recTimer {
+  flex: 0 0 auto;
+  min-width: 34px;
+  color: hsl(var(--sara-color-status-danger-text));
+  font-size: var(--sara-text-label-strong-size);
+  font-weight: var(--sara-text-label-strong-weight);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--sara-text-label-strong-line-height);
+}
+
+.meter {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--sara-space-0-5);
+  width: 54px;
+  height: 18px;
+  margin-inline-end: var(--sara-space-1);
+}
+
+.meter > span {
+  flex: 0 0 var(--sara-space-0-5);
+  height: var(--sara-space-0-5);
+  border-radius: var(--sara-border-width-hairline);
+  background: hsl(var(--sara-color-action-destructive));
+  transition: height 70ms linear;
+}
+
+/* Chips: pill 30 high on the panel colour. ------------------------------------------------- */
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sara-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.media > .chips {
+  margin-top: var(--sara-space-2);
+}
+
+.chips:empty {
+  display: none;
+}
+
+.chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+  max-width: 100%;
+  height: var(--sara-measure-toolbar-button);
+  overflow: hidden;
+  padding: 0 var(--sara-space-3);
+  border-radius: var(--sara-radius-pill);
+  background: hsl(var(--sara-color-bg-panel));
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-text-label-line-height);
+  vertical-align: top;
+}
+
+.chip[data-kind='voice'] {
+  padding-inline-start: var(--sara-space-1);
+}
+
+.chipIcon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  color: var(--work-text-muted, hsl(var(--sara-color-text-muted)));
+}
+
+.chip[data-kind='image'] {
+  padding-inline-start: var(--sara-space-1);
+}
+
+.chipThumb {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: var(--sara-control-height-2xs);
+  height: var(--sara-control-height-2xs);
+  overflow: hidden;
+  border-radius: var(--sara-radius-pill);
+  background: hsl(var(--sara-color-bg-recessed));
+  color: var(--work-text-muted, hsl(var(--sara-color-text-muted)));
+}
+
+.chipThumb > img {
+  display: block;
+  width: var(--sara-space-6);
+  height: var(--sara-space-6);
+  object-fit: cover;
+}
+
+.chipLabel {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chipDuration {
+  flex: 0 0 auto;
+  color: var(--work-text-muted, hsl(var(--sara-color-text-muted)));
+  font-variant-numeric: tabular-nums;
+}
+
+
+.chipProgress {
+  position: absolute;
+  inset: auto var(--sara-space-3) var(--sara-space-1) var(--sara-space-8);
+  height: var(--sara-space-0-5);
+  overflow: hidden;
+  border-radius: var(--sara-border-width-hairline);
+  pointer-events: none;
+}
+
+.chipProgress > span {
+  display: block;
+  height: var(--sara-space-0-5);
+  background: hsl(var(--sara-color-action-primary));
+  transition: width var(--sara-motion-enter) linear;
+}
+
+.chipProgress[data-upload='true'] {
+  inset-inline-start: var(--sara-space-3);
+}
+
+.chipState {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  width: var(--sara-control-height-3xs);
+  height: var(--sara-control-height-3xs);
+  margin-inline-end: calc(-1 * var(--sara-space-1));
+  color: var(--work-text-muted, hsl(var(--sara-color-text-muted)));
+}
+
+.chipState[data-tone='done'] {
+  color: hsl(var(--sara-color-text-link));
+}
+
+.chipFailed {
+  flex: 0 0 auto;
+  color: hsl(var(--sara-color-status-danger-text));
+  font-size: var(--sara-text-body-small-size);
+}
+
+.chip[data-loading='true'] {
+  color: var(--work-text-meta, hsl(var(--sara-color-text-meta)));
+}
+
+.chipSkeleton {
+  display: block;
+  width: var(--sara-space-20);
+}
+
+.lineSkeleton {
+  display: block;
+  width: 60%;
+}
+
+.attachments {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-2);
+  min-width: 0;
+}
+
+.savedItem {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sara-space-2);
+  min-width: 0;
+  max-width: 100%;
+}
+
+.savedItem:has(.transcript),
+.savedItem:has(.transcribing) {
+  flex-basis: 100%;
+}
+
+.transcript {
+  align-self: stretch;
+  margin: 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-markdown-size);
+  line-height: var(--sara-text-markdown-line-height);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.transcriptNote {
+  color: var(--work-text-muted, hsl(var(--sara-color-text-muted)));
+  font-size: var(--sara-text-body-small-size);
+  /* Smaller inline text must not stretch the 22 px line it sits on. */
+  line-height: 1;
+}
+
+.transcribing {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-2);
+  min-height: var(--sara-text-markdown-line-height);
+  margin: 0;
+  color: var(--work-text-muted, hsl(var(--sara-color-text-muted)));
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-text-label-line-height);
+}
+
+.chipError {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-2);
+  margin: 0;
+  color: hsl(var(--sara-color-status-danger-text));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.chipNote {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-2);
+  margin: 0;
+  color: var(--work-text-muted, hsl(var(--sara-color-text-muted)));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.attachmentPaging {
+  display: flex;
+  gap: var(--sara-space-3);
+}
+
+
+.menuActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sara-space-2);
+}
+
+/* A labelled choice inside the chip menu: label line, then the control at the menu's width
+   (the handover form's field rule). */
+.menuField {
+  display: grid;
+  gap: var(--sara-space-1);
+  min-width: 0;
+}
+
+.menuField button {
+  width: 100%;
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  .meter > span,
+  .chipProgress > span {
+    transition: none;
+  }
+}
+
+@media (max-width: 700px) {
+  /* Icons first, the hint below them, the two actions on their own full-width line. */
+  .toolRow {
+    flex-wrap: wrap;
+    row-gap: var(--sara-space-2);
+  }
+
+  .tools {
+    flex: 1 1 100%;
+  }
+
+  .hint,
+  .recording {
+    order: 2;
+    flex: 1 1 100%;
+    min-height: var(--sara-control-height-md);
+    margin-inline: 0;
+  }
+
+  .hint {
+    white-space: normal;
+  }
+
+  .actions {
+    order: 3;
+    flex: 1 1 100%;
+    flex-wrap: wrap;
+    margin-inline-start: 0;
+  }
+
+  .actions > button {
+    flex: 1 1 auto;
+  }
+}

@@ -1,0 +1,146 @@
+.headerEnd {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  margin-inline-start: auto;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- list: straight on the sheet, no inner box --- */
+
+.list {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  padding: var(--sara-space-1) var(--sara-space-2) var(--sara-space-3);
+  scrollbar-width: thin;
+  scrollbar-color: hsl(var(--sara-color-border-default)) transparent;
+}
+
+.list::-webkit-scrollbar {
+  width: 4px;
+}
+
+.list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.list::-webkit-scrollbar-thumb {
+  background: hsl(var(--sara-color-border-default));
+  border-radius: 2px;
+}
+
+.groupHeader {
+  display: flex;
+  gap: var(--sara-space-1);
+  align-items: center;
+  block-size: 28px;
+  margin-block-start: var(--sara-space-2);
+  padding: 0 var(--sara-space-1) 0 var(--sara-space-3);
+}
+
+.groupLabel {
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-label-size);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.groupCount {
+  color: hsl(var(--sara-color-text-meta));
+  font-size: var(--sara-text-label-size);
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- rows: 38 px, 12 px before the content; the end keeps 12 px so a count or the check never
+   touches the edge (the chat row ends in its 32 px ghost action instead) --- */
+
+.row {
+  display: flex;
+  gap: var(--sara-space-2);
+  align-items: center;
+  block-size: 38px;
+  min-block-size: 38px;
+  padding: 0 var(--sara-space-3);
+  border-radius: var(--sara-radius-md);
+  color: hsl(var(--sara-color-text-primary));
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (hover: hover) {
+  .row:hover {
+    background: hsl(var(--sara-color-bg-hover));
+  }
+}
+
+.row[data-selected] {
+  background: hsl(var(--sara-color-selection-bg));
+}
+
+/* The row the arrow keys point at (the search field keeps focus: aria-activedescendant). */
+.row[data-active] {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: calc(-1 * var(--sara-border-width-focus));
+}
+
+.icon {
+  flex: none;
+  color: hsl(var(--sara-color-text-muted));
+}
+
+.label {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  font-size: 15px;
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.row[data-selected] .label {
+  font-weight: 600;
+}
+
+.meta {
+  flex: none;
+  color: hsl(var(--sara-color-text-meta));
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.check {
+  flex: none;
+  color: hsl(var(--sara-color-action-primary));
+}
+
+/* --- quiet rows at the end ("All projects", "New project"): one hairline and 8 px apart --- */
+
+.actions {
+  margin-block-start: var(--sara-space-2);
+  padding-block-start: var(--sara-space-1);
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+}
+
+.action {
+  color: hsl(var(--sara-color-text-secondary));
+}
+
+.empty {
+  margin: 0;
+  padding: var(--sara-space-2) 10px;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: 12.5px;
+}
+
+/* --- search at the bottom, at the thumb --- */
+
+.search {
+  padding: var(--sara-space-2) var(--sara-space-2) var(--sara-space-1);
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+}

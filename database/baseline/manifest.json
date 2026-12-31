@@ -1,0 +1,162 @@
+{
+  "schema": "sara.db-baseline.manifest.v1",
+  "components": [
+    {
+      "id": "platform-prerequisites",
+      "kind": "platform-prerequisites",
+      "order": 0,
+      "data_policy": "ddl-only",
+      "requires": [],
+      "provenance": [
+        "docs/database-baseline/coordinator-contract-freeze-2026-07-23.md#dbb-cf-07-platform-prerequisite-contract",
+        "docs/database-baseline/lane-b-platform-security.md#required-installation-and-verification-order"
+      ],
+      "descriptor": {
+        "path": "database/baseline/components/00-platform-prerequisites.component.json",
+        "bytes": 485,
+        "sha256": "b1daf99ec7c57a9f21aa5968b7ffd94d8d77c275c472040eff86652b8ce7ecc5"
+      },
+      "files": [
+        {
+          "path": "database/baseline/sql/00-platform-prerequisites.sql",
+          "bytes": 5336,
+          "sha256": "6f423b8497cbde79e2f2004371dd094b8ae81be441430405301e89a656f5fe76"
+        }
+      ],
+      "assertions": {
+        "no_secret_like_material": true,
+        "data_policy": "ddl-only",
+        "top_level_data_statements": 0
+      },
+      "sha256": "9840d34705723560d9f9026f7bfd4f4b825e25d41ac34cff863510e0d88e9ab2"
+    },
+    {
+      "id": "application-schema",
+      "kind": "application-schema",
+      "order": 10,
+      "data_policy": "ddl-only",
+      "requires": ["platform-prerequisites"],
+      "provenance": [
+        "schema-source-revision:1fcf6fee074ff4a728548ef03a1bca1bc85cdae2",
+        "schema-source-sha256:f6690be43db789ace4f578b87a9d57b51f5abe29b18009539cdc834a04cea82d"
+      ],
+      "descriptor": {
+        "path": "database/baseline/components/10-application-schema.component.json",
+        "bytes": 439,
+        "sha256": "ff8287a5dd6281da87a42d10ee35edcfd3c31673592e83ce6ca54ffddd864b15"
+      },
+      "files": [
+        {
+          "path": "scripts/test-db/schema/public-schema.sql",
+          "bytes": 2016478,
+          "sha256": "f6690be43db789ace4f578b87a9d57b51f5abe29b18009539cdc834a04cea82d"
+        }
+      ],
+      "assertions": {
+        "no_secret_like_material": true,
+        "data_policy": "ddl-only",
+        "top_level_data_statements": 0
+      },
+      "sha256": "74e5f315687b85ec304cb97df524ef25a7e3fafb836edfa52ce49cb4b4412a81"
+    },
+    {
+      "id": "security-bootstrap",
+      "kind": "security-bootstrap",
+      "order": 20,
+      "data_policy": "ddl-only",
+      "requires": ["application-schema"],
+      "provenance": [
+        "docs/database-baseline/coordinator-contract-freeze-2026-07-23.md#dbb-cf-08-role-security-and-ownership-contract",
+        "docs/database-baseline/lane-b-platform-security.md#required-security-bootstrap-contract"
+      ],
+      "descriptor": {
+        "path": "database/baseline/components/20-security-bootstrap.component.json",
+        "bytes": 492,
+        "sha256": "b3bfc6eea1243e0392c52f55cbae17f2470dbc540e4410f70d23b56739d59b03"
+      },
+      "files": [
+        {
+          "path": "database/baseline/sql/20-security-bootstrap.sql",
+          "bytes": 33609,
+          "sha256": "d4d850a8cdcb0e1b625d4744517b3ee2fc30e38f158afb72fb31b9fc7a369588"
+        }
+      ],
+      "assertions": {
+        "no_secret_like_material": true,
+        "data_policy": "ddl-only",
+        "top_level_data_statements": 0
+      },
+      "sha256": "cc9c783205d54c6b77d1d1f0e859d299c09e694e568f6a15a1810b5586d80095"
+    },
+    {
+      "id": "reference-seeds",
+      "kind": "reference-seeds",
+      "order": 30,
+      "data_policy": "reference-data",
+      "requires": ["security-bootstrap"],
+      "provenance": [
+        "apps/core/src/migrations/20260430_unified_object_metadata_ai_enrichment_core_v1.ts",
+        "apps/core/src/migrations/20260507_object_intelligence_graph_v1.ts",
+        "apps/core/src/migrations/20260508_object_intelligence_all_object_fields_v1.ts",
+        "apps/core/src/migrations/20260509_object_layer_all_object_finish_v1.ts",
+        "apps/core/src/migrations/20260509_object_layer_finalization_hardening_v1.ts",
+        "supabase/migrations/20260718100000_settings_workload_limits_wave.sql",
+        "supabase/migrations/20260722130000_ai_budget_price_seeds_v1.sql",
+        "supabase/migrations/20260722190000_ai_budget_deepseek_prices_v2.sql"
+      ],
+      "descriptor": {
+        "path": "database/baseline/components/30-reference-seeds.component.json",
+        "bytes": 970,
+        "sha256": "9d959d3d5c350118b26f021e835371e9b9a7b0deec2de437ff27dfa682e70571"
+      },
+      "files": [
+        {
+          "path": "database/baseline/reference-seed-assertions.json",
+          "bytes": 90647,
+          "sha256": "4bf868a81c7931af134e86b1027188757dd9d5ff559544a6a6494be385326289"
+        },
+        {
+          "path": "database/baseline/sql/30-reference-seeds.sql",
+          "bytes": 109450,
+          "sha256": "5f6512c0142ee6270cc37db264072d378763ec40ad32e109f41ffe3bac0c95fe"
+        }
+      ],
+      "assertions": {
+        "no_secret_like_material": true,
+        "data_policy": "reference-data",
+        "top_level_data_statements": 0
+      },
+      "sha256": "77533d7f09c12e649da3315fc3e00a0645e653c74a6bd2982ad14b93d0a9e4c8"
+    },
+    {
+      "id": "migration-ledger",
+      "kind": "migration-ledger",
+      "order": 40,
+      "data_policy": "ddl-only",
+      "requires": ["reference-seeds"],
+      "provenance": [
+        "coordinator-contract:DBB-CF-06",
+        "ledger-sql-sha256:1f11a220b58a6087235ff2fc2b61e1d323e0c4bbfb622d9826ed08ecdfdd26d6"
+      ],
+      "descriptor": {
+        "path": "database/baseline/components/40-migration-ledger.component.json",
+        "bytes": 397,
+        "sha256": "3d9a3403f46887f68e77edd01ec438f2da85df707abb7c4a7c240b3c6c05b05a"
+      },
+      "files": [
+        {
+          "path": "database/baseline/sql/40-migration-ledger.sql",
+          "bytes": 2217,
+          "sha256": "1f11a220b58a6087235ff2fc2b61e1d323e0c4bbfb622d9826ed08ecdfdd26d6"
+        }
+      ],
+      "assertions": {
+        "no_secret_like_material": true,
+        "data_policy": "ddl-only",
+        "top_level_data_statements": 0
+      },
+      "sha256": "d1c6bc9c891782c357ec16d8b59b290277963ad186936f6cd3a9c63f00189c94"
+    }
+  ],
+  "sha256": "1ea9b3446f0834a7ed619593f81ef9d221fa31c649b7671725e1cb973a4e6934"
+}

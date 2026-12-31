@@ -1,0 +1,65 @@
+/* The footer sticks to the sheet's bottom edge and runs edge to edge, so the form cancels the sheet body's
+   inline and bottom inset (space-5, more on a phone with a home bar) and gives it back to its two parts.
+   `sticky` measures from inside that bottom inset, hence the same negative offset on the footer. */
+.form {
+  --company-form-bottom: calc(-1 * max(var(--sara-space-5), env(safe-area-inset-bottom)));
+
+  display: flex;
+  min-block-size: 0;
+  flex-direction: column;
+  margin: calc(-1 * var(--sara-space-1)) calc(-1 * var(--sara-space-5)) var(--company-form-bottom);
+}
+
+.formBody {
+  display: grid;
+  min-block-size: 0;
+  gap: var(--sara-space-4);
+  overflow-y: auto;
+  padding: var(--sara-space-1) var(--sara-space-5) var(--sara-space-5);
+}
+
+.nameError {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sara-space-3);
+}
+
+.formFooter {
+  position: sticky;
+  z-index: var(--sara-z-content);
+  inset-block-end: var(--company-form-bottom);
+  display: flex;
+  flex-shrink: 0;
+  justify-content: flex-end;
+  gap: var(--sara-space-2);
+  padding: var(--sara-space-3) var(--sara-space-5);
+  border-block-start: var(--sara-border-width-default) solid hsl(var(--sara-color-border-quiet));
+  background: hsl(var(--sara-color-bg-surface-subtle));
+}
+
+@media (width < 768px) {
+  /* The drawer owns the scroll area and the home inset. Keep the actions at its visible edge. */
+  .form {
+    --company-form-bottom: calc(-1 * (var(--sara-space-2) + var(--sara-drawer-bottom-inset)));
+
+    flex: 1 0 auto;
+    margin: 0 calc(-1 * var(--sara-space-2)) var(--company-form-bottom);
+  }
+
+  .formBody {
+    padding-inline: var(--sara-space-4);
+    overflow-y: visible;
+  }
+
+  .formFooter {
+    padding-inline: max(var(--sara-space-5), env(safe-area-inset-left))
+      max(var(--sara-space-5), env(safe-area-inset-right));
+    margin-block-start: auto;
+    padding-block-end: max(var(--sara-space-3), var(--sara-drawer-bottom-inset));
+  }
+
+  .formFooter > * {
+    flex: 1 1 0;
+  }
+}

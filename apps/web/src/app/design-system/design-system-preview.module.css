@@ -1,0 +1,704 @@
+.preview {
+  /*
+   * The preview owns its accessibility attributes below :root. Re-materialize the semantic
+   * typography roles here so their calculations use the preview-local scale and spacing factors.
+   */
+  --sara-text-display-size: calc(34px * var(--sara-text-scale-factor));
+  --sara-text-display-line-height: calc(
+    42px * var(--sara-text-scale-factor) * var(--sara-reading-line-height-factor)
+  );
+  --sara-text-page-title-size: calc(20px * var(--sara-text-scale-factor));
+  --sara-text-page-title-line-height: calc(
+    28px * var(--sara-text-scale-factor) * var(--sara-reading-line-height-factor)
+  );
+  --sara-text-section-title-size: calc(19px * var(--sara-text-scale-factor));
+  --sara-text-section-title-line-height: calc(
+    27px * var(--sara-text-scale-factor) * var(--sara-reading-line-height-factor)
+  );
+  --sara-text-subsection-title-size: calc(16px * var(--sara-text-scale-factor));
+  --sara-text-subsection-title-line-height: calc(
+    26px * var(--sara-text-scale-factor) * var(--sara-reading-line-height-factor)
+  );
+  --sara-text-body-size: calc(13px * var(--sara-text-scale-factor));
+  --sara-text-body-line-height: calc(
+    20px * var(--sara-text-scale-factor) * var(--sara-reading-line-height-factor)
+  );
+  --sara-text-body-strong-size: calc(13px * var(--sara-text-scale-factor));
+  --sara-text-body-strong-line-height: calc(
+    20px * var(--sara-text-scale-factor) * var(--sara-reading-line-height-factor)
+  );
+  --sara-text-body-small-size: calc(11.5px * var(--sara-text-scale-factor));
+  --sara-text-body-small-line-height: calc(
+    17px * var(--sara-text-scale-factor) * var(--sara-reading-line-height-factor)
+  );
+  --sara-text-label-size: calc(12.5px * var(--sara-text-scale-factor));
+  --sara-text-label-line-height: calc(
+    19px * var(--sara-text-scale-factor) * var(--sara-reading-line-height-factor)
+  );
+  --sara-text-label-strong-size: calc(12.5px * var(--sara-text-scale-factor));
+  --sara-text-label-strong-line-height: calc(
+    19px * var(--sara-text-scale-factor) * var(--sara-reading-line-height-factor)
+  );
+  --sara-text-metadata-size: calc(11px * var(--sara-text-scale-factor));
+  --sara-text-metadata-line-height: calc(
+    16px * var(--sara-text-scale-factor) * var(--sara-reading-line-height-factor)
+  );
+  --sara-text-eyebrow-size: calc(10.5px * var(--sara-text-scale-factor));
+  --sara-text-eyebrow-line-height: calc(
+    14px * var(--sara-text-scale-factor) * var(--sara-reading-line-height-factor)
+  );
+  --sara-text-code-size: calc(12px * var(--sara-text-scale-factor));
+  --sara-text-code-line-height: calc(
+    18px * var(--sara-text-scale-factor) * var(--sara-reading-line-height-factor)
+  );
+  --sara-text-artifact-title-size: calc(30px * var(--sara-text-scale-factor));
+  --sara-text-artifact-title-line-height: calc(
+    38px * var(--sara-text-scale-factor) * var(--sara-reading-line-height-factor)
+  );
+  --sara-text-artifact-body-size: calc(16px * var(--sara-text-scale-factor));
+  --sara-text-artifact-body-line-height: calc(
+    26px * var(--sara-text-scale-factor) * var(--sara-reading-line-height-factor)
+  );
+  min-height: 100%;
+  padding: var(--sara-space-6);
+  background: hsl(var(--sara-color-bg-canvas));
+  color: hsl(var(--sara-color-text-primary));
+  font-family: var(--sara-text-body-family);
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  letter-spacing: var(--sara-reading-letter-spacing);
+  word-spacing: var(--sara-reading-word-spacing);
+}
+
+.hero,
+.controls,
+.catalogue {
+  width: min(100%, var(--sara-measure-content));
+  margin-inline: auto;
+}
+
+.hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sara-space-4);
+  padding-block: var(--sara-space-6);
+}
+
+.hero > div {
+  max-width: var(--sara-measure-prose);
+}
+
+.hero h1 {
+  margin: var(--sara-space-1) 0 var(--sara-space-2);
+  font-family: var(--sara-text-display-family);
+  font-size: var(--sara-text-display-size);
+  font-weight: var(--sara-text-display-weight);
+  line-height: var(--sara-text-display-line-height);
+  letter-spacing: var(--sara-text-display-letter-spacing);
+}
+
+.hero p,
+.controls p,
+.catalogueHeading p,
+.sectionHeading p {
+  margin: 0;
+  color: hsl(var(--sara-color-text-secondary));
+}
+
+.eyebrow {
+  font-family: var(--sara-text-eyebrow-family);
+  font-size: var(--sara-text-eyebrow-size);
+  font-weight: var(--sara-text-eyebrow-weight);
+  line-height: var(--sara-text-eyebrow-line-height);
+  letter-spacing: var(--sara-text-eyebrow-letter-spacing);
+  text-transform: uppercase;
+}
+
+.dataBadge {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--sara-control-height-sm);
+  padding-inline: var(--sara-space-3);
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-status-success-border));
+  border-radius: var(--sara-radius-pill);
+  background: hsl(var(--sara-color-status-success-bg));
+  color: hsl(var(--sara-color-status-success-text));
+  font: var(--sara-text-label-weight) var(--sara-text-label-size) /
+    var(--sara-text-label-line-height) var(--sara-text-label-family);
+}
+
+.controls {
+  padding: var(--sara-space-5);
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-xl);
+  background: hsl(var(--sara-color-bg-surface));
+}
+
+.controlsHeading,
+.catalogueHeading {
+  margin-bottom: var(--sara-space-5);
+}
+
+.controlsHeading h2,
+.catalogueHeading h2 {
+  margin: 0 0 var(--sara-space-1);
+  font-family: var(--sara-text-section-title-family);
+  font-size: var(--sara-text-section-title-size);
+  font-weight: var(--sara-text-section-title-weight);
+  line-height: var(--sara-text-section-title-line-height);
+}
+
+.controlGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--sara-measure-peek)), 1fr));
+  gap: var(--sara-density-section-gap);
+}
+
+.choiceControl {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.choiceControl legend {
+  margin-bottom: var(--sara-space-2);
+  font: var(--sara-text-label-strong-weight) var(--sara-text-label-strong-size) /
+    var(--sara-text-label-strong-line-height) var(--sara-text-label-strong-family);
+}
+
+.choiceList {
+  display: grid;
+  gap: var(--sara-space-1);
+}
+
+.choice {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sara-space-2);
+  min-height: var(--sara-density-hit-target);
+  padding: var(--sara-space-2);
+  border-radius: var(--sara-radius-sm);
+  cursor: pointer;
+}
+
+.choice:hover {
+  background: hsl(var(--sara-color-bg-surface-subtle));
+}
+
+.choice:has(input:checked) {
+  background: hsl(var(--sara-color-selection-bg));
+  color: hsl(var(--sara-color-selection-text));
+}
+
+.choice:has(input:disabled) {
+  color: hsl(var(--sara-color-text-muted));
+  cursor: not-allowed;
+}
+
+.choice input {
+  flex: none;
+  inline-size: var(--sara-control-height-xs);
+  block-size: var(--sara-control-height-xs);
+  margin: 0;
+  accent-color: hsl(var(--sara-color-action-primary));
+}
+
+.choice span,
+.choice small {
+  display: block;
+}
+
+.choice small {
+  margin-top: var(--sara-space-1);
+  color: hsl(var(--sara-color-text-secondary));
+  font: var(--sara-text-metadata-weight) var(--sara-text-metadata-size) /
+    var(--sara-text-metadata-line-height) var(--sara-text-metadata-family);
+}
+
+.choice:has(input:disabled) small {
+  color: hsl(var(--sara-color-text-muted));
+}
+
+.safetyNote {
+  margin-top: var(--sara-space-5) !important;
+  padding: var(--sara-space-3);
+  border-inline-start: var(--sara-border-width-focus) solid
+    hsl(var(--sara-color-status-info-border));
+  background: hsl(var(--sara-color-status-info-bg));
+  color: hsl(var(--sara-color-status-info-text)) !important;
+}
+
+.catalogue {
+  padding-block: var(--sara-space-10);
+}
+
+.tokenGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--sara-measure-peek)), 1fr));
+  gap: var(--sara-space-4);
+}
+
+.tokenGallery,
+.primitiveSection {
+  min-width: 0;
+  padding: var(--sara-space-4);
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-quiet));
+  border-radius: var(--sara-radius-lg);
+  background: hsl(var(--sara-color-bg-surface));
+}
+
+.tokenGallery h3,
+.primitiveSection h3 {
+  margin: 0;
+  font-family: var(--sara-text-subsection-title-family);
+  font-size: var(--sara-text-subsection-title-size);
+  font-weight: var(--sara-text-subsection-title-weight);
+  line-height: var(--sara-text-subsection-title-line-height);
+}
+
+.tokenGallery > h3 {
+  margin-bottom: var(--sara-space-3);
+}
+
+.tokenGallery ul,
+.tokenGallery ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/*
+ * Token names are hyphenated, so break at the hyphens. `anywhere` broke mid-segment and produced
+ * captions like `--sara-color-selecti / on-bg`. `break-word` only splits a segment that cannot
+ * fit on a line of its own, after every hyphen opportunity has been used.
+ */
+.tokenGallery code,
+.primitiveSection code {
+  overflow-wrap: break-word;
+  word-break: normal;
+  color: hsl(var(--sara-color-text-secondary));
+  font: var(--sara-text-code-weight) var(--sara-text-code-size) / var(--sara-text-code-line-height)
+    var(--sara-text-code-family);
+}
+
+/*
+ * The min track has to fit a token caption, not a swatch. A 44px control height as the minimum
+ * yielded ~48px columns at 390, where every caption wrapped one character per line and clipped.
+ */
+.swatchGrid,
+.tileList {
+  display: grid;
+  gap: var(--sara-space-3);
+}
+
+.swatchGrid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 148px), 1fr));
+}
+
+.tileList {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 96px), 1fr));
+}
+
+.swatchGrid li {
+  min-width: 0;
+}
+
+.colorSwatch {
+  display: block;
+  aspect-ratio: 1;
+  margin-bottom: var(--sara-space-1);
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-sm);
+}
+
+.colorCanvas {
+  background: hsl(var(--sara-color-bg-canvas));
+}
+
+.colorSurface {
+  background: hsl(var(--sara-color-bg-surface));
+}
+
+.colorSurfaceSubtle {
+  background: hsl(var(--sara-color-bg-surface-subtle));
+}
+
+.colorInverse {
+  background: hsl(var(--sara-color-bg-inverse));
+}
+
+.colorAction {
+  background: hsl(var(--sara-color-action-primary));
+}
+
+.colorSelection {
+  background: hsl(var(--sara-color-selection-bg));
+}
+
+.colorSuccess {
+  background: hsl(var(--sara-color-status-success-bg));
+}
+
+.colorWarning {
+  background: hsl(var(--sara-color-status-warning-bg));
+}
+
+.colorDanger {
+  background: hsl(var(--sara-color-status-danger-bg));
+}
+
+.colorInfo {
+  background: hsl(var(--sara-color-status-info-bg));
+}
+
+.typeList {
+  display: grid;
+  gap: var(--sara-space-3);
+}
+
+.typeList li,
+.metricList li,
+.tokenNameList li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sara-space-2);
+}
+
+.typeList li > span,
+.typeList li > code {
+  display: block;
+}
+
+.typeDisplay {
+  font: var(--sara-text-display-weight) var(--sara-text-display-size) /
+    var(--sara-text-display-line-height) var(--sara-text-display-family);
+}
+
+.typePageTitle {
+  font: var(--sara-text-page-title-weight) var(--sara-text-page-title-size) /
+    var(--sara-text-page-title-line-height) var(--sara-text-page-title-family);
+}
+
+.typeSectionTitle {
+  font: var(--sara-text-section-title-weight) var(--sara-text-section-title-size) /
+    var(--sara-text-section-title-line-height) var(--sara-text-section-title-family);
+}
+
+.typeSubsectionTitle {
+  font: var(--sara-text-subsection-title-weight) var(--sara-text-subsection-title-size) /
+    var(--sara-text-subsection-title-line-height) var(--sara-text-subsection-title-family);
+}
+
+.typeBody {
+  font: var(--sara-text-body-weight) var(--sara-text-body-size) / var(--sara-text-body-line-height)
+    var(--sara-text-body-family);
+}
+
+.typeBodySmall {
+  font: var(--sara-text-body-small-weight) var(--sara-text-body-small-size) /
+    var(--sara-text-body-small-line-height) var(--sara-text-body-small-family);
+}
+
+.typeLabel {
+  font: var(--sara-text-label-weight) var(--sara-text-label-size) /
+    var(--sara-text-label-line-height) var(--sara-text-label-family);
+}
+
+.typeMetadata {
+  font: var(--sara-text-metadata-weight) var(--sara-text-metadata-size) /
+    var(--sara-text-metadata-line-height) var(--sara-text-metadata-family);
+}
+
+.typeEyebrow {
+  font: var(--sara-text-eyebrow-weight) var(--sara-text-eyebrow-size) /
+    var(--sara-text-eyebrow-line-height) var(--sara-text-eyebrow-family);
+  letter-spacing: var(--sara-text-eyebrow-letter-spacing);
+}
+
+.typeCode {
+  font: var(--sara-text-code-weight) var(--sara-text-code-size) / var(--sara-text-code-line-height)
+    var(--sara-text-code-family);
+}
+
+.typeArtifact {
+  font: var(--sara-text-artifact-body-weight) var(--sara-text-artifact-body-size) /
+    var(--sara-text-artifact-body-line-height) var(--sara-text-artifact-body-family);
+}
+
+.metricList,
+.tokenNameList {
+  display: grid;
+  gap: var(--sara-space-2);
+}
+
+.spaceBar {
+  display: block;
+  max-width: 100%;
+  height: var(--sara-space-2);
+  border-radius: var(--sara-radius-pill);
+  background: hsl(var(--sara-color-agent-accent));
+}
+
+.space1 {
+  width: var(--sara-space-1);
+}
+
+.space2 {
+  width: var(--sara-space-2);
+}
+
+.space3 {
+  width: var(--sara-space-3);
+}
+
+.space4 {
+  width: var(--sara-space-4);
+}
+
+.space5 {
+  width: var(--sara-space-5);
+}
+
+.space6 {
+  width: var(--sara-space-6);
+}
+
+.space8 {
+  width: var(--sara-space-8);
+}
+
+.space10 {
+  width: var(--sara-space-10);
+}
+
+.space12 {
+  width: var(--sara-space-12);
+}
+
+.space16 {
+  width: var(--sara-space-16);
+}
+
+.space20 {
+  width: var(--sara-space-20);
+}
+
+.space24 {
+  width: var(--sara-space-24);
+}
+
+.tileList li {
+  display: grid;
+  place-items: center;
+  min-height: var(--sara-control-height-lg);
+  padding: var(--sara-space-2);
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-quiet));
+  background: hsl(var(--sara-color-bg-surface-raised));
+}
+
+.radius2xs {
+  border-radius: var(--sara-radius-2xs) !important;
+}
+
+.radiusXs {
+  border-radius: var(--sara-radius-xs) !important;
+}
+
+.radiusSm {
+  border-radius: var(--sara-radius-sm) !important;
+}
+
+.radiusMd {
+  border-radius: var(--sara-radius-md) !important;
+}
+
+.radiusLg {
+  border-radius: var(--sara-radius-lg) !important;
+}
+
+.radiusXl {
+  border-radius: var(--sara-radius-xl) !important;
+}
+
+.radiusPill {
+  border-radius: var(--sara-radius-pill) !important;
+}
+
+.shadowComposer {
+  box-shadow: var(--sara-shadow-composer);
+}
+
+.shadowPopover {
+  box-shadow: var(--sara-shadow-popover);
+}
+
+.shadowDialog {
+  box-shadow: var(--sara-shadow-dialog);
+}
+
+.motionMarker {
+  display: block;
+  inline-size: var(--sara-control-height-xs);
+  block-size: var(--sara-control-height-xs);
+  border-radius: var(--sara-radius-pill);
+  background: hsl(var(--sara-color-agent-accent));
+  animation: preview-motion var(--sara-motion-spinner) var(--sara-ease-standard) infinite alternate;
+}
+
+.primitiveList {
+  display: grid;
+  gap: var(--sara-density-section-gap);
+}
+
+.layoutList {
+  display: grid;
+  gap: var(--sara-density-section-gap);
+}
+
+.layoutSection {
+  min-width: 0;
+  padding: var(--sara-space-4);
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-quiet));
+  border-radius: var(--sara-radius-lg);
+  background: hsl(var(--sara-color-bg-surface));
+}
+
+.layoutSection h3 {
+  margin: 0;
+  font-family: var(--sara-text-subsection-title-family);
+  font-size: var(--sara-text-subsection-title-size);
+  font-weight: var(--sara-text-subsection-title-weight);
+  line-height: var(--sara-text-subsection-title-line-height);
+}
+
+.layoutCanvas {
+  display: grid;
+  min-width: 0;
+  gap: var(--sara-space-3);
+  overflow: hidden;
+}
+
+.navigationPreviewViewport {
+  position: relative;
+  inset-inline-start: min(0px, calc((100% - min(390px, 100vw)) / 2));
+  inline-size: max(100%, min(390px, 100vw));
+  min-inline-size: 0;
+}
+
+.layoutSection[data-navigation-section] {
+  position: relative;
+  inset-inline-start: min(0px, calc((100% - min(390px, 100vw)) / 2));
+  inline-size: max(100%, min(390px, 100vw));
+  padding: calc(var(--sara-space-4) + var(--sara-border-width-default));
+  border: 0;
+  box-shadow: inset 0 0 0 var(--sara-border-width-default) hsl(var(--sara-color-border-quiet));
+}
+
+.layoutSection[data-navigation-section] .layoutCanvas {
+  position: relative;
+  inset-inline-start: min(0px, calc((100% - min(390px, 100vw)) / 2));
+  inline-size: max(100%, min(390px, 100vw));
+  overflow: visible;
+}
+
+.layoutAction {
+  min-width: var(--sara-density-hit-target);
+  min-height: var(--sara-density-hit-target);
+  justify-self: start;
+  padding: var(--sara-space-2) var(--sara-space-3);
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-md);
+  background: hsl(var(--sara-color-bg-surface));
+  color: hsl(var(--sara-color-text-primary));
+  font: var(--sara-text-label-weight) var(--sara-text-label-size) /
+    var(--sara-text-label-line-height) var(--sara-text-label-family);
+}
+
+.sectionHeading {
+  margin-bottom: var(--sara-space-4);
+}
+
+.primitiveCanvas {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.iconRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-4);
+}
+
+.iconRow > span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+}
+
+.iconButton,
+.sectionError button,
+.primitiveCanvas > button,
+.primitiveCanvas button:not([class]) {
+  min-width: var(--sara-density-hit-target);
+  min-height: var(--sara-density-hit-target);
+  padding: var(--sara-space-2) var(--sara-space-3);
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-md);
+  background: hsl(var(--sara-color-bg-surface));
+  color: hsl(var(--sara-color-text-primary));
+}
+
+.sectionError {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-3);
+  padding: var(--sara-space-4);
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-status-danger-border));
+  border-radius: var(--sara-radius-lg);
+  background: hsl(var(--sara-color-status-danger-bg));
+  color: hsl(var(--sara-color-status-danger-text));
+}
+
+.errorEvidence {
+  display: grid;
+  gap: var(--sara-space-2);
+  margin-top: var(--sara-density-row-gap);
+  padding-block-start: var(--sara-density-row-gap);
+  border-block-start: var(--sara-border-width-default) dashed hsl(var(--sara-color-border-quiet));
+}
+
+.errorEvidence > p,
+.errorEvidence > label {
+  margin: 0;
+}
+
+.preview[data-focus-mode='on']
+  :is(button, input, textarea, select, [role='button'], [role='tab'], [tabindex]):not(
+    [tabindex='-1']
+  ) {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus)) !important;
+  outline-offset: var(--sara-space-1) !important;
+}
+
+:where(.preview)
+  :where(button, input, textarea, select, [role='button'], [role='tab'], [tabindex]):focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: var(--sara-space-1);
+}
+
+@keyframes preview-motion {
+  from {
+    transform: translateX(var(--sara-space-0));
+  }
+
+  to {
+    transform: translateX(var(--sara-space-4));
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "schema": "sara.toolbroker.replay-execution-lock.v1",
+  "pack_key": "tool-broker-wave1-promotion-execution",
+  "pack_version": "1.0.1",
+  "content_hash": "892e008925d4854dcbe083a15cec6c003e785a0b95d55f51eff8da0d25bc3d44",
+  "fixture_hashes": {
+    "wave1-moco-invoice-latest@1.0.1": "b97fb8b6fdb60e32811d150b7314be466ee523070ac895dcd1c3e51202073db6",
+    "wave1-moco-invoice-search@1.0.1": "e88437b6a3fadafa4cb0169c4767580b31fe625bc527ed71372f31722baf51ab",
+    "wave1-dolibarr-invoice-latest@1.0.1": "b44cd436b1ec543aeca92b792f7a1362c87e3487027a318f5a1d83dd266385be",
+    "wave1-dolibarr-customer-search@1.0.1": "4303dedba031bf28ef9c1018c76bed1176d415640bc6d93e0c13301a4b628947",
+    "wave1-pipedrive-interaction-search@1.0.1": "9d4c2f066e0b7e024874a4b7590b7336f171469e567dccc4a7146872566fa84b"
+  },
+  "baseline_pack_key": "tool-broker-wave1-promotion",
+  "baseline_pack_version": "1.0.1"
+}

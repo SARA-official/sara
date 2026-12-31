@@ -1,0 +1,7 @@
+{
+  "schema": "sara.test-db-schema-snapshot.v1",
+  "snapshot_path": "scripts/test-db/schema/public-schema.sql",
+  "snapshot_sha256": "f6690be43db789ace4f578b87a9d57b51f5abe29b18009539cdc834a04cea82d",
+  "baseline_manifest_sha256": "1ea9b3446f0834a7ed619593f81ef9d221fa31c649b7671725e1cb973a4e6934",
+  "forward_migration_head": null
+}

@@ -1,0 +1,24 @@
+/* Cards do not lift. These are the only three straight-down elevation roles. */
+:root {
+  --sara-shadow-composer: 0 2px 6px hsl(214.3 11.9% 11.6% / 4%);
+  /* The input box on the phone (decided 2026-12-30): it stands without a frame, so its shadow is a
+     fifth lighter and smaller. In a dark theme the step from the ground to the surface sets it apart. */
+  --sara-shadow-composer-soft: 0 1.6px 4.8px hsl(214.3 11.9% 11.6% / 3.2%);
+  --sara-shadow-popover: 0 12px 30px hsl(214.3 11.9% 11.6% / 13%);
+  --sara-shadow-toast:
+    0 1px 2px hsl(var(--sara-color-bg-inverse) / 18%),
+    0 10px 24px -10px hsl(var(--sara-color-bg-inverse) / 35%);
+  --sara-shadow-dialog: 0 18px 44px hsl(214.3 11.9% 11.6% / 16%);
+  --sara-shadow-sources-rail-overlay: -10px 0 28px rgba(26, 29, 33, 0.12);
+  /* SideDrawer (composer prototype cmp.css L14, L16, L157): lighter at standard and wide, heavier at full. */
+  --sara-shadow-side-drawer: -10px 0 28px rgba(26, 29, 33, 0.07);
+  --sara-shadow-side-drawer-full: -18px 0 40px rgba(26, 29, 33, 0.12);
+  --sara-shadow-side-drawer-minimized: 0 -6px 20px rgba(26, 29, 33, 0.08);
+  /* The Tasks v4 board card (B-53): a hairline of depth at rest and a soft lift on hover
+     (`SARA Tasks & Boards v4.dc.html` 2820 and the card's hover style). Board cards only. */
+  --sara-shadow-task-card: 0 1px 1px hsl(214.3 11.9% 11.6% / 3%);
+  --sara-shadow-task-card-hover: 0 2px 8px hsl(214.3 11.9% 11.6% / 8%);
+  /* The selected segment of a compact segmented control (`SARA Tasks & Boards v7.dc.html` 3209:
+     0 1px 2px rgba(26,29,33,0.10)). */
+  --sara-shadow-segment: 0 1px 2px hsl(214.3 11.9% 11.6% / 10%);
+}

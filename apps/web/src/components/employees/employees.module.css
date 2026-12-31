@@ -1,0 +1,200 @@
+/* Placement only: surfaces and controls come from the design system. */
+.page {
+  display: grid;
+  gap: var(--sara-space-4);
+  width: 100%;
+  max-inline-size: 77.5rem;
+  margin-inline: auto;
+  padding: var(--sara-space-6) var(--sara-space-4) var(--sara-space-12);
+}
+
+.page > * {
+  min-inline-size: 0;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  gap: var(--sara-space-4);
+}
+
+.agentCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-3);
+}
+
+.agentActions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sara-space-2);
+  margin-block-start: auto;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sara-space-2);
+}
+
+.portrait {
+  position: relative;
+  margin-inline-end: var(--sara-space-2);
+  flex: none;
+}
+
+.portraitUpload {
+  position: absolute;
+  inset-block-end: calc(-1 * var(--sara-space-1));
+  inset-inline-end: calc(-1 * var(--sara-space-1));
+}
+
+/* Name and value of one fact, divided by a hairline. */
+.facts {
+  display: grid;
+  margin: 0;
+}
+
+.fact {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sara-space-4);
+  border-block-end: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-divider));
+  padding-block: var(--sara-space-2);
+}
+
+.fact:last-child {
+  border-block-end: 0;
+}
+
+.fact dt,
+.quiet {
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.quiet {
+  margin: 0;
+}
+
+.fact dd {
+  margin: 0;
+  min-inline-size: 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  text-align: end;
+  overflow-wrap: anywhere;
+}
+
+.toolRow {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sara-space-3);
+}
+
+/* A long pick list scrolls inside itself. */
+.scrollList {
+  display: grid;
+  gap: var(--sara-space-1);
+  max-block-size: 13rem;
+  overflow: auto;
+}
+
+.libraryList {
+  display: grid;
+  gap: var(--sara-space-2);
+  max-block-size: 28rem;
+  overflow: auto;
+}
+
+.libraryItem {
+  display: grid;
+  gap: var(--sara-space-1);
+  border-radius: var(--sara-radius-md);
+  padding: var(--sara-space-2) var(--sara-space-3);
+  background: hsl(var(--sara-color-bg-surface-subtle));
+  cursor: grab;
+}
+
+.libraryItem:active {
+  cursor: grabbing;
+}
+
+.builder {
+  display: grid;
+  align-items: start;
+  gap: var(--sara-space-4);
+}
+
+.builder > * {
+  min-inline-size: 0;
+}
+
+.dropZone {
+  display: grid;
+  gap: var(--sara-space-3);
+  min-block-size: 14rem;
+  align-content: start;
+  border: var(--sara-border-width-hairline) dashed hsl(var(--sara-color-border-strong));
+  border-radius: var(--sara-radius-lg);
+  padding: var(--sara-space-3);
+}
+
+.blockHead {
+  display: grid;
+  gap: var(--sara-space-2);
+}
+
+.blockActions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--sara-space-1);
+}
+
+.optionRow {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sara-space-2);
+  border-radius: var(--sara-radius-xs);
+  padding: var(--sara-space-2);
+  cursor: pointer;
+}
+
+.optionRow:hover {
+  background: hsl(var(--sara-color-bg-hover));
+}
+
+@media (min-width: 768px) {
+  .blockHead {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+}
+
+@media (min-width: 1024px) {
+  .builder {
+    grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
+  }
+}
+
+.headerBadges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sara-space-2);
+  margin-block-start: var(--sara-space-2);
+}
+
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}

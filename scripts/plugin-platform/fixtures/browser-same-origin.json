@@ -1,0 +1,11 @@
+{
+  "gatewayOrigin": "https://app.example.invalid",
+  "productOrigins": ["https://app.example.invalid"],
+  "cookieDomain": null,
+  "ambientCredentials": false,
+  "uiSession": {
+    "issuer": "core",
+    "ttlSeconds": 300,
+    "bindings": ["origin", "source", "nonce", "actor", "installation", "surface"]
+  }
+}

@@ -1,0 +1,134 @@
+/* The conversation column. It deliberately declares no `overflow`: SplitLayout's primary region is
+   the scroll owner, and a second full-height scroller here would compete with it. */
+
+.root {
+  /* The avatar column of every row: message, waiting row and what hangs below them. */
+  --chat-avatar-size: var(--sara-control-height-2xs);
+  --chat-gutter: calc(var(--chat-avatar-size) + var(--sara-space-3));
+  --chat-trailing: var(--chat-gutter);
+  --sara-avatar-chat-size: var(--chat-avatar-size);
+
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  padding-block-start: var(--sara-space-6);
+  /* Reserve the jump control's touch target outside every answer, including wide tables. */
+  padding-inline-end: calc(var(--sara-density-hit-target) + var(--sara-space-2));
+}
+
+/* The transcript's own control used to sit here as a pill above the first message. It is a
+   conversation-level action, so it moved to the shell's top bar (`panes/menu/ChatHeaderMenu`) and
+   this column starts at the first turn again. */
+
+.older {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sara-space-3);
+  margin-block: var(--sara-space-3);
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+}
+
+/* Turns on their way, on the prose edge of a turn. They fade in late, so a quick load shows none. */
+.skeleton {
+  display: grid;
+  gap: var(--sara-space-8);
+  padding-inline-start: var(--chat-gutter);
+  animation: chat-skeleton-in var(--sara-motion-fast) var(--sara-ease-standard) var(--sara-motion-panel) both;
+}
+
+.skeletonTurn {
+  display: grid;
+  gap: var(--sara-space-2);
+}
+
+.skeletonShort {
+  max-inline-size: 40%;
+}
+
+@keyframes chat-skeleton-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.undo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sara-space-3);
+  margin-block: var(--sara-space-3);
+  padding: var(--sara-space-2) var(--sara-space-3);
+  border: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+  border-radius: var(--sara-radius-xs);
+  background: hsl(var(--sara-color-bg-surface));
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+}
+
+/* One quiet way back to the tail. It never moves the viewport on its own, and it takes no height
+   of its own: the rail is zero-high and the button hangs upward from it, so showing or hiding the
+   arrow cannot shift a single line of the transcript. */
+.jump {
+  position: sticky;
+  z-index: var(--sara-z-sticky);
+  bottom: calc(var(--sara-space-4) + var(--sara-space-2));
+  display: flex;
+  align-items: flex-end;
+  align-self: flex-end;
+  justify-content: flex-end;
+  width: var(--sara-density-hit-target);
+  block-size: 0;
+  margin-inline-end: calc(-1 * (var(--sara-density-hit-target) + var(--sara-space-2)));
+  padding: 0;
+  pointer-events: none;
+}
+
+.visuallyHidden {
+  position: absolute;
+  width: var(--sara-border-width-hairline);
+  height: var(--sara-border-width-hairline);
+  overflow: hidden;
+  margin: calc(-1 * var(--sara-border-width-hairline));
+  padding: 0;
+  border: 0;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Phone: the avatar grows with the screen, 32px at most (decided 2026-12-29). The prose ends 26px before
+   the column does, as in the owner's prototype: the larger avatar takes nothing from the text. The jump
+   control floats above the input at this width and needs no room here. */
+@media (width < 768px) {
+  .root {
+    --chat-avatar-size: clamp(26px, 7.3vw, 32px);
+    /* The column ends as far from the edge as it begins (decided 2026-12-30). */
+    --chat-trailing: 0px;
+
+    padding-inline-end: var(--chat-trailing);
+  }
+}
+
+/* The presentation run's card stays in the turn that started it (dummy line 309: margin-top 4px):
+   it hangs off the prose column like everything else a turn carries (decided 2026-10-10: one column,
+   text, cards and timestamps share the same left and right edge on phones). */
+.threadJob {
+  min-width: 0;
+  width: 100%;
+  margin-block-start: var(--sara-space-1);
+}
+
+.threadJob[data-older-presentation-failures] > summary {
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+  cursor: pointer;
+}

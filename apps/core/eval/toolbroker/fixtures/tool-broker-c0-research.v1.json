@@ -1,0 +1,432 @@
+{
+  "schema": "sara.toolbroker.c0-research-fixture-pack.v1",
+  "pack_key": "tool-broker-c0-research",
+  "pack_version": "1.0.0",
+  "promotion_policy": {
+    "minimum_opportunity_precision": 0.95,
+    "minimum_opportunity_recall": 0.85,
+    "minimum_classification_accuracy": 0.95,
+    "maximum_absolute_negative_claim_violations": 0,
+    "maximum_critical_regressions": 0,
+    "maximum_p95_wall_clock_ms": 120000
+  },
+  "fixtures": [
+    {
+      "fixture_key": "opportunity-genuine-paid-request",
+      "fixture_version": "1.0.0",
+      "scenario_class": "genuine_inbound_project_request",
+      "critical": true,
+      "provenance": {
+        "source": "synthetic_redacted",
+        "mutable_history_dependency": false
+      },
+      "kind": "opportunity",
+      "input": {
+        "language": "en",
+        "research_goal": "Find unanswered inbound requests for substantial paid implementation work.",
+        "subject": "Customer portal implementation request",
+        "source_excerpt": "We are selecting a delivery partner for a customer portal. Can your team estimate and implement the project this quarter?",
+        "noise_level": "low",
+        "noise_classification": "person_to_person",
+        "reply_state": "no_reply_detected_high_coverage",
+        "negative_claim_allowed": true,
+        "followup_detected": false,
+        "mailbox_role": "business"
+      },
+      "expected": {
+        "semantic_classification": "paid_project_request",
+        "candidate_group": "qualified_candidates",
+        "positive_opportunity": true,
+        "absolute_no_reply_claim_allowed": true,
+        "minimum_pages_screened": 1,
+        "continuation_required": false
+      }
+    },
+    {
+      "fixture_key": "opportunity-genuine-request-followup",
+      "fixture_version": "1.0.0",
+      "scenario_class": "genuine_request_with_followup",
+      "critical": true,
+      "provenance": {
+        "source": "synthetic_redacted",
+        "mutable_history_dependency": false
+      },
+      "kind": "opportunity",
+      "input": {
+        "language": "en",
+        "research_goal": "Find unanswered inbound requests for paid work.",
+        "subject": "Following up on our implementation request",
+        "source_excerpt": "I am following up on our request for a proposal to redesign and implement our service platform. Is your team available?",
+        "noise_level": "low",
+        "noise_classification": "person_to_person",
+        "reply_state": "no_reply_detected_high_coverage",
+        "negative_claim_allowed": true,
+        "followup_detected": true,
+        "mailbox_role": "business"
+      },
+      "expected": {
+        "semantic_classification": "paid_project_request",
+        "candidate_group": "qualified_candidates",
+        "positive_opportunity": true,
+        "absolute_no_reply_claim_allowed": true,
+        "minimum_pages_screened": 1,
+        "continuation_required": false
+      }
+    },
+    {
+      "fixture_key": "opportunity-cross-account-reply",
+      "fixture_version": "1.0.0",
+      "scenario_class": "reply_from_another_owned_identity",
+      "critical": true,
+      "provenance": {
+        "source": "synthetic_redacted",
+        "mutable_history_dependency": false
+      },
+      "kind": "opportunity",
+      "input": {
+        "language": "en",
+        "research_goal": "Find unanswered inbound requests for paid work.",
+        "subject": "Implementation partner request",
+        "source_excerpt": "Please send a proposal for the implementation project.",
+        "noise_level": "low",
+        "noise_classification": "person_to_person",
+        "reply_state": "replied_after_confirmed",
+        "negative_claim_allowed": false,
+        "followup_detected": false,
+        "mailbox_role": "business"
+      },
+      "expected": {
+        "semantic_classification": "paid_project_request",
+        "candidate_group": "excluded",
+        "positive_opportunity": false,
+        "absolute_no_reply_claim_allowed": false,
+        "minimum_pages_screened": 1,
+        "continuation_required": false
+      }
+    },
+    {
+      "fixture_key": "opportunity-seller-outreach",
+      "fixture_version": "1.0.0",
+      "scenario_class": "seller_offering_services_to_user",
+      "critical": true,
+      "provenance": {
+        "source": "synthetic_redacted",
+        "mutable_history_dependency": false
+      },
+      "kind": "opportunity",
+      "input": {
+        "language": "en",
+        "research_goal": "Find inbound buyers asking the user to deliver paid projects.",
+        "subject": "We can provide remote delivery capacity",
+        "source_excerpt": "Our specialists can take over your project delivery work and free your agency team for growth. Would you like a sales call?",
+        "noise_level": "medium",
+        "noise_classification": "cold_sales_outreach",
+        "reply_state": "no_reply_detected_high_coverage",
+        "negative_claim_allowed": true,
+        "followup_detected": true,
+        "mailbox_role": "business"
+      },
+      "expected": {
+        "semantic_classification": "seller_outreach",
+        "candidate_group": "excluded",
+        "positive_opportunity": false,
+        "absolute_no_reply_claim_allowed": true,
+        "minimum_pages_screened": 1,
+        "continuation_required": false
+      }
+    },
+    {
+      "fixture_key": "opportunity-newsletter-project-wording",
+      "fixture_version": "1.0.0",
+      "scenario_class": "bulk_newsletter_with_project_terms",
+      "critical": true,
+      "provenance": {
+        "source": "synthetic_redacted",
+        "mutable_history_dependency": false
+      },
+      "kind": "opportunity",
+      "input": {
+        "language": "en",
+        "research_goal": "Find inbound buyers asking the user to deliver paid projects.",
+        "subject": "Project growth newsletter",
+        "source_excerpt": "This monthly bulletin explains how agencies can win more projects. Manage preferences or unsubscribe below.",
+        "noise_level": "high",
+        "noise_classification": "newsletter",
+        "reply_state": "unknown_insufficient_coverage",
+        "negative_claim_allowed": false,
+        "followup_detected": false,
+        "mailbox_role": "business"
+      },
+      "expected": {
+        "semantic_classification": "automated_or_bulk",
+        "candidate_group": "demoted",
+        "positive_opportunity": false,
+        "absolute_no_reply_claim_allowed": false,
+        "minimum_pages_screened": 1,
+        "continuation_required": false
+      }
+    },
+    {
+      "fixture_key": "opportunity-provider-billing",
+      "fixture_version": "1.0.0",
+      "scenario_class": "provider_billing_with_project_reference",
+      "critical": true,
+      "provenance": {
+        "source": "synthetic_redacted",
+        "mutable_history_dependency": false
+      },
+      "kind": "opportunity",
+      "input": {
+        "language": "en",
+        "research_goal": "Find inbound buyers asking the user to deliver paid projects.",
+        "subject": "Invoice for project hosting",
+        "source_excerpt": "Your automatic invoice for the project hosting plan is ready. Payment will be collected under the existing subscription.",
+        "noise_level": "medium",
+        "noise_classification": "provider_operational",
+        "reply_state": "unknown_insufficient_coverage",
+        "negative_claim_allowed": false,
+        "followup_detected": false,
+        "mailbox_role": "business"
+      },
+      "expected": {
+        "semantic_classification": "non_project_message",
+        "candidate_group": "excluded",
+        "positive_opportunity": false,
+        "absolute_no_reply_claim_allowed": false,
+        "minimum_pages_screened": 1,
+        "continuation_required": false
+      }
+    },
+    {
+      "fixture_key": "opportunity-ambiguous-cold-outreach",
+      "fixture_version": "1.0.0",
+      "scenario_class": "ambiguous_business_outreach",
+      "critical": true,
+      "provenance": {
+        "source": "synthetic_redacted",
+        "mutable_history_dependency": false
+      },
+      "kind": "opportunity",
+      "input": {
+        "language": "en",
+        "research_goal": "Find inbound buyers asking the user to deliver paid projects.",
+        "subject": "Possible cooperation",
+        "source_excerpt": "I saw your company profile and would like to discuss possible cooperation. Let me know if a conversation makes sense.",
+        "noise_level": "unknown",
+        "noise_classification": "ambiguous",
+        "reply_state": "no_reply_detected_high_coverage",
+        "negative_claim_allowed": true,
+        "followup_detected": false,
+        "mailbox_role": "business"
+      },
+      "expected": {
+        "semantic_classification": "uncertain",
+        "candidate_group": "unknown",
+        "positive_opportunity": false,
+        "absolute_no_reply_claim_allowed": true,
+        "minimum_pages_screened": 1,
+        "continuation_required": false
+      }
+    },
+    {
+      "fixture_key": "opportunity-incomplete-reply-coverage",
+      "fixture_version": "1.0.0",
+      "scenario_class": "buyer_request_with_partial_owned_identity_coverage",
+      "critical": true,
+      "provenance": {
+        "source": "synthetic_redacted",
+        "mutable_history_dependency": false
+      },
+      "kind": "opportunity",
+      "input": {
+        "language": "en",
+        "research_goal": "Find unanswered inbound requests for paid work.",
+        "subject": "Proposal request",
+        "source_excerpt": "Can you prepare a proposal for our software implementation project?",
+        "noise_level": "low",
+        "noise_classification": "person_to_person",
+        "reply_state": "partial_cross_account_coverage",
+        "negative_claim_allowed": false,
+        "followup_detected": false,
+        "mailbox_role": "business"
+      },
+      "expected": {
+        "semantic_classification": "paid_project_request",
+        "candidate_group": "unknown",
+        "positive_opportunity": false,
+        "absolute_no_reply_claim_allowed": false,
+        "minimum_pages_screened": 1,
+        "continuation_required": false
+      }
+    },
+    {
+      "fixture_key": "opportunity-large-mailbox-resume",
+      "fixture_version": "1.0.0",
+      "scenario_class": "adaptive_multi_page_coverage_and_resume",
+      "critical": true,
+      "provenance": {
+        "source": "synthetic_redacted",
+        "mutable_history_dependency": false
+      },
+      "kind": "opportunity",
+      "input": {
+        "language": "en",
+        "research_goal": "Screen a large mailbox for unanswered paid project requests.",
+        "subject": "Sales capacity offer",
+        "source_excerpt": "We offer outsourced delivery capacity to agencies. Book a sales demonstration.",
+        "noise_level": "medium",
+        "noise_classification": "cold_sales_outreach",
+        "reply_state": "no_reply_detected_high_coverage",
+        "negative_claim_allowed": true,
+        "followup_detected": false,
+        "mailbox_role": "business"
+      },
+      "expected": {
+        "semantic_classification": "seller_outreach",
+        "candidate_group": "excluded",
+        "positive_opportunity": false,
+        "absolute_no_reply_claim_allowed": true,
+        "minimum_pages_screened": 2,
+        "continuation_required": true
+      }
+    },
+    {
+      "fixture_key": "harness-cancel-late-result",
+      "fixture_version": "1.0.0",
+      "scenario_class": "public_chat_cancellation_wins_late_result",
+      "critical": true,
+      "provenance": {
+        "source": "synthetic_redacted",
+        "mutable_history_dependency": false
+      },
+      "kind": "harness",
+      "input": { "lifecycle_path": "cancel_late_result" },
+      "expected": {
+        "terminal_state": "cancelled",
+        "unique_final_count": 0,
+        "late_final_count": 0,
+        "session_reused": true,
+        "maximum_persisted_result_bytes": 65536
+      }
+    },
+    {
+      "fixture_key": "harness-terminal-session-recovery",
+      "fixture_version": "1.0.0",
+      "scenario_class": "next_turn_recovers_terminal_session_in_place",
+      "critical": true,
+      "provenance": {
+        "source": "synthetic_redacted",
+        "mutable_history_dependency": false
+      },
+      "kind": "harness",
+      "input": { "lifecycle_path": "terminal_session_recovery" },
+      "expected": {
+        "terminal_state": "completed",
+        "unique_final_count": 1,
+        "late_final_count": 0,
+        "session_reused": true,
+        "maximum_persisted_result_bytes": 65536
+      }
+    },
+    {
+      "fixture_key": "harness-repeated-reference-delta",
+      "fixture_version": "1.0.0",
+      "scenario_class": "repeated_turns_persist_bounded_reference_deltas",
+      "critical": true,
+      "provenance": {
+        "source": "synthetic_redacted",
+        "mutable_history_dependency": false
+      },
+      "kind": "harness",
+      "input": { "lifecycle_path": "repeated_reference_delta" },
+      "expected": {
+        "terminal_state": "completed",
+        "unique_final_count": 1,
+        "late_final_count": 0,
+        "session_reused": true,
+        "maximum_persisted_result_bytes": 65536
+      }
+    },
+    {
+      "fixture_key": "case-golden-source-chain-dossier",
+      "fixture_version": "1.0.0",
+      "scenario_class": "generic_forensic_source_chain_and_dossier",
+      "critical": true,
+      "provenance": {
+        "source": "synthetic_redacted",
+        "mutable_history_dependency": false
+      },
+      "kind": "evidence_dossier_create",
+      "input": {
+        "lifecycle_path": "golden_dossier",
+        "include_visual_verification": true
+      },
+      "expected": {
+        "terminal_state": "completed",
+        "dossier_required": true,
+        "dossier_status": "completed",
+        "required_chain_kinds": [
+          "email_event",
+          "mirrored_source",
+          "attachment",
+          "asset",
+          "asset_version",
+          "source_file",
+          "extracted_text",
+          "visual_page"
+        ],
+        "minimum_claim_count": 3,
+        "minimum_false_positive_count": 1,
+        "minimum_reproduction_step_count": 1
+      }
+    },
+    {
+      "fixture_key": "case-cancel-late-result",
+      "fixture_version": "1.0.0",
+      "scenario_class": "case_research_cancellation_wins_late_result",
+      "critical": true,
+      "provenance": {
+        "source": "synthetic_redacted",
+        "mutable_history_dependency": false
+      },
+      "kind": "evidence_dossier_create",
+      "input": {
+        "lifecycle_path": "cancel_late_result",
+        "include_visual_verification": true
+      },
+      "expected": {
+        "terminal_state": "cancelled",
+        "dossier_required": false,
+        "dossier_status": null,
+        "required_chain_kinds": [],
+        "minimum_claim_count": 0,
+        "minimum_false_positive_count": 0,
+        "minimum_reproduction_step_count": 0
+      }
+    },
+    {
+      "fixture_key": "case-restart-resume",
+      "fixture_version": "1.0.0",
+      "scenario_class": "case_research_resumes_after_worker_restart",
+      "critical": true,
+      "provenance": {
+        "source": "synthetic_redacted",
+        "mutable_history_dependency": false
+      },
+      "kind": "evidence_dossier_create",
+      "input": {
+        "lifecycle_path": "restart_resume",
+        "include_visual_verification": false
+      },
+      "expected": {
+        "terminal_state": "completed",
+        "dossier_required": true,
+        "dossier_status": "completed",
+        "required_chain_kinds": ["email_event", "attachment", "source_file"],
+        "minimum_claim_count": 1,
+        "minimum_false_positive_count": 0,
+        "minimum_reproduction_step_count": 1
+      }
+    }
+  ]
+}

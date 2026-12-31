@@ -1,0 +1,266 @@
+/* v4 board lanes (`SARA Tasks & Boards v4.dc.html` 645–985); TasksScreen owns the shared 24px inset. */
+
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-3);
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  font-family: var(--sara-font-interface);
+  color: hsl(var(--sara-color-text-primary));
+  /* v4 647: the lane header band starts just under the toolbar (8px there is the toolbar's own
+     bottom padding); the board now carries it since the help row above the lanes is gone. */
+  padding-block-start: var(--sara-space-2);
+}
+
+/* The board help, unlaned count, scroll controls and move announcement stay above the lanes. */
+.meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sara-space-2);
+  min-inline-size: 0;
+}
+
+/* The live region stays mounted for assistive technology; the shared toast carries visible feedback. */
+.announcement {
+  margin: 0;
+  min-block-size: 0;
+}
+
+.visuallyHidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  border: 0;
+  clip-path: inset(50%);
+}
+
+.lanes {
+  display: flex;
+  /* Without a measured height (no scroll owner) lanes are as tall as their cards; "+ Aufgabe"
+     always follows the last card (owner / decided 2026-10-25). */
+  align-items: flex-start;
+  /* v4 670/746: 12px between lanes. */
+  gap: var(--sara-space-3);
+  min-inline-size: 0;
+  /* Full bleed (owner, round 3): the scroller reaches over the page's content gutter (24px, 16px on
+     phones; TasksScreen `.board`) and carries that gutter as its own padding. At rest the first lane
+     sits at the inset like the header; scrolled, lanes run under the gutter instead of being cut
+     at the inset line, and `scroll-padding` makes a lane start settle back on the inset. The 4px
+     top ring keeps the 44px targets of the header buttons whole (B-53 QA r2). */
+  --sara-task-lanes-gutter: var(--sara-space-6);
+  inline-size: calc(100% + 2 * var(--sara-task-lanes-gutter));
+  max-inline-size: calc(100% + 2 * var(--sara-task-lanes-gutter));
+  margin-block-start: calc(-1 * var(--sara-space-1));
+  margin-inline: calc(-1 * var(--sara-task-lanes-gutter));
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-block: var(--sara-space-1) var(--sara-space-2);
+  padding-inline: var(--sara-task-lanes-gutter);
+  overscroll-behavior-inline: contain;
+  scrollbar-width: thin;
+  /* Thin scrollbars that only show on hover (spec section 7). */
+  scrollbar-color: transparent transparent;
+  /* A lane never stops half under the screen edge: a restored or flicked scroll position settles on
+     a lane's start, 4px in (the hit-target ring), so the first visible lane — the folded Backlog
+     too — starts inside the gutter like every other (decided 2026-10-26, iPhone). Proximity on
+     desktop so a trackpad keeps fine control; mandatory on phones. */
+  scroll-snap-type: x proximity;
+  scroll-padding-inline: var(--sara-task-lanes-gutter);
+  /* Lane widths on phones are `cqw` of this scroller (TaskBoardColumn.module.css). */
+  container-type: inline-size;
+}
+
+@media (width < 768px) {
+  .lanes {
+    --sara-task-lanes-gutter: var(--sara-space-4);
+  }
+}
+
+/*
+ * Full height: TaskBoard.tsx measures the scroller's `block-size` so it ends where the shell's
+ * scroll owner ends (top of the mobile tab bar / viewport bottom). The lanes then stretch to it —
+ * a card can be dropped anywhere in a lane, a long lane scrolls inside itself (TaskBoardColumn) —
+ * and the horizontal scrollbar sits on that bottom edge.
+ */
+.lanes[data-sara-tasks-fill] {
+  align-items: stretch;
+  box-sizing: border-box;
+  /* One board gutter between the lanes' rounded feet and the tab bar / viewport edge, minus the
+     scrollbar that sits in it (TaskBoard.tsx measures both). */
+  padding-block-end: var(--sara-task-lanes-end, 0px);
+}
+
+/* Phone with a floating footer (`--sara-footer-underlap`, AppFrame): the measured height already reaches to the
+   bottom of the screen, behind the footer; the page itself still has nothing to scroll. The last card of a lane
+   comes above the footer by the padding of its body (TaskBoardColumn). */
+@media (width < 768px) {
+  .lanes[data-sara-tasks-fill] {
+    margin-block-end: calc(-1 * var(--sara-footer-underlap, 0px));
+  }
+}
+
+/*
+ * Desktop (fine pointer): the lanes' own replacements for the removed arrows (decided 2026-10-26).
+ * - An always-visible horizontal scrollbar in the bottom gap (TaskBoard.tsx keeps the 24px gap by
+ *   subtracting its height). Standard properties go back to `auto` so WebKit/Blink use the
+ *   `::-webkit-scrollbar` rules below instead of an overlay bar that only shows while scrolling.
+ * - Drag-to-scroll on the empty background: grab cursor at rest, grabbing while dragging, and no
+ *   text selection during the gesture. Cards, controls and fields keep their own cursors.
+ */
+@media (hover: hover) and (pointer: fine) {
+  .lanes {
+    cursor: grab;
+  }
+
+  .lanes:hover {
+    scrollbar-color: hsl(var(--sara-color-border-strong)) transparent;
+  }
+
+  .lanes::-webkit-scrollbar {
+    block-size: var(--sara-space-2);
+    height: var(--sara-space-2);
+  }
+
+  .lanes::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .lanes::-webkit-scrollbar-thumb {
+    border-radius: var(--sara-radius-pill);
+    background: transparent;
+  }
+
+  .lanes:hover::-webkit-scrollbar-thumb {
+    background: hsl(var(--sara-color-border-strong));
+  }
+
+  .lanes[data-drag-scrolling] {
+    cursor: grabbing;
+    user-select: none;
+    scroll-snap-type: none;
+  }
+}
+
+@media (width < 768px) {
+  .lanes {
+    scroll-snap-type: x mandatory;
+  }
+
+  .lanes[data-card-dragging] {
+    scroll-snap-type: none;
+  }
+}
+
+.lanes:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: calc(-1 * var(--sara-border-width-focus));
+}
+
+/* A bulk command in flight quiets the board without disabling it: moves stay available and both
+   commands settle on the same query key. */
+.root[data-busy] .lanes {
+  opacity: 0.72;
+  transition: opacity var(--sara-motion-fast) var(--sara-ease-standard);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root .lanes {
+    transition: none;
+  }
+}
+
+/*
+ * The lane list of a board that draws its lanes as an ordered list inside the scroller
+ * (components/boards/BoardKanban, the board-local select columns). Same rhythm as the native
+ * lanes; it stretches with them once the scroller is measured.
+ */
+.laneList {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: flex-start;
+  gap: var(--sara-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lanes[data-sara-tasks-fill] > .laneList {
+  align-items: stretch;
+  align-self: stretch;
+}
+
+/* The transient footer while a card is dragged. It floats above the lanes and never takes a click. */
+.dragFooter {
+  position: fixed;
+  inset-inline: var(--sara-space-4);
+  inset-block-end: var(--sara-space-6);
+  z-index: 5;
+  inline-size: fit-content;
+  max-inline-size: calc(100vw - 2 * var(--sara-space-4));
+  margin: 0 auto;
+  padding: var(--sara-space-2) var(--sara-space-4);
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-pill);
+  background: hsl(var(--sara-color-bg-surface));
+  box-shadow: var(--sara-shadow-composer);
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-metadata-line-height);
+  color: hsl(var(--sara-color-text-secondary));
+  pointer-events: none;
+  text-align: center;
+}
+
+@media (width < 768px) {
+  /* Clear of the mobile tab bar. */
+  .dragFooter {
+    inset-block-end: var(--sara-space-24);
+  }
+}
+
+/*
+ * Bands (swimlanes): one band per group, all inside the one horizontal scroller, so a column keeps
+ * its place from band to band while swiping or scrolling. The board is as tall as its bands and the
+ * page scrolls; each band's heading stays at the left edge of what is visible.
+ */
+.bands {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-4);
+  flex: 0 0 auto;
+  inline-size: max-content;
+  min-inline-size: 100%;
+}
+
+.band {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-1);
+}
+
+/* The heading is as wide as the visible board (`cqw` of the scroller) and sticks to its left edge.
+   The scroller's `scroll-padding-inline` already is the gutter, so the offset itself is zero. */
+.bandHead {
+  position: sticky;
+  inset-inline-start: 0;
+  z-index: 1;
+  inline-size: 100cqw;
+  box-sizing: border-box;
+}
+
+.bandRow {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sara-space-3);
+}
+
+/* A board that cannot be read says so where its columns would start. */
+.failure {
+  padding-block: var(--sara-space-6);
+  padding-inline: var(--sara-space-5);
+}

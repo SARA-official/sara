@@ -1,0 +1,27 @@
+/* Layout around the canonical Input inside the SideDrawer / MobileDrawer body. */
+.body {
+  display: grid;
+  gap: var(--sara-space-3);
+  padding: var(--sara-space-6) var(--sara-space-8);
+}
+
+.phoneScroll {
+  flex: 1;
+  min-block-size: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  padding-block-end: env(safe-area-inset-bottom, 0px);
+}
+
+@media (width < 768px) {
+  .body {
+    padding: var(--sara-space-5) var(--sara-space-4);
+  }
+}
+
+.hint {
+  margin: 0;
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-text-label-line-height);
+}

@@ -1,0 +1,110 @@
+.bannerSlot {
+  margin-block-start: var(--sara-space-4);
+}
+
+.banner {
+  display: flex;
+  min-inline-size: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-2);
+}
+
+.bannerText {
+  min-inline-size: 0;
+  flex: 1 1 var(--sara-measure-popover-md);
+}
+
+.coverage {
+  min-inline-size: 0;
+  flex: 1 1 100%;
+}
+
+.action {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-1) var(--sara-space-2);
+}
+
+.action small {
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+}
+
+.fieldReview {
+  display: grid;
+  gap: var(--sara-space-2);
+  margin-block-start: var(--sara-space-2);
+  padding-block-start: var(--sara-space-2);
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+}
+
+.fieldName {
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-strong-size);
+  font-weight: var(--sara-text-body-strong-weight);
+}
+
+.reviewValues {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sara-space-3);
+}
+
+.reviewValues > span {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--sara-space-1);
+  overflow-wrap: anywhere;
+}
+
+.reviewValues small {
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+}
+
+.reviewValues strong {
+  font-weight: var(--sara-text-body-strong-weight);
+}
+
+.provenance,
+.filledMeta {
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+}
+
+.provenance,
+.filledMeta a {
+  color: hsl(var(--sara-color-text-link));
+  text-decoration: none;
+}
+
+.provenance:hover,
+.filledMeta a:hover {
+  text-decoration: underline;
+}
+
+.reviewActions,
+.factActions,
+.filledMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-2);
+}
+
+@media (width < 768px) {
+  /* Far enough below the button in the card head that both reach 44 px without touching. */
+  .factActions {
+    margin-block-start: var(--sara-space-3);
+    row-gap: var(--sara-space-4);
+  }
+
+  .reviewValues {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

@@ -1,0 +1,124 @@
+/* Contents of the filter menu, the export and preference forms and the quick peek: layout and text
+   roles only, every control is canonical. */
+
+/* ── Filter menu ────────────────────────────────────────────────────────── */
+.chips {
+  --sara-hit-neighbour-gap: var(--sara-space-2);
+
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sara-space-2);
+}
+.facetPick,
+.fieldPair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sara-space-2);
+}
+.fieldPair {
+  padding: var(--sara-space-3) var(--sara-measure-dense-row-padding-inline) var(--sara-space-2);
+  border-block-start: var(--sara-border-width-default) solid hsl(var(--sara-color-border-quiet));
+}
+/* On a phone the search needs the whole line for its hint. */
+@media (max-width: 767px) {
+  .facetPick {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ── Export, view preferences ───────────────────────────────────────────── */
+.export {
+  display: grid;
+  justify-items: start;
+  gap: var(--sara-space-3);
+}
+.export[data-inline] {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-2);
+}
+.exportFormat {
+  display: inline-flex;
+  width: 100%;
+}
+.export[data-inline] .exportFormat {
+  width: auto;
+}
+.form {
+  display: grid;
+  gap: var(--sara-space-4);
+}
+.form > div,
+.form > span {
+  width: 100%;
+}
+.hint {
+  margin: 0;
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-text-label-line-height);
+  color: hsl(var(--sara-color-text-muted));
+}
+.skeletons {
+  display: grid;
+  gap: var(--sara-space-2);
+}
+
+/* ── Quick peek ─────────────────────────────────────────────────────────── */
+.peek {
+  display: grid;
+  justify-items: start;
+  gap: var(--sara-space-4);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.peekHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: start;
+  gap: var(--sara-space-3);
+  width: 100%;
+}
+.peekTitle {
+  font-size: var(--sara-text-subsection-title-size);
+  font-weight: var(--sara-text-subsection-title-weight);
+  line-height: var(--sara-text-subsection-title-line-height);
+}
+.facetMeta {
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-label-size);
+}
+.peekList {
+  display: grid;
+  gap: var(--sara-space-2);
+  margin: 0;
+}
+.peekList dt {
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-label-size);
+}
+.peekList dd {
+  margin: 0;
+}
+.peekSection {
+  display: grid;
+  gap: var(--sara-space-2);
+}
+.peekItems,
+.peekPreviewItems {
+  display: grid;
+  gap: var(--sara-space-1);
+  margin: 0;
+  padding-inline-start: var(--sara-space-5);
+  list-style: disc;
+}
+.peekPreviewItems {
+  margin-block-start: var(--sara-space-1);
+  color: hsl(var(--sara-color-text-secondary));
+}
+
+/* A labelled select takes the whole width of its cell. */
+.fill {
+  flex: 1 1 auto;
+  min-width: 0;
+}

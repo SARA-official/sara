@@ -1,0 +1,242 @@
+/* "Präsentation" on Settings, Prozesse: rows, template list and template editor.
+   Placement and text roles; fields, buttons and badges come unchanged from the design system. */
+
+.inline {
+  display: flex;
+  min-block-size: var(--sara-control-height-xs);
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-2);
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+}
+
+.hint {
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+  overflow-wrap: anywhere;
+}
+
+.hint a {
+  color: hsl(var(--sara-color-text-link));
+  text-decoration: underline;
+  text-underline-offset: var(--sara-space-0-5);
+}
+
+.hintBlock {
+  display: block;
+  margin-block-start: var(--sara-space-2);
+}
+
+/* Cells a field fills: a normal text or model field, and a short choice. */
+.choice {
+  display: inline-block;
+  inline-size: 100%;
+  max-inline-size: var(--sara-measure-popover-2xl);
+}
+
+.short {
+  display: inline-block;
+  inline-size: var(--sara-measure-popover-2xs);
+  max-inline-size: 100%;
+}
+
+.loading {
+  display: grid;
+  gap: var(--sara-space-2);
+}
+
+/* ---- colours and fit numbers ---- */
+
+.colours {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(var(--sara-measure-popover-xs), 1fr));
+  gap: var(--sara-space-2) var(--sara-space-4);
+}
+
+.colour {
+  display: flex;
+  min-inline-size: 0;
+  align-items: center;
+  gap: var(--sara-space-2);
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-text-label-line-height);
+}
+
+/* The swatch is as wide as it is tall; the value beside it starts at one edge. */
+.swatchCell {
+  inline-size: max-content;
+  flex: none;
+}
+
+/* ---- templates ---- */
+
+.templateList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.templateRow {
+  display: flex;
+  min-block-size: calc(var(--sara-control-height-xs) + 2 * var(--sara-space-1));
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-1) var(--sara-space-2);
+  border-block-end: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+  padding-block: var(--sara-space-1);
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+}
+
+.templateRow:last-child {
+  border-block-end: 0;
+}
+
+.templateName {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.templateMeta {
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  font-variant-numeric: tabular-nums;
+}
+
+.templateActions {
+  /* Touch: the buttons share the gap between them as reach. */
+  --sara-hit-neighbour-gap: var(--sara-space-2);
+
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-2);
+  margin-inline-start: auto;
+}
+
+/* Layout, its use and its hint. Top aligned: the hint is a text field of at least two lines. */
+.hints {
+  display: grid;
+  grid-template-columns: var(--sara-space-24) calc(var(--sara-space-20) * 1.8) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--sara-space-2) var(--sara-space-4);
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-text-label-line-height);
+}
+
+.hintName {
+  padding-block-start: var(--sara-space-2);
+}
+
+/* The three cells sit directly in the hints grid. */
+.contents {
+  display: contents;
+}
+
+/* The logo as stored: as tall as the control beside it. */
+.logoThumb {
+  max-inline-size: calc(var(--sara-space-20) * 1.5);
+  block-size: var(--sara-control-height-xs);
+  flex: none;
+  border: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+  border-radius: var(--sara-radius-xs);
+  background: hsl(var(--sara-color-bg-control));
+  object-fit: contain;
+}
+
+/* A save that met someone else's change: the sentence takes the width that is left. */
+.conflict {
+  display: flex;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-2);
+  margin-block-start: var(--sara-space-2);
+  color: hsl(var(--sara-color-status-danger-text));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.conflict > span {
+  min-inline-size: 0;
+  flex: 1 1 var(--sara-measure-popover-2xs);
+}
+
+/* The rendered PDF, as tall as the quick look of the media library. */
+.previewFrame {
+  display: block;
+  inline-size: 100%;
+  block-size: min(70dvh, var(--sara-measure-wide-content));
+  margin-block-start: var(--sara-space-2);
+  border: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-xs);
+  background: hsl(var(--sara-color-bg-surface));
+}
+
+/* The native file field behind the upload button. */
+.srOnlyFile {
+  position: absolute;
+  inline-size: var(--sara-border-width-hairline);
+  block-size: var(--sara-border-width-hairline);
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* A long German compound breaks at its soft hyphen, and anywhere as the last resort. */
+.labelWrap {
+  min-inline-size: 0;
+  hyphens: manual;
+  overflow-wrap: anywhere;
+}
+
+/* ---- PowerPoint template ---- */
+
+.nativeLayout {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--sara-space-2);
+  margin-block: var(--sara-space-4);
+  border: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-lg);
+  padding: var(--sara-space-3);
+}
+
+.nativeLayout > legend {
+  padding-inline: var(--sara-space-1);
+  font-size: var(--sara-text-label-strong-size);
+  font-weight: var(--sara-text-label-strong-weight);
+}
+
+.nativeFields {
+  margin: 0;
+  padding-inline-start: var(--sara-space-5);
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+  overflow-wrap: anywhere;
+}
+
+@container processes-list (max-width: 860px) {
+  .masterRow[data-template-field='master'] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hints {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sara-space-1);
+  }
+
+  .hintName {
+    color: hsl(var(--sara-color-text-muted));
+    font-size: var(--sara-text-body-small-size);
+    font-weight: var(--sara-text-body-strong-weight);
+  }
+
+  .choice {
+    max-inline-size: none;
+  }
+}

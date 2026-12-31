@@ -1,0 +1,90 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-2);
+  min-width: 0;
+  padding: var(--sara-space-3);
+  border: var(--sara-border-width-hairline) solid hsl(var(--sara-color-status-warning-border));
+  border-radius: var(--sara-radius-md);
+  background: hsl(var(--sara-color-bg-surface));
+}
+
+.header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sara-space-2);
+}
+
+.day {
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-label-strong-size);
+  font-weight: var(--sara-text-label-strong-weight);
+}
+
+.overlap {
+  color: hsl(var(--sara-color-status-warning-text));
+  font-size: var(--sara-text-metadata-size);
+  font-variant-numeric: tabular-nums;
+}
+
+.chart {
+  position: relative;
+  display: grid;
+  grid-template-rows: repeat(2, var(--sara-control-height-md));
+  gap: var(--sara-space-1);
+  min-block-size: calc(2 * var(--sara-control-height-md) + var(--sara-space-1));
+}
+
+.overlapBand {
+  position: absolute;
+  inset-block: 0;
+  background: hsl(var(--sara-color-status-warning-bg));
+  border-inline: var(--sara-border-width-hairline) dashed hsl(var(--sara-color-status-warning-text));
+}
+
+.bar {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  grid-row: 1;
+  min-width: 0;
+  padding: 0 var(--sara-space-2);
+  overflow: hidden;
+  border-radius: var(--sara-radius-2xs);
+  background: hsl(var(--sara-color-bg-hover));
+  color: hsl(var(--sara-color-text-secondary));
+}
+
+.second {
+  grid-row: 2;
+}
+
+.barLabel {
+  overflow: hidden;
+  font-size: var(--sara-text-label-size);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.barTime {
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-metadata-size);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.axis {
+  display: flex;
+  justify-content: space-between;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-metadata-size);
+  font-variant-numeric: tabular-nums;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sara-space-2);
+}

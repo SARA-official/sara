@@ -1,0 +1,16 @@
+.root {
+  flex: none;
+  border: 0;
+  background: hsl(var(--sara-color-border-quiet));
+}
+
+.root[data-orientation='horizontal'] {
+  width: 100%;
+  height: var(--sara-border-width-hairline);
+}
+
+.root[data-orientation='vertical'] {
+  width: var(--sara-border-width-hairline);
+  height: 100%;
+  min-height: var(--sara-control-height-sm);
+}

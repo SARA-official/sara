@@ -1,0 +1,20 @@
+{
+  "en": {
+    "newMail": "New mail from",
+    "noSubject": "no subject",
+    "unknown": "not specified",
+    "deadline": "Deadline",
+    "authority": "Authority",
+    "documentKind": "Kind",
+    "source": "Mail processing"
+  },
+  "de": {
+    "newMail": "Neue Mail von",
+    "noSubject": "ohne Betreff",
+    "unknown": "nicht angegeben",
+    "deadline": "Frist",
+    "authority": "Behörde",
+    "documentKind": "Art",
+    "source": "Mail-Verarbeitung"
+  }
+}

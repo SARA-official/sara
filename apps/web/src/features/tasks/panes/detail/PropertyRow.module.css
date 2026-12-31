@@ -1,0 +1,411 @@
+.list {
+  /* One body scale for labels and values, with compact desktop rows and phone hit targets. */
+  --tasks-property-label-size: var(--sara-text-body-size);
+  --tasks-property-value-size: var(--tasks-property-label-size);
+  --tasks-property-row-height: var(--sara-space-8);
+  padding-block-start: var(--sara-space-4);
+  color: hsl(var(--sara-color-text-primary));
+}
+.rows {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+}
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+  min-block-size: var(--tasks-property-row-height);
+}
+.label {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: var(--sara-space-2);
+  inline-size: var(--tasks-detail-label-column, calc(var(--sara-space-16) + var(--sara-space-12)));
+  margin: 0;
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--tasks-property-label-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+.row[data-reordering] .label {
+  inline-size: calc(
+    var(--tasks-detail-label-column, calc(var(--sara-space-16) + var(--sara-space-12))) +
+      var(--sara-density-hit-target) + var(--sara-space-2)
+  );
+}
+.icon {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+.labelText {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.labelTrigger {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+  min-inline-size: 0;
+  inline-size: 100%;
+  min-block-size: var(--tasks-property-row-height);
+  border: 0;
+  border-radius: var(--sara-radius-xs);
+  padding: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.labelTrigger:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: var(--sara-space-1);
+}
+.value {
+  display: flex;
+  flex: 1;
+  min-inline-size: 0;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sara-space-2);
+  margin: 0;
+  font-size: var(--tasks-property-value-size);
+  line-height: var(--sara-text-body-line-height);
+}
+/* No per-row hover fill (decided 2026-12-04): the value chips carry the affordance; keyboard focus keeps
+   its outline on the label trigger and the value trigger. */
+.row[data-hidden] {
+  color: hsl(var(--sara-color-text-secondary));
+}
+/* The drag handle's place. It shows on hover or keyboard focus; `touch-action` lets a finger drag it. */
+.reorderHandle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 var(--sara-density-hit-target);
+  opacity: 0;
+  pointer-events: none;
+  touch-action: none;
+  user-select: none;
+}
+
+.row[data-reordering]:hover .reorderHandle,
+.row[data-reordering] .reorderHandle:focus-within {
+  opacity: 1;
+  pointer-events: auto;
+}
+.row[data-dragging] {
+  background: hsl(var(--sara-color-bg-surface-subtle));
+  border-radius: var(--sara-radius-xs);
+}
+.reorderControls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sara-space-2);
+  min-block-size: var(--tasks-property-row-height);
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--tasks-property-label-size);
+}
+@media (width < 768px), (pointer: coarse) {
+  .list {
+    --tasks-property-row-height: var(--sara-density-hit-target);
+  }
+  .label {
+    inline-size: calc(var(--sara-space-16) + var(--sara-space-12));
+  }
+}
+@media (hover: none) {
+  .row[data-reordering] .reorderHandle {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+.boards {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-2);
+  min-inline-size: 0;
+  flex: 1 1 100%;
+  max-inline-size: 100%;
+}
+/* Board chips and + share the value column and wrap only when its width requires it. */
+.row[data-property-id='native:boards'] {
+  align-items: flex-start;
+}
+.row[data-property-id='native:automaticBoards'] {
+  align-items: flex-start;
+}
+/* Each wrapped line is one property row tall, so the label lines up with the first chip line. */
+.row[data-property-id='native:boards'] .label {
+  min-block-size: var(--tasks-property-row-height);
+}
+.row[data-property-id='native:automaticBoards'] .label {
+  min-block-size: var(--tasks-property-row-height);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  min-block-size: var(--tasks-property-row-height);
+  color: hsl(var(--sara-color-text-primary));
+  font-size: inherit;
+  line-height: var(--sara-text-body-line-height);
+  text-decoration: none;
+}
+.chip:focus-visible {
+  outline: none;
+}
+.chip:focus-visible .chipLabel {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: var(--sara-space-0-5);
+}
+/* The same box as the Status / Priority value chip (.propertyChip): no block padding, 8 px inline,
+   xs radius, subtle fill, body line height. */
+.chipLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sara-space-1);
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  padding: 0 var(--sara-space-2);
+  border-radius: var(--sara-radius-xs);
+  background: hsl(var(--sara-color-bg-surface-subtle));
+  overflow: hidden;
+}
+.chipLabel > :global(svg) {
+  flex-shrink: 0;
+}
+.chipName {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+@media (width < 768px) {
+  .boards {
+    row-gap: var(--sara-space-2);
+  }
+  .boards .chip:last-of-type {
+    max-inline-size: calc(100% - var(--sara-control-height-xs) - var(--sara-space-2));
+  }
+}
+/* One board in the picker: its name and, when it has one, what belongs there (two lines at most). */
+/* The bare command list contributes its own inset inside the drawer. */
+.boardPicker {
+  margin-inline: calc(-1 * var(--sara-measure-overlay-inset-compact));
+}
+
+.boardOption {
+  display: grid;
+  min-inline-size: 0;
+}
+
+.boardOptionDescription {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+}
+
+/* Same inline padding as a value chip, no fill, one row tall: empty text lines up with chip text and
+   with the row's label. */
+.empty {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--tasks-property-row-height);
+  padding-inline: var(--sara-space-2);
+  color: hsl(var(--sara-color-text-secondary));
+}
+/* A plain control in a value reads at the row's size; a canonical one keeps its own (`:where`). */
+:where(.value) :global(:where(button, input)) {
+  font-size: inherit;
+}
+
+.list .value :global([data-tone]:not([data-task-badge])) {
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--tasks-property-value-size);
+}
+
+.value > span {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+.list .value :global([data-tone]:not([data-task-badge])) > span:last-child {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.row[data-hidden] .value,
+.row[data-hidden] .chip,
+.row[data-hidden] .value :global(button),
+.row[data-hidden] .value :global([data-tone]:not([data-task-badge])) {
+  color: hsl(var(--sara-color-text-secondary));
+}
+
+.fieldOptions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--sara-space-1);
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+.fieldOption {
+  --board-option-color: hsl(var(--sara-color-action-primary));
+
+  display: inline-flex;
+  align-items: center;
+  max-inline-size: 100%;
+  gap: var(--sara-space-1);
+  border: var(--sara-border-width-default) solid
+    color-mix(in srgb, var(--board-option-color) 40%, hsl(var(--sara-color-border-default)));
+  border-radius: var(--sara-radius-xs);
+  padding-inline: var(--sara-space-2);
+  background: color-mix(in srgb, var(--board-option-color) 14%, hsl(var(--sara-color-bg-surface)));
+  color: color-mix(in srgb, var(--board-option-color) 78%, hsl(var(--sara-color-text-primary)));
+  font-size: var(--tasks-property-value-size);
+  line-height: var(--sara-text-body-line-height);
+}
+
+.optionColorDefault {
+  --board-option-color: hsl(var(--sara-color-action-primary));
+}
+
+.optionColorGrey {
+  --board-option-color: hsl(var(--sara-color-text-secondary));
+}
+
+.optionColorBrown {
+  --board-option-color: color-mix(
+    in srgb,
+    hsl(var(--sara-color-status-warning-text)) 72%,
+    hsl(var(--sara-color-text-secondary))
+  );
+}
+
+.optionColorOrange {
+  --board-option-color: hsl(var(--sara-color-status-warning-text));
+}
+
+.optionColorYellow {
+  --board-option-color: color-mix(
+    in hsl,
+    hsl(var(--sara-color-status-warning-solid)) 65%,
+    hsl(var(--sara-color-status-warning-text))
+  );
+}
+
+.fieldOption[data-option-color='yellow'] {
+  color: hsl(var(--sara-color-text-secondary));
+}
+
+.optionColorGreen {
+  --board-option-color: color-mix(
+    in hsl,
+    hsl(var(--sara-color-status-success-text)) 75%,
+    hsl(var(--sara-color-status-warning-text))
+  );
+}
+
+.optionColorBlue {
+  --board-option-color: color-mix(
+    in hsl longer hue,
+    hsl(var(--sara-color-status-info-text)) 70%,
+    hsl(var(--sara-color-status-danger-text))
+  );
+}
+
+.optionColorPurple {
+  --board-option-color: color-mix(
+    in hsl longer hue,
+    hsl(var(--sara-color-status-info-text)) 50%,
+    hsl(var(--sara-color-status-danger-text))
+  );
+}
+
+.optionColorPink {
+  --board-option-color: color-mix(
+    in hsl longer hue,
+    hsl(var(--sara-color-status-info-text)) 30%,
+    hsl(var(--sara-color-status-danger-text))
+  );
+}
+
+.optionColorRed {
+  --board-option-color: hsl(var(--sara-color-status-danger-text));
+}
+
+.fieldOption[data-option-state='archived'],
+.fieldOption[data-option-state='unknown'] {
+  border-color: hsl(var(--sara-color-border-default));
+  background: hsl(var(--sara-color-bg-surface-subtle));
+  color: hsl(var(--sara-color-text-secondary));
+}
+
+.fieldOptionLabel {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.fieldOptionMarker {
+  flex: none;
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-metadata-size);
+}
+
+.relationChip,
+.list .value :global([data-property-relation-chip]) {
+  display: inline-flex;
+  align-items: center;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  border-radius: var(--sara-radius-xs);
+  padding-inline: var(--sara-space-2);
+  background: hsl(var(--sara-color-bg-surface-subtle));
+  color: hsl(var(--sara-color-text-primary));
+  overflow-wrap: anywhere;
+}
+
+.list .value :global([data-property-relation-chip]) > :global([data-tone]) {
+  border: 0;
+  padding: 0;
+  background: transparent;
+  font-size: inherit;
+  line-height: inherit;
+}
+
+/* "Fields on this board": a small headed section after the task's own rows, as in the reference. */
+.fieldsSection {
+  padding-block-start: var(--sara-space-3);
+}
+.fieldsHeading {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-3);
+  min-block-size: var(--tasks-property-row-height);
+}
+.fieldsTitle {
+  margin: 0;
+  color: hsl(var(--sara-color-text-secondary));
+  font-family: var(--sara-text-label-strong-family);
+  font-size: var(--sara-text-metadata-size);
+  font-weight: var(--sara-text-label-strong-weight);
+  line-height: var(--sara-text-metadata-line-height);
+}
+.fieldsRule {
+  flex: 1;
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+}

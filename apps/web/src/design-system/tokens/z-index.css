@@ -1,0 +1,24 @@
+/*
+ * `dropdown` sits above `dialog`/`sources-rail-overlay` on purpose (owner decision, phone UI audit
+ * 2026-08-16): a `DropdownMenu`/`Popover`/`Select` opened from inside an already-open `Sheet` or
+ * `Dialog` — e.g. a conversation row's context menu inside the mobile chat-history drawer — must
+ * render above the surface that hosts it, not underneath it. Both share `position: fixed` and both
+ * portal to `document.body`, so only this ordering decides which one paints on top.
+ *
+ * The accepted trade: a menu now always outranks a dialog, including the reverse case where a menu
+ * is left open and a dialog opens afterwards. Radix's `DismissableLayer` normally closes the menu
+ * the moment the dialog steals focus on mount, so this is not expected to produce a visible
+ * artefact in the paths this codebase currently has — but that is Radix's behaviour, not this
+ * token's, and it was not verified against a live render.
+ */
+:root {
+  --sara-z-base: 0;
+  --sara-z-content: 10;
+  --sara-z-sticky: 20;
+  --sara-z-overlay: 50;
+  --sara-z-dialog: 60;
+  --sara-z-sources-rail-overlay: 60;
+  --sara-z-dropdown: 65;
+  --sara-z-toast: 70;
+  --sara-z-tooltip: 80;
+}

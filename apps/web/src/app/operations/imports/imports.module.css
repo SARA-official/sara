@@ -1,0 +1,101 @@
+/* Import page: placement only. Colours, sizes and radii come from tokens. */
+
+/* Provider choice and connection at the start, page actions of the account at the end. */
+.accountHead,
+.job {
+  display: flex;
+  min-inline-size: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sara-space-3);
+}
+
+/* Provider, account and the actions beside them; the actions drop below when space is short. */
+.accountHead {
+  align-items: flex-start;
+}
+
+.accountChoice {
+  flex: 1 1 calc(2 * var(--sara-measure-popover-md));
+}
+
+.jobText {
+  flex: 1 1 var(--sara-measure-popover-xl);
+  gap: var(--sara-space-3);
+}
+
+.jobIcon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: var(--sara-control-height-sm);
+  block-size: var(--sara-control-height-sm);
+  border-radius: var(--sara-radius-xs);
+  background: hsl(var(--sara-color-bg-surface-subtle));
+  color: hsl(var(--sara-color-text-link));
+}
+
+.jobMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sara-space-1) var(--sara-space-3);
+}
+
+/* Form fields side by side as long as each keeps a readable width. */
+.fields {
+  display: grid;
+  max-inline-size: calc(var(--sara-measure-wide-content) * 1.2);
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--sara-measure-popover-md)), 1fr));
+  align-items: end;
+  gap: var(--sara-space-3);
+}
+
+/* The chip stands on the middle line of the fields beside it. */
+.accountBadge {
+  display: flex;
+  min-inline-size: 0;
+  min-block-size: var(--sara-control-height-sm);
+  align-items: center;
+}
+
+
+.config {
+  padding-block-start: var(--sara-space-4);
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-divider));
+}
+
+.switchRow {
+  display: flex;
+  max-inline-size: calc(var(--sara-measure-wide-content) * 1.2);
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sara-space-3);
+}
+
+/* Long mailbox: the folder list scrolls inside itself. */
+.folderList {
+  max-block-size: calc(4 * var(--sara-space-20));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.countRow {
+  justify-content: space-between;
+}
+
+.count {
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  text-align: end;
+}
+
+.countNote {
+  display: block;
+}
+
+@media (min-width: 768px) {
+  .numberField {
+    max-inline-size: var(--sara-measure-popover-md);
+  }
+}

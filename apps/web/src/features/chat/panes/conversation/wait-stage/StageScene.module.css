@@ -1,0 +1,618 @@
+/* The moving pictures of the steps. They draw on the badge's own colours (`--chat-stage-*`). Every
+   picture tells its step within the first second, because many steps are not longer. It is played once
+   and stays on its telling moment: a count below one is the share of the loop after which nothing
+   changes any more. Thinking alone goes on. */
+
+.scene {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  fill: none;
+  inset: 0;
+  overflow: hidden;
+  stroke: currentcolor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.7;
+}
+
+.scene g,
+.scene path,
+.scene circle {
+  transform-box: fill-box;
+}
+
+.sheet {
+  fill: hsl(var(--chat-stage-raised));
+}
+
+/* Thinking: three dots, one after the other. */
+.thought {
+  fill: currentcolor;
+  stroke: none;
+  transform-origin: center;
+  animation: chat-scene-thought 1.5s ease-in-out infinite both;
+}
+
+.thought[data-step='2'] {
+  animation-delay: 180ms;
+}
+
+.thought[data-step='3'] {
+  animation-delay: 360ms;
+}
+
+.trail {
+  position: absolute;
+  border: var(--sara-border-width-hairline) solid hsl(var(--chat-stage-deep) / 38%);
+  border-radius: var(--sara-radius-pill);
+  background: hsl(var(--chat-stage-raised));
+  box-shadow: 0 2px 6px hsl(var(--chat-stage-shade) / 14%);
+  animation: chat-scene-trail 1.8s ease-in-out 0.7 both;
+}
+
+.trail[data-step='1'] {
+  top: calc(-37 * var(--chat-stage-u));
+  left: calc(29 * var(--chat-stage-u));
+  width: calc(7 * var(--chat-stage-u));
+  height: calc(7 * var(--chat-stage-u));
+}
+
+.trail[data-step='2'] {
+  top: calc(-47 * var(--chat-stage-u));
+  left: calc(39 * var(--chat-stage-u));
+  width: calc(10 * var(--chat-stage-u));
+  height: calc(10 * var(--chat-stage-u));
+  animation-delay: 160ms;
+}
+
+.trail[data-step='3'] {
+  top: calc(-58 * var(--chat-stage-u));
+  left: calc(52 * var(--chat-stage-u));
+  width: calc(13 * var(--chat-stage-u));
+  height: calc(13 * var(--chat-stage-u));
+  animation-delay: 320ms;
+}
+
+/* Checking sources: two leaves turn, then the seal. */
+.leaf {
+  fill: hsl(var(--chat-stage-raised));
+  opacity: 0;
+  transform-origin: left center;
+  animation: chat-scene-leaf 3s cubic-bezier(0.45, 0, 0.3, 1) 1 both;
+}
+
+.leaf[data-second] {
+  animation-delay: 420ms;
+}
+
+.seal {
+  stroke: hsl(var(--chat-stage-raised));
+  stroke-width: 2;
+  transform-origin: center;
+  animation: chat-scene-seal 3s cubic-bezier(0.22, 1.3, 0.36, 1) 0.9 both;
+}
+
+.seal[data-after-writing] {
+  animation-duration: 3.4s;
+}
+
+.seal > circle {
+  fill: hsl(var(--sara-color-accent-sand));
+}
+
+/* Knowledge: one thought finds the next. */
+.link > path {
+  stroke-dasharray: 1;
+  stroke-width: 1.5;
+  animation: chat-scene-link 2.8s ease-in-out 0.7 both;
+}
+
+.link > circle {
+  fill: currentcolor;
+  stroke: none;
+  transform-origin: center;
+  animation: chat-scene-node 2.8s ease-in-out 0.7 both;
+}
+
+.link[data-step='2'] > * {
+  animation-delay: 160ms;
+}
+
+.link[data-step='3'] > * {
+  animation-delay: 320ms;
+}
+
+.link[data-step='4'] > * {
+  animation-delay: 480ms;
+}
+
+.link[data-step='5'] > * {
+  animation-delay: 640ms;
+}
+
+.core {
+  fill: hsl(var(--sara-color-accent-sand));
+  stroke: hsl(var(--chat-stage-raised));
+  transform-origin: center;
+  animation: chat-scene-core 1.4s ease-in-out 3 alternate both;
+}
+
+/* Contacts: one card after the other. */
+.deck {
+  animation: chat-scene-deck 3.6s cubic-bezier(0.6, 0, 0.2, 1) 0.8 both;
+}
+
+/* Searching: the lens visits every place, the last one is what she looked for. */
+.lens {
+  transform: translate(31px, 30.5px);
+  transform-box: view-box;
+  transform-origin: 0 0;
+  animation: chat-scene-lens 3.4s cubic-bezier(0.5, 0, 0.3, 1) 0.9 both;
+}
+
+.glass {
+  fill: hsl(var(--sara-color-agent-accent) / 16%);
+  stroke-width: 2.1;
+}
+
+.handle {
+  stroke-width: 3;
+}
+
+.found {
+  stroke-width: 1.4;
+  transform-origin: center;
+}
+
+.found[data-place='4'] {
+  fill: hsl(var(--sara-color-accent-sand));
+  stroke: hsl(var(--chat-stage-deep));
+  animation: chat-scene-found 3.4s ease-out 0.9 both;
+}
+
+/* Reading: it opens, the sheet comes out, line after line. */
+.letter {
+  transform-origin: center bottom;
+  animation: chat-scene-letter 3.4s cubic-bezier(0.3, 0, 0.2, 1) 0.88 both;
+}
+
+.write {
+  stroke-dasharray: 1;
+  animation: chat-scene-write 3.4s ease-out 0.84 both;
+}
+
+.write[data-step='2'] {
+  animation-delay: 120ms;
+}
+
+.write[data-step='3'] {
+  animation-delay: 260ms;
+}
+
+.write[data-step='4'] {
+  animation-delay: 400ms;
+}
+
+.flapClosed {
+  fill: hsl(var(--chat-stage-raised));
+  opacity: 0;
+  transform-origin: center top;
+  animation: chat-scene-flap-closed 3.4s linear 0.9 both;
+}
+
+.flapOpen {
+  fill: hsl(var(--sara-color-accent-sand) / 55%);
+  transform-origin: center bottom;
+  animation: chat-scene-flap-open 3.4s linear 0.9 both;
+}
+
+.front {
+  fill: hsl(var(--sara-color-accent-sand) / 55%);
+  transform: skewX(-9deg) scaleY(0.86);
+  transform-origin: center bottom;
+  animation: chat-scene-front 3.4s cubic-bezier(0.3, 0, 0.2, 1) 0.88 both;
+}
+
+/* What flies to her while she works: one thing at a time, with a short pause between two. */
+.catch {
+  position: absolute;
+  top: calc(-7.4 * var(--chat-stage-u));
+  left: calc(-10 * var(--chat-stage-u));
+  color: hsl(var(--chat-stage-deep));
+  opacity: 0;
+  animation: chat-scene-take 1.8s linear 500ms infinite both;
+}
+
+.catch > svg {
+  display: block;
+  width: calc(20 * var(--chat-stage-u));
+  height: calc(14.9 * var(--chat-stage-u));
+  fill: hsl(var(--chat-stage-raised));
+  filter: drop-shadow(0 2px 4px hsl(var(--chat-stage-shade) / 22%));
+  overflow: visible;
+  stroke: currentcolor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.3;
+}
+
+.catch[data-item='spark'] > svg {
+  fill: hsl(var(--sara-color-accent-sand));
+}
+
+/* From behind the box in a small arc to her head. */
+@keyframes chat-scene-take {
+  0% {
+    opacity: 0;
+    transform: translate3d(
+        calc(var(--chat-stage-side) * 84 * var(--chat-stage-u)),
+        calc(-50 * var(--chat-stage-u)),
+        0
+      )
+      scale(0.6);
+    animation-timing-function: ease-out;
+  }
+
+  10% {
+    opacity: 1;
+    transform: translate3d(
+        calc(var(--chat-stage-side) * 78 * var(--chat-stage-u)),
+        calc(-54 * var(--chat-stage-u)),
+        0
+      )
+      scale(0.85);
+    animation-timing-function: ease-in-out;
+  }
+
+  45% {
+    opacity: 1;
+    transform: translate3d(
+        calc(var(--chat-stage-side) * 52 * var(--chat-stage-u)),
+        calc(-54 * var(--chat-stage-u)),
+        0
+      )
+      scale(1.12);
+    animation-timing-function: ease-in;
+  }
+
+  72% {
+    opacity: 1;
+    transform: translate3d(
+        calc(var(--chat-stage-side) * 22 * var(--chat-stage-u)),
+        calc(-24 * var(--chat-stage-u)),
+        0
+      )
+      scale(0.9);
+    animation-timing-function: ease-in;
+  }
+
+  78%,
+  100% {
+    opacity: 0;
+    transform: translate3d(
+        calc(var(--chat-stage-side) * 10 * var(--chat-stage-u)),
+        calc(-10 * var(--chat-stage-u)),
+        0
+      )
+      scale(0.6);
+  }
+}
+
+@keyframes chat-scene-thought {
+  0%,
+  70%,
+  100% {
+    opacity: 0.35;
+    transform: translateY(0) scale(0.8);
+  }
+
+  30% {
+    opacity: 1;
+    transform: translateY(-3px) scale(1.12);
+  }
+}
+
+@keyframes chat-scene-trail {
+  0% {
+    opacity: 0;
+    transform: translate(-3px, 4px) scale(0.3);
+  }
+
+  30%,
+  75% {
+    opacity: 1;
+    transform: none;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(3px, -4px) scale(0.8);
+  }
+}
+
+@keyframes chat-scene-leaf {
+  0% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+
+  26% {
+    opacity: 1;
+    transform: scaleX(-1);
+  }
+
+  30%,
+  100% {
+    opacity: 0;
+    transform: scaleX(-1);
+  }
+}
+
+@keyframes chat-scene-seal {
+  0%,
+  42% {
+    opacity: 0;
+    transform: scale(0.2);
+  }
+
+  54% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  92% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  100% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+}
+
+@keyframes chat-scene-link {
+  0% {
+    opacity: 1;
+    stroke-dashoffset: 1;
+  }
+
+  20%,
+  72% {
+    opacity: 1;
+    stroke-dashoffset: 0;
+  }
+
+  88%,
+  100% {
+    opacity: 0;
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes chat-scene-node {
+  0%,
+  10% {
+    opacity: 0.3;
+    transform: scale(0.6);
+  }
+
+  24% {
+    opacity: 1;
+    transform: scale(1.3);
+  }
+
+  34%,
+  74% {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  90%,
+  100% {
+    opacity: 0.3;
+    transform: scale(0.6);
+  }
+}
+
+@keyframes chat-scene-core {
+  from {
+    transform: scale(0.9);
+  }
+
+  to {
+    transform: scale(1.15);
+  }
+}
+
+@keyframes chat-scene-deck {
+  0%,
+  14% {
+    transform: translateX(0);
+  }
+
+  33%,
+  47% {
+    transform: translateX(-33px);
+  }
+
+  66%,
+  80% {
+    transform: translateX(-66px);
+  }
+
+  100% {
+    transform: translateX(-99px);
+  }
+}
+
+@keyframes chat-scene-lens {
+  0%,
+  6% {
+    transform: translate(13px, 13.5px);
+  }
+
+  22%,
+  28% {
+    transform: translate(31px, 13.5px);
+  }
+
+  44%,
+  50% {
+    transform: translate(13px, 30px);
+  }
+
+  64%,
+  92% {
+    transform: translate(31px, 30px) scale(1.06);
+  }
+
+  100% {
+    transform: translate(13px, 13.5px);
+  }
+}
+
+@keyframes chat-scene-found {
+  0%,
+  58% {
+    fill: transparent;
+    transform: scale(1);
+  }
+
+  68% {
+    fill: hsl(var(--sara-color-accent-sand));
+    transform: scale(1.22);
+  }
+
+  76%,
+  92% {
+    fill: hsl(var(--sara-color-accent-sand));
+    transform: scale(1.08);
+  }
+
+  100% {
+    fill: transparent;
+    transform: scale(1);
+  }
+}
+
+/* It grows out of its cover from below: while it is in there, nothing of it may stick out. */
+@keyframes chat-scene-letter {
+  0%,
+  12% {
+    transform: scaleY(0.45);
+  }
+
+  32%,
+  90% {
+    transform: none;
+  }
+
+  97%,
+  100% {
+    transform: scaleY(0.45);
+  }
+}
+
+@keyframes chat-scene-write {
+  0%,
+  26% {
+    opacity: 0;
+    stroke-dashoffset: 1;
+  }
+
+  27% {
+    opacity: 1;
+    stroke-dashoffset: 1;
+  }
+
+  44%,
+  86% {
+    opacity: 1;
+    stroke-dashoffset: 0;
+  }
+
+  94%,
+  100% {
+    opacity: 0;
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes chat-scene-flap-closed {
+  0%,
+  4% {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+
+  11% {
+    opacity: 1;
+    transform: scaleY(0);
+  }
+
+  11.1%,
+  96.9% {
+    opacity: 0;
+    transform: scaleY(0);
+  }
+
+  97% {
+    opacity: 1;
+    transform: scaleY(0);
+  }
+
+  100% {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+}
+
+@keyframes chat-scene-flap-open {
+  0%,
+  11% {
+    transform: scaleY(0);
+  }
+
+  18%,
+  92% {
+    transform: scaleY(1);
+  }
+
+  97%,
+  100% {
+    transform: scaleY(0);
+  }
+}
+
+@keyframes chat-scene-front {
+  0%,
+  4% {
+    transform: none;
+  }
+
+  20%,
+  90% {
+    transform: skewX(-9deg) scaleY(0.86);
+  }
+
+  100% {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene *,
+  .trail,
+  .catch {
+    animation: none;
+  }
+}
+
+:global([data-reduced-motion='always']) .scene *,
+:global([data-reduced-motion='always']) .trail,
+:global([data-reduced-motion='always']) .catch {
+  animation: none;
+}

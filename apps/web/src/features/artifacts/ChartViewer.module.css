@@ -1,0 +1,377 @@
+.figure {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-3);
+  margin: 0;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.host {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  min-height: var(--sara-space-16);
+  overflow: hidden;
+  background: hsl(var(--sara-color-bg-canvas));
+  color: hsl(var(--sara-color-text-secondary));
+  font-family: var(--sara-text-metadata-family);
+  font-size: var(--sara-text-metadata-size);
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-1);
+  min-width: 0;
+}
+
+.title,
+.subtitle {
+  margin: 0;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+.title {
+  color: hsl(var(--sara-color-text-primary));
+  font-family: var(--sara-text-subsection-title-family);
+  font-size: var(--sara-text-subsection-title-size);
+  line-height: var(--sara-text-subsection-title-line-height);
+  font-weight: var(--sara-text-subsection-title-weight);
+}
+
+.subtitle {
+  color: hsl(var(--sara-color-text-secondary));
+  font-family: var(--sara-text-body-family);
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  font-weight: var(--sara-text-body-weight);
+}
+
+.title > span,
+.subtitle > span {
+  display: block;
+}
+
+.host :global(svg) {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  background: transparent;
+}
+
+.host :global(.vega-embed) {
+  display: block;
+  width: 100%;
+  padding: 0;
+}
+
+/* Mermaid embeds ID-scoped colors in its SVG. Override only flowchart previews; CSS tokens
+   follow theme changes without reinitializing Mermaid's shared render configuration. */
+.diagramHost
+  :global(
+    svg[aria-roledescription^='flowchart']
+      .node
+      :is(rect, circle, ellipse, polygon, path)
+  ) {
+  fill: hsl(var(--sara-color-bg-surface-subtle)) !important;
+  stroke: hsl(var(--sara-color-text-secondary)) !important;
+}
+
+.diagramHost :global(svg[aria-roledescription^='flowchart'] text) {
+  fill: hsl(var(--sara-color-text-primary)) !important;
+}
+
+.diagramHost
+  :global(svg[aria-roledescription^='flowchart'] .flowchart-link path:not(.marker)) {
+  stroke: hsl(var(--sara-color-text-secondary)) !important;
+}
+
+/* Arrowheads are drawn inside each edge; an outline-only or fill-only head stays that way. */
+.diagramHost
+  :global(svg[aria-roledescription^='flowchart'] .marker:not([fill='none'])) {
+  fill: hsl(var(--sara-color-text-secondary)) !important;
+}
+
+.diagramHost
+  :global(svg[aria-roledescription^='flowchart'] .marker[stroke]:not([stroke='none'])) {
+  stroke: hsl(var(--sara-color-text-secondary)) !important;
+}
+
+.diagramHost :global(svg[aria-roledescription^='flowchart'] .edgeLabel rect) {
+  fill: hsl(var(--sara-color-bg-canvas)) !important;
+  stroke: hsl(var(--sara-color-text-secondary)) !important;
+  opacity: 1 !important;
+}
+
+/* Sequence messages use different shapes from flowcharts; preserve actor styling. */
+.diagramHost :global(svg[aria-roledescription='sequence'] .messageText) {
+  fill: hsl(var(--sara-color-text-primary)) !important;
+}
+
+.diagramHost
+  :global(
+    svg[aria-roledescription='sequence']
+      :is(.messageLine0, .messageLine1, .actor-line)
+  ) {
+  stroke: hsl(var(--sara-color-text-secondary)) !important;
+}
+
+.diagramHost
+  :global(svg[aria-roledescription='sequence'] .arrowhead:not([fill='none'])) {
+  fill: hsl(var(--sara-color-text-secondary)) !important;
+}
+
+.diagramHost
+  :global(svg[aria-roledescription='sequence'] .arrowhead[stroke]:not([stroke='none'])) {
+  stroke: hsl(var(--sara-color-text-secondary)) !important;
+}
+
+.loadingStage {
+  inline-size: 100%;
+  block-size: calc(var(--sara-space-24) + var(--sara-space-24));
+}
+
+.loadingShape {
+  block-size: 100%;
+}
+
+.loading,
+.alert {
+  margin: 0;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.alert {
+  color: hsl(var(--sara-color-status-danger-text));
+}
+
+.receipt {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sara-space-2);
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+  font-variant-numeric: tabular-nums;
+}
+
+.state {
+  text-transform: capitalize;
+}
+
+.outputs,
+.warnings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sara-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.output {
+  display: inline-flex;
+  gap: var(--sara-space-1);
+}
+
+/* A sealed slot's byte size, on the same quiet line as its format and state. */
+.outputSize {
+  font-variant-numeric: tabular-nums;
+}
+
+/* The card's technical block (decided 2026-10-10): ONE collapsed-by-default chevron at the very
+   bottom holding the output/status list, byte sizes, template pin and creation time — everything a
+   reader does not need on the card face, kept reachable instead of removed. */
+.technical {
+  margin: 0;
+  min-width: 0;
+}
+
+.technicalSummary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sara-space-1);
+  cursor: pointer;
+  color: hsl(var(--sara-color-text-muted));
+  font-family: var(--sara-text-metadata-family);
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+  font-weight: var(--sara-text-metadata-weight);
+}
+
+.technicalSummary:focus-visible {
+  border-radius: var(--sara-radius-2xs);
+  outline: var(--sara-border-width-focus) solid
+    hsl(var(--sara-color-border-focus));
+  outline-offset: var(--sara-space-0-5);
+}
+
+.technicalBody {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-2);
+  margin-block-start: var(--sara-space-2);
+  min-width: 0;
+}
+
+.facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--sara-space-1) var(--sara-space-3);
+  margin: 0;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+  font-variant-numeric: tabular-nums;
+}
+
+.facts dt {
+  color: hsl(var(--sara-color-text-secondary));
+}
+
+.facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.tableScroll {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  margin-block-start: var(--sara-space-2);
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+}
+
+.tableScroll:focus-visible {
+  outline: var(--sara-border-width-focus) solid
+    hsl(var(--sara-color-border-focus));
+  outline-offset: var(--sara-space-1);
+}
+
+.sourceDataContainer {
+  overflow: visible;
+}
+
+
+.chartFrame {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: var(--sara-space-4);
+  border: var(--sara-border-width-default) solid
+    hsl(var(--sara-color-border-quiet));
+  border-radius: var(--sara-radius-xl);
+  background: hsl(var(--sara-color-bg-surface));
+  gap: var(--sara-space-4);
+}
+/* Content sized: a column flexbox would stretch the switch to the full width. */
+.segments {
+  align-self: flex-start;
+}
+.chartStage {
+  position: relative;
+  display: grid;
+  min-width: 0;
+}
+.chartStage > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+  align-self: start;
+}
+/* Keep Vega mounted and measurable for resize without reserving the hidden view's height. */
+.chartStage > .hiddenHost {
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+.chartStage > .host {
+  min-height: 0;
+  background: transparent;
+}
+.chartFooter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--sara-space-2);
+
+}
+.exportPanel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sara-space-2);
+}
+
+.exportSheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-4);
+  padding: var(--sara-space-4);
+  border: var(--sara-border-width-default) solid
+    hsl(var(--sara-color-border-quiet));
+  border-radius: var(--sara-radius-lg);
+  font-family: var(--sara-text-body-family);
+  font-size: var(--sara-text-body-size);
+  color: hsl(var(--sara-color-text-primary));
+}
+.exportFields {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fit,
+    minmax(min(100%, calc(var(--sara-space-16) * 2)), 1fr)
+  );
+  gap: var(--sara-space-3);
+  padding-block: var(--sara-space-3);
+}
+.exportField {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-1);
+  min-width: 0;
+}
+.includeFields {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sara-space-2);
+  padding: var(--sara-space-2);
+  border: var(--sara-border-width-default) solid
+    hsl(var(--sara-color-border-quiet));
+  border-radius: var(--sara-radius-sm);
+}
+.includeField {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+}
+.exportLoading {
+  display: grid;
+  gap: var(--sara-space-2);
+}
+
+.figure[data-artifact-kind='chart'] .technicalSummary {
+  min-height: var(--sara-control-height-lg);
+}
+
+
+.sourceNote {
+  margin: 0;
+  color: hsl(var(--sara-color-text-secondary));
+  font-family: var(--sara-text-body-family);
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  overflow-wrap: anywhere;
+}
+
+/* Preserve the diagram header/host as direct flex items of the existing figure layout. */
+.diagramFrame {
+  display: contents;
+}

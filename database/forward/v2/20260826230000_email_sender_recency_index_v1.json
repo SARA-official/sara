@@ -1,0 +1,41 @@
+{
+  "schema": "sara.db-forward-manifest-chain.v1",
+  "baseline_manifest_sha256": "1ea9b3446f0834a7ed619593f81ef9d221fa31c649b7671725e1cb973a4e6934",
+  "parent": {
+    "path": "database/forward/v2/20260824000000_runtime_environment_demo_v1.json",
+    "sha256": "707c757960388110e530ac6b158b4285858ea9e4818dd485e90359950f79dca0"
+  },
+  "migration": {
+    "id": "20260826230000_email_sender_recency_index_v1",
+    "path": "database/forward/migrations/20260826230000_email_sender_recency_index_v1.sql",
+    "sha256": "b540ee98b35728e82df4b56318f66cbd842c46aed6345b462f9f6e7fcf259b9f",
+    "baseline_manifest_sha256": "1ea9b3446f0834a7ed619593f81ef9d221fa31c649b7671725e1cb973a4e6934",
+    "transaction_policy": "transactional",
+    "requires": ["20260824000000_runtime_environment_demo_v1"],
+    "purpose": "Add the tenant and sender scoped recency index the email.sender_recency read shape matches",
+    "isolated_test_fixture": false
+  },
+  "schema_head": {
+    "schema": "sara.db-v2-schema-head.v1",
+    "public_security_inventory": {
+      "schema_acl": {
+        "count": 1,
+        "sha256": "d750ceed0f98f1b07d91ff2b77eda4eed5f1383299b4d62bcf9288afb6d8e62f"
+      },
+      "relations": {
+        "count": 474,
+        "sha256": "7e1c9b96297de1e45ee955e9cc27c6d941efba7394e5f490c7f17ef4e2870257"
+      },
+      "policies": {
+        "count": 765,
+        "sha256": "53f2998e2b5017ce39248885cb858df7e5755d1ae9368b9c0fdd720a3203d36f"
+      },
+      "function_acls": {
+        "count": 291,
+        "sha256": "7350c82db280ffd6974f1350888c996a84b5204d42e6f70207377e52a6d85272"
+      }
+    },
+    "expected_public_fk_constraints": 1141
+  },
+  "sha256": "aed1d02148ea21f22efc596604909fe8478d8e847fba4a6aab934405234c96a9"
+}

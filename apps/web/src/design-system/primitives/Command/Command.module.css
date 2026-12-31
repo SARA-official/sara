@@ -1,0 +1,237 @@
+.root {
+  position: relative;
+  display: flex;
+  width: 100%;
+  /* The content measure, not --sara-measure-command-bar: that token is the 44px command-bar
+     HEIGHT and clamped every command surface to a 44px-wide column when misused here. */
+  max-width: var(--sara-measure-content);
+  flex-direction: column;
+  overflow: hidden;
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-lg);
+  color: hsl(var(--sara-color-text-primary));
+  background: hsl(var(--sara-color-bg-surface-raised));
+  box-shadow: var(--sara-shadow-popover);
+  font-family: var(--sara-text-body-family);
+  font-size: var(--sara-text-body-size);
+  line-height: calc(var(--sara-text-body-line-height) * var(--sara-reading-line-height-factor));
+}
+
+.dialog {
+  padding: var(--sara-space-4);
+}
+
+/* The `bare` surface, opt-in and unused by default (see `CommandDialog`'s `bare` prop).
+   The dialog wrapper keeps its position, size and focus behaviour and gives up everything that
+   draws: border, radius, background, shadow and padding, plus the body's inset. What remains
+   visible is `.root` below — one panel, not a panel inside a frame. */
+.dialogBare {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+}
+
+.dialogBare :global(.sara-dialog__body) {
+  padding: 0;
+  scroll-padding-block: 0;
+}
+
+/* The close control is absolutely placed against the dialog wrapper, which now sits exactly on the
+   panel. Reserve its corner on the search row so the caret and the placeholder never run under it. */
+.dialogBare .inputWrapper {
+  padding-inline-end: calc(var(--sara-density-hit-target) + var(--sara-space-2));
+}
+
+.inputWrapper {
+  display: flex;
+  min-block-size: var(--sara-density-hit-target);
+  align-items: center;
+  gap: var(--sara-space-2);
+  border-block-end: var(--sara-border-width-default) solid hsl(var(--sara-color-border-quiet));
+  padding-inline: calc(var(--sara-space-3) * var(--sara-density-factor));
+  color: hsl(var(--sara-color-text-secondary));
+}
+
+.input {
+  min-inline-size: var(--sara-density-hit-target);
+  min-block-size: var(--sara-density-hit-target);
+  flex: 1;
+  border: 0;
+  outline: 0;
+  color: hsl(var(--sara-color-text-primary));
+  background: transparent;
+  font: inherit;
+}
+
+.input::placeholder {
+  color: hsl(var(--sara-color-text-muted));
+}
+
+.input:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: calc(-1 * var(--sara-border-width-focus));
+}
+
+.input:disabled {
+  color: hsl(var(--sara-color-text-muted));
+  cursor: not-allowed;
+}
+
+.list {
+  max-block-size: var(--sara-measure-peek);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--sara-space-1);
+}
+
+.empty {
+  padding: var(--sara-space-6) var(--sara-space-3);
+  color: hsl(var(--sara-color-text-secondary));
+  text-align: center;
+}
+
+.group {
+  overflow: hidden;
+  padding-block: var(--sara-space-1);
+}
+
+.group [cmdk-group-heading] {
+  padding: var(--sara-space-2) var(--sara-space-3);
+  color: hsl(var(--sara-color-text-secondary));
+  font-family: var(--sara-text-label-strong-family);
+  font-size: var(--sara-text-label-strong-size);
+  font-weight: var(--sara-text-label-strong-weight);
+  line-height: var(--sara-text-label-strong-line-height);
+}
+
+.item {
+  display: flex;
+  min-block-size: var(--sara-density-hit-target);
+  align-items: center;
+  gap: var(--sara-space-2);
+  border-radius: var(--sara-radius-sm);
+  padding-inline: calc(var(--sara-space-3) * var(--sara-density-factor));
+  cursor: default;
+  user-select: none;
+}
+
+.item[data-selected='true'] {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: calc(-1 * var(--sara-border-width-focus));
+  color: hsl(var(--sara-color-selection-text));
+  background: hsl(var(--sara-color-selection-bg));
+}
+
+.item[data-disabled='true'] {
+  color: hsl(var(--sara-color-text-muted));
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.separator {
+  block-size: var(--sara-border-width-hairline);
+  margin-block: var(--sara-space-1);
+  background: hsl(var(--sara-color-border-quiet));
+}
+
+.shortcut {
+  margin-inline-start: auto;
+  color: hsl(var(--sara-color-text-secondary));
+  font-family: var(--sara-text-code-family);
+  font-size: var(--sara-text-code-size);
+  line-height: var(--sara-text-code-line-height);
+}
+
+.keyboardHelp {
+  border-block-start: var(--sara-border-width-default) solid hsl(var(--sara-color-border-quiet));
+  padding: var(--sara-space-2) var(--sara-space-3);
+  color: hsl(var(--sara-color-text-secondary));
+  font-family: var(--sara-text-metadata-family);
+  font-size: var(--sara-text-metadata-size);
+  line-height: calc(var(--sara-text-metadata-line-height) * var(--sara-reading-line-height-factor));
+  letter-spacing: var(--sara-reading-letter-spacing);
+  word-spacing: var(--sara-reading-word-spacing);
+}
+
+.liveRegion {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+/* density="compact" (Boards v7, 2026-12-03): dense desktop rows. One attribute more specific than the
+   default rules, so the default look is untouched. */
+.root[data-row-density='compact'] .list {
+  padding: var(--sara-measure-overlay-inset-compact);
+}
+
+.root[data-row-density='compact'] .group {
+  padding-block: 0;
+}
+
+.root[data-row-density='compact'] .group [cmdk-group-heading] {
+  padding: var(--sara-measure-dense-row-padding-block) var(--sara-measure-dense-row-padding-inline) var(--sara-space-1);
+  color: hsl(var(--sara-color-text-meta));
+  font-family: var(--sara-text-eyebrow-family);
+  font-size: var(--sara-text-eyebrow-size);
+  font-weight: var(--sara-text-eyebrow-weight);
+  line-height: var(--sara-text-eyebrow-line-height);
+  letter-spacing: var(--sara-text-eyebrow-letter-spacing);
+  text-transform: uppercase;
+}
+
+.root[data-row-density='compact'] .item {
+  min-block-size: 0;
+  gap: var(--sara-measure-dense-row-gap);
+  padding: var(--sara-measure-dense-row-padding-block) var(--sara-measure-dense-row-padding-inline);
+  border-radius: var(--sara-radius-xs);
+  font-family: var(--sara-text-label-family);
+  font-size: var(--sara-text-label-size);
+  font-weight: var(--sara-text-body-weight);
+  line-height: var(--sara-measure-dense-row-line);
+  /* Icons drawn at the md step inside a row render at 14 px. */
+  --sara-icon-size-md: var(--sara-icon-size-sm);
+}
+
+/* cmdk moves the selection with the pointer too; the quiet fill marks it, the ring is left to the input's focus. */
+.root[data-row-density='compact'] .item[data-selected='true'] {
+  outline: none;
+  color: hsl(var(--sara-color-text-primary));
+  background: hsl(var(--sara-color-bg-panel));
+}
+
+.root[data-row-density='compact'] .shortcut {
+  line-height: var(--sara-measure-dense-row-line);
+}
+
+.root[data-row-density='compact'] .separator {
+  margin-block: var(--sara-space-1);
+}
+
+@media (pointer: coarse) {
+  .root[data-row-density='compact'] .item {
+    min-block-size: var(--sara-density-hit-target);
+  }
+}
+
+/* appearance="bare": the host is the panel. */
+.root[data-appearance='bare'] {
+  max-width: none;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Same text-entry floor as every field: Safari zooms into smaller text. */
+@media (max-width: 1023px), (pointer: coarse) {
+  .input {
+    font-size: max(16px, var(--sara-text-body-size));
+  }
+}

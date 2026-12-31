@@ -1,0 +1,1 @@
+export { IdentityBar } from './IdentityBar';

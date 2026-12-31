@@ -1,0 +1,41 @@
+{
+  "schema": "sara.db-forward-manifest-chain.v1",
+  "baseline_manifest_sha256": "1ea9b3446f0834a7ed619593f81ef9d221fa31c649b7671725e1cb973a4e6934",
+  "parent": {
+    "path": "database/forward/manifest.v2.json",
+    "sha256": "145a3846d4e59ada923a1a5c9884b8da77bb964396a62cd8273375a054cccbe8"
+  },
+  "migration": {
+    "id": "20260801000000_semantic_payload_encryption_scope_v1",
+    "path": "database/forward/migrations/20260801000000_semantic_payload_encryption_scope_v1.sql",
+    "sha256": "a786680216fcb8bb2017add0b1630ccfe2acfdbb6c7863b1119141db5dd09302",
+    "baseline_manifest_sha256": "1ea9b3446f0834a7ed619593f81ef9d221fa31c649b7671725e1cb973a4e6934",
+    "transaction_policy": "transactional",
+    "requires": ["20260729000000_asset_document_parent_candidate_index_match_v1"],
+    "purpose": "Align Semantic Memory payload key versions with the shared keyring and make projection fences ciphertext-safe",
+    "isolated_test_fixture": false
+  },
+  "schema_head": {
+    "schema": "sara.db-v2-schema-head.v1",
+    "public_security_inventory": {
+      "schema_acl": {
+        "count": 1,
+        "sha256": "d750ceed0f98f1b07d91ff2b77eda4eed5f1383299b4d62bcf9288afb6d8e62f"
+      },
+      "relations": {
+        "count": 472,
+        "sha256": "3740fc6823dce2d58cab771580a327ae27ab2c37cfa8452d9a62a62c30ad87b2"
+      },
+      "policies": {
+        "count": 728,
+        "sha256": "4e5fa2f8facf9e5291a07ce421e9d9347cac26bdf8807fb1e688b1c47f2ab3ef"
+      },
+      "function_acls": {
+        "count": 287,
+        "sha256": "0d298d1cd79c6cec91bcbb8b51680a9ceba8ae08ed6cc5a13ef3d6b750e14042"
+      }
+    },
+    "expected_public_fk_constraints": 1128
+  },
+  "sha256": "1ea5069436303278129858d81533938dc713dd39aceaed9dceeb495f9a6f2c5f"
+}

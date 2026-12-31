@@ -1,0 +1,273 @@
+/* The job card of SPEC chat-media-tools 2026-10-09 §4(b): a white card on a 1px #E7E3DD border with
+   a 12px radius, a top row padded 12px 14px, the step strip in 0 14px 12px, and an inset details
+   panel below it. The treatment stays the banner's own: neutral for a run and for a deck with a gap
+   in it, warning-yellow only for a job that produced nothing — that distinction is pinned by
+   `__tests__/audio-presentation.test.tsx` and is the reason `.warning` survives the rebuild. */
+
+.stack {
+  display: grid;
+  gap: var(--sara-space-2);
+  min-width: 0;
+}
+
+.banner {
+  display: grid;
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: var(--sara-space-4);
+  border: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-lg);
+  background: hsl(var(--sara-color-bg-surface));
+  color: hsl(var(--sara-color-text-primary));
+  /* The details panel's own background has to follow the card's corners. */
+  overflow: hidden;
+}
+
+/* Warning-yellow is one status's own: a job that produced nothing. */
+.warning {
+  border-color: hsl(var(--sara-color-status-warning-border));
+  background: hsl(var(--sara-color-status-warning-bg));
+  color: hsl(var(--sara-color-status-warning-text));
+}
+
+.stack > .banner + .banner {
+  margin-top: 0;
+}
+
+.topRow {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sara-space-2);
+  min-width: 0;
+  padding: var(--sara-space-3) var(--sara-space-4);
+}
+
+/* The transcript question gets one card inset. `.topRow` already supplies it, so the shared copy
+   padding would double the inset and needlessly crowd long recording names on phones. */
+.transcriptChoice .topRow {
+  display: block;
+}
+
+.transcriptChoice .topRow > .bannerCopy {
+  width: 100%;
+  padding: 0;
+}
+
+.headingRow {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+  min-width: 0;
+  padding: var(--sara-space-3) var(--sara-space-4) 0;
+}
+
+.recordingName {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font-size: var(--sara-text-body-strong-size);
+  line-height: var(--sara-text-body-strong-line-height);
+  font-weight: var(--sara-text-body-strong-weight);
+  overflow-wrap: anywhere;
+}
+
+.bannerCopy {
+  display: grid;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  flex: 1;
+  gap: var(--sara-space-1);
+  padding: var(--sara-space-2) var(--sara-space-4) 0;
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+}
+
+.topRow > .bannerCopy {
+  flex: 1 1 auto;
+}
+
+/* The sentence that names the step the run is in. It wraps; a recording name or a list of time
+   ranges is never clipped. */
+.statusLine {
+  margin: 0;
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  font-weight: var(--sara-text-label-weight);
+  color: hsl(var(--sara-color-text-primary));
+  overflow-wrap: anywhere;
+}
+
+/* The clock under it, in quiet figures: which of the run's own times this is, is part of the
+   sentence the catalogue writes. */
+.subLine {
+  margin: 0;
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+  color: hsl(var(--sara-color-text-muted));
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.bannerLine {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--sara-space-3);
+}
+
+/* The clock line and the actions on one row: at 390px the card has no line to spare for a row that
+   holds "Abbrechen" alone. The halves are baseline-aligned and the row wraps when the estimate
+   makes the clock line long; the actions keep their own wrap for the two-button states. */
+.metaRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  min-width: 0;
+  gap: var(--sara-space-1) var(--sara-space-3);
+}
+
+.topActions {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-4);
+  flex: 0 1 auto;
+  min-width: 0;
+  flex-wrap: wrap;
+}
+
+/* The strip's own geometry (four columns, 6px apart, a 3px bar) belongs to the shared stepper
+   primitive; the card only gives it the reference padding. */
+.stepStrip {
+  padding: 0 var(--sara-space-4) var(--sara-space-3);
+}
+
+.steps > li {
+  justify-content: flex-start;
+}
+
+/* Keep each short step name on the same card column without forcing the strip to overflow. */
+.steps > li > span:last-child {
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: none;
+}
+
+.steps {
+  column-gap: var(--sara-space-2);
+}
+
+.detailsControl {
+  display: flex;
+  justify-content: flex-end;
+  padding: 0 var(--sara-space-4) var(--sara-space-2);
+}
+
+/* The facts no slide states, inside the opened panel and under its value column (84px key + 10px
+   gap): the "Fehlt" row above names them, the list is what the reader opened the panel for. */
+.factList {
+  margin: var(--sara-space-1) 0 0;
+  padding: 0 0 0 var(--sara-space-24);
+  display: grid;
+  gap: var(--sara-space-1);
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+  overflow-wrap: anywhere;
+}
+
+.note {
+  margin: 0;
+  padding: 0 var(--sara-space-4) var(--sara-space-3);
+  overflow-wrap: anywhere;
+}
+
+/* The opened detail: an inset panel inside the white card, which is exactly what
+   `--sara-color-bg-surface-inset` was added for (SPEC §7 / build plan T0). The panel holds the
+   step rows and, under them, the facts list. */
+.details {
+  padding: var(--sara-space-2) var(--sara-space-4) var(--sara-space-3);
+  border-top: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-divider));
+  background: hsl(var(--sara-color-bg-surface-inset));
+}
+
+/* The Details panel's scroll target needs to stop above the sticky composer and mobile tab bar.
+   `scrollIntoView({ block: 'nearest' })` otherwise sees the card as visible through those overlays
+   and leaves its last rows covered. Their measured combined height at the 390px reference is 156px. */
+@media (width < 768px) {
+  .details {
+    scroll-margin-block-end: calc(var(--sara-measure-mobile-tab-bar) + var(--sara-space-24));
+  }
+}
+
+.detailsList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-1);
+  margin: 0;
+}
+
+.detailsRow {
+  display: grid;
+  grid-template-columns: minmax(0, 84px) minmax(0, 1fr);
+  gap: var(--sara-space-2);
+  min-width: 0;
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.detailsKey {
+  min-width: 0;
+  font-weight: var(--sara-text-body-strong-weight);
+  color: hsl(var(--sara-color-text-muted));
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+.detailsValue {
+  min-width: 0;
+  margin: 0;
+  color: hsl(var(--sara-color-text-secondary));
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+
+@media (width < 480px) {
+  .topRow > .bannerCopy {
+    min-width: 0;
+    width: 100%;
+    padding-inline: 0;
+  }
+
+  .topRow .topActions {
+    --sara-hit-neighbour-gap-block: var(--sara-space-2);
+
+    width: 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--sara-space-2);
+  }
+
+  .stepStrip .steps {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: var(--sara-space-2);
+  }
+
+  .stepStrip .steps > li > span:last-child {
+    white-space: normal;
+    overflow-wrap: normal;
+    word-break: normal;
+    hyphens: none;
+    text-align: center;
+    overflow: visible;
+    text-overflow: clip;
+  }
+
+  .detailsRow {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sara-space-0-5);
+  }
+}

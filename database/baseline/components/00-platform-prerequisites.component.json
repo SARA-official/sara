@@ -1,0 +1,13 @@
+{
+  "schema": "sara.db-baseline.component.v1",
+  "id": "platform-prerequisites",
+  "kind": "platform-prerequisites",
+  "order": 0,
+  "data_policy": "ddl-only",
+  "requires": [],
+  "provenance": [
+    "docs/database-baseline/coordinator-contract-freeze-2026-07-23.md#dbb-cf-07-platform-prerequisite-contract",
+    "docs/database-baseline/lane-b-platform-security.md#required-installation-and-verification-order"
+  ],
+  "files": ["database/baseline/sql/00-platform-prerequisites.sql"]
+}

@@ -1,0 +1,66 @@
+/* Correction of SARA's rating, opened from the SARA card or the details panel. Layout and type roles only. */
+.feedback,
+.stack,
+.loading {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--sara-space-3);
+}
+
+.classificationRow,
+.row,
+.options {
+  display: flex;
+  min-inline-size: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-2);
+}
+
+.classificationRow,
+.options {
+  gap: var(--sara-space-2) var(--sara-space-4);
+}
+
+.loading,
+.meta,
+.entry p {
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.meta,
+.text,
+.loading p,
+.entry p {
+  margin: 0;
+}
+
+.entry {
+  display: grid;
+  gap: var(--sara-space-1);
+}
+
+.text,
+.option {
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+}
+
+.option {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+}
+
+/* Around a select: it takes the width of its value instead of the row. */
+.select {
+  display: inline-flex;
+  flex: none;
+}
+
+.freeText {
+  white-space: pre-wrap;
+}

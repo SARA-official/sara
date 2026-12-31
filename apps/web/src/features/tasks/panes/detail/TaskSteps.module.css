@@ -1,0 +1,121 @@
+/* The drawer's Steps section. The whole line is the toggle: a ring that becomes a filled tick. */
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-2);
+  padding-block-start: var(--sara-space-5);
+}
+
+.header {
+  display: flex;
+  min-block-size: var(--sara-space-8);
+  align-items: baseline;
+  gap: var(--sara-space-2);
+}
+
+.title {
+  flex-shrink: 0;
+  margin: 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-family: var(--sara-text-label-strong-family);
+  font-size: var(--tasks-detail-section-label-size);
+  font-weight: var(--sara-text-label-strong-weight);
+  line-height: var(--tasks-detail-section-label-line-height);
+  white-space: nowrap;
+}
+
+/* The backend's count (or the one-line hint), next to the heading. Tabular so that 3 → 4 moves no glyph. */
+.meta {
+  color: hsl(var(--sara-color-text-muted));
+  font-family: var(--sara-text-metadata-family);
+  font-size: var(--sara-text-metadata-size);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--sara-text-metadata-line-height);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-1);
+}
+
+/* The whole line is the toggle: the label of its round Checkbox. Its inset hangs outside the text edge. */
+.toggle {
+  display: flex;
+  align-items: center;
+  flex: 1;
+  gap: var(--sara-space-2);
+  min-inline-size: 0;
+  min-block-size: var(--sara-measure-toolbar-button);
+  margin-inline-start: calc(-1 * var(--sara-space-2));
+  padding: var(--sara-space-1) var(--sara-space-2);
+  border-radius: var(--sara-radius-sm);
+  cursor: pointer;
+}
+
+.toggle[data-disabled] {
+  cursor: not-allowed;
+}
+
+@media (hover: hover) {
+  .toggle:hover:not([data-disabled]) {
+    background: hsl(var(--sara-color-bg-surface-inset));
+  }
+}
+
+@media (width < 768px), (pointer: coarse) {
+  .toggle {
+    min-block-size: var(--sara-density-hit-target);
+  }
+}
+
+.stepTitle {
+  flex: 1;
+  min-inline-size: 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  /* A step is one sentence written by a user and it may be a long one. It wraps; it never
+     truncates and it never widens the drawer. */
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+/* Done is drawn twice — struck through and dimmed — because a strike alone is a colour-free cue
+   that a low-contrast screen loses, and a dim alone reads as disabled. */
+.stepTitle[data-done='true'] {
+  color: hsl(var(--sara-color-text-muted));
+  text-decoration: line-through;
+}
+
+/* A quiet "+ add" line: the toolbar button's icon sits on the text edge of the section. */
+.addRow {
+  display: flex;
+  margin-inline-start: calc(-1 * var(--sara-measure-toolbar-button-padding));
+}
+
+/* Empty: one calm sentence, no illustration. */
+.hint {
+  margin: 0;
+  padding-block: var(--sara-space-1);
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.failureLine {
+  margin: 0;
+  color: hsl(var(--sara-color-status-danger-text));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+  text-wrap: pretty;
+}

@@ -1,0 +1,209 @@
+/**
+ * The "Aus Dateien" sub-view of the  palette (U5, 2026-10-10).
+ *
+ * It lives inside the palette panel, so its rows wear the panel's row grammar: the same 28px icon
+ * tile, the same two-line text column, the same quiet colour for the meta line. Every length is a
+ * cap, never a fixed width: at 390px the panel is the composer column and a long file name
+ * shortens inside its row instead of widening it. Colours and radii come from tokens only.
+ */
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-1);
+  min-inline-size: 0;
+}
+
+.panel > button {
+  --sara-hit-neighbour-gap-block: var(--sara-space-1);
+}
+
+.assetGroup {
+  min-inline-size: 0;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sara-space-1);
+  padding: var(--sara-space-1) 10px 0;
+}
+
+.filterButton {
+  position: relative;
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-quiet));
+  border-radius: var(--sara-radius-pill);
+  background: transparent;
+  padding: var(--sara-space-1) var(--sara-space-3);
+  font-family: var(--sara-font-interface);
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+  color: hsl(var(--sara-color-text-muted));
+  cursor: pointer;
+}
+
+.filterButton[aria-pressed='true'] {
+  border-color: hsl(var(--sara-color-border-strong));
+  background: hsl(var(--sara-color-selection-bg));
+  color: hsl(var(--sara-color-text-primary));
+}
+
+.filterButton::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  inline-size: 100%;
+  block-size: var(--sara-density-hit-target);
+  transform: translate(-50%, -50%);
+}
+
+.filterButton:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: calc(-1 * var(--sara-border-width-focus));
+}
+
+.limit,
+.notice {
+  margin: 0;
+  padding: var(--sara-space-1) 10px 0;
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+  color: hsl(var(--sara-color-text-muted));
+  text-wrap: pretty;
+}
+
+.row {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-3);
+  min-block-size: 46px;
+  border: 0;
+  border-radius: var(--sara-radius-md);
+  background: transparent;
+  padding: 6px 10px;
+  inline-size: 100%;
+  text-align: start;
+  font-family: var(--sara-font-interface);
+  cursor: pointer;
+}
+
+.row[aria-pressed='true'] {
+  background: hsl(var(--sara-color-bg-surface-subtle));
+}
+
+.row:hover {
+  background: hsl(var(--sara-color-bg-surface-subtle));
+}
+
+.row::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  inline-size: 100%;
+  block-size: var(--sara-density-hit-target);
+  transform: translate(-50%, -50%);
+}
+
+.row:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: calc(-1 * var(--sara-border-width-focus));
+}
+
+.iconTile {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  inline-size: 28px;
+  block-size: 28px;
+  border-radius: var(--sara-radius-xs);
+  background: hsl(var(--sara-color-bg-surface-subtle));
+  color: hsl(var(--sara-color-text-secondary));
+}
+
+.row[aria-pressed='true'] .iconTile,
+.row:hover .iconTile {
+  background: hsl(var(--sara-color-bg-surface));
+}
+
+.rowText {
+  display: flex;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  flex-direction: column;
+}
+
+.name {
+  min-inline-size: 0;
+  overflow: hidden;
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  color: hsl(var(--sara-color-text-primary));
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.detail {
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+  color: hsl(var(--sara-color-text-muted));
+  font-variant-numeric: tabular-nums;
+}
+
+.copies {
+  margin-inline-start: calc(28px + var(--sara-space-3) + 10px);
+  padding: 0 10px 4px;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.copies summary {
+  width: fit-content;
+  cursor: pointer;
+}
+
+.copyList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-1);
+  padding-block-start: var(--sara-space-1);
+}
+
+.copyButton {
+  display: flex;
+  min-inline-size: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  border: 0;
+  border-radius: var(--sara-radius-xs);
+  background: transparent;
+  padding: var(--sara-space-1) 0;
+  text-align: start;
+  font: inherit;
+  cursor: pointer;
+}
+
+.copyButton[aria-pressed='true'] .name {
+  color: hsl(var(--sara-color-text-link));
+}
+
+.copyButton:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: var(--sara-space-0-5);
+}
+
+/* Selected files remain actionable while the list scrolls; this sits above the palette footer. */
+.confirmFooter {
+  position: sticky;
+  z-index: 1;
+  inset-block-end: 0;
+  display: flex;
+  justify-content: flex-end;
+  padding: var(--sara-space-2) 10px;
+  background: hsl(var(--sara-color-bg-surface));
+  border-block-start: var(--sara-border-width-default) solid hsl(var(--sara-color-border-quiet));
+}

@@ -1,0 +1,66 @@
+/* Rows and notes of the two upload cards. Cards, tiles and buttons are canonical. */
+/* The two groups stand side by side: each is the first of its own column and brings no distance above. */
+.block {
+  min-inline-size: 0;
+}
+
+.rows {
+  margin: 0;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sara-space-1) var(--sara-space-4);
+  padding-block: var(--sara-space-3);
+}
+
+.row:first-child {
+  padding-block-start: 0;
+}
+
+.row + .row {
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-divider));
+}
+
+.name,
+.value {
+  margin: 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+}
+
+.name {
+  flex: 1 1 calc(2 * var(--sara-space-20));
+  min-inline-size: 0;
+  font-weight: var(--sara-text-label-weight);
+}
+
+.value {
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--sara-text-body-strong-weight);
+}
+
+.note,
+.notes {
+  display: block;
+  margin: 0;
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-small-size);
+  font-weight: var(--sara-text-body-small-weight);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.notes {
+  display: grid;
+  gap: var(--sara-space-1);
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(7 * var(--sara-space-5))), 1fr));
+  gap: var(--sara-space-2);
+}

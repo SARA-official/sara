@@ -1,0 +1,66 @@
+.body {
+  --sara-text-body-size: 16px;
+  --sara-text-body-strong-size: 16px;
+  --sara-text-body-large-size: 16px;
+  --sara-text-body-small-size: 14px;
+  --sara-text-label-size: 14px;
+  --sara-text-label-strong-size: 14px;
+  --sara-text-metadata-size: 14px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sara-space-4);
+  padding: var(--sara-space-2);
+}
+
+.title {
+  margin: 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-label-size);
+  font-weight: var(--sara-text-label-weight);
+}
+
+.count {
+  margin: 0;
+  color: hsl(var(--sara-color-text-meta));
+  font-size: var(--sara-text-metadata-size);
+  font-variant-numeric: tabular-nums;
+  /* Reserve the line while the count is unknown, so the content below does not move when it arrives. */
+  min-block-size: 1lh;
+}
+
+.section {
+  display: grid;
+  gap: var(--sara-space-2);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sara-space-2);
+}
+
+.chipCount {
+  margin-inline-start: var(--sara-space-1);
+  font-variant-numeric: tabular-nums;
+}
+
+.note {
+  margin: 0;
+  color: hsl(var(--sara-color-text-meta));
+  font-size: var(--sara-text-metadata-size);
+}
+
+.sortList {
+  display: grid;
+  gap: var(--sara-space-1);
+  /* The rows reach the sheet's edges (their hover fill too); each row's own 16 px padding puts the
+     label on the same line as the section headings and the check mark 16 px from the right edge. */
+  margin-inline: calc(-1 * var(--sara-space-4));
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sara-space-3);
+}

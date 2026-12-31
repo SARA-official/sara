@@ -1,0 +1,23 @@
+{
+  "schema": "sara.toolbroker.c0-research-fixture-lock.v1",
+  "pack_key": "tool-broker-c0-research",
+  "pack_version": "1.0.0",
+  "content_hash": "8cf0d52b08fe0d8d1330ba32a4bd6444ddd649158ed8ab7c6296c49faf949717",
+  "fixture_hashes": {
+    "opportunity-genuine-paid-request@1.0.0": "393065afde97a4a2304bf8a6ef6221e7dd6f1931c3ea83a21c78c75077a2d362",
+    "opportunity-genuine-request-followup@1.0.0": "1afb09ec972c5587b7c7fc7735d31645f20650be63914ff3508f7dfbdd138f60",
+    "opportunity-cross-account-reply@1.0.0": "70351c26dddd5a606b61963fb2a4df595a9470245f092144ffcc4ea96165b076",
+    "opportunity-seller-outreach@1.0.0": "99286490a5b8b4a8798f2e1163f62140ccc53af649e99d6e2fca7765168dc859",
+    "opportunity-newsletter-project-wording@1.0.0": "cabc707f7f711cf9b101cbb102cf9a30e9054a9241da404ffcf6be500262d893",
+    "opportunity-provider-billing@1.0.0": "e986641e948217f531f546098b7aaaa751353e626dd36657c935f2bd34573979",
+    "opportunity-ambiguous-cold-outreach@1.0.0": "0c985b24db355deffe06be6be560fda1933324c587f3a3e1185e2eaa28588d14",
+    "opportunity-incomplete-reply-coverage@1.0.0": "1b1542063b98e0c32887e0d4b127f897385fc206db7eeeebe66a8b8f491f725d",
+    "opportunity-large-mailbox-resume@1.0.0": "af64cfd0ca57ff03c9d9c81a2496157370978e69fa9a7afcc21196022606b86d",
+    "harness-cancel-late-result@1.0.0": "110cfa9dd4c6e7c0672a8c30fb881a23d2cf8b55a43a3f426b06964d31f16c10",
+    "harness-terminal-session-recovery@1.0.0": "525fb6d0063d104a88ddadec9a2e9eed2cbad93e17cf8dd3e35ca790ebc3d35c",
+    "harness-repeated-reference-delta@1.0.0": "0995cebaea9d6ead635be40bf384463b5c710eecbb869ba8ea7d9f36092b58a2",
+    "case-golden-source-chain-dossier@1.0.0": "2d3ef9ce7ed4bca681a49805dd10611ea902c70190b9cb4ceefa6e618f79c734",
+    "case-cancel-late-result@1.0.0": "7df259ccf1d68829566d16b69137d5e5e654b20765f08b38e7319c0f0914d02f",
+    "case-restart-resume@1.0.0": "bdb4f35960b1e219bd93be5955c90140660e9c227ee0b8bf52b37e5d4d644a68"
+  }
+}

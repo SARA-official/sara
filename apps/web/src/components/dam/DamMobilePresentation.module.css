@@ -1,0 +1,584 @@
+/* The phone file list: sticky head, dated rows that swipe, a two column grid, the selection bar. */
+
+.presentation {
+  min-inline-size: 0;
+  background: hsl(var(--sara-color-bg-canvas));
+  color: hsl(var(--sara-color-text-primary));
+}
+
+@media (min-width: 640px) {
+  .presentation {
+    display: none;
+  }
+}
+
+.stickyHeader {
+  position: sticky;
+  z-index: var(--sara-z-content);
+  inset-block-start: 0;
+  border-block-end: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+  background: hsl(var(--sara-color-bg-canvas));
+  padding-block-end: var(--sara-space-3);
+}
+
+.heading {
+  display: flex;
+  min-block-size: var(--sara-measure-mobile-bar);
+  align-items: center;
+  gap: var(--sara-space-2);
+  border-block-end: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+  padding-inline: var(--sara-space-4) var(--sara-space-2);
+}
+
+.heading h1 {
+  flex: 0 0 auto;
+  margin: 0;
+  font-size: var(--sara-text-subsection-title-size);
+  font-weight: var(--sara-text-subsection-title-weight);
+  line-height: var(--sara-text-subsection-title-line-height);
+}
+
+.summary {
+  overflow: hidden;
+  min-inline-size: 0;
+  flex: 1 1 auto;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-text-label-line-height);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Two frameless buttons: their words, not their boxes, stand on the edge of the list. */
+.selectionActive .heading {
+  padding-inline: calc(var(--sara-space-1) - var(--sara-border-width-default));
+}
+
+.selectionCount {
+  min-inline-size: 0;
+  flex: 1 1 auto;
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-label-strong-size);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--sara-text-label-strong-weight);
+  line-height: var(--sara-text-label-strong-line-height);
+  text-align: center;
+}
+
+.selectionCount small {
+  display: block;
+  overflow: hidden;
+  font-size: var(--sara-text-metadata-size);
+  font-weight: var(--sara-text-metadata-weight);
+  line-height: var(--sara-text-metadata-line-height);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tools {
+  --sara-hit-neighbour-gap: var(--sara-space-2);
+
+  display: flex;
+  min-inline-size: 0;
+  align-items: center;
+  gap: var(--sara-space-2);
+  padding: var(--sara-space-3) var(--sara-space-4) 0;
+}
+
+.tools > :not(:first-child) {
+  flex: 0 0 auto;
+}
+
+.viewToggle {
+  display: inline-flex;
+}
+
+.scopes {
+  --sara-hit-neighbour-gap: var(--sara-space-2);
+
+  display: flex;
+  overflow-x: auto;
+  gap: var(--sara-space-2);
+  /* The strip scrolls sideways and so clips: its padding holds the 44 px reach of the 32 px chips. */
+  padding: var(--sara-space-3) var(--sara-space-4) var(--sara-space-2);
+  scrollbar-width: none;
+}
+
+.scopes::-webkit-scrollbar {
+  display: none;
+}
+
+.scopes > * {
+  flex: 0 0 auto;
+}
+
+.scopeCount {
+  color: hsl(var(--sara-color-text-muted));
+  font-variant-numeric: tabular-nums;
+}
+
+.files {
+  display: flex;
+  flex-direction: column;
+}
+
+.selectionActive .files {
+  padding-block-end: env(safe-area-inset-bottom);
+}
+
+.recentSearchesHeading,
+.recentSearchesHint {
+  margin: 0;
+  padding: var(--sara-space-3) var(--sara-space-4);
+}
+
+.recentSearchesHeading {
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-eyebrow-size);
+  font-weight: var(--sara-text-eyebrow-weight);
+  letter-spacing: var(--sara-text-eyebrow-letter-spacing);
+  line-height: var(--sara-text-eyebrow-line-height);
+  text-transform: uppercase;
+}
+
+.recentSearchesHint {
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-text-label-line-height);
+  text-wrap: pretty;
+}
+
+.dateSection,
+.fileGroup {
+  min-inline-size: 0;
+}
+
+.dateGroup {
+  position: sticky;
+  z-index: 2;
+  inset-block-start: var(--dam-mobile-header-height, 0);
+  display: flex;
+  min-block-size: var(--sara-control-height-xs);
+  align-items: center;
+  justify-content: space-between;
+  border-block-end: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+  background: hsl(var(--sara-color-bg-panel));
+  padding-inline: var(--sara-space-4);
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-eyebrow-size);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--sara-text-eyebrow-weight);
+  letter-spacing: var(--sara-text-eyebrow-letter-spacing);
+  line-height: var(--sara-text-eyebrow-line-height);
+  text-transform: uppercase;
+}
+
+/* The actions lie under the row; the row slides over them. */
+.swipeFrame {
+  position: relative;
+  overflow: hidden;
+  min-inline-size: 0;
+}
+
+.swipeActions {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+}
+
+.swipeLeading,
+.swipeTrailing {
+  display: flex;
+  align-items: stretch;
+}
+
+.swipeAction {
+  display: flex;
+  inline-size: calc(var(--sara-space-16) + var(--sara-space-2));
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sara-space-1);
+  border: 0;
+  background: hsl(var(--sara-color-text-secondary));
+  color: hsl(var(--sara-color-text-inverse));
+  font-size: var(--sara-text-metadata-size);
+  font-weight: var(--sara-text-label-strong-weight);
+  line-height: var(--sara-text-metadata-line-height);
+}
+
+.swipeAction[data-tone='star'] {
+  inline-size: var(--sara-space-20);
+  background: hsl(var(--sara-color-status-warning-text));
+}
+
+.swipeAction[data-tone='share'] {
+  background: hsl(var(--sara-color-action-primary));
+  color: hsl(var(--sara-color-action-primary-text));
+}
+
+.swipeAction[data-tone='delete'] {
+  background: hsl(var(--sara-color-status-danger-solid));
+  color: hsl(var(--sara-color-status-danger-on-solid));
+}
+
+.swipeAction:disabled {
+  opacity: 0.7;
+}
+
+.fileRow {
+  position: relative;
+  display: flex;
+  min-block-size: var(--sara-space-16);
+  align-items: center;
+  gap: var(--sara-space-2);
+  border-block-end: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+  background: hsl(var(--sara-color-bg-canvas));
+  padding-inline: var(--sara-space-4) var(--sara-space-2);
+  transition: transform var(--sara-motion-enter) var(--sara-ease-standard);
+}
+
+:global(html[data-density='compact']) .fileRow {
+  min-block-size: var(--sara-space-12);
+}
+
+.selectionActive .fileRow:not(.fileRowGrid) {
+  gap: 0;
+  padding-inline-start: var(--sara-space-1);
+}
+
+.selectionActive .fileRow:not(.fileRowGrid) .fileFacts {
+  margin-inline: var(--sara-space-2);
+}
+
+.fileRowDragging {
+  transition: none;
+}
+
+.fileRowActive {
+  background: hsl(var(--sara-color-bg-muted));
+}
+
+.fileOpen {
+  display: flex;
+  min-inline-size: 0;
+  min-block-size: var(--sara-density-hit-target);
+  flex: 1 1 auto;
+  align-items: center;
+  gap: var(--sara-space-3);
+  border: 0;
+  border-radius: var(--sara-radius-xs);
+  background: transparent;
+  padding: 0;
+  color: inherit;
+  text-align: start;
+}
+
+.fileOpen:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: calc(-1 * var(--sara-border-width-focus));
+}
+
+.fileIcon {
+  display: flex;
+  inline-size: var(--sara-control-height-md);
+  block-size: var(--sara-control-height-md);
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--sara-radius-md);
+  background: hsl(var(--sara-color-bg-panel));
+  color: hsl(var(--sara-color-text-secondary));
+}
+
+:global(html[data-density='compact']) .fileRow:not(.fileRowGrid) .fileIcon {
+  inline-size: var(--sara-control-height-sm);
+  block-size: var(--sara-control-height-sm);
+}
+
+.fileIcon img {
+  inline-size: 100%;
+  block-size: 100%;
+  border-radius: inherit;
+  object-fit: cover;
+}
+
+.fileCopy {
+  display: flex;
+  min-inline-size: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+}
+
+.fileTitle {
+  display: flex;
+  overflow: hidden;
+  min-inline-size: 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-large-size);
+  font-weight: var(--sara-text-body-strong-weight);
+  line-height: var(--sara-text-body-large-line-height);
+  white-space: nowrap;
+}
+
+.fileTitleText {
+  overflow: hidden;
+  min-inline-size: 0;
+  text-overflow: ellipsis;
+}
+
+.fileExtension {
+  flex: 0 0 auto;
+  color: hsl(var(--sara-color-text-muted));
+  font-weight: var(--sara-text-body-weight);
+}
+
+.fileMeta {
+  display: flex;
+  overflow: hidden;
+  min-inline-size: 0;
+  gap: var(--sara-space-1);
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+  white-space: nowrap;
+}
+
+.fileMeta > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.fileMeta > span + span::before {
+  content: '·';
+  padding-inline-end: var(--sara-space-1);
+}
+
+.fileMeta > .inProgress {
+  color: hsl(var(--sara-color-status-warning-text));
+}
+
+.fileMeta > .failed {
+  color: hsl(var(--sara-color-status-danger-text));
+}
+
+.fileFacts {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: flex-end;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-metadata-size);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--sara-text-metadata-line-height);
+  white-space: nowrap;
+}
+
+.fileFacts > span:first-child {
+  line-height: var(--sara-text-body-large-line-height);
+}
+
+.rowActions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+}
+
+.pagination {
+  display: flex;
+  justify-content: center;
+  padding: var(--sara-space-4);
+}
+
+.listMessage {
+  display: grid;
+  padding: var(--sara-space-8) var(--sara-space-4);
+  place-items: center;
+}
+
+.loadingRow {
+  display: flex;
+  min-block-size: var(--sara-space-16);
+  align-items: center;
+  gap: var(--sara-space-3);
+  border-block-end: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+  padding-inline: var(--sara-space-4);
+}
+
+.loadingTile {
+  inline-size: var(--sara-control-height-md);
+  block-size: var(--sara-control-height-md);
+  flex: 0 0 auto;
+}
+
+.loadingText {
+  display: grid;
+  min-inline-size: 0;
+  flex: 1;
+  gap: var(--sara-space-1);
+}
+
+.loadingTitle {
+  inline-size: 65%;
+}
+
+.loadingMeta {
+  inline-size: 35%;
+}
+
+.selectionBar {
+  position: fixed;
+  z-index: var(--sara-z-sticky);
+  inset-block-end: 0;
+  inset-inline: 0;
+  display: grid;
+  min-block-size: calc(var(--sara-measure-mobile-tab-bar) + env(safe-area-inset-bottom));
+  align-items: center;
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+  background: hsl(var(--sara-color-bg-surface));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  padding-block-end: env(safe-area-inset-bottom);
+  padding-inline: var(--sara-space-1);
+}
+
+/* Two columns of cards */
+
+.grid,
+.grid .dateSection {
+  display: grid;
+  gap: var(--sara-space-3);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.grid {
+  padding: 0 var(--sara-space-4) var(--sara-space-4);
+}
+
+.grid > *,
+.grid .dateGroup {
+  grid-column: 1 / -1;
+}
+
+.grid .fileGroup {
+  display: contents;
+}
+
+.grid .dateGroup {
+  margin-inline: calc(-1 * var(--sara-space-4));
+}
+
+.fileRowGrid {
+  overflow: hidden;
+  block-size: 100%;
+  min-block-size: 0;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  border: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-lg);
+  background: hsl(var(--sara-color-bg-surface));
+  padding: 0;
+}
+
+.fileRowGrid .fileOpen {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+}
+
+.fileRowGrid .fileIcon {
+  inline-size: 100%;
+  block-size: calc(var(--sara-space-24) + var(--sara-space-2));
+  border-radius: 0;
+}
+
+.fileRowGrid .fileCopy {
+  gap: var(--sara-space-1);
+  padding: var(--sara-space-3);
+}
+
+.fileRowGrid .fileTitle {
+  display: -webkit-box;
+  min-block-size: calc(2 * var(--sara-text-body-strong-line-height));
+  font-size: var(--sara-text-body-strong-size);
+  line-height: var(--sara-text-body-strong-line-height);
+  white-space: normal;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.fileRowGrid .fileTitleText {
+  overflow: visible;
+  overflow-wrap: anywhere;
+}
+
+.fileRowGrid .fileMeta {
+  flex-wrap: wrap;
+}
+
+.fileRowGrid .fileMeta > .inProgress,
+.fileRowGrid .fileMeta > .failed {
+  flex-basis: 100%;
+}
+
+.fileRowGrid .fileMeta > .inProgress::before,
+.fileRowGrid .fileMeta > .failed::before {
+  content: none;
+}
+
+.fileRowGrid .fileFacts {
+  display: none;
+}
+
+.fileRowGrid .rowActions {
+  position: absolute;
+  inset-block-start: var(--sara-space-2);
+  inset-inline-end: var(--sara-space-2);
+  border-radius: var(--sara-radius-sm);
+}
+
+/* A picture can be light or dark, so the controls bring their own ground over it. */
+.fileRowGrid:has(img) .rowActions {
+  background: hsl(var(--sara-color-bg-surface));
+}
+
+/* File names can be wider than the phone, even without spaces. */
+.actionFile {
+  display: grid;
+  gap: var(--sara-space-1);
+  overflow-wrap: anywhere;
+}
+
+/* Move sheet */
+
+.currentFolder {
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+}
+
+.moveHint {
+  margin: 0;
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-text-label-line-height);
+  padding: var(--sara-space-3) var(--sara-space-4);
+}
+
+.foldersLoading {
+  display: grid;
+  gap: var(--sara-space-2);
+  padding: var(--sara-space-3) var(--sara-space-4);
+}
+
+.moveNewFolder {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: var(--sara-space-2);
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+  padding: var(--sara-space-3) var(--sara-space-4);
+}

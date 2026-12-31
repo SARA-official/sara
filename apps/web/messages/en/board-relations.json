@@ -1,0 +1,15 @@
+{
+  "loading": "Loading linked records…",
+  "none": "No linked records",
+  "linkedTarget": "{type} record",
+  "unlink": "Unlink",
+  "searchPlaceholder": "Search records",
+  "searchLabel": "Search targets for {field}",
+  "search": "Search",
+  "searching": "Searching…",
+  "results": "Relation target results",
+  "searchError": "Relation targets could not be searched.",
+  "writeError": "The relation could not be updated.",
+  "targetRefused": "That record is missing or you no longer have access to it.",
+  "conflict": "This relation changed elsewhere. The latest links were reloaded."
+}

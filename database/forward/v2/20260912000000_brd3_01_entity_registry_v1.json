@@ -1,0 +1,41 @@
+{
+  "schema": "sara.db-forward-manifest-chain.v1",
+  "baseline_manifest_sha256": "1ea9b3446f0834a7ed619593f81ef9d221fa31c649b7671725e1cb973a4e6934",
+  "parent": {
+    "path": "database/forward/v2/20260911000000_task_due_scan_index_v1.json",
+    "sha256": "a79d7e23ab772dd0b7f482132a51c09af35427f1751873a460789913637364f6"
+  },
+  "migration": {
+    "id": "20260912000000_brd3_01_entity_registry_v1",
+    "path": "database/forward/migrations/20260912000000_brd3_01_entity_registry_v1.sql",
+    "sha256": "19c20e9110cbec8460dd05c984e267627ef89c0ec0a9c07847a72af1b9bd3cde",
+    "baseline_manifest_sha256": "1ea9b3446f0834a7ed619593f81ef9d221fa31c649b7671725e1cb973a4e6934",
+    "transaction_policy": "transactional",
+    "requires": ["20260911000000_task_due_scan_index_v1"],
+    "purpose": "Govern the tenant-scoped Entity Registry and custom-record identity bridge with forced row-level security and native-type seeding",
+    "isolated_test_fixture": false
+  },
+  "schema_head": {
+    "schema": "sara.db-v2-schema-head.v1",
+    "public_security_inventory": {
+      "schema_acl": {
+        "count": 1,
+        "sha256": "d750ceed0f98f1b07d91ff2b77eda4eed5f1383299b4d62bcf9288afb6d8e62f"
+      },
+      "relations": {
+        "count": 476,
+        "sha256": "56c2ede972e96298d3a8e56d6b09da575a565962de46d77b91130990013b87e8"
+      },
+      "policies": {
+        "count": 767,
+        "sha256": "28c3466783a5fdf7ec0fce7ab287c0d14fa0bbcd16f589eaf6a406e011dd4c6a"
+      },
+      "function_acls": {
+        "count": 294,
+        "sha256": "4b8a5481e5a7aa3a2879e258fa779238ce8f6282059e28cddd14eebd158bf502"
+      }
+    },
+    "expected_public_fk_constraints": 1145
+  },
+  "sha256": "177454afdbd2e3d6875272a6573bf96ffbbeab29e0cf353a86d683d0176fd329"
+}

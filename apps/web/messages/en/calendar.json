@@ -1,0 +1,249 @@
+{
+  "agenda": {
+    "empty": "Nothing scheduled."
+  },
+  "calendars": {
+    "hint": "Choose which calendars you see and where new events go.",
+    "title": "Calendars",
+    "trigger": "Calendars, {count, plural, one {# visible} other {# visible}}"
+  },
+  "detail": {
+    "exportImport": "Export all occurrences as ICS",
+    "icsUnavailable": "The complete import is unavailable. Check access to the series and its exceptions.",
+    "allDayOn": "All day, {date}",
+    "allDayRange": "All day, {start} to {end}",
+    "attendees": "{count, plural, one {# attendee} other {# attendees}}",
+    "created": "Created",
+    "joinMeeting": "Join the meeting",
+    "linkedToCrm": "Linked in SARA",
+    "noDescription": "No description.",
+    "organizer": "Organizer",
+    "project": "Project",
+    "range": "{start} to {end}",
+    "recurring": "Repeats",
+    "related": "Related to",
+    "response": {
+      "accepted": "Accepted",
+      "declined": "Declined",
+      "needs_action": "No answer yet",
+      "none": "No answer yet",
+      "notResponded": "No answer yet",
+      "organizer": "Organizer",
+      "tentative": "Maybe",
+      "tentativelyAccepted": "Maybe"
+    },
+    "sameDay": "{date}, {time}",
+    "title": "Event details",
+    "updated": "Updated",
+    "view": "Open",
+    "visibility": "Visibility",
+    "visibilityValue": {
+      "default": "Calendar default",
+      "private": "Private",
+      "public": "Public"
+    },
+    "when": "When",
+    "contact": "Contact"
+  },
+  "event": {
+    "allDay": "All day",
+    "label": "{title}, {when}",
+    "untitled": "Untitled event"
+  },
+  "form": {
+    "calendar": "Calendar",
+    "calendarPlaceholder": "Choose a calendar",
+    "cancel": "Cancel",
+    "close": "Close",
+    "confirmDelete": "Delete this event? It is removed from the calendar it belongs to.",
+    "create": {
+      "description": "Add an event to the calendar you choose.",
+      "submit": "Create event",
+      "title": "New event"
+    },
+    "delete": "Delete",
+    "deleting": "Deleting",
+    "description": "Description",
+    "descriptionPlaceholder": "Add a description",
+    "edit": "Edit",
+    "end": "End",
+    "endTime": "End time",
+    "location": "Location",
+    "locationPlaceholder": "Add a location",
+    "required": "{label} (required)",
+    "saving": "Saving",
+    "showAs": "Show as",
+    "start": "Start",
+    "startTime": "Start time",
+    "titleLabel": "Title",
+    "titlePlaceholder": "Event title",
+    "update": {
+      "description": "Change the details or move the event to another calendar.",
+      "submit": "Save changes",
+      "title": "Edit event"
+    }
+  },
+  "grid": {
+    "keyboardHint": "Alt and the arrow keys move the event by 15 minutes or a day. Add Shift to change its length.",
+    "newEvent": "New event",
+    "weekNumber": "W{week}"
+  },
+  "month": {
+    "dayWithCount": "{day}, {count, plural, =0 {no events} one {# event} other {# events}}",
+    "more": "+{count} more"
+  },
+  "nav": {
+    "excludedCalendars": "{count, plural, one {One event is in a hidden calendar.} other {# events are in hidden calendars.}}",
+    "firstPage": "Open first page",
+    "allCalendars": "All calendars",
+    "seriesPage": "Recurring event · {count} on this page",
+    "partialPage": "Page {page} only · {count} loaded. Other events may affect availability.",
+    "emptyPageDay": "No events for this day are visible on this page.",
+    "jumpToDate": "Go to date",
+    "new": "New event",
+    "next": "Next",
+    "previous": "Previous",
+    "refresh": "Refresh calendar",
+    "retry": "Try again",
+    "settings": "Calendar settings",
+    "today": "Today",
+    "view": "Calendar view"
+  },
+  "selector": {
+    "default": "Default",
+    "isDefault": "{name} is your default calendar",
+    "makeDefault": "Make {name} your default calendar",
+    "toggleVisibility": "Show {name}"
+  },
+  "settings": {
+    "defaultView": {
+      "hint": "Used when the calendar link does not name a view.",
+      "label": "Default calendar view",
+      "title": "Default view"
+    },
+    "description": "How your calendar looks on every device.",
+    "display": {
+      "hint": "How the grids and time labels read.",
+      "timeFormat": "Time format",
+      "title": "Calendar display",
+      "weekNumbers": "Show week numbers",
+      "weekNumbersHint": "Adds week numbers where the view has room for them.",
+      "weekStart": "Week starts on"
+    },
+    "range": {
+      "end": "End",
+      "hint": "Day and week views open at the start hour. The end keeps evening events in view.",
+      "invalid": "The start hour has to be before the end hour.",
+      "start": "Start",
+      "title": "Visible time range"
+    },
+    "reset": "Reset",
+    "save": "Save settings",
+    "saveShort": "Save",
+    "saving": "Saving",
+    "semantics": {
+      "addTerm": "Add term",
+      "detailRequired": "Detail required",
+      "empty": "No vocabulary terms yet.",
+      "entityLinks": "Entity links",
+      "hint": "How I read your calendar: prepared events, vocabulary and what stays in the safe overview.",
+      "lastPrepared": "Last prepared {when}",
+      "loadFailed": "The preparation status could not be read.",
+      "meaning": "Meaning",
+      "meaningPlaceholder": "Reserved slot for a possible meeting",
+      "neverPrepared": "Nothing has been prepared yet.",
+      "prepared": "Prepared",
+      "refresh": "Refresh",
+      "refreshFailed": "The preparation could not be refreshed.",
+      "refreshing": "Refreshing",
+      "saveTermFailed": "The term could not be saved.",
+      "term": "Vocabulary term",
+      "termPlaceholder": "For example: reserved slot",
+      "title": "Prepared AI semantics",
+      "toggleTerm": "Use {term}",
+      "updateTermFailed": "The term could not be updated.",
+      "vocabulary": "Vocabulary"
+    },
+    "timeFormat": {
+      "auto": "Automatic",
+      "twelveHour": "12-hour",
+      "twentyFourHour": "24-hour"
+    },
+    "title": "Calendar settings"
+  },
+  "state": {
+    "busy": "Busy",
+    "free": "Free",
+    "tentative": "Tentative"
+  },
+  "toast": {
+    "linkedEventUnavailable": "The linked appointment is currently unavailable.",
+    "createFailed": "The event could not be created.",
+    "created": "{title} is on your calendar.",
+    "defaultFailed": "The default calendar could not be changed.",
+    "defaultUpdated": "New events now go to this calendar.",
+    "deleteFailed": "The event could not be deleted.",
+    "deleted": "Event deleted.",
+    "errorTitle": "Something went wrong",
+    "loadFailed": "The calendar could not be loaded.",
+    "settingsFailed": "Your calendar settings could not be saved.",
+    "settingsSaved": "Calendar settings saved.",
+    "settingsUnavailable": "Calendar settings could not be read. Using the defaults for now.",
+    "updateFailed": "The event could not be updated.",
+    "updated": "{title} updated."
+  },
+  "view": {
+    "agenda": "Agenda",
+    "day": "Day",
+    "month": "Month",
+    "threeDay": "3 days",
+    "week": "Week"
+  },
+  "syncReasons": {
+    "provider_deleted": "Deleted at provider",
+    "provider_series_deleted": "Deleted at provider (series)",
+    "series_head_projected": "Series head represented by provider instances"
+  },
+  "ownerSettings": {
+    "dav": {
+      "edit": "Edit privilege",
+      "remove": "Delete privilege",
+      "read": "Read only",
+      "check": "Scheduling checked for each event",
+      "unknown": "Scheduling unconfirmed"
+    },
+    "hidden": {
+      "count": "{count, plural, one {# hidden item} other {# hidden items}}",
+      "availability": "Hidden events still affect availability and can conflict with other events.",
+      "untitled": "Untitled event",
+      "unavailable": "Original currently unavailable",
+      "series": "Entire series",
+      "occurrence": "Only {date}",
+      "from": "From {date}",
+      "restore": "Show again"
+    },
+    "title": "Calendars",
+    "description": "Choose which calendars SARA uses, and give them a name, description and priority.",
+    "retry": "Try again",
+    "reload": "Reload",
+    "loading": "Loading calendars",
+    "empty": "No calendars connected.",
+    "loadFailed": "Calendars could not be loaded.",
+    "reloadRequired": "Reload before changing calendar settings.",
+    "saveFailed": "Changes could not be saved. Your draft is still here.",
+    "conflict": "This calendar changed elsewhere. Reload before saving again.",
+    "enabled": "Use {name}",
+    "name": "Name",
+    "weight": "Priority",
+    "weightFor": "Priority for {name}",
+    "calendarDescription": "Description",
+    "weights": {
+      "1": "Low",
+      "2": "Normal",
+      "3": "High"
+    },
+    "eventCount": "{count, plural, one {# event in the next 30 days} other {# events in the next 30 days}}",
+    "countUnavailable": "Event count unavailable",
+    "manage": "Manage calendars"
+  }
+}

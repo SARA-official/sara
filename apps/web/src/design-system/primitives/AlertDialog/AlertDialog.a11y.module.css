@@ -1,0 +1,10 @@
+.trigger,
+.button {
+  min-inline-size: var(--sara-density-hit-target);
+  min-block-size: var(--sara-density-hit-target);
+}
+
+.trigger:focus-visible,
+.button:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+}

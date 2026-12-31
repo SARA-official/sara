@@ -1,0 +1,29 @@
+.root {
+  flex: 0 0 auto;
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+  padding: var(--sara-space-3) var(--sara-space-4);
+}
+
+.head {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sara-space-1);
+  font-variant-numeric: tabular-nums;
+}
+
+.track {
+  overflow: hidden;
+  block-size: var(--sara-space-1);
+  border-radius: var(--sara-radius-pill);
+  background: hsl(var(--sara-color-bg-surface));
+  margin-block-start: var(--sara-space-2);
+}
+
+.fill {
+  block-size: 100%;
+  border-radius: inherit;
+  background: hsl(var(--sara-color-action-primary));
+}

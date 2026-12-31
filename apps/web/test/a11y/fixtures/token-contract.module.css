@@ -1,0 +1,49 @@
+.target {
+  min-width: var(--sara-density-hit-target);
+  min-height: var(--sara-density-hit-target);
+}
+
+.largeTarget {
+  min-width: var(--sara-control-height-lg);
+  min-height: var(--sara-control-height-lg);
+}
+
+.smallTarget {
+  min-width: var(--sara-control-height-md);
+  min-height: var(--sara-control-height-md);
+}
+
+.unlinkedTarget {
+  min-width: auto;
+  min-height: auto;
+}
+
+.unknownTarget {
+  min-width: var(--sara-control-height-unknown);
+  min-height: var(--sara-control-height-unknown);
+}
+
+.nonPixelTarget {
+  min-width: var(--sara-color-border-focus);
+  min-height: var(--sara-color-border-focus);
+}
+
+.focusTarget:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+}
+
+.thinFocusTarget:focus-visible {
+  outline: var(--sara-border-width-default) solid hsl(var(--sara-color-border-focus));
+}
+
+.unlinkedFocusTarget:focus-visible {
+  outline: none;
+}
+
+.unknownColorFocusTarget:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-unknown));
+}
+
+.invalidWidthFocusTarget:focus-visible {
+  outline: var(--sara-color-border-focus) solid hsl(var(--sara-control-height-lg));
+}

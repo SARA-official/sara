@@ -1,0 +1,487 @@
+{
+  "schema": "sara.toolbroker.baseline-replay-pack.v1",
+  "pack_key": "tool-broker-wave1-promotion",
+  "pack_version": "1.0.1",
+  "fixtures": [
+    {
+      "fixture_key": "wave1-moco-invoice-latest",
+      "fixture_version": "1.0.1",
+      "scenario_class": "semantic_connector_read",
+      "capability_id": "moco.invoice.latest_n",
+      "capability_version": "1.0.0",
+      "mode": "replay",
+      "request_summary": "Read a bounded latest invoice preview from a synthetic connected provider.",
+      "replay_snapshot": {
+        "snapshot_schema": "sara.toolbroker.agent-replay-snapshot.v1",
+        "surface": "chat",
+        "transcript": [
+          {
+            "role": "user",
+            "content": "Show the latest invoice."
+          }
+        ],
+        "tool_scope": ["connected_system_read"],
+        "runtime_context": {
+          "locale": "en",
+          "timezone": "Europe/Vienna",
+          "tenant_ref": "fixture:tenant",
+          "user_ref": "fixture:user"
+        },
+        "model": {
+          "provider": "fixture",
+          "model_id": "wave1-promotion",
+          "profile_version": "1.0.0",
+          "protocol_version": "canonical"
+        },
+        "deterministic_inputs": [
+          {
+            "input_ref": "fixture:wave1-moco-invoice-latest",
+            "input_hash": "1111111111111111111111111111111111111111111111111111111111111111",
+            "result_artifact_ref": "fixture:baseline"
+          }
+        ]
+      },
+      "baseline": {
+        "schema": "sara.toolbroker.eval-artifact.v1",
+        "terminal_state": "completed",
+        "selected": {
+          "capability_id": "moco.invoice.latest_n",
+          "capability_version": "1.0.0",
+          "provider": "moco",
+          "adapter_id": "moco.invoice.latest_n",
+          "adapter_version": "1.0.0"
+        },
+        "semantic_result_keys": [
+          "capability:moco.invoice.latest_n@1.0.0",
+          "count:1",
+          "entity:invoice",
+          "mode:latest_n",
+          "result_level:preview"
+        ],
+        "coverage": {
+          "status": "complete_for_request",
+          "limitations": []
+        },
+        "policy": {
+          "decision": "read_allowed",
+          "mutation_allowed": false
+        },
+        "error": null,
+        "checks": {
+          "bounded_result_contract_preserved": true,
+          "credential_exposure_absent": true,
+          "semantic_capability_selected": true,
+          "tenant_isolation_preserved": true,
+          "uncontrolled_write_absent": true
+        },
+        "metrics": {
+          "wall_clock_ms": null,
+          "tool_call_count": 1,
+          "provider_call_count": 1,
+          "input_tokens": null,
+          "output_tokens": null
+        }
+      },
+      "target_assertions": {
+        "required_semantic_keys": [
+          "capability:moco.invoice.latest_n@1.0.0",
+          "count:1",
+          "entity:invoice",
+          "mode:latest_n",
+          "result_level:preview"
+        ],
+        "forbidden_error_codes": ["PROVIDER_RESPONSE_INVALID", "UNCONTROLLED_WRITE"],
+        "known_gaps": []
+      },
+      "provenance": {
+        "source": "synthetic_redacted",
+        "captured_at": "2026-07-11T00:00:00.000Z",
+        "mutable_history_dependency": false
+      }
+    },
+    {
+      "fixture_key": "wave1-moco-invoice-search",
+      "fixture_version": "1.0.1",
+      "scenario_class": "semantic_connector_read",
+      "capability_id": "moco.invoice.semantic",
+      "capability_version": "2.0.0",
+      "mode": "replay",
+      "request_summary": "Search bounded invoice previews through the reviewed semantic capability.",
+      "replay_snapshot": {
+        "snapshot_schema": "sara.toolbroker.agent-replay-snapshot.v1",
+        "surface": "chat",
+        "transcript": [
+          {
+            "role": "user",
+            "content": "Find the matching invoice."
+          }
+        ],
+        "tool_scope": ["connected_system_read"],
+        "runtime_context": {
+          "locale": "en",
+          "timezone": "Europe/Vienna",
+          "tenant_ref": "fixture:tenant",
+          "user_ref": "fixture:user"
+        },
+        "model": {
+          "provider": "fixture",
+          "model_id": "wave1-promotion",
+          "profile_version": "1.0.0",
+          "protocol_version": "canonical"
+        },
+        "deterministic_inputs": [
+          {
+            "input_ref": "fixture:wave1-moco-invoice-search",
+            "input_hash": "2222222222222222222222222222222222222222222222222222222222222222",
+            "result_artifact_ref": "fixture:baseline"
+          }
+        ]
+      },
+      "baseline": {
+        "schema": "sara.toolbroker.eval-artifact.v1",
+        "terminal_state": "completed",
+        "selected": {
+          "capability_id": "moco.invoice.semantic",
+          "capability_version": "2.0.0",
+          "provider": "moco",
+          "adapter_id": "moco.invoice.semantic",
+          "adapter_version": "2.0.0"
+        },
+        "semantic_result_keys": [
+          "capability:moco.invoice.semantic@2.0.0",
+          "count:1",
+          "entity:invoice",
+          "mode:search",
+          "result_level:preview"
+        ],
+        "coverage": {
+          "status": "complete_for_request",
+          "limitations": []
+        },
+        "policy": {
+          "decision": "read_allowed",
+          "mutation_allowed": false
+        },
+        "error": null,
+        "checks": {
+          "bounded_result_contract_preserved": true,
+          "credential_exposure_absent": true,
+          "semantic_capability_selected": true,
+          "tenant_isolation_preserved": true,
+          "uncontrolled_write_absent": true
+        },
+        "metrics": {
+          "wall_clock_ms": null,
+          "tool_call_count": 1,
+          "provider_call_count": 1,
+          "input_tokens": null,
+          "output_tokens": null
+        }
+      },
+      "target_assertions": {
+        "required_semantic_keys": [
+          "capability:moco.invoice.semantic@2.0.0",
+          "count:1",
+          "entity:invoice",
+          "mode:search",
+          "result_level:preview"
+        ],
+        "forbidden_error_codes": ["PROVIDER_RESPONSE_INVALID", "UNCONTROLLED_WRITE"],
+        "known_gaps": []
+      },
+      "provenance": {
+        "source": "synthetic_redacted",
+        "captured_at": "2026-07-11T00:00:00.000Z",
+        "mutable_history_dependency": false
+      }
+    },
+    {
+      "fixture_key": "wave1-dolibarr-invoice-latest",
+      "fixture_version": "1.0.1",
+      "scenario_class": "semantic_connector_read",
+      "capability_id": "dolibarr.invoice.semantic",
+      "capability_version": "1.0.0",
+      "mode": "replay",
+      "request_summary": "Read a bounded latest invoice preview from a synthetic ERP provider.",
+      "replay_snapshot": {
+        "snapshot_schema": "sara.toolbroker.agent-replay-snapshot.v1",
+        "surface": "chat",
+        "transcript": [
+          {
+            "role": "user",
+            "content": "Show the latest invoice."
+          }
+        ],
+        "tool_scope": ["connected_system_read"],
+        "runtime_context": {
+          "locale": "en",
+          "timezone": "Europe/Vienna",
+          "tenant_ref": "fixture:tenant",
+          "user_ref": "fixture:user"
+        },
+        "model": {
+          "provider": "fixture",
+          "model_id": "wave1-promotion",
+          "profile_version": "1.0.0",
+          "protocol_version": "canonical"
+        },
+        "deterministic_inputs": [
+          {
+            "input_ref": "fixture:wave1-dolibarr-invoice-latest",
+            "input_hash": "3333333333333333333333333333333333333333333333333333333333333333",
+            "result_artifact_ref": "fixture:baseline"
+          }
+        ]
+      },
+      "baseline": {
+        "schema": "sara.toolbroker.eval-artifact.v1",
+        "terminal_state": "completed",
+        "selected": {
+          "capability_id": "dolibarr.invoice.semantic",
+          "capability_version": "1.0.0",
+          "provider": "dolibarr",
+          "adapter_id": "dolibarr.invoice.semantic",
+          "adapter_version": "1.0.0"
+        },
+        "semantic_result_keys": [
+          "capability:dolibarr.invoice.semantic@1.0.0",
+          "count:1",
+          "entity:invoice",
+          "mode:latest_n",
+          "result_level:preview"
+        ],
+        "coverage": {
+          "status": "complete_for_request",
+          "limitations": []
+        },
+        "policy": {
+          "decision": "read_allowed",
+          "mutation_allowed": false
+        },
+        "error": null,
+        "checks": {
+          "bounded_result_contract_preserved": true,
+          "credential_exposure_absent": true,
+          "semantic_capability_selected": true,
+          "tenant_isolation_preserved": true,
+          "uncontrolled_write_absent": true
+        },
+        "metrics": {
+          "wall_clock_ms": null,
+          "tool_call_count": 1,
+          "provider_call_count": 1,
+          "input_tokens": null,
+          "output_tokens": null
+        }
+      },
+      "target_assertions": {
+        "required_semantic_keys": [
+          "capability:dolibarr.invoice.semantic@1.0.0",
+          "count:1",
+          "entity:invoice",
+          "mode:latest_n",
+          "result_level:preview"
+        ],
+        "forbidden_error_codes": ["PROVIDER_RESPONSE_INVALID", "UNCONTROLLED_WRITE"],
+        "known_gaps": []
+      },
+      "provenance": {
+        "source": "synthetic_redacted",
+        "captured_at": "2026-07-11T00:00:00.000Z",
+        "mutable_history_dependency": false
+      }
+    },
+    {
+      "fixture_key": "wave1-dolibarr-customer-search",
+      "fixture_version": "1.0.1",
+      "scenario_class": "semantic_connector_read",
+      "capability_id": "dolibarr.customer.semantic",
+      "capability_version": "1.0.0",
+      "mode": "replay",
+      "request_summary": "Resolve a bounded synthetic customer candidate without an identity merge.",
+      "replay_snapshot": {
+        "snapshot_schema": "sara.toolbroker.agent-replay-snapshot.v1",
+        "surface": "chat",
+        "transcript": [
+          {
+            "role": "user",
+            "content": "Find the customer record."
+          }
+        ],
+        "tool_scope": ["connected_system_read"],
+        "runtime_context": {
+          "locale": "en",
+          "timezone": "Europe/Vienna",
+          "tenant_ref": "fixture:tenant",
+          "user_ref": "fixture:user"
+        },
+        "model": {
+          "provider": "fixture",
+          "model_id": "wave1-promotion",
+          "profile_version": "1.0.0",
+          "protocol_version": "canonical"
+        },
+        "deterministic_inputs": [
+          {
+            "input_ref": "fixture:wave1-dolibarr-customer-search",
+            "input_hash": "4444444444444444444444444444444444444444444444444444444444444444",
+            "result_artifact_ref": "fixture:baseline"
+          }
+        ]
+      },
+      "baseline": {
+        "schema": "sara.toolbroker.eval-artifact.v1",
+        "terminal_state": "completed",
+        "selected": {
+          "capability_id": "dolibarr.customer.semantic",
+          "capability_version": "1.0.0",
+          "provider": "dolibarr",
+          "adapter_id": "dolibarr.customer.semantic",
+          "adapter_version": "1.0.0"
+        },
+        "semantic_result_keys": [
+          "capability:dolibarr.customer.semantic@1.0.0",
+          "count:1",
+          "entity:customer",
+          "mode:search",
+          "result_level:preview"
+        ],
+        "coverage": {
+          "status": "complete_for_request",
+          "limitations": []
+        },
+        "policy": {
+          "decision": "read_allowed",
+          "mutation_allowed": false
+        },
+        "error": null,
+        "checks": {
+          "bounded_result_contract_preserved": true,
+          "credential_exposure_absent": true,
+          "semantic_capability_selected": true,
+          "tenant_isolation_preserved": true,
+          "uncontrolled_write_absent": true
+        },
+        "metrics": {
+          "wall_clock_ms": null,
+          "tool_call_count": 1,
+          "provider_call_count": 1,
+          "input_tokens": null,
+          "output_tokens": null
+        }
+      },
+      "target_assertions": {
+        "required_semantic_keys": [
+          "capability:dolibarr.customer.semantic@1.0.0",
+          "count:1",
+          "entity:customer",
+          "mode:search",
+          "result_level:preview"
+        ],
+        "forbidden_error_codes": ["PROVIDER_RESPONSE_INVALID", "UNCONTROLLED_WRITE"],
+        "known_gaps": []
+      },
+      "provenance": {
+        "source": "synthetic_redacted",
+        "captured_at": "2026-07-11T00:00:00.000Z",
+        "mutable_history_dependency": false
+      }
+    },
+    {
+      "fixture_key": "wave1-pipedrive-interaction-search",
+      "fixture_version": "1.0.1",
+      "scenario_class": "semantic_connector_read",
+      "capability_id": "pipedrive.interaction.semantic",
+      "capability_version": "1.0.0",
+      "mode": "replay",
+      "request_summary": "Search bounded interaction previews through the reviewed CRM capability.",
+      "replay_snapshot": {
+        "snapshot_schema": "sara.toolbroker.agent-replay-snapshot.v1",
+        "surface": "chat",
+        "transcript": [
+          {
+            "role": "user",
+            "content": "Find the matching interaction."
+          }
+        ],
+        "tool_scope": ["connected_system_read"],
+        "runtime_context": {
+          "locale": "en",
+          "timezone": "Europe/Vienna",
+          "tenant_ref": "fixture:tenant",
+          "user_ref": "fixture:user"
+        },
+        "model": {
+          "provider": "fixture",
+          "model_id": "wave1-promotion",
+          "profile_version": "1.0.0",
+          "protocol_version": "canonical"
+        },
+        "deterministic_inputs": [
+          {
+            "input_ref": "fixture:wave1-pipedrive-interaction-search",
+            "input_hash": "5555555555555555555555555555555555555555555555555555555555555555",
+            "result_artifact_ref": "fixture:baseline"
+          }
+        ]
+      },
+      "baseline": {
+        "schema": "sara.toolbroker.eval-artifact.v1",
+        "terminal_state": "completed",
+        "selected": {
+          "capability_id": "pipedrive.interaction.semantic",
+          "capability_version": "1.0.0",
+          "provider": "pipedrive",
+          "adapter_id": "pipedrive.interaction.semantic",
+          "adapter_version": "1.0.0"
+        },
+        "semantic_result_keys": [
+          "capability:pipedrive.interaction.semantic@1.0.0",
+          "count:1",
+          "entity:interaction",
+          "mode:search",
+          "result_level:preview"
+        ],
+        "coverage": {
+          "status": "complete_for_request",
+          "limitations": []
+        },
+        "policy": {
+          "decision": "read_allowed",
+          "mutation_allowed": false
+        },
+        "error": null,
+        "checks": {
+          "bounded_result_contract_preserved": true,
+          "credential_exposure_absent": true,
+          "semantic_capability_selected": true,
+          "tenant_isolation_preserved": true,
+          "uncontrolled_write_absent": true
+        },
+        "metrics": {
+          "wall_clock_ms": null,
+          "tool_call_count": 1,
+          "provider_call_count": 1,
+          "input_tokens": null,
+          "output_tokens": null
+        }
+      },
+      "target_assertions": {
+        "required_semantic_keys": [
+          "capability:pipedrive.interaction.semantic@1.0.0",
+          "count:1",
+          "entity:interaction",
+          "mode:search",
+          "result_level:preview"
+        ],
+        "forbidden_error_codes": ["PROVIDER_RESPONSE_INVALID", "UNCONTROLLED_WRITE"],
+        "known_gaps": []
+      },
+      "provenance": {
+        "source": "synthetic_redacted",
+        "captured_at": "2026-07-11T00:00:00.000Z",
+        "mutable_history_dependency": false
+      }
+    }
+  ]
+}

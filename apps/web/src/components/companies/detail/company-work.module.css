@@ -1,0 +1,72 @@
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--sara-space-2);
+}
+
+.filterSearch {
+  flex: 1 1 var(--sara-measure-popover-2xs);
+}
+
+/* A field takes the width of its value, not the whole row. */
+.filterField {
+  flex: none;
+}
+
+.timeline,
+.timelineGroup {
+  display: grid;
+  gap: var(--sara-space-3);
+}
+
+.timelineGroup h3 {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sara-space-2);
+  margin: 0;
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-label-strong-size);
+  font-weight: var(--sara-text-label-strong-weight);
+  line-height: var(--sara-text-label-strong-line-height);
+}
+
+.timelineGroup h3 span {
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-metadata-size);
+  font-weight: var(--sara-text-metadata-weight);
+}
+
+.timelineRow,
+.planRow {
+  display: grid;
+  min-block-size: var(--sara-density-hit-target);
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--sara-space-3);
+  padding: var(--sara-space-2) var(--sara-space-4);
+  border-block-end: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+  color: hsl(var(--sara-color-text-primary));
+  text-decoration: none;
+}
+
+.timelineRow > svg {
+  color: hsl(var(--sara-color-text-link));
+}
+
+.timelineRow:hover,
+.planRow:hover {
+  background: hsl(var(--sara-color-bg-surface-inset));
+}
+
+.planState {
+  display: grid;
+  justify-items: end;
+}
+
+.canonicalTasks {
+  display: grid;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  gap: var(--sara-space-3);
+}

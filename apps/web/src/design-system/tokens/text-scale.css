@@ -1,0 +1,22 @@
+:root {
+  --sara-text-scale-factor: 1;
+  --sara-reading-line-height-factor: 1;
+  --sara-reading-paragraph-spacing-factor: 1;
+  --sara-reading-letter-spacing: 0em;
+  --sara-reading-word-spacing: 0em;
+}
+
+[data-text-scale='large'] {
+  --sara-text-scale-factor: 1.125;
+}
+
+[data-text-scale='x-large'] {
+  --sara-text-scale-factor: 1.25;
+}
+
+[data-reading-spacing='increased'] {
+  --sara-reading-line-height-factor: 1.5;
+  --sara-reading-paragraph-spacing-factor: 2;
+  --sara-reading-letter-spacing: 0.12em;
+  --sara-reading-word-spacing: 0.16em;
+}

@@ -1,0 +1,42 @@
+-- Give the three count shapes around the knowledge family an index they can use.
+--
+-- Checked on Demo as sara_app under RLS (FORCE ROW LEVEL SECURITY) before writing this file,
+-- 11.12.2026 12:50 Vienna, read-only:
+--
+-- (1) atomic_unit_candidate, code form
+--     (AtomicRequirementCompletenessProjector.atomicCandidateStatusCountsQuery):
+--       SELECT subject_object_ref_id, status, count(*)
+--         FROM atomic_unit_candidate
+--        WHERE tenant_id = $1 AND subject_object_ref_id = ANY($2) AND status IN ('pending','needs_review')
+--        GROUP BY subject_object_ref_id, status
+--     The existing partitioned index idx_atomic_unit_candidate_subject_status already covers
+--     (tenant_id, subject_object_ref_id, status). On Demo its parent is valid
+--     (pg_index.indisvalid = true) and all three partitions are attached (pg_inherits); EXPLAIN
+--     shows three Index Scans with the subject and status in the Index Cond. No new index is
+--     created here: it would duplicate that one.
+--
+-- (2) atomic_unit_head, measured count forms:
+--       ... WHERE tenant_id = $1 AND workspace_key = $2 AND label_key = $3
+--                 AND subject_object_ref_id = $4 AND exposure_state IN ($5, $6)
+--       ... WHERE tenant_id = $1 AND subject_object_ref_id = $2
+--             AND exposure_state = $3 AND current_unit_id IS NULL
+--     idx_atomic_unit_head_subject_scope_current leads with (tenant_id, workspace_key,
+--     subject_object_ref_id, ..., exposure_state). The second form gets workspace_key from the
+--     RLS policy sara_app_atomic_unit_select, so both forms reach the same Index Cond. A slimmer
+--     index (tenant_id, subject_object_ref_id) would drop the workspace column and read more rows,
+--     and it would not avoid the per-row RLS visibility predicate. No new index.
+--
+-- (3) ai_knowledge_record, code form (RunInventoryService.readKnowledgeRecords):
+--       SELECT coalesce(primary_entity_type, '(none)')::text, count(*)::int, max(generated_at)
+--         FROM ai_knowledge_record
+--        WHERE tenant_id = $1 AND is_current = true
+--        GROUP BY 1
+--     No index covers the grouping. On Demo as sara_app the owner tenant (88,555 current rows)
+--     took 254.8 ms and 14,570 shared buffers: an Index Scan on
+--     idx_ai_knowledge_record_tenant_record_type followed by a heap fetch of every row. The
+--     covering index below answers the aggregate from the index alone.
+--
+-- Reversal: DROP INDEX CONCURRENTLY IF EXISTS public.idx_ai_knowledge_record_group_v1;
+CREATE INDEX CONCURRENTLY IF NOT EXISTS idx_ai_knowledge_record_group_v1
+  ON public.ai_knowledge_record (tenant_id, is_current, primary_entity_type)
+  INCLUDE (generated_at);

@@ -1,0 +1,130 @@
+.root {
+  display: grid;
+  gap: var(--sara-space-2);
+  color: hsl(var(--sara-color-text-primary));
+  font-family: var(--sara-text-body-family);
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--sara-space-2);
+}
+
+.label {
+  font-family: var(--sara-text-label-strong-family);
+  font-size: var(--sara-text-label-strong-size);
+  font-weight: var(--sara-text-label-strong-weight);
+  line-height: var(--sara-text-label-strong-line-height);
+}
+
+.status {
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-text-label-line-height);
+}
+
+.track {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  border: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-pill);
+  background: hsl(var(--sara-color-bg-surface-subtle));
+}
+
+.indicator {
+  display: flex;
+  width: var(--sara-progress-percent);
+  height: 100%;
+  align-items: center;
+  justify-content: center;
+  border-radius: inherit;
+  background: currentColor;
+  transition: width var(--sara-motion-fast) var(--sara-ease-standard);
+}
+
+.indeterminate {
+  width: var(--sara-control-height-lg);
+  animation: sara-progress-indeterminate var(--sara-motion-spinner) linear infinite alternate;
+}
+
+.primary .track {
+  border-color: hsl(var(--sara-color-border-strong));
+}
+
+.secondary .track {
+  border-color: hsl(var(--sara-color-border-default));
+}
+
+.ghost .track {
+  border-color: transparent;
+}
+
+.dangerVariant .track {
+  border-color: hsl(var(--sara-color-status-danger-border));
+}
+
+.xs .track {
+  height: var(--sara-space-1);
+}
+
+.sm .track {
+  height: var(--sara-space-2);
+}
+
+.md .track {
+  height: var(--sara-space-3);
+}
+
+.lg .track {
+  height: var(--sara-space-4);
+}
+
+.neutral {
+  color: hsl(var(--sara-color-text-secondary));
+}
+
+.info {
+  color: hsl(var(--sara-color-status-info-text));
+}
+
+.success {
+  color: hsl(var(--sara-color-status-success-text));
+}
+
+.warning {
+  color: hsl(var(--sara-color-status-warning-text));
+}
+
+.danger {
+  color: hsl(var(--sara-color-status-danger-text));
+}
+
+@keyframes sara-progress-indeterminate {
+  from {
+    translate: 0;
+  }
+  to {
+    translate: calc(100% - var(--sara-control-height-lg));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .indicator {
+    transition: none;
+  }
+
+  .indeterminate {
+    animation: none;
+  }
+}
+
+:global([data-reduced-motion='always']) .indicator {
+  transition: none;
+}
+
+:global([data-reduced-motion='always']) .indeterminate {
+  animation: none;
+}

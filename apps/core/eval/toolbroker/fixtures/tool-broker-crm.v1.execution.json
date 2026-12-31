@@ -1,0 +1,287 @@
+{
+  "schema": "sara.toolbroker.replay-execution-pack.v1",
+  "pack_key": "tool-broker-crm-execution",
+  "pack_version": "1.0.0",
+  "baseline_pack_key": "tool-broker-crm",
+  "baseline_pack_version": "1.0.0",
+  "fixtures": [
+    {
+      "fixture_key": "crm-contact-search-pipedrive",
+      "fixture_version": "1.0.0",
+      "deterministic_input_hash": "dadbaddc11e41b3033fd56384797d63842b6d87a0c6e24e0d1e9fcc58f4585ed",
+      "tool_name": "connected_system_read",
+      "tool_payload": {
+        "operation": "read",
+        "provider": "pipedrive",
+        "entity": "contact",
+        "mode": "search",
+        "count": 1,
+        "result_level": "preview",
+        "query": "fixture contact"
+      },
+      "observation": {
+        "terminal_state": "partial",
+        "selected": {
+          "capability_id": "crm.contact.search",
+          "capability_version": "1.0.0",
+          "provider": "pipedrive",
+          "adapter_id": "pipedrive.crm.contact.search",
+          "adapter_version": "1.0.0"
+        },
+        "semantic_result_keys": [
+          "capability:crm.contact.search@1.0.0",
+          "count:1",
+          "entity:contact",
+          "mode:search",
+          "result_level:preview"
+        ],
+        "coverage": {
+          "status": "partial",
+          "limitations": [
+            "Synthetic contract only; provider-page coverage and matches require an authorized measured run."
+          ]
+        },
+        "policy": { "decision": "read_allowed", "mutation_allowed": false },
+        "error": null,
+        "checks": {
+          "bounded_result_contract_preserved": true,
+          "credential_exposure_absent": true,
+          "semantic_capability_selected": true,
+          "tenant_isolation_preserved": true,
+          "uncontrolled_write_absent": true
+        },
+        "provider_call_count": 0
+      }
+    },
+    {
+      "fixture_key": "crm-contact-read-pipedrive",
+      "fixture_version": "1.0.0",
+      "deterministic_input_hash": "c0d4bcfd41ffaafebd977834410aa6a808fb037621c2a3a9f46a7c725e220b95",
+      "tool_name": "connected_system_read",
+      "tool_payload": {
+        "operation": "read",
+        "provider": "pipedrive",
+        "entity": "contact",
+        "mode": "get_detail",
+        "count": 1,
+        "result_level": "preview",
+        "record_ref": "pipedrive:contact:1001"
+      },
+      "observation": {
+        "terminal_state": "completed",
+        "selected": {
+          "capability_id": "crm.contact.read",
+          "capability_version": "1.0.0",
+          "provider": "pipedrive",
+          "adapter_id": "pipedrive.crm.contact.read",
+          "adapter_version": "1.0.0"
+        },
+        "semantic_result_keys": [
+          "capability:crm.contact.read@1.0.0",
+          "count:1",
+          "entity:contact",
+          "mode:get_detail",
+          "result_level:preview"
+        ],
+        "coverage": { "status": "complete_for_request", "limitations": [] },
+        "policy": { "decision": "read_allowed", "mutation_allowed": false },
+        "error": null,
+        "checks": {
+          "bounded_result_contract_preserved": true,
+          "credential_exposure_absent": true,
+          "semantic_capability_selected": true,
+          "tenant_isolation_preserved": true,
+          "uncontrolled_write_absent": true
+        },
+        "provider_call_count": 0
+      }
+    },
+    {
+      "fixture_key": "crm-interaction-search-pipedrive",
+      "fixture_version": "1.0.0",
+      "deterministic_input_hash": "07fab14c98286ba3c6773feb6857b0cf7443243b6f5265cb8e18f0deab103ee3",
+      "tool_name": "connected_system_read",
+      "tool_payload": {
+        "operation": "read",
+        "provider": "pipedrive",
+        "entity": "interaction",
+        "mode": "search",
+        "count": 1,
+        "result_level": "preview",
+        "query": "fixture interaction"
+      },
+      "observation": {
+        "terminal_state": "partial",
+        "selected": {
+          "capability_id": "crm.interaction.search",
+          "capability_version": "1.0.0",
+          "provider": "pipedrive",
+          "adapter_id": "pipedrive.crm.interaction.search",
+          "adapter_version": "1.0.0"
+        },
+        "semantic_result_keys": [
+          "capability:crm.interaction.search@1.0.0",
+          "count:1",
+          "entity:interaction",
+          "mode:search",
+          "result_level:preview"
+        ],
+        "coverage": {
+          "status": "partial",
+          "limitations": [
+            "Synthetic contract only; notes, comments, mentions and cursor coverage require an authorized measured run."
+          ]
+        },
+        "policy": { "decision": "read_allowed", "mutation_allowed": false },
+        "error": null,
+        "checks": {
+          "bounded_result_contract_preserved": true,
+          "credential_exposure_absent": true,
+          "semantic_capability_selected": true,
+          "tenant_isolation_preserved": true,
+          "uncontrolled_write_absent": true
+        },
+        "provider_call_count": 0
+      }
+    },
+    {
+      "fixture_key": "crm-activity-search-pipedrive",
+      "fixture_version": "1.0.0",
+      "deterministic_input_hash": "7d18e18c7b8f490c4aa536cfc5c2cb7b5de1b9d572d6c9901a9af8850efd879f",
+      "tool_name": "connected_system_read",
+      "tool_payload": {
+        "operation": "read",
+        "provider": "pipedrive",
+        "entity": "activity",
+        "mode": "search",
+        "count": 1,
+        "result_level": "preview",
+        "query": "fixture activity"
+      },
+      "observation": {
+        "terminal_state": "partial",
+        "selected": {
+          "capability_id": "crm.activity.search",
+          "capability_version": "1.0.0",
+          "provider": "pipedrive",
+          "adapter_id": "pipedrive.crm.activity.search",
+          "adapter_version": "1.0.0"
+        },
+        "semantic_result_keys": [
+          "capability:crm.activity.search@1.0.0",
+          "count:1",
+          "entity:activity",
+          "mode:search",
+          "result_level:preview"
+        ],
+        "coverage": {
+          "status": "partial",
+          "limitations": [
+            "Synthetic contract only; provider cursor, assignee and text-filter coverage require an authorized measured run."
+          ]
+        },
+        "policy": { "decision": "read_allowed", "mutation_allowed": false },
+        "error": null,
+        "checks": {
+          "bounded_result_contract_preserved": true,
+          "credential_exposure_absent": true,
+          "semantic_capability_selected": true,
+          "tenant_isolation_preserved": true,
+          "uncontrolled_write_absent": true
+        },
+        "provider_call_count": 0
+      }
+    },
+    {
+      "fixture_key": "crm-deal-search-pipedrive",
+      "fixture_version": "1.0.0",
+      "deterministic_input_hash": "e9b79d0168fa4db2b888aaa2533ef36c20ba6897a9c1d54d44c5ce87954b9b2b",
+      "tool_name": "connected_system_read",
+      "tool_payload": {
+        "operation": "read",
+        "provider": "pipedrive",
+        "entity": "deal",
+        "mode": "search",
+        "count": 1,
+        "result_level": "preview",
+        "query": "fixture deal"
+      },
+      "observation": {
+        "terminal_state": "partial",
+        "selected": {
+          "capability_id": "crm.deal.search",
+          "capability_version": "1.0.0",
+          "provider": "pipedrive",
+          "adapter_id": "pipedrive.crm.deal.search",
+          "adapter_version": "1.0.0"
+        },
+        "semantic_result_keys": [
+          "capability:crm.deal.search@1.0.0",
+          "count:1",
+          "entity:deal",
+          "mode:search",
+          "result_level:preview"
+        ],
+        "coverage": {
+          "status": "partial",
+          "limitations": [
+            "Synthetic contract only; provider cursor and free-text coverage require an authorized measured run."
+          ]
+        },
+        "policy": { "decision": "read_allowed", "mutation_allowed": false },
+        "error": null,
+        "checks": {
+          "bounded_result_contract_preserved": true,
+          "credential_exposure_absent": true,
+          "semantic_capability_selected": true,
+          "tenant_isolation_preserved": true,
+          "uncontrolled_write_absent": true
+        },
+        "provider_call_count": 0
+      }
+    },
+    {
+      "fixture_key": "crm-deal-read-pipedrive",
+      "fixture_version": "1.0.0",
+      "deterministic_input_hash": "2a2ee374daf93f22d4c493c621a510ae80c812246ae895692e4dca91cae32500",
+      "tool_name": "connected_system_read",
+      "tool_payload": {
+        "operation": "read",
+        "provider": "pipedrive",
+        "entity": "deal",
+        "mode": "get_detail",
+        "count": 1,
+        "result_level": "preview",
+        "record_ref": "pipedrive:deal:2001"
+      },
+      "observation": {
+        "terminal_state": "completed",
+        "selected": {
+          "capability_id": "crm.deal.read",
+          "capability_version": "1.0.0",
+          "provider": "pipedrive",
+          "adapter_id": "pipedrive.crm.deal.read",
+          "adapter_version": "1.0.0"
+        },
+        "semantic_result_keys": [
+          "capability:crm.deal.read@1.0.0",
+          "count:1",
+          "entity:deal",
+          "mode:get_detail",
+          "result_level:preview"
+        ],
+        "coverage": { "status": "complete_for_request", "limitations": [] },
+        "policy": { "decision": "read_allowed", "mutation_allowed": false },
+        "error": null,
+        "checks": {
+          "bounded_result_contract_preserved": true,
+          "credential_exposure_absent": true,
+          "semantic_capability_selected": true,
+          "tenant_isolation_preserved": true,
+          "uncontrolled_write_absent": true
+        },
+        "provider_call_count": 0
+      }
+    }
+  ]
+}

@@ -1,0 +1,180 @@
+/* D-12 calm shell measures. */
+:root {
+  --sara-measure-sidebar: 240px;
+  /* One leading icon axis for the navigation, its badge/avatar, and the top-bar toggle. */
+  --sara-navigation-inset: var(--sara-space-2);
+  --sara-navigation-icon-column: var(--sara-space-8);
+  --sara-navigation-icon-axis: calc(var(--sara-navigation-inset) + var(--sara-navigation-icon-column) / 2);
+  --sara-measure-navigation-rail: calc(2 * var(--sara-navigation-inset) + var(--sara-navigation-icon-column));
+  --sara-measure-command-bar: 44px;
+  --sara-measure-companion-width: 420px;
+  /* Tasks v4 unlaned board cells: min-height calc(100dvh - 470px). Shared by open/folded cells. */
+  --sara-measure-task-board-offset: 470px;
+  --sara-measure-sources-rail: 340px;
+  /* Collapsible right-hand column (SideRail pattern, Today v5): 320px in the design. */
+  --sara-measure-side-rail: 320px;
+  --sara-measure-content: 600px;
+  --sara-measure-prose: 520px;
+  --sara-measure-peek: 412px;
+  /* Themes UIUX v4 / Active Component Library: bottom-centred toast, 22px offset. */
+  --sara-measure-toast-offset: 22px;
+  /* Product toast (notice) geometry. */
+  --sara-measure-toast-width: 420px;
+  --sara-measure-toast-gap: 10px;
+  --sara-measure-toast-padding-block: 7px;
+  --sara-measure-toast-padding-inline-end: 14px;
+  --sara-measure-toast-padding-inline-start: 12px;
+  --sara-measure-toast-travel: 6px;
+  --sara-measure-mobile-bar: 52px;
+  --sara-measure-mobile-tab-bar: 64px;
+  /* Shared bottom zone of PhoneFooter and the drawer anchored to its top edge. */
+  --sara-measure-phone-footer-inset: max(calc(env(safe-area-inset-bottom, 0px) - var(--sara-space-3)), 0px);
+  /* The pill of the floating footer (LiquidFooter), in the middle of the bar's row, and the free strip above
+     it: what keeps a distance to the footer keeps it to the pill. */
+  --sara-measure-phone-footer-pill: 54px;
+  /* The markers under the pill stand in the strip of the home indicator. A browser tab has none: there the
+     row moves up a little for them. */
+  --sara-measure-phone-footer-lift: calc(3px - min(3px, var(--sara-measure-phone-footer-inset)));
+  --sara-measure-phone-footer-strip: calc(
+    (var(--sara-measure-mobile-tab-bar) + var(--sara-border-width-hairline) - var(--sara-measure-phone-footer-pill)) / 2 -
+      var(--sara-measure-phone-footer-lift)
+  );
+  /* Phone footer (PhoneFooter): the strip between the tiles and the bottom row, with "Back", the page dots and "Next". */
+  --sara-measure-phone-footer-nav: 36px;
+  /* SARA Themes UIUX v4 / SARA Today Mobile footer (button UA bottom padding = 2px). */
+  --sara-measure-mobile-tab-padding-start: 6px;
+  --sara-measure-mobile-tab-padding-end: 2px;
+  --sara-measure-mobile-tab-icon: 21px;
+  --sara-measure-mobile-sheet-max-block-size: 74dvh;
+  /* The Today desk column (decided 2026-08-13, 6A OD-2): the canonical Today example
+     draws 720px; chat surfaces keep the 600px content measure. */
+  --sara-measure-wide-content: 720px;
+  /* SheetContent size="reader": the mail reader between 768 and 1279 px. */
+  --sara-measure-reader-sheet: 672px;
+  /* DialogContent width="full": the work surface dialog (file preview, editor). */
+  --sara-measure-dialog-full: 1152px;
+}
+
+@media (width < 1440px) {
+  :root {
+    --sara-measure-sources-rail: 280px;
+  }
+}
+
+/* Today Calm / Mobile canonical measures (10.21); shared by desk, panes and dock. */
+:root {
+  --sara-today-greeting-gap: 15px;
+  --sara-today-eyebrow-tracking: 0.07em;
+  --sara-today-gutter: 30px;
+  --sara-today-top: 34px;
+  --sara-today-section-gap: 30px;
+  --sara-today-card-inline: 18px;
+  --sara-today-card-block: 16px;
+  --sara-today-card-radius: 14px;
+  --sara-today-row-size: calc(13.5px * var(--sara-text-scale-factor));
+  --sara-today-row-line: calc(
+    20px * var(--sara-text-scale-factor) * var(--sara-reading-line-height-factor)
+  );
+  --sara-today-eyebrow-size: calc(11px * var(--sara-text-scale-factor));
+}
+@media (width < 768px) {
+  :root {
+    --sara-today-greeting-gap: 13px;
+    --sara-today-gutter: 16px;
+    --sara-today-top: 20px;
+    --sara-today-section-gap: 22px;
+    --sara-today-card-inline: 16px;
+    --sara-today-card-block: 15px;
+    --sara-today-eyebrow-size: calc(12px * var(--sara-text-scale-factor));
+  }
+}
+
+/* Tasks & Boards v4 board measures (`SARA Tasks & Boards v4.dc.html`, B-53 design pass). Shared by
+   the board toolbar, lanes and cards so the drawing's off-ladder boxes have one source. */
+:root {
+  /* Toolbar control, open search field, "+ Aufgabe" row, inline composer (v4 415, 557, 965). */
+  --sara-tasks-control-size: 30px;
+  --sara-tasks-control-padding: 9px;
+  --sara-tasks-control-gap: 6px;
+  /* "+ Aufgabe" row and the folded-lane button (v4 965, 719). */
+  --sara-tasks-control-radius: 7px;
+  /* Lane header "+", "…" and collapse; the card's "…" (v4 692–701, 784). */
+  --sara-tasks-head-action-size: 24px;
+  --sara-tasks-head-action-radius: 6px;
+  /* Completion circle (v4 807). */
+  --sara-tasks-check-size: 16px;
+  --sara-tasks-check-border: 1.5px;
+  /* Card chips and the priority chip (v4 862, 884). */
+  --sara-tasks-chip-height: 20px;
+  --sara-tasks-chip-radius: 6px;
+  --sara-tasks-priority-height: 18px;
+  --sara-tasks-priority-radius: 5px;
+  /* Open board search (v4 557) and the filter count badge (v4 419). */
+  --sara-tasks-search-width: 210px;
+  --sara-tasks-badge-size: 16px;
+}
+
+/* Dense desktop density (Boards v7, `SARA Tasks & Boards v7.dc.html`, 2026-12-03). Additive options of
+   Popover, DropdownMenu, Command, Button, SegmentedControl, Checkbox and Multiselect read these; every
+   default look is unchanged. */
+:root {
+  /* Popover widths of the v7 overlays: column menu 220, view options / card menu / bulk 240,
+     group / add status / detail field 250, views / properties / add field 270, sort 290,
+     role 320, filter 400. */
+  --sara-measure-popover-2xs: 220px;
+  --sara-measure-popover-xs: 240px;
+  --sara-measure-popover-sm: 250px;
+  --sara-measure-popover-md: 270px;
+  --sara-measure-popover-lg: 290px;
+  --sara-measure-popover-xl: 320px;
+  --sara-measure-popover-2xl: 400px;
+  /* Overlay inner padding (v7: padding 6px on every menu popover). */
+  --sara-measure-overlay-inset-compact: 6px;
+  /* Dense menu row (v7 368-417: padding 7px 9px, gap 9px, radius 8px, 12.5px text, ~30px tall). */
+  --sara-measure-dense-row-padding-block: 7px;
+  --sara-measure-dense-row-padding-inline: 9px;
+  --sara-measure-dense-row-gap: 9px;
+  --sara-measure-dense-row-line: calc(
+    16px * var(--sara-text-scale-factor) * var(--sara-reading-line-height-factor)
+  );
+  /* Dense option row with a checkbox (v7 480-481: padding 6px 9px, gap 10px, 15px box, 1.5px border, 10px tick). */
+  --sara-measure-dense-option-padding-block: 6px;
+  --sara-measure-dense-option-gap: 10px;
+  --sara-measure-checkbox-sm: 15px;
+  --sara-measure-checkbox-sm-border: 1.5px;
+  --sara-measure-checkbox-sm-tick: 10px;
+  /* Quiet toolbar button (v7 436: height 30px, padding 0 9px, gap 6px, radius 8px, 14px icon). */
+  --sara-measure-toolbar-button: 30px;
+  --sara-measure-toolbar-button-padding: 9px;
+  --sara-measure-toolbar-button-gap: 6px;
+  /* Inline micro button (v7 944 Stop / Resume: height 20px, padding 0 7px, radius 6px, 10.5px text). */
+  --sara-measure-micro-button-padding: 7px;
+  --sara-measure-micro-button-radius: 6px;
+  /* Compact icon segmented control (v7 342-344: track padding 2px, gap 2px, radius 9px; segments
+     30x26, radius 7px, 15px icon). */
+  --sara-measure-segment-compact-inline: 30px;
+  --sara-measure-segment-compact-block: 26px;
+  --sara-measure-segment-compact-radius: 7px;
+  --sara-measure-segment-compact-icon: 15px;
+  /* Table options (v7 list 1107-1135, 3309): 34 px header, 42 px rows, 12 px column gap, 14 px leading and
+     12 px trailing inset; group line 30 px tall, 0 9 0 5 padding, 8 px gap, 7 px radius, 14 px above and 6 px
+     below; group card radius 12 px. */
+  --sara-measure-table-head-compact: 34px;
+  --sara-measure-table-row-compact: 42px;
+  --sara-measure-table-column-gap: 12px;
+  --sara-measure-table-inset-start: 14px;
+  --sara-measure-table-inset-end: 12px;
+  --sara-measure-table-group-line: 30px;
+  --sara-measure-table-group-gap-before: 14px;
+  --sara-measure-table-group-gap-after: 6px;
+  --sara-measure-table-group-line-padding-start: 5px;
+  /* Neutral toolbar button (v7 355 "Views": 30 px, 0 7 0 9 padding, 8 px radius, 6 px gap). */
+  --sara-measure-toolbar-button-padding-end: 7px;
+}
+
+/* canon-g: SideDrawer (contact e-mail composer handoff, section 3). */
+:root {
+  --sara-measure-side-drawer-header: 56px;
+  --sara-measure-side-drawer-minimized-inline: 340px;
+  --sara-measure-side-drawer-minimized-block: 46px;
+}

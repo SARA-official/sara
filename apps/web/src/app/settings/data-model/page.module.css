@@ -1,0 +1,104 @@
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-2);
+  padding: calc(var(--sara-space-2) * var(--sara-density-factor)) var(--sara-space-4)
+    calc(var(--sara-space-2) * var(--sara-density-factor)) var(--sara-space-2);
+}
+
+.row + .row,
+.archived {
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-divider));
+}
+
+.link,
+.entry {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: var(--sara-density-hit-target);
+  flex: 1 1 calc(var(--sara-space-20) * 2);
+  align-items: center;
+  gap: var(--sara-space-2);
+  padding: var(--sara-space-1) var(--sara-space-2);
+  border-radius: var(--sara-radius-sm);
+  color: inherit;
+  text-decoration: none;
+}
+
+.link:hover {
+  background: hsl(var(--sara-color-bg-hover));
+}
+
+.link:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+}
+
+/* Both buttons stay together, also when they drop below the name on the phone. */
+.actions {
+  display: inline-flex;
+  flex: none;
+  gap: var(--sara-space-1);
+}
+
+.typeIcon {
+  display: inline-flex;
+  padding: var(--sara-space-1);
+  border-radius: var(--sara-radius-xs);
+}
+
+.text {
+  min-width: 0;
+}
+
+.name,
+.description {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.name {
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-size);
+  font-weight: var(--sara-text-label-weight);
+  line-height: var(--sara-text-body-line-height);
+}
+
+.description {
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.archivedTitle {
+  margin: 0;
+  padding: var(--sara-space-4) var(--sara-space-4) var(--sara-space-1);
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-label-strong-size);
+  font-weight: var(--sara-text-label-strong-weight);
+  line-height: var(--sara-text-label-strong-line-height);
+}
+
+.fields {
+  display: grid;
+  gap: var(--sara-space-3);
+}
+
+/* Phone: the name takes the full width, the two buttons stand below it at the end edge. */
+@media (max-width: 639px) {
+  .row:has(.actions) .link {
+    flex-basis: 100%;
+  }
+
+  .actions {
+    margin-inline-start: auto;
+  }
+}

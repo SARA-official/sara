@@ -1,0 +1,100 @@
+.frame {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  min-block-size: 0;
+  block-size: 100dvh;
+  color: hsl(var(--sara-color-text-primary));
+  background: hsl(var(--sara-color-bg-canvas));
+}
+
+.column {
+  inline-size: min(100%, 42rem);
+  margin-inline: auto;
+  padding-inline: var(--sara-space-6);
+}
+
+.toolbar {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--sara-space-2);
+  min-block-size: 4.25rem;
+}
+
+.language { max-inline-size: min(14rem, 55vw); }
+
+.transcript { overflow-y: auto; overscroll-behavior: contain; }
+/* Two turns stand twice as far apart as a card from its question. The chat has 68 px between texts, but fills
+   44 of them with its action row, which the welcome does not have. */
+.content { --welcome-turn-gap: var(--sara-space-8); --welcome-card-gap: var(--sara-space-4); display: grid; gap: var(--welcome-turn-gap); padding-block: clamp(1.75rem, 5vh, 3.5rem) var(--sara-space-8); }
+.welcomeContent { padding-block-start: clamp(2.5rem, 12vh, 8rem); }
+.greeting { display: grid; justify-items: start; gap: var(--sara-space-4); }
+.greeting:has(+ .assistantTurn) { margin-block-end: calc(var(--sara-space-6) - var(--welcome-turn-gap)); }
+.greeting p { margin: 0; max-inline-size: 39ch; color: hsl(var(--sara-color-text-secondary)); }
+.greeting h1 {
+  margin: 0;
+  font: var(--sara-text-display-weight) var(--sara-text-display-size)/1.18 var(--sara-text-display-family);
+  letter-spacing: var(--sara-text-display-letter-spacing);
+  overflow-wrap: anywhere;
+}
+.welcomeContent .greeting h1 { font-size: clamp(2.2rem, 6vw, 3.25rem); }
+.card { display: grid; gap: var(--sara-space-4); }
+.card h2 { margin: 0; font-size: var(--sara-text-subsection-title-size); font-weight: var(--sara-text-subsection-title-weight); }
+.cardHeading { display: flex; align-items: center; gap: var(--sara-space-2); }
+.cardHeading svg { color: hsl(var(--sara-color-text-secondary)); }
+.providerPicker { display: grid; min-inline-size: 0; }
+.answer { min-inline-size: 0; }
+.card p, .assistantTurn > p, .userTurn p { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
+.field { display: grid; gap: var(--sara-space-1); min-inline-size: 0; }
+.centred { text-align: center; }
+.providerBudget, .serverPort { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sara-space-3); align-items: end; }
+.providerBudget > .field:first-child, .serverPort > .field:first-child { grid-column: span 2; }
+.modelFields { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); gap: var(--sara-space-3); align-items: end; }
+.ownerFields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sara-space-3); align-items: start; }
+.note { display: block; color: hsl(var(--sara-color-text-muted)); font-size: var(--sara-text-metadata-size); }
+.link { color: hsl(var(--sara-color-text-link)); text-underline-offset: .15em; justify-self: start; }
+
+.summary {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: var(--sara-space-4);
+  align-items: center;
+  padding: var(--sara-space-4);
+  background: hsl(var(--sara-color-bg-surface-inset));
+  border: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+  border-radius: var(--sara-radius-lg);
+}
+
+.modelName { font-size: var(--sara-text-section-title-size); font-weight: var(--sara-text-section-title-weight); }
+.summaryBudget { margin: 0; padding-inline-start: var(--sara-space-4); border-inline-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default)); }
+.summaryBudget dd, .priceFields dd { margin: 0; font-variant-numeric: tabular-nums; font-weight: var(--sara-text-body-strong-weight); }
+.summaryBudget dd { overflow-wrap: anywhere; }
+.prices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sara-space-2) var(--sara-space-4); }
+.priceFields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sara-space-2); margin: 0; }
+.connections { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sara-space-2); }
+.connectionOption { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: var(--sara-space-3); }
+.newTurns { display: grid; gap: var(--welcome-turn-gap); }
+.attached { display: grid; gap: var(--welcome-card-gap); margin-block-start: calc(var(--welcome-card-gap) - var(--welcome-turn-gap)); }
+.attached:empty { display: none; }
+.tail { margin-block-start: calc(-1 * var(--welcome-turn-gap)); }
+.newTurns:empty { display: none; }
+.assistantTurn { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--sara-space-3); align-items: start; max-inline-size: 62ch; }
+.userTurn { display: flex; justify-content: flex-end; gap: var(--sara-space-2); align-items: start; }
+.userTurn p { background: hsl(var(--sara-color-bg-panel)); border: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet)); border-radius: var(--sara-radius-xl); padding: var(--sara-space-2) var(--sara-space-4); }
+.footer { padding-block: var(--sara-space-2) max(var(--sara-space-6), env(safe-area-inset-bottom)); }
+.srOnly { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (max-width: 38rem) {
+  .column { padding-inline: var(--sara-space-4); }
+  .content { padding-block-start: var(--sara-space-4); }
+  .welcomeContent { padding-block-start: clamp(2rem, 8vh, 4rem); }
+}
+
+@media (max-width: 32rem) {
+  .connections, .prices, .ownerFields { grid-template-columns: minmax(0, 1fr); }
+  .modelFields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .modelFields > :first-child { grid-column: 1 / -1; }
+  .providerBudget, .summary { grid-template-columns: minmax(0, 1fr); }
+  .providerBudget > .field:first-child { grid-column: auto; }
+  .summaryBudget { padding-inline-start: 0; padding-block-start: var(--sara-space-3); border-inline-start: 0; border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default)); }
+}

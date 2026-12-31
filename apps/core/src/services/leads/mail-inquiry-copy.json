@@ -1,0 +1,18 @@
+{
+  "de": {
+    "title": "Mögliche Anfrage",
+    "confirm": "Lead anlegen",
+    "reject": "Keine Anfrage",
+    "source": "Mail",
+    "question": "Soll ein Lead angelegt werden?",
+    "noSubject": "Ohne Betreff"
+  },
+  "en": {
+    "title": "Possible inquiry",
+    "confirm": "Create lead",
+    "reject": "Not an inquiry",
+    "source": "Mail",
+    "question": "Should a lead be created?",
+    "noSubject": "No subject"
+  }
+}

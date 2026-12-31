@@ -1,0 +1,182 @@
+{
+  "schema": "sara.db-baseline.historical-authorities.v1",
+  "status": "frozen-archive-only",
+  "active_discovery": false,
+  "fresh_install_replay": false,
+  "inventory_reference": {
+    "path": "docs/database-baseline/artifacts/lane-a-migration-inventory.json",
+    "schema": "sara.db-baseline.migration-authority-inventory.v1",
+    "artifact_sha256": "2ef8e3fcc68b4888327c3465326e79a0da96c6b9051a15f32156d8db654cf39f",
+    "source_revision": "84c223ba72db834af0ab6ffdf5120729e6c5111b",
+    "classified_sources": 463,
+    "unclassified_sources": 0,
+    "sorted_source_paths_sha256": "67423a79e50a872902eb246e29a58d8a4e30b90cfe0c59599289dcc77186d0b0",
+    "sorted_path_content_sha256": "32bb3f083bf982edc1e0ce262256b3111a8eb5137bd059fbd0628c20c70c4a3e"
+  },
+  "schema_cutover": {
+    "source_revision": "1fcf6fee074ff4a728548ef03a1bca1bc85cdae2",
+    "source_path": "scripts/test-db/schema/public-schema.sql",
+    "source_sha256": "f6690be43db789ace4f578b87a9d57b51f5abe29b18009539cdc834a04cea82d",
+    "historical_migrations_replayed": false
+  },
+  "historical_roots": [
+    {
+      "id": "top-level-sql-history",
+      "path": "supabase/migrations",
+      "tracked_files_at_inventory_revision": 84,
+      "inventory_classified_files": 80,
+      "inventory_classifications": ["historical_top_level_sql", "nested_legacy_sql"],
+      "non_inventory_support_files": 4,
+      "disposition": "archive-only",
+      "active_discovery": false,
+      "fresh_install_replay": false
+    },
+    {
+      "id": "legacy-package-sql-history",
+      "path": "packages/db/migrations",
+      "tracked_files_at_inventory_revision": 19,
+      "inventory_classified_files": 18,
+      "inventory_classifications": ["legacy_package_sql_track"],
+      "non_inventory_support_files": 1,
+      "disposition": "archive-only",
+      "active_discovery": false,
+      "fresh_install_replay": false
+    },
+    {
+      "id": "supabase-cli-package-sql-history",
+      "path": "packages/db/supabase/migrations",
+      "tracked_files_at_inventory_revision": 32,
+      "inventory_classified_files": 31,
+      "inventory_classifications": ["supabase_cli_package_sql_track"],
+      "non_inventory_support_files": 1,
+      "disposition": "archive-only",
+      "active_discovery": false,
+      "fresh_install_replay": false
+    },
+    {
+      "id": "core-typescript-history",
+      "path": "database/archive/core-ts-chain-2026-05/migrations",
+      "tracked_files_at_inventory_revision": 253,
+      "inventory_classified_files": 253,
+      "inventory_classifications": [
+        "colocated_migration_test",
+        "inline_typescript_migration",
+        "legacy_manual_runner",
+        "manual_dynamic_runner",
+        "migration_directory_documentation",
+        "sql_wrapper_alias",
+        "test_fixture_seed"
+      ],
+      "non_inventory_support_files": 0,
+      "disposition": "archive-only",
+      "active_discovery": false,
+      "fresh_install_replay": false
+    }
+  ],
+  "relationship_indexes": [
+    {
+      "kind": "direct-sql-wrappers",
+      "inventory_pointer": "/sources?classification=sql_wrapper_alias",
+      "expected_count": 16,
+      "disposition": "archive-only"
+    },
+    {
+      "kind": "exact-duplicate-groups",
+      "inventory_pointer": "/exact_duplicate_groups",
+      "expected_count": 13,
+      "disposition": "evidence-only"
+    },
+    {
+      "kind": "divergent-same-basename-groups",
+      "inventory_pointer": "/divergent_same_basename_groups",
+      "expected_count": 3,
+      "disposition": "evidence-only-no-automatic-deduplication"
+    },
+    {
+      "kind": "semantic-alias-candidates",
+      "inventory_pointer": "/explicit_semantic_alias_candidates",
+      "expected_count": 14,
+      "disposition": "evidence-only-no-automatic-deduplication"
+    }
+  ],
+  "historical_defects": [
+    {
+      "id": "timeline-index-non-immutable-predicate",
+      "broken_paths": [
+        "supabase/migrations/009_add_timeline_indexes.sql",
+        "packages/db/migrations/009_add_timeline_indexes.sql"
+      ],
+      "divergent_repaired_path": "packages/db/supabase/migrations/009_add_timeline_indexes.sql",
+      "disposition": "all-variants-archive-only"
+    },
+    {
+      "id": "empty-historical-files",
+      "inventory_pointer": "/sources?empty=true",
+      "expected_count": 3,
+      "disposition": "archive-only-not-migration-equivalence"
+    }
+  ],
+  "historical_execution_paths": [
+    {
+      "id": "root-db-migrate-command",
+      "path": "package.json",
+      "selector": "scripts.db:migrate",
+      "disposition": "archive-only-command-not-canonical"
+    },
+    {
+      "id": "core-manual-dynamic-runner",
+      "path": "database/archive/core-ts-chain-2026-05/migrations/run-migration.ts",
+      "disposition": "archive-only-runner-not-canonical"
+    },
+    {
+      "id": "core-migrate-command",
+      "path": "apps/core/package.json",
+      "selector": "scripts.migrate",
+      "disposition": "archive-only-command-not-canonical"
+    },
+    {
+      "id": "legacy-hats-runner",
+      "path": "database/archive/core-ts-chain-2026-05/migrations/run-hats-migration.js",
+      "disposition": "archive-only-runner-not-canonical"
+    },
+    {
+      "id": "package-db-stdin-runner",
+      "path": "packages/db/package.json",
+      "selector": "scripts.db:migrate",
+      "disposition": "archive-only-command-not-canonical"
+    },
+    {
+      "id": "package-supabase-cli-configuration",
+      "path": "packages/db/supabase/config.toml",
+      "disposition": "archive-only-discovery-not-canonical"
+    },
+    {
+      "id": "secure-startup-sql-runner",
+      "path": "scripts/docker-secure-startup.sh",
+      "disposition": "archive-only-runner-not-canonical"
+    }
+  ],
+  "excluded_non_historical_authorities": [
+    {
+      "id": "runtime-pgcrypto-ddl",
+      "path": "apps/core/src/services/EncryptionService.ts",
+      "disposition": "excluded-from-canonical-authority-follow-up-before-live-adoption"
+    },
+    {
+      "id": "dormant-calendar-sharing-schema",
+      "path": "apps/core/src/services/CalendarSharingService.ts",
+      "disposition": "excluded-until-explicitly-adopted"
+    },
+    {
+      "id": "test-only-migration-material",
+      "inventory_pointer": "/sources?classification=colocated_migration_test|test_only_migration_consumer|isolated_test_db_tooling|test_fixture_sql|test_fixture_seed",
+      "disposition": "test-only-never-active-forward-discovery"
+    }
+  ],
+  "canonical_forward_authority": {
+    "manifest_path": "database/forward/manifest.json",
+    "migration_root": "database/forward/migrations",
+    "discovery": "explicit-manifest-only",
+    "historical_roots_included": false
+  }
+}

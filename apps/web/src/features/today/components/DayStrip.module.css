@@ -1,0 +1,171 @@
+/* The phone's day line. Numbers from the phone design: strip 44 px, line at 13, blocks 13 px high at 7,
+   marker 1.5 x 23 at 2, ticks at 29. */
+.root {
+  --strip-line: calc(var(--sara-space-3) + var(--sara-border-width-hairline));
+  --strip-block-top: calc(var(--sara-space-2) - var(--sara-border-width-hairline));
+  --strip-marker: calc(var(--sara-space-6) - var(--sara-border-width-hairline));
+  --strip-tick-top: calc(var(--sara-control-height-xs) + var(--sara-border-width-hairline));
+  --strip-label-reach: calc(var(--sara-space-8) + var(--sara-space-1));
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-3);
+}
+
+.head {
+  position: relative;
+  block-size: var(--sara-text-metadata-line-height);
+}
+
+/* The label sits over the marker (centred on it, kept inside the strip at both ends). */
+.now {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: clamp(var(--strip-label-reach), var(--now), calc(100% - var(--strip-label-reach)));
+  transform: translateX(-50%);
+  white-space: nowrap;
+  color: hsl(var(--sara-color-status-warning-text));
+  font-size: var(--sara-text-metadata-size);
+  font-weight: var(--sara-text-label-strong-weight);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--sara-text-metadata-line-height);
+}
+
+.strip {
+  position: relative;
+  block-size: var(--sara-control-height-lg);
+}
+
+.line {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: var(--strip-line);
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+}
+
+.block,
+.free {
+  position: absolute;
+  inset-block-start: var(--strip-block-top);
+  block-size: var(--strip-line);
+  border-radius: var(--sara-radius-2xs);
+}
+
+.block {
+  background: hsl(var(--today-timeline-bar, var(--sara-color-border-default)));
+}
+
+.free {
+  border: var(--sara-border-width-hairline) dashed hsl(var(--sara-color-agent-accent));
+  background: hsl(var(--sara-color-bg-drop-target));
+}
+
+.marker {
+  position: absolute;
+  inset-block-start: var(--sara-space-0-5);
+  inline-size: var(--sara-border-width-focus);
+  block-size: var(--strip-marker);
+  background: hsl(var(--sara-color-status-warning-text));
+}
+
+.tick {
+  position: absolute;
+  inset-block-start: var(--strip-tick-top);
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-metadata-size);
+  font-variant-numeric: tabular-nums;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* Time column and gap are those of the day list below it (DayCard), so every title sits on one edge. */
+.item {
+  display: grid;
+  grid-template-columns: minmax(var(--today-time-col), max-content) minmax(0, 1fr);
+  column-gap: var(--sara-space-3);
+  align-items: baseline;
+}
+
+.time {
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-large-line-height);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sara-space-0-5);
+  min-width: 0;
+}
+
+.title {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sara-space-2);
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-markdown-size);
+  font-weight: var(--sara-text-body-strong-weight);
+  line-height: var(--sara-text-body-large-line-height);
+  text-wrap: pretty;
+}
+
+.title.eventTitle {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  max-inline-size: 100%;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+
+.note {
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  text-wrap: pretty;
+}
+
+.item[data-done] .title,
+.item[data-done] .time {
+  color: hsl(var(--sara-color-text-secondary));
+}
+
+.hold {
+  margin-block-start: var(--sara-space-2);
+}
+
+/* 10.78 T2: provenance and own answer under the title; the declined event is light grey and struck through. */
+.origin {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sara-space-1);
+  min-width: 0;
+  max-inline-size: 100%;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+}
+
+.originAccount {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.item[data-status='declined'] .title,
+.item[data-status='declined'] .time {
+  color: hsl(var(--sara-color-text-muted));
+  opacity: 0.7;
+  text-decoration: line-through;
+}

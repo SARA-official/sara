@@ -1,0 +1,93 @@
+.displayPanel {
+  border-block-start: var(--sara-border-width-default) solid hsl(var(--sara-color-border-quiet));
+  padding-block: var(--sara-space-3);
+}
+
+.displaySections {
+  display: grid;
+  gap: var(--sara-space-2);
+}
+
+.displayMetricRow {
+  display: grid;
+  justify-items: stretch;
+  gap: var(--sara-space-2);
+  inline-size: 100%;
+  padding-block-start: var(--sara-space-2);
+  border-block-start: var(--sara-border-width-default) solid hsl(var(--sara-color-border-quiet));
+}
+
+.displayMetricRow > button {
+  --sara-hit-neighbour-gap-block: var(--sara-space-2);
+}
+
+.disclosure {
+  padding: var(--sara-space-4);
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-md);
+  background: hsl(var(--sara-color-bg-surface-subtle));
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+}
+
+.disclosure p {
+  margin: 0;
+}
+
+/* Record filter popover (prototype v7 "Conditions"): small-caps label, then one row with field
+   112, condition 118, value (rest) and a 24px remove, 5px apart, inset 3px 6px. Widths sit on our
+   wrappers; every cell may shrink, so nothing reaches past the popover. */
+.filterEditor {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  inline-size: 100%;
+  min-inline-size: 0;
+}
+
+.filterTitle {
+  margin: 0;
+  padding: var(--sara-space-2) var(--sara-space-2) var(--sara-space-1);
+  color: hsl(var(--sara-color-text-meta));
+  font-size: var(--sara-text-eyebrow-size);
+  font-weight: var(--sara-text-eyebrow-weight);
+  letter-spacing: var(--sara-text-eyebrow-letter-spacing);
+  line-height: var(--sara-text-eyebrow-line-height);
+  text-transform: uppercase;
+}
+
+.filterHint {
+  margin: 0;
+  padding: 0 var(--sara-space-2) var(--sara-space-2);
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.filterRow {
+  display: grid;
+  grid-template-columns: minmax(0, 7rem) minmax(0, 7.375rem) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--sara-space-1);
+  min-inline-size: 0;
+  padding: var(--sara-space-0-5) var(--sara-space-2);
+}
+
+.filterField,
+.filterOperator,
+.filterValue {
+  display: grid;
+  min-inline-size: 0;
+}
+
+@media (width < 768px) {
+  .filterRow {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  }
+
+  .filterValue {
+    grid-column: 1 / 3;
+    grid-row: 2;
+  }
+}

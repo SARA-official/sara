@@ -1,0 +1,11 @@
+{
+  "schema": "sara.flyway-lock.v1",
+  "edition": "community",
+  "version": "13.6.0",
+  "image": "docker.io/redgate/flyway",
+  "platform": "linux/amd64",
+  "manifest_digest": "sha256:8a18f15fb16fd54bd560949650d1d2a68f36e3b3fdf3f92c3088c45aae220bca",
+  "index_digest": "sha256:02200773104f7c370690884ea08210cdc6030336e38cce8f56c2163576483421",
+  "source": "https://hub.docker.com/r/redgate/flyway",
+  "verified_at_utc": "2026-09-12T16:48:00Z"
+}

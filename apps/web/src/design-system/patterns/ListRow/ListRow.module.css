@@ -1,0 +1,164 @@
+.root {
+  position: relative;
+  display: flex;
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: var(--sara-density-hit-target);
+  align-items: flex-start;
+  gap: var(--sara-space-3);
+  border: 0;
+  border-block-end: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+  /* The row carries lines, its own or the list's: a rounded corner would bend them at both ends. */
+  border-radius: 0;
+  padding: var(--sara-space-3) var(--sara-space-4);
+  background: transparent;
+  color: hsl(var(--sara-color-text-primary));
+  cursor: pointer;
+  font-family: var(--sara-text-body-family);
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  text-align: start;
+  text-decoration: none;
+}
+
+.root[data-divider='none'] {
+  border-block-end: 0;
+}
+
+.root[data-expanded] {
+  background: hsl(var(--sara-color-bg-surface-inset));
+}
+
+.chevron {
+  display: inline-flex;
+  flex: none;
+  align-self: center;
+  color: hsl(var(--sara-color-text-muted));
+  transition: transform var(--sara-motion-fast) var(--sara-ease-standard);
+}
+
+.root[data-expanded] > .chevron {
+  transform: rotate(90deg);
+}
+
+.root:hover:not(:disabled) {
+  background: hsl(var(--sara-color-bg-surface-inset));
+}
+
+.root[data-selected],
+.root[data-selected]:hover:not(:disabled) {
+  background: hsl(var(--sara-color-bg-row-selected));
+}
+
+/* The accent bar: selection is never colour of the fill alone. */
+.root[data-selected]::before {
+  content: '';
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  inline-size: calc(var(--sara-space-0-5) * 1.5);
+  background: hsl(var(--sara-color-action-primary));
+}
+
+.root:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: calc(-1 * var(--sara-border-width-focus));
+}
+
+.root:disabled {
+  color: hsl(var(--sara-color-text-muted));
+  cursor: not-allowed;
+}
+
+.leading,
+.trailing {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+}
+
+.trailing {
+  min-block-size: var(--sara-text-body-line-height);
+  color: hsl(var(--sara-color-text-secondary));
+}
+
+.content {
+  display: flex;
+  min-inline-size: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--sara-space-1);
+}
+
+.head {
+  display: flex;
+  min-inline-size: 0;
+  align-items: flex-start;
+  gap: var(--sara-space-2);
+}
+
+.title,
+.preview {
+  display: -webkit-box;
+  min-inline-size: 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: break-word;
+}
+
+.title {
+  flex: 1 1 auto;
+  font-weight: var(--sara-text-body-strong-weight);
+}
+
+.preview {
+  color: hsl(var(--sara-color-text-secondary));
+  font-family: var(--sara-text-body-small-family);
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.meta {
+  color: hsl(var(--sara-color-text-muted));
+  font-family: var(--sara-text-metadata-family);
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+}
+
+/* A tray or choice list: rows without lines, the fill is a rounded chip. */
+.root[data-row-density='compact'][data-divider='none'] {
+  border-radius: var(--sara-radius-sm);
+}
+
+.root[data-row-density='compact'] {
+  min-block-size: var(--sara-measure-toolbar-button);
+  align-items: center;
+  gap: var(--sara-space-2);
+  padding: var(--sara-space-1) var(--sara-space-2);
+}
+
+.root[data-row-density='compact'] .head {
+  align-items: center;
+}
+
+.root[data-row-density='compact'] .title {
+  display: block;
+  font-weight: var(--sara-text-body-weight);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (pointer: coarse) {
+  .root[data-row-density='compact'] {
+    min-block-size: var(--sara-density-hit-target);
+  }
+}
+
+.previewList {
+  max-inline-size: var(--sara-measure-side-rail);
+  overflow: hidden;
+  border: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-lg);
+  background: hsl(var(--sara-color-bg-surface));
+}

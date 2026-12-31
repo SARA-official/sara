@@ -1,0 +1,14 @@
+.body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-block-size: 0;
+}
+
+/* The reading pane's aside is the one scroll container: it fills the drawer under the handle. */
+.body > [data-email-detail] {
+  flex: 1 1 auto;
+  block-size: auto;
+  overscroll-behavior: contain;
+  padding-block-end: var(--sara-drawer-bottom-inset);
+}

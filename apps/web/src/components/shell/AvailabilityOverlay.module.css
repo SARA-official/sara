@@ -1,0 +1,41 @@
+.overlay {
+  position: fixed;
+  inset-block-start: var(--sara-measure-command-bar);
+  inset-inline-end: max(var(--sara-space-4), env(safe-area-inset-right));
+  inline-size: var(--sara-measure-toast-width);
+  z-index: var(--sara-z-overlay);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  /* Keep the close button in place when the longer publish copy wraps. */
+  min-block-size: max(
+    var(--sara-density-hit-target),
+    calc(
+      2 * var(--sara-text-body-line-height) + var(--sara-space-1) + var(--sara-text-body-small-line-height)
+    )
+  );
+  column-gap: var(--sara-space-3);
+}
+
+/* Keep the existing browser-offline message readable when both notices apply. */
+:global(body):has(.overlay) :global([data-sara-browser-offline]) {
+  inset-block-start: auto;
+  inset-block-end: max(var(--sara-space-4), env(safe-area-inset-bottom));
+}
+
+@media (width < 768px) {
+  .overlay {
+    inset-block-start: calc(var(--sara-measure-mobile-bar) + env(safe-area-inset-top));
+    inset-inline-start: max(var(--sara-space-4), env(safe-area-inset-left));
+    inline-size: auto;
+  }
+
+  :global(body):has(.overlay) :global([data-sara-browser-offline]) {
+    inset-block-end: calc(
+      var(--sara-measure-mobile-tab-bar) + var(--sara-space-4) + env(safe-area-inset-bottom)
+    );
+  }
+}

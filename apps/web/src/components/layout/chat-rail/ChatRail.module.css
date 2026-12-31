@@ -1,0 +1,582 @@
+/*
+ * The chat rail (SPEC §2 "window sidebar"): the second column between the app navigation and the
+ * conversation. Every value is the token nearest to the §2(b) table; the controls are canonical
+ * components and get placement only.
+ *
+ * The rail lives outside GlobalNavigation's `.root`, so the two hover/active variables that file
+ * defines on `.root` do not reach it: it defines its own pair here, mapped the same way
+ * (hover = canvas, active = selection) rather than importing a private variable across modules.
+ */
+
+.rail {
+  --sara-chat-rail-hover-bg: hsl(var(--sara-color-bg-hover));
+  --sara-chat-rail-active-bg: hsl(var(--sara-color-selection-bg));
+
+  position: relative;
+  container-name: chat-rail;
+  container-type: inline-size;
+  display: flex;
+  inline-size: 100%;
+  block-size: 100%;
+  min-inline-size: 0;
+  overflow: hidden;
+  border-inline-end: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+  background: hsl(var(--sara-color-bg-recessed)); /* same route-sidebar surface as Notes (.nc-list) */
+}
+
+/* Collapsed is a zero-width cell, not an unmount: the re-open button has to stay reachable and
+   overlay the workspace edge, so the cell stops clipping while its body collapses to nothing. */
+.railCollapsed {
+  overflow: visible;
+  border-inline-end: 0;
+  background: transparent;
+}
+
+.railCollapsed .body {
+  inline-size: 0;
+  overflow: hidden;
+}
+
+.body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: 0;
+}
+
+/* Shared Chat/Settings header: Notes geometry, with the existing Chat hairline. */
+
+.header {
+  display: flex;
+  flex: none;
+  min-inline-size: 0;
+  gap: var(--sara-space-2);
+  align-items: center;
+  block-size: var(--sara-measure-command-bar);
+  padding: 0 var(--sara-space-3) 0 calc(var(--sara-navigation-icon-axis) - var(--sara-control-height-xs) / 2);
+  border-block-end: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+}
+
+.headerTextRow {
+  display: flex;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  gap: var(--sara-space-2);
+  align-items: baseline;
+  block-size: var(--sara-text-body-line-height);
+}
+
+.titleGroup {
+  display: inline-flex;
+  flex: none;
+  min-inline-size: 0;
+  align-items: baseline;
+  gap: var(--sara-space-2);
+}
+
+.title {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  gap: var(--sara-space-2);
+  align-items: baseline;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-window-title-size);
+  font-weight: var(--sara-text-window-title-weight);
+  line-height: var(--sara-text-body-line-height);
+}
+
+.titleWord {
+  white-space: nowrap;
+}
+
+.titleIcon {
+  display: none;
+  inline-size: 1cap;
+  block-size: 1cap;
+  color: inherit;
+  stroke-width: 2.5px;
+}
+
+.count {
+  flex: none;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.spacer {
+  flex: 1 1 auto;
+}
+
+.scopeTrigger {
+  display: inline-flex;
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  gap: var(--sara-space-1);
+  align-items: center;
+  /* Keep the 44px accessible hit target centered in the shared text-baseline row. */
+  margin-block: calc((var(--sara-text-body-line-height) - var(--sara-density-hit-target)) / 2);
+  block-size: var(--sara-control-height-xs);
+  min-block-size: var(--sara-density-hit-target);
+  padding: 0 var(--sara-space-2);
+  border: 0;
+  border-radius: var(--sara-radius-xs);
+  background: transparent;
+  color: hsl(var(--sara-color-text-muted));
+  cursor: pointer;
+  font-family: var(--sara-text-label-strong-family);
+  font-size: var(--sara-text-label-strong-size);
+  font-weight: var(--sara-text-label-strong-weight);
+}
+
+.scopeTrigger > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: var(--sara-text-body-line-height);
+}
+
+.scopeTrigger > svg {
+  flex: none;
+  align-self: center;
+}
+
+.scopeTrigger:hover {
+  background: var(--sara-chat-rail-hover-bg);
+}
+
+/* The measured natural header fit is 272.359px with the current four-digit count and full
+   “Zuletzt” trigger. First reclaim only count-to-sort whitespace: two header gaps plus the
+   trigger's 8px start padding become the 4px minimum token gap (20px total reduction). The sort
+   label then shrinks naturally to half its measured 47.953px natural width before the title word
+   is replaced by its icon. These are content-box container widths. */
+@container chat-rail (max-width: 272.359px) {
+  .spacer {
+    margin-inline: calc(-1 * var(--sara-space-2));
+  }
+
+  .scopeTrigger {
+    padding-inline-start: var(--sara-space-1);
+  }
+}
+
+@container chat-rail (max-width: 252.359px) {
+  .scopeTrigger > span:first-child {
+    min-inline-size: 23.977px;
+  }
+}
+
+@container chat-rail (max-width: 228.382px) {
+  .titleWord {
+    inline-size: 0;
+    min-inline-size: 0;
+    max-inline-size: 0;
+    overflow: hidden;
+    visibility: hidden;
+  }
+
+  .title {
+    inline-size: calc(var(--sara-control-height-xs) / 2);
+    block-size: var(--sara-text-body-line-height);
+  }
+
+  .titleIcon {
+    display: block;
+    position: absolute;
+    inset: 0;
+    margin: auto;
+  }
+}
+
+/* --- search block: the canonical SearchField, padding only --- */
+
+.searchBlock {
+  flex: none;
+  padding: var(--sara-space-2) var(--sara-space-2) var(--sara-space-1);
+}
+
+/* --- list --- */
+
+.list {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  overscroll-behavior-y: contain;
+  padding: var(--sara-space-1) var(--sara-space-2) var(--sara-space-3);
+  overflow-y: auto;
+  /* Same slim, track-less scrollbar as the other sidebars (custom-scrollbar): a full system bar
+     with a grey track appears as soon as the list overflows on "always show scrollbars" systems. */
+  scrollbar-width: thin;
+  scrollbar-color: hsl(var(--sara-color-border-default)) transparent;
+}
+
+.list::-webkit-scrollbar {
+  width: var(--sara-space-1);
+}
+
+.list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.list::-webkit-scrollbar-thumb {
+  background: hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-pill);
+}
+
+.sectionHeader {
+  display: flex;
+  gap: var(--sara-space-1);
+  align-items: center;
+  block-size: var(--sara-control-height-xs);
+  margin-block-start: var(--sara-space-2); /* §2(b) gives 8px/12px "depending on position"; the rail
+     reads every section the same way, so one value, the smaller of the two, and the first section
+     sits flush under the search block instead of carrying a gap nothing above it asked for. */
+  padding: 0 var(--sara-space-1) 0 var(--sara-space-3);
+  border: 0;
+  border-radius: var(--sara-radius-xs);
+  background: transparent;
+  color: hsl(var(--sara-color-text-muted));
+  inline-size: 100%;
+}
+
+.sectionHeaderFirst {
+  margin-block-start: 0;
+}
+
+.sectionLabel {
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-eyebrow-size);
+  font-weight: var(--sara-text-eyebrow-weight);
+  letter-spacing: var(--sara-text-eyebrow-letter-spacing);
+  text-transform: uppercase;
+}
+
+.sectionCount {
+  color: hsl(var(--sara-color-text-meta));
+  font-size: var(--sara-text-metadata-size);
+  font-variant-numeric: tabular-nums;
+}
+
+.sectionAction {
+  margin-inline-start: auto;
+}
+
+/* --- folder rows --- */
+
+.folderRow {
+  display: flex;
+  gap: var(--sara-space-1);
+  align-items: center;
+  block-size: var(--sara-control-height-sm);
+  /* 12px before content; the canonical 32px ghost row action sits 4px from the row end. */
+  padding: 0 var(--sara-space-1) 0 var(--sara-space-3);
+  border-radius: var(--sara-radius-md);
+}
+
+.folderRow:hover {
+  background: var(--sara-chat-rail-hover-bg);
+}
+
+/* While a conversation is dragged every folder shows itself as a drop target. */
+.listDragging .folderRow {
+  outline: var(--sara-border-width-hairline) dashed hsl(var(--sara-color-agent-accent));
+  outline-offset: calc(-1 * var(--sara-border-width-hairline));
+}
+
+.folderRowDragOver {
+  background: hsl(var(--sara-color-bg-drop-target));
+  box-shadow: inset 0 0 0 var(--sara-border-width-hairline) hsl(var(--sara-color-agent-accent));
+}
+
+/* Placement only: the button is as high as its row, its glyph stays close to the row start. */
+.folderChevron {
+  flex: none;
+  margin-inline: calc((var(--sara-space-3) - var(--sara-control-height-sm)) / 2);
+}
+
+.folderIcon {
+  display: inline-flex;
+  flex: none;
+  color: hsl(var(--sara-color-text-muted));
+}
+
+.folderName {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-size);
+  font-weight: var(--sara-text-label-weight);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* --- conversation rows --- */
+
+.row {
+  display: flex;
+  gap: var(--sara-space-2);
+  align-items: center;
+  block-size: var(--sara-control-height-sm);
+  /* 12px before content; the canonical 32px ghost row action sits 4px from the row end. */
+  padding: 0 var(--sara-space-1) 0 var(--sara-space-3);
+  border-radius: var(--sara-radius-md);
+}
+
+.rowNested {
+  padding-inline-start: var(--sara-space-10); /* Indent from the leading row icon. */
+}
+
+.row:hover {
+  background: hsl(var(--sara-color-bg-hover));
+}
+
+.rowActive,
+.rowActive:hover {
+  background: hsl(var(--sara-color-bg-surface));
+  box-shadow: var(--sara-shadow-segment);
+}
+
+.rowLink {
+  display: flex;
+  flex: 1 1 auto;
+  gap: var(--sara-space-2);
+  align-items: center;
+  min-inline-size: 0;
+  color: inherit;
+  text-decoration: none;
+}
+
+.rowIcon {
+  display: inline-flex;
+  flex: none;
+  color: hsl(var(--sara-color-text-muted));
+}
+
+.rowIconActive {
+  color: hsl(var(--sara-color-text-link));
+}
+
+.rowTitle {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-size);
+  font-weight: var(--sara-text-body-weight);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.rowTitleActive {
+  font-weight: var(--sara-text-body-strong-weight);
+}
+
+.runningDot {
+  flex: none;
+  inline-size: var(--sara-space-2);
+  block-size: var(--sara-space-2);
+  border-radius: var(--sara-radius-pill);
+  background: hsl(var(--sara-color-agent-accent));
+  animation: chat-rail-dot-pulse 1.8s ease-out infinite;
+}
+
+@keyframes chat-rail-dot-pulse {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, hsl(var(--sara-color-agent-accent)) 45%, transparent);
+  }
+
+  100% {
+    box-shadow: 0 0 0 var(--sara-space-2) transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .runningDot {
+    animation: none;
+  }
+}
+
+/* --- date-group headers double as the drop zone that unfiles a conversation (§2(e)) --- */
+
+.groupHeader {
+  display: flex;
+  gap: var(--sara-space-1);
+  align-items: center;
+  block-size: var(--sara-control-height-xs);
+  margin-block-start: var(--sara-space-2);
+  padding: 0 var(--sara-space-1) 0 var(--sara-space-3);
+  border: 0;
+  border-radius: var(--sara-radius-xs);
+  background: transparent;
+  inline-size: 100%;
+}
+
+.groupHeaderDragOver {
+  background: hsl(var(--sara-color-bg-drop-target));
+  box-shadow: inset 0 0 0 var(--sara-border-width-hairline) hsl(var(--sara-color-agent-accent));
+}
+
+.emptyFolderDrop {
+  display: flex;
+  align-items: center;
+  block-size: var(--sara-measure-toolbar-button);
+  padding: 0 var(--sara-space-2) 0 var(--sara-space-12);
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+}
+
+.emptyFolderDropTarget {
+  background: hsl(var(--sara-color-bg-drop-target));
+  box-shadow: inset 0 0 0 var(--sara-border-width-hairline) hsl(var(--sara-color-agent-accent));
+  border-radius: var(--sara-radius-xs);
+}
+
+.emptyNotice {
+  padding: var(--sara-space-2);
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-label-size);
+}
+
+/* --- undo notices: the archive/delete pattern, same grammar as the shell section --- */
+
+.undo {
+  display: flex;
+  gap: var(--sara-space-2);
+  align-items: center;
+  justify-content: space-between;
+  block-size: var(--sara-control-height-sm);
+  padding: 0 var(--sara-space-2);
+  border-radius: var(--sara-radius-xs);
+  background: var(--sara-chat-rail-hover-bg);
+}
+
+.undoText {
+  min-inline-size: 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-label-size);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* --- footer --- */
+
+.footer {
+  flex: none;
+  padding: var(--sara-space-2) var(--sara-space-2) var(--sara-space-3);
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+}
+
+.footerRow {
+  display: flex;
+  gap: var(--sara-space-2);
+  align-items: center;
+  block-size: var(--sara-control-height-sm);
+  border-radius: var(--sara-radius-md);
+  color: hsl(var(--sara-color-text-primary));
+  text-decoration: none;
+}
+
+/* The row's side inset sits on its first and last child, so the link itself keeps its full width. */
+.footerIcon {
+  display: inline-flex;
+  flex: none;
+  margin-inline-start: var(--sara-space-2);
+}
+
+.footerRow:hover {
+  background: var(--sara-chat-rail-hover-bg);
+}
+
+.footerLabel {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  font-size: var(--sara-text-body-size);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.footerCount {
+  flex: none;
+  margin-inline-end: var(--sara-space-2);
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- collapsed: the floating re-open button overlays the workspace edge (§2(b)) --- */
+
+.reopen {
+  position: absolute;
+  z-index: var(--sara-z-overlay);
+  inset-block-start: var(--sara-space-2);
+  inset-inline-start: calc(var(--sara-navigation-icon-axis) - var(--sara-control-height-xs) / 2);
+  display: inline-flex;
+}
+
+/*
+ * A finger is not a mouse pointer: under a coarse pointer the §2(b) metrics grow back to the
+ * product's 44px interactive floor (`density.css`). The search field carries its own touch size.
+ */
+@media (pointer: coarse) {
+  .row,
+  .folderRow,
+  .footerRow,
+  .undo {
+    min-block-size: var(--sara-density-hit-target);
+  }
+}
+
+/* --- phone history sheet: search last, folders as one disclosure row --- */
+
+.searchBlockSheet {
+  padding: var(--sara-space-2) var(--sara-space-2) var(--sara-space-1);
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+}
+
+/* --- phone history sheet: type, rows, active row --- */
+
+/* The sheet is read at arm's length: 15 px titles (the rail's 13 px is a desktop size) and rows
+   one step tighter than the 44 px floor; the labels (TODAY, YESTERDAY) keep their size. */
+.listSheet .rowTitle {
+  font-size: var(--sara-text-markdown-size);
+}
+
+.listSheet .row,
+.listSheet .folderRow {
+  block-size: var(--sara-control-height-md);
+  min-block-size: var(--sara-control-height-md);
+}
+
+/* The rail's active row is a white card on the beige panel. The sheet is white itself, so the card
+   disappeared (white on white, a 6 percent shadow). Here the selection token carries it, in every theme. */
+.listSheet .rowActive,
+.listSheet .rowActive:hover {
+  background: var(--sara-chat-rail-active-bg);
+  box-shadow: none;
+}
+
+.drawerScope {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-1);
+  min-inline-size: var(--sara-density-hit-target);
+  max-inline-size: 100%;
+  block-size: var(--sara-density-hit-target);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+
+.drawerScope > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

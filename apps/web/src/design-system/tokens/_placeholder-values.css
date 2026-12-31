@@ -1,0 +1,56 @@
+/*
+ * Layer 1 value source retained for non-theme foundation tokens.
+ * The dormant dark block intentionally mirrors light: D-06 deferred a reviewed dark palette.
+ * Every synthetic dark value is marked so design debt remains measurable and replaceable here.
+ */
+:root {
+  --sara-value-paper-50: 30 18.2% 96.1%;
+  --sara-value-paper-100: 40 27.3% 97.8%;
+  --sara-value-paper-200: 30 18.2% 96.1%;
+  --sara-value-paper-300: 40 23.1% 92.4%;
+  --sara-value-chrome-100: 37.5 23.5% 93.3%;
+  --sara-value-chrome-200: 38.2 20% 89.2%;
+  --sara-value-chrome-300: 36 17.2% 88.6%;
+  --sara-value-chrome-400: 36.9 18.3% 86.1%;
+  --sara-value-chrome-450: 36.9 16% 84.1%;
+  --sara-value-chrome-500: 37.5 11.9% 73.7%;
+  --sara-value-ink-900: 214.3 11.9% 11.6%;
+  --sara-value-ink-800: 213.3 11.7% 15.1%;
+  --sara-value-ink-600: 36.7 9.2% 38.4%;
+  --sara-value-ink-500: 41.1 8.3% 44.9%;
+  --sara-value-ink-300: 42 5.2% 62%;
+  --sara-value-teal-50: 173 52% 94%;
+  --sara-value-teal-600: 175.3 85.2% 26.5%;
+  --sara-value-teal-700: 175.2 86.1% 19.8%;
+  --sara-value-amber-50: 40 100% 97.6%;
+  --sara-value-amber-200: 38.8 61.5% 84.7%;
+  --sara-value-amber-700: 30.9 89% 28.6%;
+  --sara-value-red-50: 10 60% 96.1%;
+  --sara-value-red-600: 5.4 61.5% 42.7%;
+}
+
+.dark {
+  --sara-value-paper-50: 0 0% 100%; /* PLACEHOLDER — D-01 */
+  --sara-value-paper-100: 40 27.3% 97.8%; /* PLACEHOLDER — D-01 */
+  --sara-value-paper-200: 36 23.8% 95.9%; /* PLACEHOLDER — D-01 */
+  --sara-value-paper-300: 40 23.1% 92.4%; /* PLACEHOLDER — D-01 */
+  --sara-value-chrome-100: 37.5 23.5% 93.3%; /* PLACEHOLDER — D-01 */
+  --sara-value-chrome-200: 38.2 20% 89.2%; /* PLACEHOLDER — D-01 */
+  --sara-value-chrome-300: 36 17.2% 88.6%; /* PLACEHOLDER — D-01 */
+  --sara-value-chrome-400: 36.9 18.3% 86.1%; /* PLACEHOLDER — D-01 */
+  --sara-value-chrome-450: 36.9 16% 84.1%; /* PLACEHOLDER — D-01 */
+  --sara-value-chrome-500: 37.5 11.9% 73.7%; /* PLACEHOLDER — D-01 */
+  --sara-value-ink-900: 214.3 11.9% 11.6%; /* PLACEHOLDER — D-01 */
+  --sara-value-ink-800: 213.3 11.7% 15.1%; /* PLACEHOLDER — D-01 */
+  --sara-value-ink-600: 36.7 9.2% 38.4%; /* PLACEHOLDER — D-01 */
+  --sara-value-ink-500: 41.1 8.3% 44.9%; /* PLACEHOLDER — D-01 */
+  --sara-value-ink-300: 42 5.2% 62%; /* PLACEHOLDER — D-01 */
+  --sara-value-teal-50: 173 52% 94%; /* PLACEHOLDER — D-01 */
+  --sara-value-teal-600: 175.3 85.2% 26.5%; /* PLACEHOLDER — D-01 */
+  --sara-value-teal-700: 175.2 86.1% 19.8%; /* PLACEHOLDER — D-01 */
+  --sara-value-amber-50: 40 100% 97.6%; /* PLACEHOLDER — D-01 */
+  --sara-value-amber-200: 38.8 61.5% 84.7%; /* PLACEHOLDER — D-01 */
+  --sara-value-amber-700: 30.9 89% 28.6%; /* PLACEHOLDER — D-01 */
+  --sara-value-red-50: 10 60% 96.1%; /* PLACEHOLDER — D-01 */
+  --sara-value-red-600: 5.4 61.5% 42.7%; /* PLACEHOLDER — D-01 */
+}

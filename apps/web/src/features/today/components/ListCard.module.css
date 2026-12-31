@@ -1,0 +1,131 @@
+/* Rows inside a Card, shared by the plain list blocks (learned, at work, evening groups). */
+.row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sara-space-3);
+  padding-block: var(--sara-space-2);
+}
+
+.row:first-child {
+  padding-block-start: 0;
+}
+
+.row:last-child {
+  padding-block-end: 0;
+}
+
+.row + .row {
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+}
+
+.lead {
+  display: flex;
+  flex-shrink: 0;
+  padding-block-start: var(--sara-space-1);
+  color: hsl(var(--sara-color-text-link));
+}
+
+.body {
+  flex: 1;
+  min-width: 0;
+}
+
+.text {
+  display: block;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+  text-wrap: pretty;
+}
+
+.sub {
+  display: block;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+}
+
+.when {
+  flex-shrink: 0;
+  padding-block-start: var(--sara-space-1);
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-metadata-size);
+  font-variant-numeric: tabular-nums;
+}
+
+.buttons {
+  display: flex;
+  flex-shrink: 0;
+  gap: var(--sara-space-1);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-3);
+}
+
+/* The "show more" link starts on the column edge. */
+.more {
+  align-self: flex-start;
+}
+
+/* Phone: a row with buttons puts them on their own line; a row with only an icon and a time stays one line. */
+@media (max-width: 767px) {
+  .row:has(> .buttons) {
+    flex-wrap: wrap;
+  }
+
+  .row:has(> .buttons) > .body {
+    flex: 1 1 100%;
+  }
+
+  .buttons {
+    flex-basis: 100%;
+  }
+}
+
+@media (max-width: 767px) {
+  .text {
+    font-size: var(--sara-text-markdown-size);
+    line-height: var(--sara-text-body-large-line-height);
+  }
+
+  .sub {
+    font-size: var(--sara-text-label-size);
+  }
+}
+
+/* Phone: the sections of the list blocks carry the same air above their heading as the brief
+   sections (the TodayScreen rule has another module's class name and never reached these). */
+@media (max-width: 767px) {
+  .section {
+    padding-block-start: var(--sara-space-8);
+  }
+
+  .section[data-bare] {
+    padding-block-start: 0;
+  }
+}
+
+/* "Running" icons turn, as in the design (spin 900 ms linear). */
+.spin svg {
+  animation: list-spin var(--sara-motion-spinner) linear infinite;
+}
+
+@keyframes list-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spin svg {
+    animation: none;
+  }
+}
+
+/* K2: failure semantics within Today only; row geometry is unchanged. */
+.failed {
+  color: hsl(var(--sara-color-status-danger-text));
+}

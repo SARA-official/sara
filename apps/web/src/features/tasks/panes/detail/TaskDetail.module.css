@@ -1,0 +1,621 @@
+/* Task detail drawer — "SARA Tasks Calm.dc.html", the drawer block.
+   Measures: 640px wide, 100% below 1080px, a shared header, a 22/28 mobile title, and a 132px
+   property-label column. The 640 and the 132 are held as local custom properties
+   rather than as new design-system tokens: they are this drawer's composition, not a shell measure
+   two routes would have to agree on. The 1080px breakpoint is the canon's own switch. */
+
+.drawer {
+  --tasks-detail-inline-size: 640px;
+  --tasks-detail-label-column: 132px;
+  /* Decided 2026-11-17: the drawer reads at the ladder's own body step (13/20), as in the reference.
+     The 2026-10-26 one-rung-larger override is withdrawn; nothing here redefines the ladder. */
+  --tasks-detail-section-label-size: var(--sara-text-body-large-size);
+  --tasks-detail-section-label-line-height: var(--sara-text-body-large-line-height);
+
+  /* Half the difference between the 44px hit floor and the page-title line box. The heading's
+     control grows by this much on each side to reach the floor, and gives exactly the same amount
+     back as negative margin, preserving the line box in the drawer's vertical rhythm. */
+  --tasks-detail-title-target-inset: calc(
+    (var(--sara-density-hit-target) - var(--sara-text-page-title-line-height)) / 2
+  );
+
+  position: fixed;
+  z-index: var(--sara-z-dialog);
+  display: flex;
+  overflow: hidden;
+  flex-direction: column;
+  background: hsl(var(--sara-color-bg-surface));
+  box-shadow: var(--sara-shadow-dialog);
+  color: hsl(var(--sara-color-text-primary));
+  font-family: var(--sara-text-body-family);
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  inline-size: var(--tasks-detail-inline-size);
+  inset-block: 0;
+  inset-inline-end: 0;
+}
+
+.drawer:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: calc(-1 * var(--sara-border-width-focus));
+}
+
+/* Below the canon's 1080px switch the drawer is the screen: a 640px panel on a 390px phone is a
+   panel with 250px of it off the edge. */
+@media (width < 1080px) {
+  .drawer {
+    border-start-start-radius: var(--sara-radius-sheet);
+    border-end-start-radius: 0;
+    inline-size: 100%;
+  }
+}
+
+.headerEnd {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-1);
+  margin-inline-start: auto;
+}
+
+/* Layout wrapper for the canonical vertical Separator between the pager and the commands. */
+.headerDivider {
+  display: flex;
+  align-items: center;
+  block-size: var(--sara-control-height-xs);
+  margin-inline: var(--sara-space-1);
+}
+
+/* The breadcrumb row above the title: place at the start, the task reference at the end. */
+.crumbRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sara-space-3);
+  margin-block-end: var(--sara-space-2);
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-text-label-line-height);
+}
+
+.crumbNav {
+  min-inline-size: 0;
+}
+
+.crumbs {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sara-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.crumb {
+  display: inline-flex;
+  min-inline-size: 0;
+  align-items: center;
+  gap: var(--sara-space-1);
+}
+
+.crumbText {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.taskId {
+  min-inline-size: 0;
+  max-inline-size: 40%;
+  flex-shrink: 0;
+  overflow: hidden;
+  color: hsl(var(--sara-color-text-muted));
+  font-family: var(--sara-text-metadata-family);
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The position is a count, so it is tabular: "9 of 12" must not reflow into "10 of 12". It also
+   never breaks: the header carries five controls at 390px and a wrapped count is the one thing in
+   the band that would push the row onto a second line. */
+.position {
+  margin: 0;
+  white-space: nowrap;
+  color: hsl(var(--sara-color-text-muted));
+  font-family: var(--sara-text-metadata-family);
+  font-size: var(--sara-text-metadata-size);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--sara-text-metadata-line-height);
+}
+
+/* The close and pager controls sit on the 44px interactive hit floor `tokens/density.css` states
+   ("Density affects rhythm, never typography, color, or the 44px interactive hit floor"). They fit
+   the canon's 52px header band unchanged — at 28px they were three of the drawer's four smallest
+   targets, and the two pager arrows are the ones a thumb reaches for on a 390px screen. */
+.iconButton {
+  display: inline-flex;
+  min-block-size: var(--sara-density-hit-target);
+  min-inline-size: var(--sara-density-hit-target);
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: var(--sara-radius-xs);
+  background: transparent;
+  color: hsl(var(--sara-color-text-secondary));
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .iconButton:hover:not(:disabled) {
+    background: hsl(var(--sara-color-bg-surface-subtle));
+    color: hsl(var(--sara-color-text-primary));
+  }
+}
+
+.iconButton:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: var(--sara-border-width-hairline);
+}
+
+.iconButton:disabled {
+  color: hsl(var(--sara-color-text-muted));
+  cursor: not-allowed;
+}
+
+/* The header menu's items. The primitive paints them; this only holds the hit floor, which the
+   drawer states for every control it draws. */
+.menuItem {
+  min-block-size: var(--sara-density-hit-target);
+}
+
+.body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: var(--sara-space-6) var(--sara-space-8) var(--sara-space-8);
+  overscroll-behavior: contain;
+}
+
+@media (width < 768px) {
+  /* MobileDrawer owns the phone viewport and safe areas; this panel fills its body. */
+  .drawer[data-mobile-drawer-panel] {
+    position: relative;
+    inset: auto;
+    flex: 1;
+    min-block-size: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+}
+
+/* Task titles use the app interface face. Phone title metrics remain in the override below. */
+.title {
+  margin: 0;
+  font-family: var(--sara-text-body-family);
+  font-size: var(--sara-text-page-title-size);
+  font-weight: var(--sara-text-page-title-weight);
+  line-height: var(--sara-text-page-title-line-height);
+  text-wrap: pretty;
+}
+
+/*
+ * The heading's own control: the title reads as a title until it is pressed, so it carries no
+ * button chrome at rest and takes the heading's type rather than the interface face.
+ *
+ * It is still a control, so it stands on the 44px floor. At phone width its 22/28 type keeps the
+ * line box compact; the padding and equal negative margin preserve the drawer's rhythm around the
+ * target. A 44px *visual* heading would be a new type decision. The target grows into the body's
+ * top padding above and the 12px the meta row already holds below, so it overlaps nothing that can
+ * be pressed.
+ */
+.titleButton {
+  display: block;
+  min-block-size: var(--sara-density-hit-target);
+  min-inline-size: var(--sara-density-hit-target);
+  max-inline-size: 100%;
+  padding-block: var(--tasks-detail-title-target-inset);
+  padding-inline: 0;
+  border: 0;
+  margin-block: calc(-1 * var(--tasks-detail-title-target-inset));
+  margin-inline: 0;
+  background: transparent;
+  color: inherit;
+  cursor: text;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: start;
+  text-wrap: pretty;
+}
+
+@media (hover: hover) {
+  .titleButton:hover:not(:disabled) {
+    color: hsl(var(--sara-color-text-secondary));
+  }
+}
+
+/* The heading draws the focus ring for the button: the button's hit box reaches over what stands below. */
+.titleButton:focus-visible {
+  outline: none;
+}
+
+.titleButton:disabled {
+  cursor: not-allowed;
+}
+
+/* The bare field inherits the heading's type, so opening the editor does not reflow the drawer; the
+   heading draws the focus cue the bare field leaves to its host. */
+.title:has(textarea:focus-visible, button:focus-visible) {
+  border-radius: var(--sara-radius-xs);
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: var(--sara-space-1);
+}
+
+/* A refused edit, stated at the field rather than in the drawer's failure block: nothing was sent,
+   so there is no backend failure to report. */
+.fieldNotice {
+  margin: var(--sara-space-2) 0 0;
+  color: hsl(var(--sara-color-status-danger-text));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sara-space-2);
+  padding-block-start: var(--sara-space-3);
+}
+
+.progress {
+  margin: 0;
+  color: hsl(var(--sara-color-text-secondary));
+  font-family: var(--sara-text-metadata-family);
+  font-size: var(--sara-text-metadata-size);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--sara-text-metadata-line-height);
+}
+
+/* German property values are longer than English ones and no field is given a fixed width. */
+.control {
+  min-width: 0;
+  max-inline-size: 100%;
+}
+
+.dueValue {
+  color: hsl(var(--sara-color-text-secondary));
+  font-variant-numeric: tabular-nums;
+}
+
+.dueValue[data-due-tone='overdue'] {
+  color: hsl(var(--sara-color-status-danger-text));
+  font-weight: var(--sara-text-label-strong-weight);
+}
+
+.dueValue[data-due-tone='dueSoon'] {
+  color: hsl(var(--sara-color-human-attention));
+}
+
+/* What just happened to the card, or why the list is missing. Full width under the control. */
+.boardNote {
+  flex-basis: 100%;
+  margin: 0;
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.divider {
+  margin-block: var(--sara-space-5);
+}
+
+.sectionTitle {
+  margin: 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-family: var(--sara-text-label-strong-family);
+  font-size: var(--tasks-detail-section-label-size);
+  font-weight: var(--sara-text-label-strong-weight);
+  line-height: var(--tasks-detail-section-label-line-height);
+}
+
+/* Stored prose, in the language it was written in, in the field that edits it: a textarea keeps
+   the author's line breaks without being told to, which is what the read-only paragraph needed
+   `white-space: pre-wrap` for. Full width because below 1080px the drawer is the whole screen. */
+/* Layout only, on the wrapper: the canonical Textarea is passed no class and is already full width. */
+.descriptionFieldWrap {
+  margin-block-start: var(--sara-space-2);
+}
+
+/*
+ * Phone-width hit floor for the property row's controls.
+ *
+ * Status, priority, assignee and the due date are `sm` design-system controls — 32px, which is the
+ * right density for a 640px drawer beside a board and four pixels too few for a thumb on a 390px
+ * screen, where that same drawer is the whole display. The floor is applied at phone width and to
+ * any coarse pointer, and it is a *block* floor only: the type ladder, the label column and the
+ * desktop rhythm are untouched, so nothing about the drawer changes on a mouse-driven screen.
+ *
+ * Both conditions rather than one. `pointer: coarse` is the honest trigger — a touch laptop at
+ * 1440px needs it too — but it is also the one a viewport-only measurement cannot see, and the
+ * width is the one a desktop browser with a touchscreen reports as fine.
+ */
+@media (width < 768px), (pointer: coarse) {
+  .control {
+    min-block-size: var(--sara-density-hit-target);
+  }
+
+  /* The header menu's own items. The primitive already declares the floor; the drawer states it
+     too, because this is the file the drawer's hit-floor contract is read out of. */
+  .menuItem {
+    min-block-size: var(--sara-density-hit-target);
+  }
+}
+
+/* A failed edit, stated where the edit was made: spacing around the canonical Alert only. */
+.failure {
+  margin-block-start: var(--sara-space-4);
+}
+
+/* A folded section: the trigger carries the section title, the content keeps the drawer's edges. */
+.foldSection {
+  margin-block-start: var(--sara-space-3);
+}
+
+.foldBody {
+  display: grid;
+  gap: var(--sara-space-2);
+  color: hsl(var(--sara-color-text-primary));
+}
+
+.visuallyHidden {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  margin: -1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/*
+ * The drawer's third band.
+ *
+ * The canon draws the panel as header / scrolling body / fixed footer, and the composer sits in the
+ * footer rather than at the end of the thread: on a 390px phone a task with fifteen comments would
+ * otherwise put the reply field a full screen-height below the fold, and the reader would have to
+ * scroll past the whole conversation to answer it.
+ *
+ * The mobile drawer reserves the home indicator inset below this fixed composer.
+ */
+.footer {
+  flex-shrink: 0;
+  padding: var(--sara-space-3) var(--sara-space-4) var(--sara-space-4);
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+  background: hsl(var(--sara-color-bg-surface) / 0.88);
+  -webkit-backdrop-filter: blur(var(--sara-space-3));
+  backdrop-filter: blur(var(--sara-space-3));
+}
+
+/* Desktop: the composer sits in SideDrawer's footer slot, which already draws the drawer's one
+   hairline above it, so this band draws none of its own (two stacked lines read as a 2 px rule).
+   Its inline inset is the body's (32 px) so field and body text share one left and right edge;
+   v7 block padding 10 / 12 px rounds to the 12 px rung. */
+.footerDocked {
+  padding: var(--sara-space-3) var(--sara-space-8);
+}
+
+/* Read-first mobile detail: warm surface, compact label/value rows and deliberate editors. */
+.propertyTarget {
+  display: inline-flex;
+  min-block-size: var(--tasks-property-row-height, var(--sara-density-hit-target));
+  min-inline-size: var(--sara-density-hit-target);
+  align-items: center;
+  border: 0;
+  background: transparent;
+  color: hsl(var(--sara-color-text-primary));
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.propertyTarget {
+  max-inline-size: 100%;
+  padding: 0;
+  font-size: var(--tasks-property-value-size, inherit);
+}
+.propertyChip {
+  display: block;
+  font-size: var(--tasks-property-value-size, inherit);
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding: 0 var(--sara-space-2);
+  border-radius: var(--sara-radius-xs);
+  background: hsl(var(--sara-color-bg-surface-subtle));
+}
+.propertyChip:has([data-property-relation-chip]) {
+  padding: 0;
+  background: transparent;
+  white-space: normal;
+}
+/* An empty value keeps the chip's inline padding without its fill, so "Leer" starts at the same x
+   as the text inside "Mittel". */
+.propertyChip[data-empty],
+.propertyChip:has([data-property-empty]) {
+  background: transparent;
+  color: hsl(var(--sara-color-text-secondary));
+}
+.propertyEditor {
+  display: grid;
+  gap: var(--sara-space-4);
+  padding-block: var(--sara-space-2);
+}
+.editorActions,
+.sectionHeading {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+}
+/* The pencil's glyph, not its invisible box, ends on the edge where the folds end their chevrons. */
+.headingAction {
+  display: inline-flex;
+  margin-inline-end: calc(-1 * var(--sara-space-2));
+}
+/* The field is as long as its text, so Save and Cancel stay at the lower edge of the drawer until the
+   end of the text is reached. The negative inset is the scroll body's own bottom padding. */
+.editorActions {
+  position: sticky;
+  z-index: var(--sara-z-content);
+  inset-block-end: calc(-1 * var(--sara-space-8));
+  padding-block: var(--sara-space-3);
+  background: hsl(var(--sara-color-bg-surface));
+}
+.sectionHeading {
+  min-block-size: var(--sara-density-hit-target);
+  justify-content: space-between;
+}
+.propertyTarget:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: var(--sara-space-1);
+}
+/* A quiet "+ add" line: the toolbar button's icon sits on the text edge of the section. */
+.addRow {
+  display: flex;
+  margin-inline-start: calc(-1 * var(--sara-measure-toolbar-button-padding));
+}
+
+.descriptionBody {
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  overflow-wrap: anywhere;
+}
+.descriptionBody[data-clamped] {
+  /* Five lines of the description's own line height; the toggle below opens the rest. */
+  max-block-size: calc(var(--sara-text-body-line-height) * 5);
+  overflow: hidden;
+}
+.descriptionBodyButton {
+  min-block-size: var(--sara-density-hit-target);
+  border-radius: var(--sara-radius-xs);
+  cursor: pointer;
+}
+@media (hover: hover) {
+  .descriptionBodyButton:hover {
+    background: hsl(var(--sara-color-bg-surface-subtle));
+  }
+}
+.descriptionBodyButton:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: var(--sara-border-width-hairline);
+}
+.descriptionBody :global(pre) {
+  overflow-x: auto;
+  padding: var(--sara-space-3);
+  background: hsl(var(--sara-color-bg-surface-subtle));
+}
+.descriptionBody :global(a) {
+  text-decoration: underline;
+}
+@media (width < 768px) {
+  .body {
+    padding: var(--sara-space-5) var(--sara-space-2) var(--sara-space-8);
+  }
+  .title {
+    font-size: calc(var(--sara-text-page-title-size) * 1.1);
+  }
+  .divider {
+    margin-block: var(--sara-space-4);
+  }
+}
+
+/* The status value's dot: a role colour per workflow state, text stays the label. */
+.statusDot {
+  flex-shrink: 0;
+  inline-size: var(--sara-space-2);
+  block-size: var(--sara-space-2);
+  border-radius: var(--sara-radius-pill);
+  background: hsl(var(--sara-color-text-muted));
+}
+.statusDot[data-status='in_progress'],
+.statusDot[data-status='review'] {
+  background: hsl(var(--sara-color-action-primary));
+}
+.statusDot[data-status='done'] {
+  background: hsl(var(--sara-color-status-success-solid));
+}
+.statusDot[data-status='cancelled'] {
+  background: hsl(var(--sara-color-border-strong));
+}
+
+/* A quiet addition after a property value (the assignee's role). */
+.propertyTrailing {
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-metadata-size);
+  white-space: nowrap;
+}
+
+.propertyTarget {
+  gap: var(--sara-space-2);
+}
+
+/* Folded "More details": the fold's own spacing; the Button and rows are canonical/unchanged. */
+.moreDetails {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding-block-start: var(--sara-space-2);
+}
+.moreDetails > :global(div) {
+  inline-size: 100%;
+}
+
+/* Desktop: the drawer chrome (position, width stops, handle) is the design-system SideDrawer; this
+   wrapper only carries the Tab cycle and adds no box of its own. */
+.drawerRoot {
+  display: contents;
+}
+
+/* Inside SideDrawer the panel fills the drawer body instead of positioning itself. */
+.drawer[data-in-side-drawer] {
+  position: relative;
+  inset: auto;
+  z-index: auto;
+  border-radius: 0;
+  box-shadow: none;
+  block-size: 100%;
+  inline-size: 100%;
+}
+
+/* Signal box (spec section 10, item 4): spacing around the canonical Alerts and execution controls. */
+.signalBox {
+  display: grid;
+  gap: var(--sara-space-3);
+  padding-block-start: var(--sara-space-4);
+}
+
+/* Mark complete, the last item of the drawer, and the gate message above it. */
+.completeSection {
+  display: grid;
+  gap: var(--sara-space-3);
+  justify-items: start;
+  padding-block-start: var(--sara-space-6);
+}
+
+.gate {
+  display: grid;
+  inline-size: 100%;
+  gap: var(--sara-space-2);
+}
+
+.gateList {
+  margin: 0;
+  padding-inline-start: var(--sara-space-6);
+  color: hsl(var(--sara-color-text-secondary));
+}

@@ -1,0 +1,11 @@
+{
+  "title": "SARA",
+  "close": "SARA schließen",
+  "openInChat": "Im Chat öffnen",
+  "contextCutChars": "Seitenkontext gekürzt: {shown} von {total} Zeichen (Einstellung: {setting})",
+  "contextCutEntries": "Seitenkontext gekürzt: {shown} von {total} Einträgen (Einstellung: {setting})",
+  "askedOn": "Gefragt auf: {page}",
+  "resize": "Companion-Leiste verbreitern oder verkleinern",
+  "resizeReset": "Doppelklick setzt die Breite zurück",
+  "grabber": "Höhe der SARA-Ansicht ziehen"
+}

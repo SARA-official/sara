@@ -1,0 +1,398 @@
+/*
+ * Timeline. Numbers: numbers.md, section 5.
+ * Chart tracks 250 | 1fr | 46 | 88 with gap 14; lane = 8 + 22 + 8 + 1 rule = 39; bar 10 at top 6.
+ */
+
+.intro {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sara-space-3);
+}
+
+.introCopy {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.introCopy h1 {
+  margin: 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-subsection-title-size);
+  font-weight: var(--sara-text-label-weight);
+  letter-spacing: -0.008em;
+  line-height: var(--sara-text-subsection-title-line-height);
+  text-wrap: pretty;
+}
+
+.introCopy p {
+  margin: var(--sara-space-1) 0 0;
+  color: var(--work-text-muted, hsl(var(--sara-color-text-muted)));
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  text-wrap: pretty;
+}
+
+.asOf {
+  flex: 0 0 auto;
+  padding-top: var(--sara-space-2);
+  color: var(--work-text-meta, hsl(var(--sara-color-text-meta)));
+  font-size: var(--sara-text-body-small-size);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.chart {
+  --work-chart-cols: 250px minmax(0, 1fr) 46px 88px;
+  --work-band-a: color-mix(
+    in srgb,
+    hsl(var(--sara-color-bg-surface)) 60%,
+    hsl(var(--sara-color-bg-canvas))
+  );
+  --work-band-b: hsl(var(--sara-color-bg-surface));
+  margin-top: var(--sara-space-6);
+  padding: var(--sara-space-4);
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-lg);
+  background: hsl(var(--sara-color-bg-surface));
+}
+
+.chartHead,
+.lane,
+.emptyLane {
+  display: grid;
+  grid-template-columns: var(--work-chart-cols);
+  gap: var(--sara-space-3);
+}
+
+.chartHead {
+  align-items: end;
+  padding-bottom: var(--sara-space-2);
+}
+
+.chartHead > span,
+.monthHead > span {
+  color: var(--work-text-meta, hsl(var(--sara-color-text-meta)));
+  font-family: var(--sara-text-eyebrow-family);
+  font-size: var(--sara-text-eyebrow-size);
+  font-weight: var(--sara-text-eyebrow-weight);
+  letter-spacing: var(--sara-text-eyebrow-letter-spacing);
+  line-height: var(--sara-text-eyebrow-line-height);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.chartHead > span[data-align='end'] {
+  text-align: end;
+}
+
+.chartHead > .monthHead {
+  position: relative;
+  display: block;
+  height: 15px;
+}
+
+.monthHead > span {
+  position: absolute;
+  inset-block-start: 0;
+  translate: -50% 0;
+}
+
+.monthHead > .todayLabel {
+  z-index: 1;
+  padding-inline: var(--sara-space-1);
+  background: hsl(var(--sara-color-bg-surface));
+  color: hsl(var(--sara-color-text-change));
+}
+
+.lanes {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lane,
+.emptyLane {
+  align-items: center;
+  padding: var(--sara-space-2) 0;
+  border-top: var(--sara-border-width-default) solid hsl(var(--sara-color-border-quiet));
+}
+
+.lane:hover {
+  background: var(--work-head-bg);
+}
+
+.chartState {
+  padding: var(--sara-space-2) 0;
+  border-top: var(--sara-border-width-default) solid hsl(var(--sara-color-border-quiet));
+}
+
+.laneName {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+  min-width: 0;
+}
+
+.dot {
+  flex: 0 0 auto;
+  width: var(--sara-space-2);
+  height: var(--sara-space-2);
+  border-radius: var(--sara-radius-pill);
+  background: hsl(var(--sara-color-border-strong));
+}
+
+.dot[data-status='active'] {
+  background: hsl(var(--sara-color-agent-accent));
+}
+
+.dot[data-status='paused'] {
+  background: hsl(var(--sara-color-text-change));
+}
+
+.legend > li:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: var(--sara-space-0-5);
+}
+
+.track {
+  position: relative;
+  display: block;
+  height: 22px;
+}
+
+.overflow {
+  position: absolute;
+  inset-block-start: 6px;
+  inset-inline-start: -7px;
+  width: 0;
+  height: 0;
+  border-block: 5px solid transparent;
+  border-inline-end: 5px solid hsl(var(--sara-color-border-strong));
+}
+
+.bar {
+  position: absolute;
+  inset-block-start: 6px;
+  height: 10px;
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-strong));
+  border-radius: var(--sara-radius-2xs);
+  background: hsl(var(--sara-color-bg-surface));
+}
+
+.bar[data-open-start='true'] {
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+
+.bar[data-open-end='true'] {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+
+.plannedEnd {
+  position: absolute;
+  inset-block-start: 3px;
+  width: var(--sara-space-0-5);
+  height: var(--sara-space-4);
+  margin-inline-start: -1px;
+  background: hsl(var(--sara-color-border-strong));
+}
+
+.todayLine {
+  position: absolute;
+  inset-block: 0;
+  width: var(--sara-border-width-hairline);
+  background: hsl(var(--sara-color-status-warning-border));
+}
+
+.outside {
+  position: absolute;
+  inset-block-start: 3px;
+  inset-inline-start: var(--sara-space-2);
+  color: var(--work-text-meta, hsl(var(--sara-color-text-meta)));
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+}
+
+.done {
+  color: var(--work-text-muted, hsl(var(--sara-color-text-muted)));
+  font-size: var(--sara-text-body-small-size);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--sara-text-body-small-line-height);
+  text-align: end;
+}
+
+.nextDate {
+  overflow: hidden;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-label-size);
+  font-weight: var(--sara-text-label-weight);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--sara-text-metadata-line-height);
+  text-align: end;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nextDate[data-late='true'] {
+  color: hsl(var(--sara-color-text-change));
+}
+
+.emptyCopy {
+  color: var(--work-text-muted, hsl(var(--sara-color-text-muted)));
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-text-metadata-line-height);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-2) var(--sara-space-4);
+  margin: var(--sara-space-3) 0 0;
+  padding: var(--sara-space-3) 0 0;
+  border-top: var(--sara-border-width-default) solid hsl(var(--sara-color-border-quiet));
+  list-style: none;
+}
+
+.legend > li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+  color: var(--work-text-muted, hsl(var(--sara-color-text-muted)));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.legend > li[data-inert='true'] {
+  color: var(--work-text-meta, hsl(var(--sara-color-text-meta)));
+  cursor: help;
+}
+
+.legend > .legendRule {
+  width: var(--sara-border-width-hairline);
+  height: 13px;
+  background: hsl(var(--sara-color-border-default));
+}
+
+.legend i {
+  display: block;
+  flex: 0 0 auto;
+}
+
+.keyDone {
+  width: var(--sara-space-4);
+  height: var(--sara-space-2);
+  border-radius: var(--sara-radius-2xs);
+  background: hsl(var(--sara-color-border-strong));
+}
+
+.keyRun {
+  width: var(--sara-space-4);
+  height: var(--sara-space-2);
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-strong));
+  border-radius: var(--sara-radius-2xs);
+  background: hsl(var(--sara-color-bg-surface));
+}
+
+.keyNext {
+  width: var(--sara-space-2);
+  height: var(--sara-space-2);
+  rotate: 45deg;
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-strong));
+}
+
+.keyEnd {
+  width: var(--sara-space-0-5);
+  height: var(--sara-space-3);
+  background: hsl(var(--sara-color-border-strong));
+}
+
+.keyToday {
+  width: var(--sara-border-width-hairline);
+  height: var(--sara-space-3);
+  background: hsl(var(--sara-color-status-warning-border));
+}
+
+.undatedLine {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sara-space-2);
+  padding: var(--sara-space-2) var(--sara-space-0-5) 0;
+}
+
+.undatedLine > span {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--work-text-meta, hsl(var(--sara-color-text-meta)));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+  text-wrap: pretty;
+}
+
+.undatedTable {
+  padding-top: var(--sara-space-2);
+}
+
+@media (max-width: 900px) {
+  .chart {
+    --work-chart-cols: 150px minmax(0, 1fr) 30px 64px;
+  }
+}
+
+@media (max-width: 700px) {
+  .intro {
+    flex-wrap: wrap;
+  }
+
+  .asOf {
+    flex-basis: 100%;
+    padding-top: 0;
+    padding-inline-start: var(--sara-space-12);
+  }
+
+  .chart {
+    --work-chart-cols: minmax(0, 1fr) 30px 64px;
+    padding: var(--sara-space-3);
+  }
+
+  .chartHead > span:first-child,
+  .chartHead > .monthHead {
+    grid-column: 1;
+  }
+
+  .chartHead {
+    row-gap: var(--sara-space-2);
+  }
+
+  /* Too narrow for a fourth label on the month axis; the line and the legend still mark today. */
+  .monthHead > .todayLabel {
+    display: none;
+  }
+
+  .undatedLine {
+    flex-wrap: wrap;
+  }
+
+  .undatedLine > span {
+    flex-basis: 100%;
+  }
+
+  .chartHead > .monthHead {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+
+  .lane,
+  .emptyLane {
+    row-gap: var(--sara-space-2);
+  }
+
+  .lane > .track,
+  .emptyLane > .track {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+}

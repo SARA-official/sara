@@ -1,0 +1,49 @@
+import { executeChildInvocation } from '@sara/plugin-runner/src/protocol'
+import rawEnvironment from '@sara/plugin-runner/src/environment'
+import * as rawPortTypes from '@sara/plugin-runner/dist/ports.js'
+export { RunnerSupervisor } from '@sara/plugin-runner/dist/supervisor.js'
+
+const rawRouter = import('@sara/plugin-runner/src/brokers/router.ts')
+const rawProcess = require('@sara/plugin-runner/dist/node-process.js')
+const node10Target = '@sara/plugin-' + 'runner/src/ports'
+const rawPorts = import(node10Target)
+type RawPorts = import('@sara/plugin-runner/src/ports').BrokerPorts
+
+import { createRequire as makeRequire } from 'node:module'
+import ModuleDefault from 'node:module'
+import * as ModuleNamespace from 'node:module'
+
+const localRequire = makeRequire(import.meta.url)
+const rawBroker = localRequire('@sara/plugin-runner/src/brokers/router')
+const relativeExecutor = require('../../plugin-runner/src/protocol')
+const bundledSupervisor = import('../../../apps/plugin-runner/dist/supervisor.js')
+const defaultRequire = ModuleDefault.createRequire(import.meta.url)
+const defaultSupervisor = defaultRequire('../../plugin-runner/src/supervisor')
+const extractedCreateRequire = require('node:module').createRequire
+const extractedRequire = extractedCreateRequire(import.meta.url)
+const testAuthority = extractedRequire('@sara/plugin-runner/test/brokers/helpers')
+const computedRequire = ModuleNamespace['createRequire'](import.meta.url)
+const computedProtocol = computedRequire('../../../apps/plugin-runner/dist/protocol.js')
+const bundledAuthority = __bundler_load__('@sara/plugin-runner/src/attestation')
+const packageDeepAuthority = __webpack_require__('@sara/plugin-runner/supervisor')
+const absoluteSourceAuthority = customLoad('/workspace/apps/plugin-runner/src/environment.ts')
+const fileUrlAuthority = customLoad('file:///workspace/apps/plugin-runner/dist/fault.js')
+const templateAuthority = customLoad(`@sara/plugin-runner/src/${'sensitive-values'}`)
+
+void rawRouter
+void rawProcess
+void rawPorts
+void rawBroker
+void relativeExecutor
+void bundledSupervisor
+void defaultSupervisor
+void testAuthority
+void computedProtocol
+void bundledAuthority
+void packageDeepAuthority
+void absoluteSourceAuthority
+void fileUrlAuthority
+void templateAuthority
+void rawEnvironment
+void rawPortTypes
+void (null as unknown as RawPorts)

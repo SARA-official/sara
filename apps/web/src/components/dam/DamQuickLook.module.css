@@ -1,0 +1,126 @@
+/* The full-size preview of one file. */
+
+/* Surface and footer share the dialog body: the footer has a fixed height, the surface the rest. */
+.surface,
+.footer {
+  --dam-footer-end: max(var(--sara-space-3), env(safe-area-inset-bottom));
+  --dam-footer-size: calc(
+    var(--sara-control-height-sm) + var(--sara-space-3) + var(--dam-footer-end) +
+      var(--sara-border-width-hairline)
+  );
+}
+
+.surface {
+  position: relative;
+  overflow: hidden;
+  block-size: calc(100% - var(--dam-footer-size));
+  touch-action: pan-y;
+}
+
+.slide {
+  overflow: auto;
+  inline-size: 100%;
+  block-size: 100%;
+  background: hsl(var(--sara-color-bg-surface-subtle));
+  padding: var(--sara-space-4);
+}
+
+.imageSlide {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.image {
+  display: block;
+  max-inline-size: 100%;
+  max-block-size: 100%;
+  object-fit: contain;
+}
+
+.pdf {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  border: 0;
+  background: hsl(var(--sara-color-bg-surface));
+}
+
+.pdfSlide {
+  padding: 0;
+}
+
+/* The iframe swallows touches; these strips keep the dismiss gesture reachable on the phone. */
+.pdfEdge {
+  position: absolute;
+  z-index: 1;
+  display: none;
+  inline-size: var(--sara-space-6);
+  inset-block: 0;
+}
+
+@media (max-width: 639px) {
+  .pdfEdge {
+    display: block;
+  }
+}
+
+.pdfEdgeStart {
+  inset-inline-start: 0;
+}
+
+.pdfEdgeEnd {
+  inset-inline-end: 0;
+}
+
+.loading {
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.loadingShape {
+  block-size: 100%;
+}
+
+.notice {
+  display: grid;
+  inline-size: 100%;
+  min-block-size: 100%;
+  padding: var(--sara-space-4);
+  place-items: center;
+}
+
+/* The text a file holds, as it was read: the content keeps its preformatted look. */
+.text {
+  max-inline-size: calc(var(--sara-measure-wide-content) + var(--sara-space-24));
+  border: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-lg);
+  background: hsl(var(--sara-color-bg-surface));
+  color: hsl(var(--sara-color-text-primary));
+  font-family: var(--sara-text-code-family);
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-artifact-body-line-height);
+  margin: 0 auto;
+  overflow-wrap: anywhere;
+  padding: var(--sara-space-6);
+  white-space: pre-wrap;
+}
+
+.footer {
+  display: flex;
+  box-sizing: border-box;
+  block-size: var(--dam-footer-size);
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sara-space-3);
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+  /* Same inline inset as the canonical dialog header. */
+  padding: var(--sara-space-3) var(--sara-space-5) var(--dam-footer-end);
+}
+
+.steps {
+  --sara-hit-neighbour-gap: var(--sara-space-3);
+
+  display: flex;
+  gap: var(--sara-space-3);
+}

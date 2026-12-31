@@ -1,0 +1,255 @@
+/* Dossier result card. Design source: "SARA Flow A Calm.dc.html", stage 3 "Result".
+   It sits inside the conversation's 600px measure (D-2) and therefore carries no width of its own.
+   Radius follows the 12–14px card step of the token ladder; 14px has no token (00-D §2.3). */
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-5);
+  padding: var(--sara-space-6) var(--sara-space-8);
+  border-radius: var(--sara-radius-lg);
+  background: hsl(var(--sara-color-bg-surface));
+  box-shadow: var(--sara-shadow-composer);
+  color: hsl(var(--sara-color-text-primary));
+  font-family: var(--sara-text-body-family);
+}
+
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-3);
+}
+
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+  margin: 0;
+  color: hsl(var(--sara-color-text-secondary));
+  font-family: var(--sara-text-eyebrow-family);
+  font-size: var(--sara-text-eyebrow-size);
+  font-weight: var(--sara-text-eyebrow-weight);
+  letter-spacing: var(--sara-text-eyebrow-letter-spacing);
+  line-height: var(--sara-text-eyebrow-line-height);
+  text-transform: uppercase;
+}
+
+.meta {
+  font-family: var(--sara-text-metadata-family);
+  font-size: var(--sara-text-metadata-size);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--sara-text-metadata-weight);
+  letter-spacing: normal;
+  line-height: var(--sara-text-metadata-line-height);
+  text-transform: none;
+}
+
+.title {
+  margin: 0;
+  font-family: var(--sara-text-artifact-title-family);
+  font-size: var(--sara-text-artifact-title-size);
+  font-weight: var(--sara-text-artifact-title-weight);
+  letter-spacing: var(--sara-text-artifact-title-letter-spacing);
+  line-height: var(--sara-text-artifact-title-line-height);
+  text-wrap: pretty;
+}
+
+.summary {
+  margin: 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-subsection-title-size);
+  line-height: var(--sara-text-subsection-title-line-height);
+  text-wrap: pretty;
+}
+
+.titleDisclosure {
+  min-width: 0;
+}
+
+.titleToggle {
+  display: flex;
+  min-block-size: var(--sara-density-hit-target);
+  align-items: center;
+  gap: var(--sara-space-2);
+  cursor: pointer;
+  list-style: none;
+}
+
+.titleToggle::-webkit-details-marker {
+  display: none;
+}
+
+.titleToggle:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: var(--sara-border-width-hairline);
+  border-radius: var(--sara-radius-xs);
+}
+
+.compactTitle {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-family: var(--sara-text-subsection-title-family);
+  font-size: var(--sara-text-subsection-title-size);
+  font-weight: var(--sara-text-subsection-title-weight);
+  line-height: var(--sara-text-subsection-title-line-height);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.titleChevron {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+.titleDisclosure[open] .compactTitle {
+  overflow: visible;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.titleDisclosure[open] .titleChevron {
+  transform: rotate(90deg);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-2);
+}
+
+.sectionTitle {
+  margin: 0;
+  font-family: var(--sara-text-label-strong-family);
+  font-size: var(--sara-text-label-strong-size);
+  font-weight: var(--sara-text-label-strong-weight);
+  line-height: var(--sara-text-label-strong-line-height);
+}
+
+.facts {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fact {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sara-space-3);
+  padding-block: var(--sara-space-2);
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+}
+
+.facts > .fact:first-child {
+  border-block-start: 0;
+}
+
+.factLabel {
+  flex: 1;
+  min-width: 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  text-wrap: pretty;
+}
+
+.factValue {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  font-size: var(--sara-text-body-strong-size);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--sara-text-body-strong-weight);
+  line-height: var(--sara-text-body-strong-line-height);
+}
+
+.evidence {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.link {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-2);
+}
+
+.claim {
+  margin: 0;
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  text-wrap: pretty;
+}
+
+.claimCitation {
+  display: flex;
+  margin: 0;
+}
+
+.quote {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-1);
+  margin: 0;
+  padding-inline-start: var(--sara-space-4);
+  border-inline-start: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-default));
+}
+
+.quoteText {
+  margin: 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  text-wrap: pretty;
+}
+
+.quoteFooter {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+}
+
+.attribution {
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.coverage {
+  margin: 0;
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-small-size);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--sara-text-body-small-line-height);
+  text-wrap: pretty;
+}
+
+.footer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sara-space-3);
+  padding-block-start: var(--sara-space-3);
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+}
+
+.byline {
+  flex: 1;
+  min-width: 0;
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.exports {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+  margin-inline-start: auto;
+}

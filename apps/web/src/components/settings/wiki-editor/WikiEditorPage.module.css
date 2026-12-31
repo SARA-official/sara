@@ -1,0 +1,50 @@
+.stack {
+  display: grid;
+  gap: var(--sara-space-4);
+  min-inline-size: 0;
+}
+
+.list {
+  display: grid;
+  gap: var(--sara-space-2);
+  min-inline-size: 0;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sara-space-4);
+  min-inline-size: 0;
+}
+
+.name {
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-2);
+}
+
+.text,
+.secondary,
+.strong {
+  margin: 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+}
+
+.secondary {
+  color: hsl(var(--sara-color-text-secondary));
+}
+
+.strong {
+  font-weight: var(--sara-text-body-strong-weight);
+}

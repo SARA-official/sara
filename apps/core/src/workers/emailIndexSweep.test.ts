@@ -1,0 +1,80 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+const state=vi.hoisted(()=>({enabled:true,owners:[{tenant_id:'tenant',user_id:'owner'}],sweep:vi.fn(),database:vi.fn(),attachments:vi.fn(),contacts:vi.fn()}))
+vi.mock('../services/LeadIntakeService',()=>({intakeMailInquiries:vi.fn(async()=>({enabled:false}))}))
+vi.mock('../services/email-index/EmailIndexAttachmentRelease',()=>({catchUpReleasedEmailAttachments:state.attachments}))
+vi.mock('../services/email-index/EmailIndexReleaseService',()=>({releaseSignalMails:vi.fn(async()=>({approved:0,enabled:false}))}))
+vi.mock('../services/email-index/EmailIndexReleaseExecution',()=>({handoffReleasedIndexSources:vi.fn(async()=>({pending:0,handed_off:0}))}))
+vi.mock('../config/database',()=>({getDatabase:()=>({selectFrom:state.database})}))
+vi.mock('../config/env',()=>({env:{SARA_BACKGROUND_PROCESSING_CUTOFF_UTC:'2026-09-29T08:20:00Z'}}))
+vi.mock('../config/runtimeEnvironment',()=>({getCapturedRuntimeEnvironment:()=> 'demo'}))
+vi.mock('../heartbeat/rollout',()=>({readHeartbeatTenantRolloutGate:()=>({}),resolveHeartbeatTenantGateForRuntime:()=>({
+  defaultDenied:!state.enabled,tenantAllowlist:new Set(state.enabled?['tenant']:[]),
+})}))
+vi.mock('../services/DatabaseTenantContext',()=>({runWithDatabaseTenantContext:(_:unknown,fn:()=>unknown)=>fn()}))
+vi.mock('../services/email-index/EmailIndexSweeper',()=>({sweepEmailIndex:state.sweep,emailIndexErrorCode:()=> 'SIMULATED_FAILURE'}))
+vi.mock('../services/email-index/ContactMailAdmission',()=>({refreshContactMailAdmissions:state.contacts}))
+import { startEmailIndexSweep } from './emailIndexSweep'
+beforeEach(()=>{
+  vi.useFakeTimers();vi.stubEnv('HEARTBEAT_ENABLED','true');vi.stubEnv('SARA_WORKER_ENABLED_QUEUES','heartbeat_tick,connector')
+  vi.stubEnv('SARA_ASSET_PROCESSING_TENANT_IDS','tenant')
+  state.contacts.mockReset();state.contacts.mockResolvedValue({selected:0,refreshed:0})
+  state.attachments.mockReset();state.attachments.mockResolvedValue({selected:0,queued:0,failed:0,withheld:0})
+  state.enabled=true;state.owners=[{tenant_id:'tenant',user_id:'owner'}];state.sweep.mockReset();state.sweep.mockResolvedValue({selected:0,classified:0,failed:0,withheld:0,locked:false})
+  const builder:any={select:()=>builder,distinct:()=>builder,where:()=>builder,orderBy:()=>builder,execute:async()=>state.owners}
+  state.database.mockReset();state.database.mockReturnValue(builder)
+  vi.spyOn(console,'warn').mockImplementation(()=>{});vi.spyOn(console,'info').mockImplementation(()=>{})
+})
+afterEach(()=>{vi.useRealTimers();vi.unstubAllEnvs();vi.restoreAllMocks()})
+describe('standalone email index worker lifecycle',()=>{
+  it('contains a sweep failure and retries independently on the next worker maintenance interval',async()=>{
+    state.sweep.mockRejectedValueOnce(new Error('Jev refused'))
+    const stop=startEmailIndexSweep()
+    expect(state.sweep).not.toHaveBeenCalled()
+    await vi.advanceTimersByTimeAsync(30_000);expect(state.sweep).toHaveBeenCalledTimes(1)
+    await vi.advanceTimersByTimeAsync(60_000);expect(state.sweep).toHaveBeenCalledTimes(2)
+    await stop();await vi.advanceTimersByTimeAsync(60_000);expect(state.sweep).toHaveBeenCalledTimes(2)
+  })
+  it('advances across a fully withheld page and resets the cursor only at the end',async()=>{
+    state.sweep.mockResolvedValueOnce({selected:0,classified:0,failed:0,withheld:0,scanned:500,locked:false,nextCursor:'page-end-id'})
+      .mockResolvedValue({selected:0,classified:0,failed:0,withheld:0,scanned:0,locked:false,nextCursor:null})
+    const stop=startEmailIndexSweep();await vi.advanceTimersByTimeAsync(30_000)
+    await vi.advanceTimersByTimeAsync(60_000)
+    expect(state.sweep.mock.calls[1][3]).toMatchObject({afterId:'page-end-id'})
+    await vi.advanceTimersByTimeAsync(60_000)
+    expect(state.sweep.mock.calls[2][3].afterId).toBeUndefined();await stop()
+  })
+  it('keeps the page cursor during a durable billing pause and logs that pause only once',async()=>{
+    state.sweep.mockResolvedValueOnce({selected:0,classified:0,failed:0,withheld:0,scanned:500,locked:false,nextCursor:'page-end-id'})
+      .mockResolvedValue({selected:0,classified:0,failed:0,withheld:0,locked:false,retryAt:'2026-11-10T15:30:00Z'})
+    const stop=startEmailIndexSweep();await vi.advanceTimersByTimeAsync(30_000)
+    await vi.advanceTimersByTimeAsync(180_000)
+    expect(state.sweep.mock.calls.slice(1).every(call=>call[3].afterId==='page-end-id')).toBe(true)
+    expect(state.attachments).toHaveBeenCalledTimes(4)
+    expect(vi.mocked(console.info).mock.calls.filter(call=>call[0]==='Email index sweep deferred')).toHaveLength(1)
+    await stop()
+  })
+  it('looks for the mails of saved contacts in every pass, with the cutoff, and sweeps on when that fails',async()=>{
+    state.contacts.mockRejectedValueOnce(new Error('no connection'))
+    const stop=startEmailIndexSweep();await vi.advanceTimersByTimeAsync(30_000)
+    expect(state.contacts.mock.calls[0].slice(1,3)).toEqual([{tenantId:'tenant',userId:'owner'},new Date('2026-09-29T08:20:00Z')])
+    expect(state.sweep).toHaveBeenCalledTimes(1)
+    await vi.advanceTimersByTimeAsync(60_000);expect(state.contacts).toHaveBeenCalledTimes(2);await stop()
+  })
+  it('never starts on a chat-only or explicitly disabled worker',async()=>{
+    vi.stubEnv('SARA_WORKER_ENABLED_QUEUES','ai_employee_chat')
+    const stop=startEmailIndexSweep();await vi.advanceTimersByTimeAsync(30_000)
+    expect(state.database).not.toHaveBeenCalled();await stop()
+    vi.stubEnv('SARA_WORKER_ENABLED_QUEUES','');const stopEmpty=startEmailIndexSweep()
+    await vi.advanceTimersByTimeAsync(30_000);expect(state.database).not.toHaveBeenCalled();await stopEmpty()
+  })
+  it('does not execute other tenant entries returned outside the root-bound Demo owner',async()=>{
+    state.owners=[{tenant_id:'tenant',user_id:'owner'},{tenant_id:'isolation',user_id:'another'}]
+    const stop=startEmailIndexSweep();await vi.advanceTimersByTimeAsync(30_000)
+    expect(state.sweep).toHaveBeenCalledTimes(1)
+    expect(state.sweep.mock.calls[0][1]).toEqual({tenantId:'tenant',userId:'owner'});await stop()
+  })
+  it('respects the existing finite tenant gate before any source discovery',async()=>{
+    state.enabled=false;const stop=startEmailIndexSweep();await vi.advanceTimersByTimeAsync(30_000)
+    expect(state.database).not.toHaveBeenCalled();expect(state.sweep).not.toHaveBeenCalled();await stop()
+  })
+})

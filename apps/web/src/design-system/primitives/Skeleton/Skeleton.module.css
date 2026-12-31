@@ -1,0 +1,67 @@
+.root {
+  display: block;
+  width: 100%;
+  border-radius: var(--sara-radius-sm);
+  background: hsl(var(--sara-color-bg-surface-subtle));
+  background-image: linear-gradient(
+    90deg,
+    transparent,
+    hsl(var(--sara-color-selection-bg)),
+    transparent
+  );
+  background-size: 200% 100%;
+  animation: sara-skeleton-shimmer var(--sara-motion-spinner) linear infinite;
+}
+
+.primary {
+  border: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-strong));
+}
+
+.secondary {
+  border: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+}
+
+.ghost {
+  border-color: transparent;
+}
+
+.danger {
+  border: var(--sara-border-width-hairline) solid hsl(var(--sara-color-status-danger-border));
+}
+
+.xs {
+  min-height: var(--sara-text-metadata-line-height);
+}
+
+.sm {
+  min-height: var(--sara-text-label-line-height);
+}
+
+.md {
+  min-height: var(--sara-control-height-sm);
+}
+
+.lg {
+  min-height: var(--sara-control-height-lg);
+}
+
+@keyframes sara-skeleton-shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root {
+    background-image: none;
+    animation: none;
+  }
+}
+
+:global([data-reduced-motion='always']) .root {
+  background-image: none;
+  animation: none;
+}

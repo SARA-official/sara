@@ -1,0 +1,172 @@
+{
+  "$comment": "Structural validation only. Acceptance requires the canonical semantic validator identified by x-sara-semantic-validator.",
+  "$defs": {
+    "__schema0": {
+      "const": 1,
+      "type": "number"
+    },
+    "__schema1": {
+      "pattern": "^rpc_[A-Za-z0-9_-]{8,200}$",
+      "type": "string"
+    },
+    "__schema2": {
+      "const": true,
+      "type": "boolean"
+    },
+    "__schema3": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "string"
+        },
+        {
+          "items": {
+            "$ref": "#/$defs/__schema3"
+          },
+          "type": "array"
+        },
+        {
+          "additionalProperties": {
+            "$ref": "#/$defs/__schema3"
+          },
+          "propertyNames": {
+            "type": "string"
+          },
+          "type": "object"
+        }
+      ]
+    },
+    "__schema4": {
+      "format": "uuid",
+      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+      "type": "string"
+    }
+  },
+  "$id": "https://getsara.pro/schemas/plugin-capability-rpc-response-v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "oneOf": [
+    {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/__schema1"
+        },
+        "ok": {
+          "$ref": "#/$defs/__schema2"
+        },
+        "result": {
+          "$ref": "#/$defs/__schema3"
+        },
+        "v": {
+          "$ref": "#/$defs/__schema0"
+        }
+      },
+      "required": ["v", "id", "ok", "result"],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "error": {
+          "additionalProperties": false,
+          "properties": {
+            "code": {
+              "enum": [
+                "PLUGIN_VALIDATION_FAILED",
+                "PLUGIN_NOT_FOUND",
+                "PLUGIN_DISABLED",
+                "PLUGIN_VERSION_REVOKED",
+                "PLUGIN_HANDLER_MISSING",
+                "PLUGIN_DISPATCH_TIMEOUT",
+                "PLUGIN_DISPATCH_CANCELLED",
+                "PLUGIN_RUNNER_CRASH",
+                "PLUGIN_MEMORY_LIMIT",
+                "PLUGIN_RESULT_LIMIT_EXCEEDED",
+                "PLUGIN_PAYLOAD_LIMIT_EXCEEDED",
+                "PLUGIN_CAPABILITY_DENIED",
+                "PLUGIN_SECRET_MISSING",
+                "PLUGIN_SECURITY_VIOLATION",
+                "PLUGIN_IDEMPOTENCY_CONFLICT",
+                "PLUGIN_MIGRATION_INVALID",
+                "PLUGIN_CHECKSUM_MISMATCH",
+                "PLUGIN_UI_SESSION_INVALID",
+                "PLUGIN_PROTOCOL_UNSUPPORTED",
+                "PLUGIN_RATE_LIMITED",
+                "PLUGIN_UNSAFE_BUNDLE_PATH",
+                "PLUGIN_MANIFEST_REFERENCE_INVALID",
+                "PLUGIN_JSON_SCHEMA_INVALID",
+                "PLUGIN_NODE_RANGE_UNSUPPORTED",
+                "PLUGIN_RELEASE_ATTESTATION_INVALID",
+                "PLUGIN_PROTOCOL_INTEGRITY_INVALID",
+                "PLUGIN_HOST_MISMATCH",
+                "PLUGIN_SEQUENCE_INVALID",
+                "PLUGIN_UI_ORIGIN_MISMATCH",
+                "PLUGIN_UI_SOURCE_MISMATCH",
+                "PLUGIN_UI_SESSION_EXPIRED",
+                "PLUGIN_UI_SESSION_REVOKED",
+                "PLUGIN_UI_SESSION_BINDING_MISMATCH",
+                "PLUGIN_UI_NONCE_INVALID",
+                "PLUGIN_UI_NONCE_REPLAY",
+                "PLUGIN_UI_URL_TOKEN_FORBIDDEN",
+                "PLUGIN_UI_SANDBOX_INVALID"
+              ],
+              "type": "string"
+            },
+            "details": {
+              "additionalProperties": {},
+              "propertyNames": {
+                "type": "string"
+              },
+              "type": "object"
+            },
+            "dispatch_id": {
+              "$ref": "#/$defs/__schema4"
+            },
+            "message": {
+              "maxLength": 1000,
+              "minLength": 1,
+              "type": "string"
+            },
+            "request_id": {
+              "$ref": "#/$defs/__schema4"
+            },
+            "retryable": {
+              "type": "boolean"
+            }
+          },
+          "required": ["code", "message", "retryable"],
+          "type": "object"
+        },
+        "id": {
+          "$ref": "#/$defs/__schema1"
+        },
+        "ok": {
+          "const": false,
+          "type": "boolean"
+        },
+        "v": {
+          "const": 1,
+          "type": "number"
+        }
+      },
+      "required": ["v", "id", "ok", "error"],
+      "type": "object"
+    }
+  ],
+  "title": "SARA Plugin Capability RPC Response v1",
+  "x-sara-semantic-validator": {
+    "export": "validateCapabilityRpcResponseV1",
+    "package": "@sara/plugin-contracts",
+    "required_for_acceptance": true,
+    "requires_request": true,
+    "secrets_get_result": "opaque_secret_reference_v1"
+  }
+}

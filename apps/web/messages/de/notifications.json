@@ -1,0 +1,212 @@
+{
+  "bell": {
+    "panelLabel": "Benachrichtigungen",
+    "heading": "Benachrichtigungen",
+    "activeIssues": "Aktive Hinweise: {count}",
+    "nothingElse": "Keine weiteren ungelesenen Benachrichtigungen.",
+    "empty": "Keine ungelesenen Benachrichtigungen.",
+    "loading": "Benachrichtigungen werden geladen…",
+    "error": "Die Benachrichtigungen konnten nicht geladen werden.",
+    "retry": "Erneut versuchen",
+    "more": "{count, plural, one {Und # weitere ungelesene Benachrichtigung.} other {Und # weitere ungelesene Benachrichtigungen.}}",
+    "moreUnknown": "Es gibt weitere ungelesene Benachrichtigungen.",
+    "showMore": "Mehr",
+    "showLess": "Weniger",
+    "viewAll": "Alle Benachrichtigungen",
+    "issuesHeading": "Aktive Hinweise ({count})",
+    "issuesNone": "Alles läuft. Keine aktiven Hinweise.",
+    "issuesMore": "Und {count} weitere aktive Hinweise.",
+    "newHeading": "Neu ({count})",
+    "newHeadingUnknown": "Neu",
+    "testsHeading": "Testläufe ({count})",
+    "testsMore": "Weitere Testläufe"
+  },
+  "page": {
+    "title": "Benachrichtigungen",
+    "refresh": "Aktualisieren",
+    "markAllRead": "Alle als gelesen markieren",
+    "tabsLabel": "Benachrichtigungen filtern",
+    "tabs": {
+      "unread": "Ungelesen",
+      "all": "Alle",
+      "issues": "Hinweise",
+      "test": "Testläufe"
+    },
+    "loading": "Benachrichtigungen werden geladen…",
+    "empty": {
+      "unread": "Keine ungelesenen Benachrichtigungen.",
+      "all": "Keine Benachrichtigungen.",
+      "issues": "Keine offenen Probleme.",
+      "test": "Keine Testläufe."
+    },
+    "loadError": "Die Benachrichtigungen konnten nicht geladen werden.",
+    "actionError": "Die Änderung konnte nicht gespeichert werden. Versuch es noch einmal.",
+    "loadMore": "Mehr laden",
+    "unread": "Ungelesen",
+    "actions": {
+      "open": "Öffnen",
+      "markRead": "Als gelesen markieren",
+      "markUnread": "Als ungelesen markieren",
+      "dismiss": "Verwerfen"
+    }
+  },
+  "toast": {
+    "sinceLastVisit": "{count, plural, one {1 neue Meldung seit deinem letzten Besuch} other {# neue Meldungen seit deinem letzten Besuch}}",
+    "receiptFailed": "Die Anzeige konnte noch nicht bestätigt werden. Die Meldungen bleiben in der Glocke.",
+    "openGroupAlt": "Benachrichtigungen öffnen",
+    "groups": {
+      "info": "{count} Hinweise in der Glocke",
+      "success": "{count} Erfolgsmeldungen in der Glocke",
+      "warning": "{count} Warnungen in der Glocke",
+      "error": "{count} Fehlermeldungen in der Glocke"
+    },
+    "open": "Öffnen",
+    "openAlt": "Benachrichtigung öffnen",
+    "showMore": "Mehr anzeigen",
+    "showLess": "Weniger anzeigen"
+  },
+  "types": {
+    "mailImport": {
+      "queued": "Mail-Import wird vorbereitet",
+      "running": "Mail-Import läuft",
+      "partial": "Mail-Import noch nicht vollständig",
+      "finished": "Mail-Import beendet",
+      "failed": "Mail-Import fehlgeschlagen",
+      "queuedBody": "Der Import wird vorbereitet.",
+      "failedBody": "Bitte öffne das Konto unter Integrationen und prüfe den Importstatus.",
+      "progressTotal": "{fetched} von {total, plural, one {# Mail} other {# Mails}} geprüft",
+      "progress": "{fetched, plural, one {# Mail} other {# Mails}} geprüft",
+      "result": "{progress}. {imported} gespeichert{skipped, plural, =0 {} other {, # übersprungen}}.",
+      "continue": "{result} Bitte setze den Import am Konto fort."
+    },
+    "taskReviewReady": {
+      "title": "Aufgabe bereit zur Prüfung"
+    },
+    "taskNeedsYou": {
+      "title": "{name} wartet auf dich",
+      "titleGeneric": "Eine Aufgabe wartet auf dich"
+    },
+    "taskCommentMention": {
+      "title": "Du wurdest in einem Aufgabenkommentar erwähnt"
+    },
+    "integrationIssue": {
+      "title": "Synchronisierung mit {provider} braucht deine Aufmerksamkeit",
+      "titleGeneric": "Eine Synchronisierung braucht deine Aufmerksamkeit",
+      "reconnect": "Verbinde das Konto neu, damit die Synchronisierung weiterläuft.",
+      "reviewSettings": "Prüfe die Integrationseinstellungen.",
+      "stoppedTitle": "Abgleich für {account} angehalten",
+      "stoppedTitleGeneric": "Ein Konto-Abgleich wurde angehalten",
+      "stoppedReason": "Der automatische Abgleich wurde nach wiederholten Fehlern angehalten. Du kannst ihn wieder einschalten.",
+      "restart": "Wieder einschalten",
+      "restarting": "Wird eingeschaltet…",
+      "restarted": "Wieder eingeschaltet",
+      "restartFailed": "Der Abgleich konnte nicht wieder eingeschaltet werden. Versuch es erneut oder prüfe das Konto unter Integrationen.",
+      "restartRefreshFailed": "Der Abgleich ist wieder eingeschaltet. Die Meldungen konnten noch nicht aktualisiert werden; lade die Seite neu.",
+      "restartUnavailable": "Konto nicht aktiv",
+      "restartUnavailableReason": "Dieses Konto ist nicht aktiv oder nicht mehr verfügbar. Der Abgleich wurde nicht eingeschaltet. Prüfe das Konto unter Integrationen und verbinde es dort bei Bedarf erneut. Ein pausiertes Konto wird hier nicht automatisch aktiviert.",
+      "reviewAccount": "Konto prüfen",
+      "calendarTitle": "Kalenderabgleich braucht Aufmerksamkeit",
+      "calendarReason": "Der Kalenderabgleich konnte nicht abgeschlossen werden. E-Mails und Kontakte werden weiter abgeglichen. Starte den Abgleich in den Integrationen neu."
+    },
+    "contactsImport": {
+      "running": "Kontakte werden importiert",
+      "finished": "Kontaktimport abgeschlossen",
+      "finishedWithProblems": "Kontaktimport mit Problemen abgeschlossen"
+    },
+    "contactsBulk": {
+      "running": "Sammeländerung läuft",
+      "finished": "Sammeländerung abgeschlossen",
+      "finishedWithProblems": "Sammeländerung mit Problemen abgeschlossen"
+    },
+    "contactsMerge": {
+      "running": "Kontakte werden zusammengeführt",
+      "finished": "Zusammenführung abgeschlossen",
+      "finishedWithProblems": "Zusammenführung mit Problemen abgeschlossen"
+    },
+    "resultReady": {
+      "title": "Ergebnis ist fertig"
+    },
+    "routineDeleteRequested": {
+      "title": "„{name}“ zum Löschen vorgemerkt",
+      "titleGeneric": "Routine zum Löschen vorgemerkt"
+    },
+    "routineFailed": {
+      "title": "Routine ‚{name}' ist gescheitert",
+      "titleGeneric": "Eine Routine ist gescheitert",
+      "reasons": {
+        "missed": "Der geplante Zyklus wurde verpasst.",
+        "overlapping": "Der Zyklus wurde übersprungen, weil die Routine noch lief.",
+        "toolMissing": "Ein benötigtes Werkzeug ist nicht angegeben.",
+        "toolFailed": "Ein benötigtes Werkzeug konnte nicht ausgeführt werden.",
+        "stepUnsupported": "Ein benötigter Arbeitsschritt kann noch nicht ausgeführt werden.",
+        "stepMissing": "Ein benötigter Arbeitsschritt wurde nicht gefunden.",
+        "needsInput": "Die Routine braucht deine Freigabe oder eine weitere Angabe.",
+        "principalMissing": "Der Auftraggeber der Routine konnte nicht bestimmt werden.",
+        "limitReached": "Die Routine hat zu viele Arbeitsschritte benötigt und wurde angehalten.",
+        "decisionFailed": "Die Auswertung durch den Mitarbeiter konnte nicht abgeschlossen werden.",
+        "executionFailed": "Die Routine konnte wegen eines Ausführungsfehlers nicht abgeschlossen werden.",
+        "agentFailed": "Der Mitarbeiter konnte die Routine nicht abschließen.",
+        "agentStalled": "Der Lauf kam nicht zu Ende.",
+        "cannotYet": "Das kann eine Routine noch nicht: {detail}"
+      }
+    },
+    "proactiveSaveFailed": {
+      "title": "Proactive-Einstellungen nicht gespeichert",
+      "overLimit": "{field} ist zu lang: {actual} UTF-8-Bytes. Erlaubt sind {max}. Dein Entwurf bleibt erhalten.",
+      "fields": {
+        "system_prompt": "System-Prompt",
+        "wake_prompt": "Auftrag pro Durchlauf"
+      },
+      "conflict": "Die Einstellungen wurden inzwischen geändert. Lade den aktuellen Stand, bevor du erneut speicherst. Dein Entwurf bleibt erhalten.",
+      "unauthorized": "Bitte melde dich erneut an. Dein Entwurf bleibt erhalten.",
+      "forbidden": "Du hast keine Berechtigung, diese Einstellungen zu speichern. Dein Entwurf bleibt erhalten.",
+      "invalid": "Bitte prüfe die Eingaben. Dein Entwurf bleibt erhalten.",
+      "failed": "Das Speichern konnte nicht bestätigt werden. Prüfe den aktuellen Stand, bevor du es erneut versuchst. Dein Entwurf bleibt erhalten.",
+      "unconfirmedTitle": "Speichern von Proactive nicht bestätigt"
+    },
+    "proactiveReadFailed": {
+      "title": "Proactive konnte nicht aktualisiert werden",
+      "body": "Der letzte gespeicherte Stand bleibt erhalten. SARA versucht es im Hintergrund erneut."
+    },
+    "workNeedsYou": {
+      "question": "{count} Aufträge warten auf dich",
+      "questionOne": "{number} wartet auf dich",
+      "decision": "{count, plural, one {Ein Auftrag wartet auf deine Freigabe} other {# Aufträge warten auf deine Abnahme oder Freigabe}}",
+      "decisionOne": "{number} ist bereit für deine Abnahme",
+      "session": "{count, plural, one {Eine Session wartet auf dich} other {# Sessions warten auf dich}}",
+      "sessionOne": "Eine Session wartet auf dich",
+      "accept": "{count} zur Abnahme",
+      "release": "{count} zur Freigabe"
+    }
+  },
+  "saraInfo": {
+    "mailboxWarningTask": "Warnung · Aufgabe",
+    "label": "Info von SARA",
+    "toolName": "Info von SARA senden",
+    "timeCritical": "zeitkritisch",
+    "needsDecision": "Wartet auf deine Entscheidung",
+    "provenance": "SARA im Hintergrund · Anlass: {source}",
+    "provenanceLabel": "Herkunft",
+    "open": "Öffnen",
+    "done": "Erledigt",
+    "expand": "Vollständige Info",
+    "collapse": "Weniger anzeigen",
+    "swipeDone": "Wischen: Erledigt",
+    "testData": "Testdaten ({count})",
+    "loadMore": "Weitere Infos",
+    "moreCount": "{count} weitere anzeigen",
+    "groupBasis": "{count}× · zuletzt {time}",
+    "groupShow": "{count} Einträge anzeigen",
+    "testDataLabel": "Testdaten",
+    "kicker": "Info",
+    "fallbackReason": "Der Grund wird in den Details festgehalten",
+    "reasons": {
+      "worker_failed": "Der Hintergrunddienst ist ausgefallen",
+      "wake_start_unconfirmed": "Der Hintergrunddienst hat nicht rechtzeitig gestartet"
+    },
+    "addressWithoutName": "Absender bei {domain}",
+    "mailProvenance": "Mail von {sender}, {when}: {subject}",
+    "mailProvenanceNoSender": "Mail vom {when}: {subject}",
+    "openMail": "Mail öffnen"
+  }
+}

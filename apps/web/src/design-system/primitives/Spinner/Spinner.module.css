@@ -1,0 +1,24 @@
+.root {
+  display: inline-flex;
+  flex: none;
+  color: currentColor;
+  animation: sara-spinner-turn var(--sara-motion-spinner) var(--sara-ease-spinner) infinite;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: var(--sara-z-content);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--sara-radius-md);
+  background: hsl(var(--sara-color-bg-surface) / 75%);
+  color: hsl(var(--sara-color-action-primary));
+}
+
+@keyframes sara-spinner-turn {
+  to {
+    rotate: 1turn;
+  }
+}

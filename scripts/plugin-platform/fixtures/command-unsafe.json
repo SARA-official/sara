@@ -1,0 +1,11 @@
+{
+  "transportDirection": "bidirectional",
+  "canonicalRoot": "/tmp/project",
+  "allowedRoots": ["/allowed/project"],
+  "commandType": "arbitrary",
+  "allowedCommandTypes": ["git-status"],
+  "executable": "git",
+  "args": "-C /tmp/project status",
+  "shell": true,
+  "inheritEnvironment": true
+}

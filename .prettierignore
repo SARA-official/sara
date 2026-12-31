@@ -1,0 +1,33 @@
+node_modules
+.next
+.turbo
+dist
+coverage
+pnpm-lock.yaml
+package-lock.json
+docs/plans/generated/
+docs/tool-broker-status.json
+docs/atomic-unit-status.json
+# Adopted design-system exports. Kept byte-identical to the source export so a
+# re-import diffs cleanly; see docs/design/sara-calm-amber/ADOPTION.md
+docs/design/sara-calm-amber/
+docs/design/sara-workos-v2/
+
+# Database-v0 calibration evidence. These files are the byte-for-byte output of
+# scripts/db-forward-shared/calibrate-v2-child-schema-head.mjs, not authored source.
+# Reformatting turns the recorded measurement into a derivative that merely looks like
+# it, so a later diff against a re-run would show formatting noise where a real
+# difference should stand out. See docs/db-forward/calibrations/README.md.
+docs/db-forward/calibrations/*.json
+
+# SARA Agent Management Runtime Spec v2.1 (German). Owner-authored canonical source
+# document, preserved byte-identical to the delivered suite. Reformatting would make
+# this repository's copy a derivative of the original artifact it exists to preserve.
+docs/SARA-Agent-Management-Runtime-Spec-de-v2.1/
+
+# SaaS control-plane design record. 125 table rows across this set carry a `|` inside
+# an inline code span (e.g. current-state/admin-api-auth.md), which Prettier does not
+# treat as escaped: it splits the cell at that pipe, producing a row with more cells
+# than the header. Reformatting would corrupt content in 125 places, not just re-pad
+# whitespace. See docs/saas-control-plane/index.md.
+docs/saas-control-plane/

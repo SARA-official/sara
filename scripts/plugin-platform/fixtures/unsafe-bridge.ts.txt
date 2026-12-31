@@ -1,0 +1,6 @@
+import { exec } from 'node:child_process'
+
+export function unsafe(command: string) {
+  eval(command)
+  return exec(command, { shell: true, env: process.env })
+}

@@ -1,0 +1,97 @@
+/* "What happened": the drawer's history section. The fold is the canonical Accordion. */
+
+.section {
+  margin-block-start: var(--sara-space-4);
+}
+
+.title {
+  color: hsl(var(--sara-color-text-secondary));
+  font-family: var(--sara-text-label-strong-family);
+  font-size: var(--tasks-detail-section-label-size);
+  font-weight: var(--sara-text-label-strong-weight);
+  line-height: var(--tasks-detail-section-label-line-height);
+}
+
+/* A count, so tabular: "12 entries" must not reflow into "9 entries" on a refetch. */
+.meta {
+  color: hsl(var(--sara-color-text-muted));
+  font-family: var(--sara-text-metadata-family);
+  font-size: var(--sara-text-metadata-size);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--sara-text-metadata-line-height);
+  text-align: end;
+}
+
+.state {
+  margin: 0;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.row {
+  display: flex;
+  gap: var(--sara-space-2);
+}
+
+/* The dot is the only place the kind of change is drawn, so it carries a tone rather than a hue. */
+.dot {
+  flex-shrink: 0;
+  inline-size: var(--sara-space-2);
+  block-size: var(--sara-space-2);
+  border-radius: var(--sara-radius-pill);
+  margin-block-start: var(--sara-space-1);
+  background: hsl(var(--sara-color-text-muted));
+}
+
+.dot[data-history-tone='created'] {
+  background: hsl(var(--sara-color-status-success-text));
+}
+
+.dot[data-history-tone='removed'] {
+  background: hsl(var(--sara-color-status-danger-text));
+}
+
+.dot[data-history-tone='restored'] {
+  background: hsl(var(--sara-color-human-attention));
+}
+
+.rowBody {
+  min-inline-size: 0;
+  flex: 1;
+}
+
+/* Wraps rather than truncates: at 390px the line and its time do not fit on one row in German,
+   and a history entry whose time fell off the edge would be a history entry without a when. */
+.rowHead {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--sara-space-2);
+}
+
+.line {
+  min-inline-size: 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+.time {
+  color: hsl(var(--sara-color-text-muted));
+  font-family: var(--sara-text-metadata-family);
+  font-size: var(--sara-text-metadata-size);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--sara-text-metadata-line-height);
+}

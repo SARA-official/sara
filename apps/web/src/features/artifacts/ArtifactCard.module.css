@@ -1,0 +1,382 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-3);
+  padding: 0;
+  background: transparent;
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+/* The presentation frame is scoped to revisions whose persisted artifact type and slide policy
+   are both known. Other artifact cards keep their existing chrome. */
+.root[data-presentation-card='true'] {
+  gap: 0;
+  overflow: hidden;
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-quiet));
+  border-radius: var(--sara-radius-md);
+  background: hsl(var(--sara-color-bg-surface));
+  box-shadow: var(--sara-shadow-segment);
+}
+
+.body {
+  min-width: 0;
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+  text-wrap: pretty;
+}
+
+/* The card's one header (SPEC §5(b), dummy lines 344-356): title on the left, state word and
+   collapse chevron on the right, wrapping at 390px so the title is never truncated by them. */
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-1) var(--sara-space-2);
+  min-width: 0;
+}
+
+.root[data-presentation-card='true'] > .header {
+  gap: var(--sara-space-2);
+  padding: var(--sara-space-3) var(--sara-space-4);
+  border-bottom: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+}
+
+.root[data-presentation-card='true'] .headerTitle {
+  font-size: var(--sara-text-body-large-size);
+  line-height: var(--sara-text-body-large-line-height);
+  font-weight: var(--sara-text-body-strong-weight);
+}
+
+.root[data-presentation-card='true'] .headerCount {
+  font-size: var(--sara-text-body-small-size);
+}
+
+.headerTitle {
+  flex: 1 1 12rem;
+  margin: 0;
+  min-width: 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  font-weight: var(--sara-text-body-weight);
+  overflow-wrap: anywhere;
+}
+
+.header[data-collapsed='true'] {
+  flex-wrap: nowrap;
+}
+
+.header[data-collapsed='true'] .headerTitle {
+  flex: 1 1 auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.headerAvatar {
+  display: none;
+}
+
+.thumbnail {
+  display: grid;
+  flex: 0 0 var(--sara-space-12);
+  place-items: center;
+  inline-size: var(--sara-space-12);
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--sara-radius-2xs);
+  background: hsl(var(--sara-color-bg-panel));
+  color: hsl(var(--sara-color-text-muted));
+}
+
+.thumbnail img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+
+.headerCount {
+  flex: 0 0 auto;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+  font-variant-numeric: tabular-nums;
+}
+
+.failedArtifact {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: var(--sara-space-2);
+}
+
+.failedCollapsed {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--sara-space-3);
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.failedCollapsed [data-artifact-failure-content] {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sara-space-3);
+}
+
+.failedCollapsed [data-artifact-failure-content] p {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.failedArtifact [data-artifact-failure-content] {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sara-space-2);
+}
+
+.failedArtifact [data-artifact-failure-content] p {
+  margin: 0;
+  color: hsl(var(--sara-color-text-primary));
+}
+
+/* One quiet progress word. Only a state that is not simply ready is shown at all, so this is never
+   the "Bereit" chip the reader does not need on the card face. */
+.headerState {
+  flex-shrink: 0;
+  color: hsl(var(--sara-color-text-muted));
+  font-family: var(--sara-text-metadata-family);
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+  font-weight: var(--sara-text-metadata-weight);
+  font-variant-numeric: tabular-nums;
+}
+
+/* The collapse chevron stands at the end of the header line, whatever wraps before it. */
+.chevron {
+  order: 1;
+  flex-shrink: 0;
+}
+
+/* Everything the chevron collapses: tabs, viewer, message sentence and the quiet meta line. */
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-3);
+  min-width: 0;
+}
+
+.root[data-presentation-card='true'] > .content {
+  padding: var(--sara-space-3) var(--sara-space-4) var(--sara-space-1);
+  gap: var(--sara-space-3);
+}
+
+.content[hidden] {
+  display: none;
+}
+
+@media (max-width: 600px) {
+  .header[data-collapsed='true'] .thumbnail {
+    flex-basis: var(--sara-space-10);
+    inline-size: var(--sara-space-10);
+  }
+}
+
+/* The quiet meta line's own type; its links are the card's quiet link (.footerLink) without a
+   hit-target block size, because they sit inside a sentence. */
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sara-space-1) var(--sara-space-3);
+  margin: 0;
+  color: hsl(var(--sara-color-text-muted));
+  font-family: var(--sara-text-metadata-family);
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+  font-weight: var(--sara-text-metadata-weight);
+  overflow-wrap: anywhere;
+}
+
+.actionLink {
+  display: inline-flex;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: var(--sara-control-height-sm);
+  align-items: center;
+  justify-content: center;
+  padding-inline: var(--sara-space-2);
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-xs);
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-label-strong-size);
+  font-weight: var(--sara-text-label-strong-weight);
+  text-decoration: none;
+  text-align: center;
+  overflow-wrap: anywhere;
+  background: hsl(var(--sara-color-bg-control));
+}
+
+.actionLink:global(.sara-popover__trigger) {
+  height: var(--sara-control-height-sm);
+  min-inline-size: 0;
+  padding-inline: var(--sara-space-2);
+  border-radius: var(--sara-radius-xs);
+}
+
+/* Presentation action siblings share the existing accessible target; generic links keep their
+   own sizing. Labels stay readable as words and the template button exposes its complete title. */
+.root[data-presentation-card='true'] .actionLink {
+  height: var(--sara-density-hit-target);
+  min-block-size: var(--sara-density-hit-target);
+  /* The gap of the Buttons beside it. */
+  gap: var(--sara-density-row-gap);
+  overflow-wrap: normal;
+}
+
+.root[data-presentation-card='true'] .actionLink > :global(svg) {
+  flex-shrink: 0;
+}
+
+.root[data-presentation-card='true'] .actionLink > span {
+  min-width: 0;
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+@media (min-width: 1024px) {
+  .root[data-presentation-card='true'] .actionLink {
+    font-size: var(--sara-text-label-size);
+    font-weight: var(--sara-text-label-weight);
+  }
+}
+
+.templateMenu {
+  display: grid;
+  min-inline-size: var(--sara-measure-popover-2xs);
+  max-block-size: min(20rem, 60vh);
+  gap: var(--sara-space-1);
+  overflow-y: auto;
+  padding: var(--sara-space-1);
+}
+
+.actionLink:hover {
+  background: hsl(var(--sara-color-bg-hover));
+}
+
+.actionLink:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: var(--sara-space-0-5);
+}
+
+/* Content sized: a column flexbox would stretch the switch to the full card width. */
+.tabs {
+  align-self: flex-start;
+}
+
+/* Chart chrome lives on the viewer's visual frame; its source/actions remain outside. */
+.root[data-chart-card='true'] {
+  gap: var(--sara-space-3);
+}
+.root[data-chart-card='true'] .header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--sara-space-2);
+}
+.chartHeading {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+.root[data-chart-card='true'] .headerTitle {
+  font-family: var(--sara-text-subsection-title-family);
+  font-size: var(--sara-text-subsection-title-size);
+  line-height: var(--sara-text-subsection-title-line-height);
+  font-weight: var(--sara-text-subsection-title-weight);
+}
+.chartSubtitle {
+  margin: var(--sara-space-1) 0 0;
+  color: hsl(var(--sara-color-text-secondary));
+  font-family: var(--sara-text-body-family);
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  overflow-wrap: anywhere;
+}
+.root[data-chart-card='true'] .tabs {
+  grid-column: 1;
+  align-self: center;
+  justify-self: start;
+}
+.root[data-chart-card='true'] .chevron {
+  grid-column: 2;
+  justify-self: end;
+}
+.root[data-chart-card='true'] > .header {
+  padding: var(--sara-space-4);
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-quiet));
+  border-radius: var(--sara-radius-xl);
+  background: hsl(var(--sara-color-bg-surface));
+}
+.root[data-chart-card='true'] .header[data-collapsed='true'] .chartHeading {
+  grid-column: 1;
+}
+
+.documentLoading {
+  display: grid;
+  inline-size: var(--sara-measure-popover-2xs);
+  max-inline-size: 100%;
+  gap: var(--sara-space-2);
+}
+
+/* A compact portrait first page; the full PDF opens through this authenticated blob link. */
+.documentPreview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-3);
+}
+
+.documentPreview p {
+  margin: 0;
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.documentThumbnail {
+  display: grid;
+  place-items: center;
+  flex: 0 0 var(--sara-space-24);
+  inline-size: var(--sara-space-24);
+  min-inline-size: var(--sara-density-hit-target);
+  min-block-size: var(--sara-density-hit-target);
+  aspect-ratio: 210 / 297;
+  overflow: hidden;
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-quiet));
+  border-radius: var(--sara-radius-xs);
+  background: hsl(var(--sara-color-bg-panel));
+  color: hsl(var(--sara-color-text-muted));
+}
+
+.documentThumbnail img {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: contain;
+}
+
+.documentThumbnail:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: var(--sara-space-1);
+}

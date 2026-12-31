@@ -1,0 +1,149 @@
+{
+  "$comment": "Structural validation only. Acceptance requires the canonical semantic validator identified by x-sara-semantic-validator.",
+  "$defs": {
+    "__schema0": {
+      "const": 1,
+      "type": "number"
+    },
+    "__schema1": {
+      "const": "all",
+      "type": "string"
+    },
+    "__schema2": {
+      "items": {
+        "$ref": "#/$defs/__schema3"
+      },
+      "maxItems": 16,
+      "minItems": 1,
+      "readOnly": true,
+      "type": "array"
+    },
+    "__schema3": {
+      "oneOf": [
+        {
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "enum": ["eq", "neq"],
+              "type": "string"
+            },
+            "path": {
+              "$ref": "#/$defs/__schema4"
+            },
+            "value": {
+              "$ref": "#/$defs/__schema5"
+            }
+          },
+          "readOnly": true,
+          "required": ["op", "path", "value"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "const": "exists",
+              "type": "string"
+            },
+            "path": {
+              "$ref": "#/$defs/__schema4"
+            }
+          },
+          "readOnly": true,
+          "required": ["op", "path"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "const": "in",
+              "type": "string"
+            },
+            "path": {
+              "$ref": "#/$defs/__schema4"
+            },
+            "values": {
+              "items": {
+                "$ref": "#/$defs/__schema5"
+              },
+              "maxItems": 16,
+              "minItems": 1,
+              "readOnly": true,
+              "type": "array"
+            }
+          },
+          "readOnly": true,
+          "required": ["op", "path", "values"],
+          "type": "object"
+        },
+        {
+          "additionalProperties": false,
+          "properties": {
+            "op": {
+              "const": "prefix",
+              "type": "string"
+            },
+            "path": {
+              "$ref": "#/$defs/__schema4"
+            },
+            "value": {
+              "maxLength": 256,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "readOnly": true,
+          "required": ["op", "path", "value"],
+          "type": "object"
+        }
+      ]
+    },
+    "__schema4": {
+      "maxLength": 600,
+      "minLength": 1,
+      "pattern": "^(?:type|source|subject|data(?:\\.[A-Za-z0-9_-]{1,64}){0,8}|meta(?:\\.[A-Za-z0-9_-]{1,64}){0,8})$",
+      "type": "string"
+    },
+    "__schema5": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "maxLength": 256,
+          "type": "string"
+        }
+      ]
+    }
+  },
+  "$id": "https://getsara.pro/schemas/plugin-event-filter-v1.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "clauses": {
+      "$ref": "#/$defs/__schema2"
+    },
+    "filter_version": {
+      "$ref": "#/$defs/__schema0"
+    },
+    "match": {
+      "$ref": "#/$defs/__schema1"
+    }
+  },
+  "readOnly": true,
+  "required": ["filter_version", "match", "clauses"],
+  "title": "SARA Plugin Event Filter v1",
+  "type": "object",
+  "x-sara-semantic-validator": {
+    "export": "validatePluginEventFilterV1",
+    "package": "@sara/plugin-contracts",
+    "required_for_acceptance": true
+  }
+}

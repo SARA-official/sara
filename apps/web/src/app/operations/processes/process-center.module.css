@@ -1,0 +1,265 @@
+/* Process Center: placement and text roles only. Shared operator page parts live in ../_parts. */
+
+.stand {
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.stand > [data-stale] {
+  color: hsl(var(--sara-color-status-warning-text));
+}
+
+.metaLine {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--sara-space-3);
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+/* ---- active work ---- */
+
+.workDetails {
+  min-inline-size: 0;
+  max-inline-size: calc(var(--sara-space-20) * 5);
+}
+
+.workLink {
+  text-underline-offset: var(--sara-space-1);
+}
+
+.workLink:hover {
+  text-decoration: underline;
+}
+
+.workCards,
+.workCard {
+  display: grid;
+  gap: var(--sara-space-3);
+  min-inline-size: 0;
+}
+
+.workFacts {
+  display: grid;
+  /* The cost ("0,006821 $ · geschätzt") is the longest value and stays on one line on a phone. */
+  grid-template-columns: minmax(min-content, 1.6fr) minmax(0, 3.5fr) minmax(0, 2fr);
+  gap: var(--sara-space-2);
+  margin: 0;
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+  padding-block-start: var(--sara-space-3);
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+}
+
+.workFacts dd {
+  margin: var(--sara-space-1) 0 0;
+  overflow-wrap: anywhere;
+}
+
+.numeric {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- explanations ---- */
+
+.guide,
+.prose,
+.definitions,
+.facts,
+.tiles,
+.filters {
+  display: grid;
+  gap: var(--sara-space-3);
+  min-inline-size: 0;
+}
+
+.guide {
+  align-items: start;
+}
+
+.prose p {
+  margin: 0;
+}
+
+.definitions {
+  margin: 0;
+}
+
+.definitions dd {
+  margin: 0;
+}
+
+.alertAction {
+  margin-block-start: var(--sara-space-3);
+}
+
+.notes {
+  margin: var(--sara-space-2) 0 0;
+  padding: 0;
+  list-style: none;
+  overflow-wrap: anywhere;
+}
+
+/* ---- snapshot sources ---- */
+
+.fact {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sara-space-2);
+  min-inline-size: 0;
+  color: hsl(var(--sara-color-text-secondary));
+}
+
+/* As tall as the info button beside the label, so icon and label share one middle. */
+.factIcon {
+  display: inline-flex;
+  block-size: var(--sara-control-height-xs);
+  flex: none;
+  align-items: center;
+}
+
+.centered {
+  display: inline-flex;
+  align-items: center;
+}
+
+.factText {
+  min-inline-size: 0;
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sara-space-1);
+}
+
+/* ---- numbers and filters ---- */
+
+.tiles {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.filterField {
+  position: relative;
+  min-inline-size: 0;
+}
+
+/* On the label line, so the field keeps its full width. */
+.filterInfo {
+  position: absolute;
+  inset-block-start: calc(-1 * var(--sara-space-1));
+  inset-inline-end: 0;
+}
+
+.filterFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sara-space-3);
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+  padding-block-start: var(--sara-space-3);
+}
+
+.switches {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-2) var(--sara-space-4);
+}
+
+/* ---- table cells: a readable column while the table scrolls inside itself ---- */
+
+.wideCell,
+.mediumCell,
+.statusCell,
+.failures {
+  display: grid;
+  justify-items: start;
+  gap: var(--sara-space-1);
+  overflow-wrap: anywhere;
+}
+
+.wideCell,
+.failures {
+  min-inline-size: calc(var(--sara-space-20) * 3);
+}
+
+.mediumCell,
+.statusCell {
+  min-inline-size: calc(var(--sara-space-20) * 1.5);
+}
+
+.failures {
+  justify-items: stretch;
+  margin-block-start: var(--sara-space-1);
+}
+
+.cellMeta {
+  display: block;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.headHelp {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sara-space-1);
+  white-space: nowrap;
+}
+
+.dangerText,
+.warningText,
+.warningMeta {
+  margin: 0;
+}
+
+.dangerText {
+  color: hsl(var(--sara-color-status-danger-text));
+}
+
+.warningText,
+.warningMeta {
+  color: hsl(var(--sara-color-status-warning-text));
+}
+
+.warningMeta {
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+@media (min-width: 640px) {
+  .definitions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tiles {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 768px) {
+  .prose,
+  .facts,
+  .filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1280px) {
+  .guide {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .facts,
+  .filters {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .tiles {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+}

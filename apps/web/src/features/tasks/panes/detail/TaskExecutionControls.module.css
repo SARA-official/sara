@@ -1,0 +1,62 @@
+/* The agent run card: avatar, state and subtitle at the start, text buttons at the end, then the
+   log part. Layout and surface only; the buttons and avatar are canonical and unstyled here. */
+.section {
+  display: grid;
+  gap: var(--sara-space-2);
+  margin-block: var(--sara-space-3);
+  padding: var(--sara-space-4);
+  border: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+  border-radius: var(--sara-radius-md);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sara-space-3);
+}
+
+.headText {
+  min-inline-size: 0;
+  flex: 1 1 var(--sara-space-24);
+}
+
+.state {
+  margin: 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-size);
+  font-weight: var(--sara-text-label-strong-weight);
+  line-height: var(--sara-text-body-line-height);
+}
+
+.subtitle {
+  margin: 0;
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sara-space-2);
+}
+
+.logMissing {
+  margin: 0;
+  padding-block-start: var(--sara-space-2);
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.message {
+  margin: 0;
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-small-size);
+}
+
+.message:empty {
+  display: none;
+}

@@ -1,0 +1,268 @@
+/* Task detail comments — "SARA Tasks Calm.dc.html", the Comments block and the pinned composer.
+   The canon's measures are carried onto the ladder's rungs rather than as one-off pixel values:
+   a 24px avatar, an 11px thread indent and a 12px composer radius are the three it names that have
+   no rung, and those three are held as local custom properties on the block. */
+
+.section {
+  --tasks-comments-thread-indent: var(--sara-space-8);
+
+  display: flex;
+  flex-direction: column;
+}
+
+.divider {
+  border: 0;
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+  margin-block: var(--sara-space-5);
+}
+
+.heading {
+  display: flex;
+  min-block-size: var(--sara-density-hit-target);
+  align-items: center;
+  gap: var(--sara-space-2);
+  padding-block-end: var(--sara-space-2);
+}
+
+.title {
+  margin: 0;
+  color: hsl(var(--sara-color-text-secondary));
+  font-family: var(--sara-text-label-strong-family);
+  font-size: var(--tasks-detail-section-label-size);
+  font-weight: var(--sara-text-label-strong-weight);
+  line-height: var(--tasks-detail-section-label-line-height);
+}
+
+/* A count is a number, so it is tabular: 9 and 10 must not shift the heading beside them. */
+.count {
+  color: hsl(var(--sara-color-text-muted));
+  font-family: var(--sara-text-metadata-family);
+  font-size: var(--sara-text-metadata-size);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--sara-text-metadata-line-height);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.replies {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* A comment and, under it, its replies. The list item is the thread; the row inside it is the
+   comment, so a nested list is not mistaken for a third column of the row above it. */
+.threadItem {
+  display: flex;
+  flex-direction: column;
+}
+
+/* A reply is indented and carries the thread's edge, which is the canon's `c.edge` and `c.padLeft`
+   for a nested comment. The rule is written on the nested list rather than on each reply so a
+   thread of one and a thread of six are drawn by the same declaration. */
+.replies > .threadItem {
+  border-inline-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+  padding-inline-start: var(--sara-space-3);
+  margin-inline-start: var(--tasks-comments-thread-indent);
+}
+
+.comment {
+  display: flex;
+  gap: var(--sara-space-3);
+  padding-block: var(--sara-space-2) var(--sara-space-3);
+}
+
+/* An unacknowledged comment is quieter than a stored one, and says so without a spinner: the
+   sentence is already on screen and the only honest difference is that it is not yet a record. */
+.commentPending {
+  opacity: 0.6;
+}
+
+.commentMain {
+  min-width: 0;
+  flex: 1;
+}
+
+.byline {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: var(--sara-space-2);
+}
+
+.authorName {
+  color: hsl(var(--sara-color-text-primary));
+  font-family: var(--sara-text-label-strong-family);
+  font-size: var(--sara-text-body-small-size);
+  font-weight: var(--sara-text-label-strong-weight);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.authorRole,
+.time {
+  color: hsl(var(--sara-color-text-muted));
+  font-family: var(--sara-text-metadata-family);
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+}
+
+.time {
+  font-variant-numeric: tabular-nums;
+  margin-inline-start: auto;
+}
+
+/* Stored prose, in the language it was written in: the author's line breaks are the author's. */
+.body {
+  margin: var(--sara-space-1) 0 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  text-wrap: pretty;
+}
+
+/* Places the canonical link button under the comment's text. */
+.replyButton {
+  display: inline-flex;
+  min-block-size: var(--sara-control-height-xs);
+  align-items: center;
+  margin-block-start: var(--sara-space-1);
+}
+
+.empty {
+  margin: 0;
+  padding-block: var(--sara-space-1) var(--sara-space-2);
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+  text-wrap: pretty;
+}
+
+/* ---------------------------------------------------------------------------------------------
+   The composer. It is pinned in the drawer's footer, outside the scroller: the reader can answer
+   without first scrolling to the bottom of a long thread, which is the canon's own arrangement
+   (header / scrolling body / fixed footer).
+   --------------------------------------------------------------------------------------------- */
+
+.composer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-2);
+}
+
+/* Paperclip and send inside the field's end, 8 px apart (v7 composer gap). */
+.composerActions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+}
+
+/* Files waiting to go with the comment: one quiet chip each (24 px, 8 px inline, xs radius). */
+.attachmentList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sara-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.attachmentChip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sara-space-1);
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  min-block-size: var(--sara-space-6);
+  padding-inline: var(--sara-space-2) var(--sara-space-0-5);
+  border-radius: var(--sara-radius-xs);
+  background: hsl(var(--sara-color-bg-surface-subtle));
+  color: hsl(var(--sara-color-text-primary));
+  font-family: var(--sara-text-metadata-family);
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+}
+
+.attachmentName {
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.replyChip {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+  align-self: flex-start;
+  padding: 0 var(--sara-space-1) 0 var(--sara-space-3);
+  border: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+  border-radius: var(--sara-radius-pill);
+  background: hsl(var(--sara-color-bg-surface-subtle));
+  color: hsl(var(--sara-color-text-secondary));
+  font-family: var(--sara-text-metadata-family);
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-space-6);
+}
+
+.replyChipName {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.postFailure {
+  margin: 0;
+  color: hsl(var(--sara-color-status-danger-text));
+  font-family: var(--sara-text-metadata-family);
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+  text-wrap: pretty;
+}
+
+/* A partial success reads as neither a failure nor a normal line: the muted metadata voice, not the
+   danger colour `.postFailure` uses. Nothing of the reader's was lost here. */
+.runtimeNotice {
+  margin: 0;
+  color: hsl(var(--sara-color-text-muted));
+  font-family: var(--sara-text-metadata-family);
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+  text-wrap: pretty;
+}
+
+.visuallyHidden {
+  position: absolute;
+  overflow: hidden;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  border: 0;
+  margin: -1px;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/*
+ * Phone-width hit floor for the composer and the thread's own controls.
+ *
+ * Reply and the cancel chip need the same 44px phone hit floor as the send target. The textarea is
+ * included because it is a target before it is a field: the reader has to hit it to start writing.
+ *
+ * The condition is `TaskDetail.module.css`'s, and for the reason stated there — the input method
+ * is the honest trigger, the width is the one a viewport-only measurement can see. Block floors
+ * only: no type size moves, and the coarse-pointer 16px rule above still owns the zoom threshold.
+ */
+@media (width < 768px), (pointer: coarse) {
+  .replyButton {
+    min-block-size: var(--sara-density-hit-target);
+  }
+}

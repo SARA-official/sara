@@ -1,0 +1,182 @@
+/*
+ * Work fills the canonical WindowTopBar; it defines no band height, inset or background of its
+ * own. Control geometry: numbers.md, section 1.
+ */
+
+.count {
+  color: hsl(var(--sara-color-status-warning-text));
+  font-size: var(--sara-text-metadata-size);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--sara-text-label-strong-weight);
+  line-height: 1;
+}
+
+.spacer {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+/* Flow's four movement chips. */
+.signals {
+  display: flex;
+  flex: 0 1 auto;
+  align-items: center;
+  gap: var(--sara-space-1);
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  list-style: none;
+}
+
+.signal {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: var(--sara-space-2);
+  height: var(--sara-control-height-xs);
+  padding: 0 var(--sara-space-2);
+  border: var(--sara-border-width-default) solid transparent;
+  border-radius: var(--sara-radius-xs);
+  cursor: help;
+}
+
+.signal:hover {
+  background: hsl(var(--sara-color-bg-hover));
+}
+
+.signal:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: calc(-1 * var(--sara-space-0-5));
+}
+
+.signalDot {
+  flex: 0 0 auto;
+  width: var(--sara-space-2);
+  height: var(--sara-space-2);
+  border-radius: var(--sara-radius-pill);
+  background: hsl(var(--sara-color-border-strong));
+}
+
+/* The design system has no tokens for the four movement states; these are derived from the
+   nearest status tokens and reported as missing. */
+.signal[data-signal='onYou'] .signalDot {
+  background: color-mix(
+    in srgb,
+    hsl(var(--sara-color-status-warning-bg)) 45%,
+    hsl(var(--sara-color-status-warning-text))
+  );
+}
+
+.signal[data-signal='notMoving'] .signalDot {
+  background: hsl(var(--sara-color-action-destructive));
+}
+
+.signal[data-signal='onSomeoneElse'] .signalDot {
+  background: color-mix(
+    in srgb,
+    hsl(var(--sara-color-status-warning-text)) 70%,
+    hsl(var(--sara-color-action-destructive))
+  );
+}
+
+.signal[data-signal='unknownWait'] .signalDot {
+  border: var(--sara-border-width-default) dashed hsl(var(--sara-color-text-change));
+  background: transparent;
+}
+
+.signal[data-signal='moving'] .signalDot {
+  background: hsl(var(--sara-color-agent-accent));
+}
+
+.signalLabel {
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+  white-space: nowrap;
+}
+
+.signalCount {
+  color: var(--work-text-meta, hsl(var(--sara-color-text-meta)));
+  font-size: var(--sara-text-body-small-size);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.signalCount[data-known='true'] {
+  color: var(--work-text-muted, hsl(var(--sara-color-text-muted)));
+}
+
+.divider.divider {
+  height: var(--sara-control-height-3xs);
+  margin-inline: calc(-1 * var(--sara-space-1));
+}
+
+.search {
+  flex: 0 1 var(--sara-measure-popover-xs);
+  min-width: 0;
+}
+
+.signalsPanel {
+  display: none;
+  flex-wrap: wrap;
+  gap: var(--sara-space-0-5) var(--sara-space-2);
+  margin: var(--sara-space-3) 0 0;
+  padding: var(--sara-space-3) 0 0;
+  border-top: var(--sara-border-width-default) solid hsl(var(--sara-color-border-quiet));
+  list-style: none;
+}
+
+.signalsPanel .signal {
+  padding-inline: 0 var(--sara-space-2);
+}
+
+.signalPanelLabel {
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+@media (max-width: 767px) {
+  .signalsPanel {
+    display: flex;
+  }
+}
+
+/* The bar is a size container (`sara-window-bar`). Labels go first, then the chips. */
+@container sara-window-bar (max-width: 940px) {
+  .signalLabel {
+    position: absolute;
+    width: var(--sara-border-width-hairline);
+    height: var(--sara-border-width-hairline);
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@container sara-window-bar (max-width: 580px) {
+  .signals,
+  .divider.divider {
+    display: none;
+  }
+
+  .search {
+    flex: 100 1 0;
+  }
+}
+
+/* Dark theme, finding F24: --sara-color-text-meta measures 2.80:1 on the canvas and 2.27:1 on a
+   raised surface, too dim for text that carries information. /work reads its quiet text through
+   two local aliases that fall back to the shared tokens, so light is unchanged; in dark the
+   aliases point one step up the same shared scale (muted 5.28 / 4.67 on canvas / surface,
+   secondary 7.39 on raised). No new colour values. Remove when the dark meta token itself
+   reaches 4.5:1. */
+:global(.dark) .signalCount {
+  --work-text-meta: hsl(var(--sara-color-text-muted));
+}
+
+:global(.dark) .signalsPanel {
+  --work-text-meta: hsl(var(--sara-color-text-secondary));
+  --work-text-muted: hsl(var(--sara-color-text-secondary));
+}

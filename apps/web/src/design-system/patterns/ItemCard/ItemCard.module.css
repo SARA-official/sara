@@ -1,0 +1,421 @@
+.root {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sara-space-3);
+  min-width: 0;
+  padding: var(--sara-space-4);
+  border: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-lg);
+  background: hsl(var(--sara-color-bg-surface));
+  color: hsl(var(--sara-color-text-primary));
+  font-family: var(--sara-text-body-family);
+}
+
+.attention {
+  border-color: hsl(var(--sara-color-status-warning-border));
+  background: hsl(var(--sara-color-status-warning-bg));
+}
+
+.lead {
+  flex-shrink: 0;
+}
+
+.main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--sara-space-2);
+  min-width: 0;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sara-space-2);
+  min-width: 0;
+}
+
+.kicker {
+  min-width: 0;
+  overflow: hidden;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-eyebrow-size);
+  font-weight: var(--sara-text-eyebrow-weight);
+  letter-spacing: var(--sara-text-eyebrow-letter-spacing);
+  line-height: var(--sara-text-eyebrow-line-height);
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.meta {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--sara-space-2);
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+}
+
+.title {
+  margin: 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-subsection-title-size);
+  font-weight: var(--sara-text-subsection-title-weight);
+  line-height: var(--sara-text-subsection-title-line-height);
+  text-wrap: pretty;
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-2);
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+}
+
+.body p {
+  margin: 0;
+}
+
+.basis {
+  margin: 0;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+}
+
+/* The decision: its question and the answers, one block. */
+.decision {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-3);
+  min-width: 0;
+  padding-block-start: var(--sara-space-2);
+}
+
+.decisionQuestion {
+  margin: 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-strong-size);
+  font-weight: var(--sara-text-body-strong-weight);
+  line-height: var(--sara-text-body-strong-line-height);
+  text-wrap: pretty;
+}
+
+.actions,
+.decisionActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sara-space-2);
+}
+
+.footnote {
+  margin: 0;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.sources {
+  min-width: 0;
+}
+
+/* Phone: mark, kicker and chip share the first row; title, body and actions use the full width. */
+@media (max-width: 767px) {
+  .root {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--sara-space-3);
+    row-gap: var(--sara-space-2);
+    padding: var(--sara-space-4);
+  }
+
+  .main {
+    display: contents;
+  }
+
+  .lead {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .header {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+  }
+
+  .root:not(:has(> .lead)) .header {
+    grid-column: 1 / -1;
+  }
+
+  .title,
+  .body,
+  .basis,
+  .decision,
+  .actions,
+  .footnote,
+  .sources {
+    grid-column: 1 / -1;
+  }
+
+  .actions {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    padding-block-start: var(--sara-space-2);
+  }
+}
+
+/* Phone type (design): kicker 12.5 sentence case, title 16.5/23, body 14/21, basis 12/18. */
+@media (max-width: 767px) {
+  .kicker {
+    /* uicss-keep: look of the owner's template */
+    font-size: 12.5px;
+    /* uicss-keep: look of the owner's template */
+    font-weight: 400;
+    letter-spacing: 0;
+    /* uicss-keep: look of the owner's template */
+    line-height: 18px;
+    text-transform: none;
+  }
+
+  .title {
+    /* uicss-keep: look of the owner's template */
+    font-size: 16.5px;
+    /* uicss-keep: look of the owner's template */
+    line-height: 23px;
+  }
+
+  .body {
+    /* uicss-keep: look of the owner's template */
+    font-size: 14px;
+    /* uicss-keep: look of the owner's template */
+    line-height: 21px;
+  }
+
+  .basis {
+    /* uicss-keep: look of the owner's template */
+    font-size: 12px;
+    /* uicss-keep: look of the owner's template */
+    line-height: 18px;
+  }
+
+  .actions {
+    /* uicss-keep: look of the owner's template */
+    padding-block-start: 6px;
+  }
+}
+
+.root[data-flat] {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.root[data-flat] .actions {
+  position: sticky;
+  inset-block-end: 0;
+  /* uicss-keep: look of the owner's template */
+  z-index: 1;
+  padding-block: var(--sara-space-3);
+  background: hsl(var(--sara-color-bg-surface));
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+}
+
+/* Phone reading size: one step above the design's 14 so running text is comfortable on a 390 px screen. */
+@media (max-width: 767px) {
+  .body {
+    /* uicss-keep: look of the owner's template */
+    font-size: 15px;
+    /* uicss-keep: look of the owner's template */
+    line-height: 22px;
+  }
+
+  .title {
+    /* uicss-keep: look of the owner's template */
+    font-size: 17px;
+    /* uicss-keep: look of the owner's template */
+    line-height: 24px;
+  }
+
+  .kicker {
+    /* uicss-keep: look of the owner's template */
+    font-size: 13px;
+  }
+
+  .basis {
+    /* uicss-keep: look of the owner's template */
+    font-size: 12.5px;
+  }
+}
+
+/* Fold button of an open card (phone only): a transparent band over the top row (padding + mark + a
+   little air), full width. Desktop folds with the button the screen puts under the card. */
+.toggle,
+.fold {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .toggle {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 0;
+    display: block;
+    /* uicss-keep: look of the owner's template */
+    block-size: calc(var(--sara-space-4) + 48px + var(--sara-space-2));
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-start-start-radius: var(--sara-radius-lg);
+    border-start-end-radius: var(--sara-radius-lg);
+    background: transparent;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .toggle:focus-visible {
+    outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+    outline-offset: calc(-1 * var(--sara-border-width-focus));
+  }
+
+  .fold {
+    display: inline-flex;
+    flex-shrink: 0;
+    color: hsl(var(--sara-color-text-muted));
+    transform: rotate(180deg);
+    pointer-events: none;
+  }
+}
+
+/* Calm card reading scale: the same token ladder at every viewport. */
+.root[data-typography='compact'] .title {
+  font-size: var(--sara-text-body-large-size);
+  font-weight: var(--sara-text-body-strong-weight);
+  line-height: var(--sara-text-body-line-height);
+}
+
+.root[data-typography='compact'] :is(.body, .decisionQuestion) {
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-text-label-line-height);
+}
+
+.root[data-typography='compact'] .kicker {
+  font-size: var(--sara-text-label-size);
+  font-weight: var(--sara-text-label-weight);
+  letter-spacing: normal;
+  line-height: var(--sara-text-label-line-height);
+  text-transform: none;
+}
+
+.root[data-typography='compact'] .basis {
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+}
+
+/* layout="brief", the live Today. Everything above is also the look of the owner's template /today-design, which
+   uses this card without a layout: a change for Today belongs below this line only. */
+.root[data-layout='brief'] .header {
+  min-block-size: var(--sara-control-height-sm);
+}
+
+.root[data-layout='brief'] .meta {
+  margin-inline-start: auto;
+  gap: var(--sara-space-1);
+}
+
+.root[data-layout='brief'] .sources {
+  margin-block-start: var(--sara-space-2);
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+  padding-block-start: var(--sara-space-4);
+}
+
+.attention[data-layout='brief'] .sources {
+  border-block-start-color: hsl(var(--sara-color-status-warning-border));
+}
+
+.root[data-layout='brief'] .actions {
+  padding-block-start: var(--sara-space-1);
+}
+
+/* The fixed actions are no answer: a hairline sets them apart from the decision. */
+.root[data-layout='brief'] .actions[data-after-decision] {
+  margin-block-start: var(--sara-space-2);
+  padding-block-start: var(--sara-space-4);
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+}
+
+.attention[data-layout='brief'] .actions[data-after-decision] {
+  border-block-start-color: hsl(var(--sara-color-status-warning-border));
+}
+
+@media (min-width: 768px) {
+  .root[data-layout='brief'] {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    row-gap: var(--sara-space-2);
+  }
+
+  .root[data-layout='brief'] .lead {
+    display: flex;
+    grid-column: 1;
+    grid-row: 1;
+    align-self: center;
+  }
+
+  .root[data-layout='brief'] .main { display: contents; }
+  .root[data-layout='brief'] .main > * { grid-column: 2; }
+}
+
+/* Phone action grid. The rows are one touch target high and every button fills its cell, so the box of a
+   button never depends on its size prop, its label or its state. Both edges are the text column. */
+@media (max-width: 767px) {
+  .root[data-layout='brief'] .lead {
+    align-self: center;
+  }
+
+  .root[data-layout='brief'] .header:has(> .title) {
+    display: contents;
+  }
+
+  .root[data-layout='brief'] .header > .meta {
+    position: relative;
+  }
+
+  .root[data-layout='brief'] .header:has(> .title) > .meta {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+  }
+
+  .root[data-layout='brief'] .decisionActions {
+    display: grid;
+    grid-auto-rows: minmax(var(--sara-density-hit-target), auto);
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+    justify-items: stretch;
+  }
+
+  .root[data-layout='brief'] .actions {
+    display: grid;
+    grid-auto-rows: minmax(var(--sara-density-hit-target), auto);
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    align-items: stretch;
+    justify-items: stretch;
+    gap: var(--sara-space-2);
+  }
+
+  .root[data-layout='brief'] .actions:has(> :nth-child(3):last-child) {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) var(--sara-density-hit-target);
+  }
+
+  .root[data-layout='brief'] .actions:has(> :nth-child(4):last-child) {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) var(--sara-density-hit-target);
+  }
+}

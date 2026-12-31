@@ -1,0 +1,79 @@
+{
+  "schema_version": "1",
+  "plugin": {
+    "slug": "mvp-light-probe",
+    "name": "MVP-light probe",
+    "version": "0.2.0",
+    "api_version": "1",
+    "publisher": "sara-dev-preview-only",
+    "description": "Smallest real SDK plugin: logs one line through the capability broker, returns a value, and reads one setting and one secret reference."
+  },
+  "backend": {
+    "entrypoint": "backend/index.generated.mjs",
+    "node_range": ">=22 <23"
+  },
+  "runtime": {
+    "timeout_ms": 10000,
+    "max_concurrency": 1,
+    "max_attempts": 1,
+    "result_limit_bytes": 262144
+  },
+  "handlers": [
+    {
+      "key": "probe.run",
+      "export": "probeRun",
+      "invocation_types": ["test"],
+      "idempotency": "not_applicable"
+    },
+    {
+      "key": "probe.config",
+      "export": "probeConfig",
+      "invocation_types": ["test"],
+      "idempotency": "not_applicable"
+    }
+  ],
+  "permissions": [
+    {
+      "key": "secrets.get",
+      "required": false,
+      "reason_i18n_key": "probe.permissions.secrets_get"
+    }
+  ],
+  "hooks": [
+    {
+      "hook_type": "ON_TEST",
+      "handler": "probe.run"
+    }
+  ],
+  "gateway_routes": [],
+  "ui": {
+    "surfaces": [],
+    "translations": {}
+  },
+  "settings": {
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "greeting": {
+          "type": "string",
+          "maxLength": 200
+        }
+      }
+    },
+    "defaults": {
+      "greeting": "hello"
+    }
+  },
+  "secrets": [
+    {
+      "key": "PROBE_TOKEN",
+      "required": false,
+      "label_i18n_key": "probe.secrets.token",
+      "usage": ["probe.config"]
+    }
+  ],
+  "storage": {
+    "migrations": []
+  }
+}

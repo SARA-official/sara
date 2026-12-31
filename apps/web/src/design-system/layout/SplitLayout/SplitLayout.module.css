@@ -1,0 +1,172 @@
+.root {
+  position: relative;
+  display: grid;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  grid-template-columns: minmax(0, 1fr);
+  overflow: hidden;
+  background: hsl(var(--sara-color-bg-canvas));
+}
+
+.root[data-has-secondary='true'][data-secondary-open='true'] {
+  grid-template-columns: minmax(0, 1fr) var(--sara-measure-sources-rail);
+}
+
+.primary,
+.secondary {
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scroll-padding-block: var(--sara-space-16);
+}
+
+.primary:focus-visible,
+.secondary:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: calc(-1 * var(--sara-border-width-focus));
+}
+
+.secondary {
+  position: relative;
+  border-inline-start: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default));
+  background: hsl(var(--sara-color-bg-surface));
+}
+
+@media (width < 1440px) and (width >= 768px) {
+  .root[data-has-secondary='true'][data-secondary-open='true'] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .secondary {
+    position: absolute;
+    z-index: var(--sara-z-sources-rail-overlay);
+    inset-block: 0;
+    inset-inline-end: 0;
+    width: var(--sara-measure-sources-rail);
+    box-shadow: var(--sara-shadow-sources-rail-overlay);
+  }
+}
+
+@media (width < 768px) {
+  .root[data-has-secondary='true'][data-secondary-open='true'] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* A floating footer: the primary scrolls on underneath it (`--sara-footer-underlap`, AppFrame). The padding
+     keeps the end of the content, and whatever sticks to the bottom, above the footer. */
+  .root {
+    height: calc(100% + var(--sara-footer-underlap, 0px));
+    margin-block-end: calc(-1 * var(--sara-footer-underlap, 0px));
+  }
+
+  .primary {
+    padding-block-end: var(--sara-footer-underlap, 0px);
+    scroll-padding-block-end: calc(var(--sara-space-16) + var(--sara-footer-underlap, 0px));
+  }
+
+  /* The primary remains the one real scroller. Only its native thumb changes, and only while an
+     opted-in mobile surface is actively scrolling; engines that ignore scrollbar styling keep
+     their platform overlay scrollbar without losing any scrolling behavior. */
+  .primary[data-mobile-scroll-feedback='true'] {
+    /* Such a surface is read up and down only. What waits beside the screen (the input's way out) must
+       never let it scroll sideways, whatever a browser adds to its width (owner's iPhone, 2026-12-29). */
+    overflow-x: hidden;
+    scrollbar-color: transparent transparent;
+    scrollbar-width: thin;
+  }
+
+  .primary[data-mobile-scroll-feedback='true'][data-primary-scrolling='true'] {
+    scrollbar-color: hsl(var(--sara-color-human-attention) / 82%) transparent;
+  }
+
+  .primary[data-mobile-scroll-feedback='true']::-webkit-scrollbar {
+    width: var(--sara-space-1);
+  }
+
+  .primary[data-mobile-scroll-feedback='true']::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .primary[data-mobile-scroll-feedback='true']::-webkit-scrollbar-thumb {
+    border-radius: var(--sara-radius-pill);
+    background: transparent;
+    transition: background-color var(--sara-motion-fast) var(--sara-ease-standard);
+  }
+
+  .primary[data-mobile-scroll-feedback='true'][data-primary-scrolling='true']::-webkit-scrollbar-thumb {
+    background: hsl(var(--sara-color-human-attention) / 82%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .primary[data-mobile-scroll-feedback='true']::-webkit-scrollbar-thumb {
+    transition: none;
+  }
+}
+
+:global([data-reduced-motion='always'])
+  .primary[data-mobile-scroll-feedback='true']::-webkit-scrollbar-thumb {
+  transition: none;
+}
+
+.mobileOverlay {
+  background: var(--sara-sheet-scrim);
+}
+
+.mobileSheet {
+  max-block-size: var(--sara-measure-mobile-sheet-max-block-size);
+  border-radius: var(--sara-radius-sheet) var(--sara-radius-sheet) 0 0;
+}
+
+.mobileSheet::before {
+  position: absolute;
+  z-index: var(--sara-z-sticky);
+  top: var(--sara-space-2);
+  left: 50%;
+  width: calc(var(--sara-space-10) - (var(--sara-border-width-default) * 2));
+  height: var(--sara-space-1);
+  border-radius: var(--sara-radius-pill);
+  background: hsl(var(--sara-color-border-strong));
+  content: '';
+  transform: translateX(-50%);
+}
+
+.mobileSheet :global(.sara-sheet__body) {
+  overflow: hidden;
+  padding: 0;
+}
+
+.mobileSecondary {
+  height: 100%;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: var(--sara-space-5);
+  scroll-padding-block: var(--sara-space-16);
+}
+
+.mobileSecondary:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: calc(-1 * var(--sara-border-width-focus));
+}
+
+.previewFrame {
+  height: calc(var(--sara-space-24) * 4);
+  overflow: hidden;
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-lg);
+}
+
+.previewContent {
+  display: grid;
+  gap: var(--sara-space-3);
+  padding: var(--sara-space-6);
+  color: hsl(var(--sara-color-text-primary));
+}
+
+.previewContent > * {
+  margin: 0;
+}

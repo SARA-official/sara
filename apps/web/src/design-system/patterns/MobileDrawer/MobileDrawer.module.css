@@ -1,0 +1,310 @@
+/*
+ * The phone drawer begins at the very bottom of the screen and covers the application footer. The
+ * home indicator's inset is its bottom padding. The dimmed page starts under the top bar, as the footer
+ * menu's scrim does; the scrim itself lies over the top bar too, so a tap there closes the drawer.
+ */
+.scrim,
+.sheet,
+.probe {
+  --sara-mobile-drawer-top: calc(var(--sara-measure-mobile-bar) + env(safe-area-inset-top, 0px));
+}
+
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: var(--sara-z-overlay);
+}
+
+.scrim::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  inset-block-start: var(--sara-mobile-drawer-top);
+  background: var(--sara-footer-scrim);
+}
+
+.sheet {
+  --sara-drawer-bottom-inset: env(safe-area-inset-bottom, 0px);
+  position: fixed;
+  inset-inline: 0;
+  inset-block-end: 0;
+  z-index: var(--sara-z-overlay);
+  display: flex;
+  box-sizing: border-box;
+  flex-direction: column;
+  /* The size comes from the shared drawer handle (inline); this is the first frame before it is
+     measured, and the ceiling when the viewport shrinks. */
+  block-size: min(70dvh, calc(100dvh - var(--sara-mobile-drawer-top) - var(--sara-space-6)));
+  max-block-size: calc(100dvh - var(--sara-mobile-drawer-top) - var(--sara-space-6));
+  min-block-size: 0;
+  padding-block-end: env(safe-area-inset-bottom, 0px);
+  outline: none;
+  background: hsl(var(--sara-color-bg-surface));
+  border: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+  border-block-end: 0;
+  border-start-start-radius: var(--sara-radius-sheet);
+  border-start-end-radius: var(--sara-radius-sheet);
+  transition: block-size var(--sara-motion-enter) var(--sara-ease-standard);
+  overflow: hidden;
+  animation: sheetIn var(--sara-motion-enter) var(--sara-ease-standard);
+}
+
+/* The keyboard already animates the visual viewport. A second height animation
+   moves focused form fields after WebKit has placed the insertion point. */
+.sheet[data-keyboard],
+.sheet[data-dragging='true'] {
+  transition: none;
+}
+
+/* On the keyboard there is no home indicator to keep clear of. */
+.sheet[data-keyboard] {
+  --sara-drawer-bottom-inset: 0px;
+  padding-block-end: 0;
+}
+
+.sheet[data-fit='content'] {
+  block-size: auto;
+}
+
+/* With a header, handle and header are one band in the header's colour: no line, no white above it, and the
+   handle stands higher (decided 2026-12-30). The handle keeps its 44 px hit area. */
+.sheet[data-header] {
+  border: 0;
+}
+
+.sheet[data-header] > :first-child {
+  position: relative;
+  block-size: var(--sara-space-5);
+  /* The band spans the drawer, but only the grip owns a resize gesture. */
+  pointer-events: none;
+  margin-block-end: 0;
+  background: hsl(var(--sara-color-bg-panel));
+}
+
+/* The grip is taken across the whole width, not only on its bar (decided 2026-12-30: it could hardly be
+   caught). The head's controls lie above it, so a tap on them stays theirs. */
+.sheet[data-header] > :first-child::after {
+  content: '';
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  block-size: var(--sara-density-hit-target);
+  pointer-events: auto;
+}
+
+/* A group owns the gaps and rounded corners between its controls, including disabled ones. */
+.sheet[data-header] .header > :not(.title),
+.sheet[data-header] .title :is(button, a, input) {
+  position: relative;
+  z-index: 1;
+}
+
+/* The bar is one step darker on the band (decided 2026-12-30). */
+.sheet[data-header] > :first-child > * {
+  background: hsl(var(--sara-color-border-strong));
+  transition: none;
+}
+
+/* Title and close glyph stand close under the handle, both 16 px from their edge. */
+.sheet[data-header] .header {
+  /* 50 px pulled 6 px up under the 20 px of the handle: a 64 px band, title and glyph 4 px (the bar's
+     height) below its middle (decided 2026-12-30). */
+  box-sizing: border-box;
+  block-size: calc(var(--sara-density-hit-target) + var(--sara-space-1) + var(--sara-space-0-5));
+  margin-block-start: calc(-1 * (var(--sara-space-1) + var(--sara-space-0-5)));
+  padding-block-end: calc(var(--sara-space-1) + var(--sara-space-0-5));
+  padding-inline-end: var(--sara-space-1);
+}
+
+.sheet[data-edge][data-fit='content'] .scroller .content {
+  padding-block-end: var(--sara-drawer-bottom-inset);
+}
+
+.sheet[data-edge] {
+  padding-block-end: 0;
+}
+
+/* Spans exactly the room the sheet may use (top bar to the screen's end, less the 24 px gap), so the drawer
+   handle can measure it. Never visible, never hit. */
+.probe {
+  position: fixed;
+  inset-inline-start: 0;
+  inset-block-start: calc(var(--sara-mobile-drawer-top) + var(--sara-space-6));
+  inset-block-end: 0;
+  inline-size: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Inside the probe: the status bar inset plus the 24 px gap, measured so the tallest point never
+   reaches under the status bar while the visual viewport is panned (iOS keyboard). */
+.topReserve {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  inline-size: 0;
+  block-size: calc(env(safe-area-inset-top, 0px) + var(--sara-space-6));
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-3);
+  block-size: var(--sara-measure-command-bar);
+  flex-shrink: 0;
+  padding-block: 0;
+  padding-inline: var(--sara-space-4);
+  background: hsl(var(--sara-color-bg-panel));
+}
+.title {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--sara-text-window-title-size);
+  font-weight: var(--sara-text-window-title-weight);
+  color: hsl(var(--sara-color-text-primary));
+}
+
+.body {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-block-size: 0;
+}
+
+/* Only a drawer that is as high as its content scrolls it itself; otherwise both boxes are not there. */
+.scroller,
+.content {
+  display: contents;
+}
+
+.sheet[data-fit='content'] .scroller {
+  display: block;
+  flex: 0 1 auto;
+  min-block-size: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+}
+
+.sheet[data-fit='content'] .content {
+  display: flow-root;
+}
+
+.fixed {
+  flex-shrink: 0;
+}
+
+@keyframes sheetIn {
+  from {
+    opacity: 0;
+    transform: translateY(var(--sara-space-4));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sheet {
+    animation: none;
+    transition: none;
+  }
+}
+
+.previewMenu {
+  padding: var(--sara-space-2);
+}
+
+.previewActions {
+  display: grid;
+  gap: var(--sara-space-2);
+}
+
+/* iOS can shorten the fixed containing block by the status bar height on focus.
+   Measure and anchor to the same screen edge as AppFrame, including the full stop. */
+@media (display-mode: standalone) {
+  .sheet:not([data-keyboard]) {
+    max-block-size: calc(100lvh - var(--sara-mobile-drawer-top) - var(--sara-space-6));
+  }
+
+  .sheet:not([data-keyboard]),
+  .probe,
+  .scrim {
+    inset-block-end: calc(100% - 100lvh);
+  }
+}
+
+.autoScroll {
+  flex: 1;
+  min-block-size: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  padding: var(--sara-space-2);
+  padding-block-end: calc(var(--sara-space-2) + var(--sara-drawer-bottom-inset));
+}
+
+/* For short menus the measured content includes its own padding and home inset. */
+.sheet[data-fit='content'] .autoScroll {
+  flex: 0 1 auto;
+  padding: 0;
+}
+
+.sheet[data-fit='content'] .autoScroll .content {
+  padding: var(--sara-space-2);
+  padding-block-end: calc(var(--sara-space-2) + var(--sara-drawer-bottom-inset));
+}
+
+/* Flush lists and action rows provide their own insets. Keep the safe area after the last row. */
+.sheet[data-flush]:not([data-fit]) .autoScroll,
+.sheet[data-flush][data-fit='content'] .autoScroll .content {
+  padding: 0;
+  padding-block-end: var(--sara-drawer-bottom-inset);
+}
+
+.autoScroll .content:has(> form) {
+  display: flex;
+  min-block-size: 100%;
+  flex-direction: column;
+}
+
+.description {
+  padding: var(--sara-space-2);
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+}
+
+/* The existing centred contact and company dialogs keep their desktop geometry. */
+.desktopOverlay {
+  background: var(--sara-sheet-scrim);
+}
+
+.desktopDialog[data-dialog-size] {
+  --dialog-width: var(--sara-measure-content);
+  inset: 0;
+  inline-size: min(calc(100% - (2 * var(--sara-space-4))), var(--dialog-width));
+  block-size: fit-content;
+  max-block-size: calc(100dvh - (2 * var(--sara-space-4)));
+  margin: auto;
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-lg);
+  padding-block-end: 0;
+  animation: none;
+  transition: none;
+}
+
+.desktopDialog[data-dialog-size='lg'] {
+  --dialog-width: calc(var(--sara-measure-content) + (2 * var(--sara-space-16)));
+}
+
+.desktopDialog :global(.sara-sheet__header) {
+  padding-block-start: var(--sara-space-5);
+}
+
+.desktopDialog :global(.sara-sheet__body) {
+  padding-block-end: var(--sara-space-5);
+}

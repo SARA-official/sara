@@ -1,0 +1,592 @@
+/*
+ * Mobile footer navigation. Numbers (390 px wide phone): bar 64 px plus the bottom safe area; menu
+ * button 48 px, 16 px from the right edge, centred in the 64 px; drawer full width, 2 rows of
+ * 88 px tiles above a 64 px bottom row; tile icon 44 px; no shadow, hairlines only.
+ *
+ * Override `--sara-phone-footer-accent` (and `-ink`) on a parent to change the button colour.
+ */
+.root {
+  --sara-phone-footer-height: var(--sara-measure-mobile-tab-bar);
+  /* The zone under the row: the home indicator's inset less 12 px (iPhone 34 -> 22 px; Android and
+     browsers have none). The indicator itself needs about 13 px, so nothing is touched. */
+  --sara-phone-footer-inset-bottom: var(--sara-measure-phone-footer-inset);
+  --sara-phone-footer-accent: hsl(var(--sara-color-action-primary));
+  --sara-phone-footer-accent-ink: hsl(var(--sara-color-action-primary-text));
+  /* The accent as a text or icon colour. */
+  --sara-phone-footer-accent-text: var(--sara-phone-footer-accent);
+  --sara-phone-footer-tile: 88px;
+  --sara-phone-footer-gap: 2px;
+  --sara-phone-footer-icon: 44px;
+  /* Side inset of the tile grid; the bottom row is laid out against it. */
+  --sara-phone-footer-inset: 6px;
+  --sara-phone-footer-motion: var(--sara-motion-enter);
+  /* The drawer's edge against the page: the hairline in light, the strong border in dark, where the
+     default one is hardly seen against the dimmed page. */
+  --sara-phone-footer-edge: hsl(var(--sara-color-border-default));
+  --sara-phone-footer-sheet: hsl(var(--sara-color-bg-surface));
+
+  position: relative;
+  z-index: var(--sara-z-sticky);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+  block-size: calc(var(--sara-phone-footer-height) + var(--sara-phone-footer-inset-bottom));
+  padding: 0 0 var(--sara-phone-footer-inset-bottom);
+  background: hsl(var(--sara-color-bg-canvas));
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+}
+
+.root[data-surface='surface'] {
+  background: hsl(var(--sara-color-bg-surface));
+}
+
+.root[data-surface='panel'] {
+  background: hsl(var(--sara-color-bg-panel));
+}
+
+/* Even spacing: every cell is a 48 px button. The first sits where Today's SARA sits (centre 34 px
+   from the left edge) and the menu button where it always sits (16 px from the right edge), so
+   neither moves between routes; the cells between are spread evenly. */
+.root[data-columns='equal'] {
+  padding-inline: 10px var(--sara-space-4);
+}
+
+.root[data-columns='equal'] .menuSlot {
+  inline-size: 48px;
+  padding-inline-end: 0;
+}
+
+/* Pill layout (opt-in, `pill`): the bar has the same outer edges as the base bar (Today), so the
+   cells sit where Today's do on every width: three columns, the left one 68 px (the `lead` cell, SARA,
+   centred in it like Today's SARA, centre 34 px from the left edge), the right one 68 px (the menu
+   button, 48 px with 16 px to the right edge, like Today) and the page's own cells in ONE borderless
+   pill in between. No side padding: the bar spans the full width. The pill is filled with the page tone
+   (canvas), so on the footer's surface colour it lies "in the page". */
+.root[data-pill] {
+  display: grid;
+  grid-template-columns: 68px minmax(0, 1fr) 68px;
+  align-items: center;
+  justify-content: stretch;
+  column-gap: 0;
+}
+
+.root[data-pill] .menuSlot {
+  grid-column: 3;
+}
+
+.lead {
+  grid-column: 1;
+  display: grid;
+  place-items: center;
+  min-inline-size: 0;
+}
+
+.pill {
+  grid-column: 2;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  min-block-size: 52px;
+  min-inline-size: 0;
+  padding: 4px 0;
+  gap: 0;
+  border: 0;
+  border-radius: var(--sara-radius-pill);
+  background: hsl(var(--sara-color-bg-canvas));
+}
+
+/* On the phone the pill's canvas tone is too faint against the footer's surface (light 1.087:1).
+   One step stronger, the panel tone (1.148:1). Not on a panel footer, where it would vanish. */
+.root[data-pill]:not([data-surface='panel']) .pill {
+  background: hsl(var(--sara-color-bg-panel));
+}
+
+/* Cells of the pill: equal thirds, 44 px high, no active state of their own. */
+.root[data-pill] .pill > * {
+  flex: 1 1 0;
+  min-inline-size: 0;
+  inline-size: auto;
+  block-size: 44px;
+  justify-content: center;
+}
+
+/* Floating (opt-in, `floating`, used by LiquidFooter): no bar, no hairline; the cells stand on the
+   page and the menu button is a filled disc. Every cell takes the full height, so the whole row can
+   be swiped, and the browser leaves those touches to the page. */
+.root[data-floating] {
+  --sara-phone-footer-lift: var(--sara-measure-phone-footer-lift);
+
+  grid-template-columns: minmax(68px, 1fr) minmax(0, var(--lf-pill-width, 216px)) minmax(68px, 1fr);
+  padding-block-end: calc(var(--sara-phone-footer-inset-bottom) + 2 * var(--sara-phone-footer-lift));
+  background: transparent;
+  border-block-start-color: transparent;
+}
+
+/* SARA and the menu button are two discs of the same size, each 16 px from its edge of the screen. */
+.root[data-floating] .lead {
+  justify-items: start;
+  padding-inline-start: var(--sara-space-4);
+}
+
+.root[data-floating] > :not([role='dialog']) {
+  align-self: stretch;
+  touch-action: none;
+}
+
+.root[data-floating] .menuSlot {
+  justify-self: end;
+  align-items: center;
+}
+
+/* The pill's surface, edge and ink, also while open (decided 2026-12-30): one footer, and green stays for
+   what does something. */
+.root[data-floating] .toggle,
+.root[data-floating][data-open='true'] .toggle {
+  border: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+  background: hsl(var(--sara-color-bg-surface-raised));
+  color: hsl(var(--sara-color-text-primary));
+  box-shadow: var(--sara-shadow-popover);
+}
+
+/* ---- Menu button: always the last item of the bar, never moves ---- */
+.menuSlot {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  justify-content: flex-end;
+  flex: none;
+  inline-size: 68px;
+  padding-inline-end: var(--sara-space-4);
+}
+
+.toggle {
+  display: grid;
+  place-items: center;
+  inline-size: 48px;
+  block-size: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--sara-radius-pill);
+  background: transparent;
+  color: hsl(var(--sara-color-text-primary));
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--sara-phone-footer-motion) var(--sara-ease-standard),
+    color var(--sara-phone-footer-motion) var(--sara-ease-standard);
+}
+
+.toggle:focus-visible,
+.tile:focus-visible,
+.navLink:focus-visible,
+.dot:focus-visible,
+.field:focus-within,
+.empty button:focus-visible {
+  outline: 2px solid hsl(var(--sara-color-border-focus));
+  outline-offset: 2px;
+}
+
+.root[data-open='true'] .toggle {
+  background: var(--sara-phone-footer-accent);
+  color: var(--sara-phone-footer-accent-ink);
+}
+
+/* The grid turns 0 to 45 degrees while it fades into the plus, which turns the same 0 to 45
+   degrees: the result is a cross. */
+.menuGlyph,
+.plus {
+  grid-area: 1 / 1;
+  display: grid;
+  place-items: center;
+  transition:
+    transform var(--sara-phone-footer-motion) var(--sara-ease-standard),
+    opacity var(--sara-phone-footer-motion) ease-in-out;
+}
+
+.plus {
+  opacity: 0;
+}
+
+.root[data-open='true'] .menuGlyph {
+  opacity: 0;
+  transform: rotate(45deg);
+}
+
+.root[data-open='true'] .plus {
+  opacity: 1;
+  transform: rotate(45deg);
+}
+
+/* ---- Scrim: over the page, under the drawer ---- */
+.scrim {
+  position: fixed;
+  inset: 0;
+  /* Starts below the top bar: iOS tints its system area from what lies at the top edge and follows a
+     change a second late, so the top bar and the system area are left as they are and only the page dims. */
+  inset-block-start: calc(var(--sara-measure-mobile-bar) + env(safe-area-inset-top, 0px));
+  /* Under the footer (sticky), over the page. */
+  z-index: calc(var(--sara-z-sticky) - 1);
+  background: var(--sara-footer-scrim);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--sara-phone-footer-motion) var(--sara-ease-standard);
+}
+
+.scrim[data-shown='true'] {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* ---- Drawer: grows out of the bottom edge and covers the bar; the button stays above it ---- */
+.drawer {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+  background: var(--sara-phone-footer-sheet);
+  border: var(--sara-border-width-hairline) solid var(--sara-phone-footer-edge);
+  border-block-end: 0;
+  border-start-start-radius: var(--sara-radius-sheet);
+  border-start-end-radius: var(--sara-radius-sheet);
+  opacity: 0;
+  transform: translateY(var(--sara-space-4));
+  pointer-events: none;
+  transition:
+    transform var(--sara-phone-footer-motion) var(--sara-ease-standard),
+    opacity var(--sara-phone-footer-motion) var(--sara-ease-standard);
+}
+
+.root[data-open='true'] .drawer {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+/* Top row of the drawer: the handle changes the height, one row per step. */
+.head {
+  position: relative;
+  flex: none;
+  block-size: 24px;
+}
+
+/* The grip itself is the shared DrawerHandle; this keeps the footer's own layout and look of it. */
+.head .handle {
+  position: absolute;
+  inset: 0;
+  block-size: auto;
+  margin: 0;
+  display: grid;
+  place-items: center;
+  /* A thumb finds it: the touch area reaches above the drawer's edge and into the first row. */
+  touch-action: none;
+  cursor: ns-resize;
+  --sara-drawer-handle-bar-hover: hsl(var(--sara-color-border-default));
+}
+
+.head .handle[data-dragging='true'] {
+  cursor: ns-resize;
+}
+
+.head .handle::before {
+  content: '';
+  position: absolute;
+  inset-block: -12px -6px;
+  inset-inline: 25%;
+}
+
+.head .handle:focus-visible {
+  outline: 2px solid hsl(var(--sara-color-border-focus));
+  outline-offset: -4px;
+  border-radius: var(--sara-radius-xl);
+}
+
+.head .handle:focus-visible > span {
+  outline: none;
+}
+
+/* The strip between the tiles and the bottom row: "Back", the page dots and "Next". It is the room
+   under the grid (see `.grid`); the bottom row and the menu button are the bar's own and keep their place. */
+.nav {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: calc(var(--sara-phone-footer-height) + var(--sara-phone-footer-inset-bottom));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  block-size: var(--sara-measure-phone-footer-nav);
+  padding-inline: var(--sara-space-4);
+  pointer-events: none;
+}
+
+.navSide {
+  display: flex;
+  flex: 1;
+}
+
+.navEnd {
+  justify-content: flex-end;
+}
+
+.navLink {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  block-size: var(--sara-measure-phone-footer-nav);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--sara-phone-footer-accent-text);
+  font-family: var(--sara-text-label-strong-family);
+  font-size: var(--sara-text-label-strong-size);
+  font-weight: var(--sara-text-label-strong-weight);
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The touch area reaches 44 px in height, whatever the strip's height. */
+.navLink::before {
+  content: '';
+  position: absolute;
+  inset-block: calc((var(--sara-measure-phone-footer-nav) - 44px) / 2);
+  inset-inline: calc(-1 * var(--sara-space-2));
+}
+
+.dots {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Page dots are tabs: 6 px to see, 18 x 44 px to touch. */
+.dot {
+  position: relative;
+  inline-size: 6px;
+  block-size: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--sara-radius-pill);
+  background: hsl(var(--sara-color-border-default));
+  cursor: pointer;
+  /* The strip lets touches through to the tiles; the dots take theirs. */
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--sara-phone-footer-motion) var(--sara-ease-standard),
+    transform var(--sara-phone-footer-motion) var(--sara-ease-standard);
+}
+
+.dot::before {
+  content: '';
+  position: absolute;
+  inset: -19px -6px;
+}
+
+.dot[data-active='true'] {
+  background: var(--sara-phone-footer-accent);
+  transform: scale(1.25);
+}
+
+/* ---- Pager: the pages sit side by side and snap, like the two Today pages ---- */
+.pager {
+  display: flex;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.pager::-webkit-scrollbar {
+  display: none;
+}
+
+.page {
+  flex: 0 0 100%;
+  min-inline-size: 0;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  /* One row per step of the drawer's height; every page has the same rows, so the height is stable. */
+  grid-template-rows: repeat(var(--sara-phone-footer-rows, 2), var(--sara-phone-footer-tile));
+  align-content: start;
+  gap: var(--sara-phone-footer-gap) 0;
+  margin: 0;
+  padding: var(--sara-space-1) var(--sara-phone-footer-inset) 0;
+  list-style: none;
+}
+
+/* The drawer's height is this window onto the grid: it follows the finger, and rows come into view
+   from the bottom. The strip for the page links stays below it. */
+.clip {
+  overflow: hidden;
+  margin-block-end: var(--sara-measure-phone-footer-nav);
+  block-size: var(
+    --sara-phone-footer-clip,
+    calc(
+      var(--sara-space-1) + var(--sara-phone-footer-rows, 2) * var(--sara-phone-footer-tile) +
+        (var(--sara-phone-footer-rows, 2) - 1) * var(--sara-phone-footer-gap)
+    )
+  );
+}
+
+.pager[data-settle='true'] .clip {
+  transition: block-size var(--sara-phone-footer-settle, 280ms) cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tile {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 6px;
+  inline-size: 100%;
+  min-inline-size: 0;
+  block-size: var(--sara-phone-footer-tile);
+  padding: var(--sara-space-2) 0 0;
+  border: 0;
+  border-radius: var(--sara-radius-xl);
+  background: transparent;
+  color: hsl(var(--sara-color-text-primary));
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.icon {
+  display: grid;
+  place-items: center;
+  inline-size: var(--sara-phone-footer-icon);
+  block-size: var(--sara-phone-footer-icon);
+  border-radius: var(--sara-radius-xl);
+  background: hsl(var(--sara-color-bg-accent-subtle));
+  color: var(--sara-phone-footer-accent-text);
+  transition: background-color var(--sara-motion-fast) var(--sara-ease-standard);
+}
+
+.label {
+  max-inline-size: 100%;
+  padding-inline: var(--sara-space-1);
+  overflow: hidden;
+  font-family: var(--sara-text-label-strong-family);
+  font-size: max(calc(11.5px * var(--sara-text-scale-factor)), var(--sara-text-floor));
+  font-weight: var(--sara-text-label-strong-weight);
+  line-height: 15px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tile[data-active='true'] .icon {
+  background: hsl(var(--sara-color-bg-accent-focus));
+}
+
+@media (hover: hover) {
+  .tile:hover {
+    background: hsl(var(--sara-color-bg-accent-subtle));
+  }
+
+  .tile:hover .icon {
+    background: hsl(var(--sara-color-bg-surface));
+  }
+}
+
+.empty {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sara-space-2);
+  padding: var(--sara-space-6) var(--sara-space-2);
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-size);
+}
+
+.empty button {
+  padding: var(--sara-space-2) var(--sara-space-3);
+  border: 0;
+  border-radius: var(--sara-radius-pill);
+  background: color-mix(in srgb, var(--sara-phone-footer-accent) 16%, transparent);
+  color: var(--sara-phone-footer-accent-text);
+  font: inherit;
+  font-weight: var(--sara-text-label-strong-weight);
+  cursor: pointer;
+}
+
+/* ---- Bottom row: it lies where the bar is, so the field is centred on the menu button ---- */
+.bottom {
+  position: relative;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  block-size: calc(var(--sara-phone-footer-height) + var(--sara-phone-footer-inset-bottom));
+  /* The bar's own hairline takes the first pixel of its 64: the field is centred on the button. */
+  /* The field follows the footer's own layout on the left (the page's 16 px edge, like the SARA mark)
+     and ends between the third and the fourth column (the middle of the gap between their icons);
+     the fourth column is the menu button's. */
+  padding-block: var(--sara-border-width-hairline) var(--sara-phone-footer-inset-bottom);
+  padding-inline-start: var(--sara-space-4);
+  padding-inline-end: calc(
+    100% - var(--sara-phone-footer-inset) - 3 * (100% - 2 * var(--sara-phone-footer-inset)) / 4
+  );
+}
+
+.field {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 10px;
+  min-inline-size: 0;
+  block-size: 48px;
+  padding-inline: 14px;
+  border: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-xl);
+  background: hsl(var(--sara-color-bg-canvas));
+  color: hsl(var(--sara-color-text-muted));
+}
+
+.field:focus-within {
+  border-color: hsl(var(--sara-color-border-focus));
+  outline: 0;
+}
+
+.field input {
+  flex: 1;
+  min-inline-size: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: hsl(var(--sara-color-text-primary));
+  font: inherit;
+  /* 16 px at least: smaller makes iOS zoom the page when the field is focused. */
+  font-size: max(16px, var(--sara-text-body-size));
+}
+
+.field input::placeholder {
+  color: hsl(var(--sara-color-text-muted));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menuGlyph,
+  .plus {
+    transform: none !important;
+  }
+}
+
+:global(:root.dark) .root {
+  --sara-phone-footer-edge: hsl(var(--sara-color-border-strong));
+  --sara-phone-footer-sheet: hsl(var(--sara-color-bg-surface-raised));
+  /* Buttons keep the theme's primary colour; text and icons on the dark sheet take its lighter
+     link shade, in every theme (decided 2026-12-30). */
+  --sara-phone-footer-accent-text: hsl(var(--sara-color-text-link));
+}

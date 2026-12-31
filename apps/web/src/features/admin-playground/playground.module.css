@@ -1,0 +1,196 @@
+/* Layout and text roles of the playground. src/features is not scanned by Tailwind, so no utility classes here. */
+:is(.stack, .blockStack, .promptForm) > * + * {
+  margin-block-start: var(--sara-space-4);
+}
+
+.sections > * + * {
+  margin-block-start: var(--sara-space-8);
+}
+
+.prompts > * + * {
+  margin-block-start: var(--sara-space-5);
+}
+
+:is(.tight, .blockTight) > * + * {
+  margin-block-start: var(--sara-space-2);
+}
+
+.promptForm {
+  max-inline-size: var(--sara-measure-wide-content);
+}
+
+.block,
+.blockStack,
+.blockTight,
+.prompts,
+.promptForm,
+.columns,
+.pairAfter,
+.mutedAfter {
+  margin-block-start: var(--sara-space-4);
+}
+
+.blockWide {
+  margin-block-start: var(--sara-space-8);
+}
+
+.blockSmall,
+.help,
+.rowAfter {
+  margin-block-start: var(--sara-space-2);
+}
+
+.blockTiny {
+  margin-block-start: var(--sara-space-1);
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--sara-measure-popover-lg)), 1fr));
+  gap: var(--sara-space-4);
+}
+
+.pair,
+.pairAfter {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sara-space-4);
+}
+
+.row,
+.rowAfter,
+.rowEnd,
+.check {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-2);
+}
+
+.rowEnd {
+  justify-content: flex-end;
+}
+
+.check {
+  flex-wrap: nowrap;
+}
+
+.between {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sara-space-2) var(--sara-space-4);
+}
+
+.heading,
+.subheading,
+.label {
+  color: hsl(var(--sara-color-text-primary));
+}
+
+.heading {
+  font-size: var(--sara-text-subsection-title-size);
+  font-weight: var(--sara-text-subsection-title-weight);
+  line-height: var(--sara-text-subsection-title-line-height);
+}
+
+.subheading {
+  font-size: var(--sara-text-body-large-size);
+  font-weight: var(--sara-text-body-strong-weight);
+}
+
+.label {
+  display: block;
+  margin-block-end: var(--sara-space-1);
+  font-size: var(--sara-text-label-size);
+  font-weight: var(--sara-text-label-weight);
+  line-height: var(--sara-text-label-line-height);
+}
+
+.strong,
+.preStrong,
+.truncateStrong,
+.presetName,
+.danger {
+  font-weight: var(--sara-text-body-strong-weight);
+  overflow-wrap: break-word;
+}
+
+.presetName {
+  font-size: var(--sara-text-body-large-size);
+}
+
+.danger {
+  color: hsl(var(--sara-color-status-danger-text));
+}
+
+.muted,
+.help,
+.mutedAfter,
+.mutedBlock {
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  overflow-wrap: break-word;
+}
+
+.mutedBlock {
+  display: block;
+  font-weight: var(--sara-text-body-weight);
+}
+
+.preText,
+.preStrong {
+  font-family: inherit;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+}
+
+.breakWords {
+  overflow-wrap: break-word;
+}
+
+.truncate,
+.truncateStrong {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.number,
+.numberNoWrap {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.numberNoWrap {
+  white-space: nowrap;
+}
+
+.start {
+  text-align: start;
+}
+
+/* A preset row: the name takes three columns, the three measures share the rest. */
+.presetRow {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.span3 {
+  grid-column: span 3;
+  min-inline-size: 0;
+}
+
+@media (width < 768px) {
+  .pair,
+  .pairAfter {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .presetRow {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

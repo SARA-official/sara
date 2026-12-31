@@ -1,0 +1,49 @@
+/* The trigger owns no frame, size or padding: a trigger that wraps a Button (asChild) takes its whole look
+   from that Button. This zero-specificity reset only keeps an unwrapped native button from painting the
+   browser's own frame, and every Button class wins over it. */
+:where(.sara-tooltip__trigger) {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+:where(.sara-tooltip__trigger:focus-visible) {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: var(--sara-space-1);
+}
+
+/* A wrapped Button (data-state="disabled") keeps its own disabled look. */
+:where(.sara-tooltip__trigger:is(:disabled, [data-disabled]):not([data-state='disabled'])) {
+  color: hsl(var(--sara-color-text-muted));
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.sara-tooltip__content {
+  z-index: var(--sara-z-tooltip);
+  max-inline-size: var(--sara-measure-peek);
+  overflow-wrap: anywhere;
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-strong));
+  border-radius: var(--sara-radius-sm);
+  padding: var(--sara-space-1) var(--sara-space-2);
+  background: hsl(var(--sara-color-bg-inverse));
+  color: hsl(var(--sara-color-text-inverse));
+  box-shadow: var(--sara-shadow-popover);
+  font-family: var(--sara-text-metadata-family);
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+  transform-origin: var(--radix-tooltip-content-transform-origin);
+  pointer-events: none;
+  animation: sara-tooltip-enter var(--sara-motion-fast) var(--sara-ease-standard);
+}
+
+.sara-tooltip__arrow {
+  fill: hsl(var(--sara-color-bg-inverse));
+}
+
+@keyframes sara-tooltip-enter {
+  from {
+    opacity: 0;
+  }
+}

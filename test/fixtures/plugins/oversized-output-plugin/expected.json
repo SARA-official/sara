@@ -1,0 +1,15 @@
+{
+  "release_state": "test",
+  "dispatch": {
+    "dispatch_id": "00000000-0000-4000-8000-000000000104",
+    "status": "failed",
+    "retryable": false,
+    "attempts": 1,
+    "error": {
+      "code": "PLUGIN_RESULT_LIMIT_EXCEEDED",
+      "message": "Fixture child exceeded its output limit.",
+      "retryable": false
+    }
+  },
+  "assertions": ["stdout_byte_limit", "child_killed_after_limit"]
+}

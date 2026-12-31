@@ -1,0 +1,594 @@
+/* Layout of the platform administration. Placement only: every control, card and table comes from the design system. */
+.shell {
+  min-block-size: 100dvh;
+  background: hsl(var(--sara-color-bg-canvas));
+  color: hsl(var(--sara-color-text-primary));
+  font-family: var(--sara-text-body-family);
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+}
+
+.gate {
+  display: flex;
+  min-block-size: 100dvh;
+  align-items: center;
+  padding: var(--sara-space-12) var(--sara-space-4);
+}
+
+.shellHeader {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: var(--sara-z-sticky);
+  background: hsl(var(--sara-color-bg-surface));
+}
+
+/* One inset for the shell and every page below it. 2.5 content columns = 1500. */
+.shellInner,
+.page {
+  inline-size: 100%;
+  max-inline-size: calc(var(--sara-measure-content) * 2.5);
+  margin-inline: auto;
+  padding-inline: var(--sara-space-8);
+}
+
+.shellInner {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sara-space-2);
+  padding-block-start: var(--sara-space-3);
+}
+
+.shellBar {
+  display: flex;
+  min-inline-size: 0;
+  align-items: center;
+  gap: var(--sara-space-6);
+}
+
+.brand {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--sara-space-2);
+  border-radius: var(--sara-radius-sm);
+  color: inherit;
+  text-decoration: none;
+}
+
+.brand:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: var(--sara-space-1);
+}
+
+.brandMark {
+  display: inline-flex;
+  flex: none;
+  color: hsl(var(--sara-color-text-link));
+}
+
+.brandText {
+  display: grid;
+}
+
+.brandName {
+  font-size: var(--sara-text-body-strong-size);
+  font-weight: var(--sara-text-body-strong-weight);
+  line-height: var(--sara-text-body-strong-line-height);
+  white-space: nowrap;
+}
+
+.eyebrow {
+  margin: 0;
+  color: hsl(var(--sara-color-text-link));
+  font-size: var(--sara-text-eyebrow-size);
+  font-weight: var(--sara-text-eyebrow-weight);
+  letter-spacing: var(--sara-text-eyebrow-letter-spacing);
+  line-height: var(--sara-text-eyebrow-line-height);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.back {
+  flex: none;
+}
+
+.target {
+  display: grid;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  grid-template-columns: var(--sara-measure-popover-xl) minmax(0, 1fr);
+  align-items: end;
+  gap: var(--sara-space-3);
+}
+
+.fieldset {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--sara-space-1);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.legend {
+  padding: 0;
+  margin-block-end: var(--sara-space-1);
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-label-size);
+  font-weight: var(--sara-text-label-weight);
+}
+
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--sara-space-6);
+  padding-block: var(--sara-space-8);
+}
+
+.page[data-width='narrow'] {
+  max-inline-size: calc(var(--sara-measure-content) * 1.5);
+}
+
+.page[data-width='detail'] {
+  max-inline-size: calc(var(--sara-measure-content) * 1.75);
+}
+
+.heading,
+.stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sara-space-4);
+}
+
+.heading {
+  gap: var(--sara-space-2);
+}
+
+.stackTight {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sara-space-2);
+}
+
+.surfacePanel {
+  max-inline-size: calc(var(--sara-measure-content) * 1.5);
+}
+
+/* Rows run to the inner edge of the panel; the first and last give back their outer padding. */
+.surfaceList {
+  display: grid;
+}
+
+.surface {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-4);
+  margin-inline: calc(-1 * var(--sara-space-2));
+  padding: var(--sara-space-4) var(--sara-space-2);
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-divider));
+  color: inherit;
+  text-decoration: none;
+}
+
+.surface:hover {
+  background: hsl(var(--sara-color-bg-hover));
+}
+
+.surface:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: calc(-1 * var(--sara-border-width-focus));
+}
+
+.surfaceIcon {
+  display: inline-flex;
+  flex: none;
+  color: hsl(var(--sara-color-text-secondary));
+}
+
+.surfaceText {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+.strong {
+  color: hsl(var(--sara-color-text-primary));
+  font-weight: var(--sara-text-body-strong-weight);
+}
+
+.surfaceText > .strong {
+  display: block;
+  font-size: var(--sara-text-body-large-size);
+}
+
+.muted {
+  color: hsl(var(--sara-color-text-secondary));
+}
+
+.meta {
+  margin: 0;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+/* The line under a table that runs to the edges of its card. */
+.tableNote {
+  padding: var(--sara-space-3) var(--sara-space-4);
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-divider));
+}
+
+.warningText {
+  margin: 0;
+  color: hsl(var(--sara-color-status-warning-text));
+  font-size: var(--sara-text-body-small-size);
+}
+
+.dangerText {
+  color: hsl(var(--sara-color-status-danger-text));
+}
+
+.mono {
+  font-family: var(--sara-text-code-family);
+  font-size: var(--sara-text-code-size);
+  overflow-wrap: break-word;
+}
+
+/* Tiles and equal columns. */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--sara-space-3);
+}
+
+.tiles[data-columns='5'] {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.tiles[data-columns='3'] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sara-space-4);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-2);
+}
+
+.rowBetween {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sara-space-2) var(--sara-space-4);
+}
+
+.actionsEnd {
+  display: flex;
+  inline-size: max-content;
+  margin-inline-start: auto;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--sara-space-1);
+  white-space: nowrap;
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: minmax(0, var(--sara-measure-popover-2xl)) var(--sara-measure-popover-2xs);
+  align-items: center;
+  gap: var(--sara-space-3);
+}
+
+.prose {
+  max-inline-size: var(--sara-measure-wide-content);
+}
+
+.inputShort {
+  max-inline-size: var(--sara-measure-popover-2xs);
+}
+
+.lookup {
+  display: grid;
+  grid-template-columns: minmax(0, var(--sara-measure-popover-2xl)) auto;
+  align-items: end;
+  justify-content: start;
+  gap: var(--sara-space-3);
+}
+
+.copyRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--sara-space-2);
+}
+
+/* Name and value on one line, value at the end edge. */
+.facts {
+  display: grid;
+  gap: var(--sara-space-3);
+  margin: 0;
+}
+
+.fact {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sara-space-4);
+}
+
+.fact > dt,
+.stackedFacts dt {
+  color: hsl(var(--sara-color-text-secondary));
+}
+
+.fact > dd,
+.stackedFacts dd {
+  min-inline-size: 0;
+  margin: 0;
+  overflow-wrap: break-word;
+}
+
+/* Name above value, two columns. */
+.stackedFacts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sara-space-3) var(--sara-space-4);
+  margin: 0;
+}
+
+.stackedFacts[data-columns='3'] {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.stackedFacts dt {
+  font-size: var(--sara-text-body-small-size);
+}
+
+.factWide {
+  grid-column: 1 / -1;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+  min-inline-size: 0;
+}
+
+.list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sara-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bulletList {
+  display: grid;
+  gap: var(--sara-space-1);
+  margin: 0;
+  padding-inline-start: var(--sara-space-5);
+  color: hsl(var(--sara-color-text-secondary));
+  list-style: disc;
+}
+
+.nested {
+  padding-inline-start: var(--sara-space-4);
+}
+
+.step {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sara-space-3);
+}
+
+.stepMark {
+  display: inline-flex;
+  flex: none;
+  color: hsl(var(--sara-color-text-muted));
+}
+
+.stepMark[data-status='succeeded'] {
+  color: hsl(var(--sara-color-status-success-icon));
+}
+
+.options {
+  display: grid;
+  grid-template-columns: repeat(
+    auto-fill,
+    minmax(calc(var(--sara-space-20) * 2 + var(--sara-space-10)), 1fr)
+  );
+  gap: var(--sara-space-2);
+}
+
+/* The whole name of a queue is always readable. */
+.optionName {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.subheading {
+  margin: 0;
+  font-size: var(--sara-text-body-strong-size);
+  font-weight: var(--sara-text-body-strong-weight);
+  line-height: var(--sara-text-body-strong-line-height);
+}
+
+.tableNoWrap {
+  white-space: nowrap;
+}
+
+@media (width < 1024px) {
+  /* The bar, the tabs and the target together are a third of a phone screen: they scroll with the page. */
+  .shellHeader {
+    position: static;
+  }
+
+  .shellBar {
+    flex-wrap: wrap;
+    gap: var(--sara-space-3);
+  }
+
+  .brand {
+    flex: 1 1 auto;
+  }
+
+  .target {
+    order: 1;
+    flex: 1 0 100%;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (width < 768px) {
+  .shellInner,
+  .page {
+    padding-inline: var(--sara-space-4);
+  }
+
+  .page {
+    gap: var(--sara-space-5);
+    padding-block: var(--sara-space-5);
+  }
+
+  .tiles,
+  .tiles[data-columns='5'],
+  .tiles[data-columns='3'] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* An odd last tile takes the whole line instead of leaving a hole. */
+  .tiles[data-columns] > :last-child {
+    grid-column: 1 / -1;
+  }
+
+  .columns,
+  .filters,
+  .lookup,
+  .stackedFacts[data-columns='3'] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.record {
+  display: grid;
+  justify-items: start;
+  min-inline-size: calc(var(--sara-space-20) * 2);
+  white-space: normal;
+}
+
+.recordId {
+  color: hsl(var(--sara-color-text-secondary));
+  font-family: var(--sara-text-code-family);
+  font-size: var(--sara-text-code-size);
+}
+
+.recordLink {
+  position: relative;
+  color: inherit;
+  font-weight: var(--sara-text-body-strong-weight);
+  text-decoration: none;
+}
+
+.recordLink:hover {
+  color: hsl(var(--sara-color-text-link));
+  text-decoration: underline;
+}
+
+.stepMessage {
+  display: block;
+  color: hsl(var(--sara-color-status-danger-text));
+}
+
+/* Runtime settings: one row per field, divided by a hairline instead of a card in the card. */
+.settingGroup {
+  display: grid;
+  gap: var(--sara-space-2);
+}
+
+.setting,
+.logRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sara-space-2);
+  padding-block: var(--sara-space-3);
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-divider));
+}
+
+.logRow:first-child {
+  padding-block-start: 0;
+  border-block-start: 0;
+}
+
+.logRow:last-child {
+  padding-block-end: 0;
+}
+
+.settingName {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-inline-size: 0;
+  flex: 1 1 0;
+}
+
+.settingName > code {
+  color: hsl(var(--sara-color-text-muted));
+}
+
+.settingValues,
+.logFacts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sara-space-1) var(--sara-space-4);
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+  overflow-wrap: break-word;
+}
+
+.logFacts {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+@media (width < 768px) {
+  .options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .settingValues,
+  .logFacts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.dangerHead {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sara-space-2);
+}
+
+.dangerHead > svg {
+  flex: none;
+  color: hsl(var(--sara-color-status-danger-icon));
+}
+
+/* Same size as the title of a large PanelCard. */
+.dangerTitle {
+  margin: 0;
+  font-size: var(--sara-text-subsection-title-size);
+  font-weight: var(--sara-text-subsection-title-weight);
+  line-height: var(--sara-text-subsection-title-line-height);
+}
+
+.dangerHead > svg {
+  margin-block-start: var(--sara-space-1);
+}

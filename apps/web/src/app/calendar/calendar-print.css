@@ -1,0 +1,49 @@
+/* Calendar print: drop the controls, let the grid run to its full height, keep events whole. */
+@media print {
+  .cal-header,
+  [data-calendar-create],
+  [data-calendar-error],
+  nav,
+  aside,
+  footer {
+    display: none !important;
+  }
+
+  .calendar-page-shell,
+  .calendar-page-panel,
+  .calendar-panel,
+  .calendar-grid-card,
+  .cal-tg-scroll,
+  .cal-agenda {
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+
+  .cal-tg-head,
+  .cal-agenda-day {
+    position: static !important;
+  }
+
+  .cal-event,
+  .cal-chip,
+  .cal-agenda-item,
+  .cal-month-row {
+    break-inside: avoid;
+  }
+
+  .calendar-panel * {
+    box-shadow: none !important;
+    transition: none !important;
+  }
+
+  .cal-event,
+  .cal-chip-solid {
+    border: 1px solid hsl(var(--sara-color-border-strong));
+  }
+
+  @page {
+    margin: 0.5cm;
+    size: landscape;
+  }
+}

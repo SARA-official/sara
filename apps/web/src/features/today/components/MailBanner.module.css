@@ -1,0 +1,19 @@
+.line {
+  margin: 0 0 var(--sara-space-2);
+}
+
+.impact {
+  margin: 0;
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-text-label-line-height);
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--sara-density-hit-target);
+  margin-block-end: calc(-1 * var(--sara-space-3));
+  color: inherit;
+  font-weight: var(--sara-text-label-strong-weight);
+  text-decoration: underline;
+}

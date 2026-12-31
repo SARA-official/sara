@@ -1,0 +1,11 @@
+/* The page gutters of the settings pages; /policies stands outside the settings shell. */
+.page {
+  padding: var(--sara-space-4) var(--sara-space-4)
+    calc(var(--sara-space-16) + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 1080px) {
+  .page {
+    padding: var(--sara-space-8) var(--sara-space-8) var(--sara-space-16);
+  }
+}

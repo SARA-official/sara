@@ -1,0 +1,1064 @@
+/* Order project surfaces in the look of "SARA Tasks & Boards v7": cards on the panel ground, 24 px
+   gutter (16 px on a phone), hairline rows, quiet meta lines. Tokens only; the table of template
+   measures is in the delivery note. */
+
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-3);
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: calc(var(--sara-space-24) * 12);
+  margin-inline: auto;
+  padding: var(--sara-space-4) var(--sara-space-6) var(--sara-space-12);
+}
+
+.columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--sara-space-3);
+}
+
+.areaNeeds,
+.areaSide,
+.areaMain {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-3);
+  min-inline-size: 0;
+}
+
+.notice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sara-space-3);
+  padding: var(--sara-space-6);
+}
+
+.skeletonRows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-3);
+}
+
+.quiet {
+  margin: 0;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-label-size);
+  font-weight: var(--sara-text-body-weight);
+  line-height: var(--sara-text-label-line-height);
+  text-wrap: pretty;
+}
+
+.bodyText {
+  margin: 0;
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+.number {
+  flex: 0 0 auto;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-metadata-size);
+  font-variant-numeric: tabular-nums;
+}
+
+.rows {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rows > li + li {
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-divider));
+}
+
+.badges,
+.actionRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-2);
+}
+
+.push {
+  flex: 1 1 0;
+}
+
+.inlineLink {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--sara-control-height-sm);
+  color: hsl(var(--sara-color-text-link));
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-text-label-line-height);
+  overflow-wrap: anywhere;
+}
+
+.inlineLink:hover {
+  text-decoration: underline;
+}
+
+/* --- Needs you, running (v7 lines 1312-1335, 1378-1398) ------------------------------------- */
+.needRow {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-3);
+  min-block-size: var(--sara-density-hit-target);
+  padding-block: var(--sara-space-2);
+  color: hsl(var(--sara-color-text-muted));
+}
+
+.needRow > svg {
+  flex: 0 0 auto;
+}
+
+a.needRow:hover .needTitle {
+  color: hsl(var(--sara-color-text-link));
+}
+
+.entry {
+  margin: var(--sara-space-4) 0 0;
+  padding: 0 var(--sara-space-4);
+  border: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-lg);
+  background: hsl(var(--sara-color-bg-surface));
+  list-style: none;
+}
+
+.entryIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  inline-size: var(--sara-control-height-sm);
+  block-size: var(--sara-control-height-sm);
+  border-radius: var(--sara-radius-sm);
+  background: hsl(var(--sara-color-text-primary));
+  color: hsl(var(--sara-color-bg-surface));
+}
+
+.folds {
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-divider));
+}
+
+.needIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  inline-size: var(--sara-control-height-sm);
+  block-size: var(--sara-control-height-sm);
+  border-radius: var(--sara-radius-sm);
+  background: hsl(var(--sara-color-status-warning-bg));
+  color: hsl(var(--sara-color-status-warning-icon));
+}
+
+.needText {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+.needTitle,
+.itemTitle {
+  margin: 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-size);
+  font-weight: var(--sara-text-body-strong-weight);
+  line-height: var(--sara-text-body-line-height);
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+.needLine {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--sara-space-2);
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.runRow {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sara-space-3);
+  padding-block: var(--sara-space-2);
+}
+
+.runHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--sara-space-2);
+}
+
+.runName {
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-size);
+  font-weight: var(--sara-text-body-strong-weight);
+  line-height: var(--sara-text-body-line-height);
+}
+
+/* The tap area reaches into the plain text above and below, so the lines stay together. */
+.runRow .inlineLink {
+  align-self: flex-start;
+  min-block-size: 0;
+  margin-block: calc(var(--sara-space-2) * -1);
+  padding-block: var(--sara-space-2);
+}
+
+.runTime {
+  margin-inline-start: auto;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  white-space: nowrap;
+}
+
+.runActivity {
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-text-label-line-height);
+  overflow-wrap: anywhere;
+}
+
+/* --- Where the work is (v7 lines 1362-1376) -------------------------------------------------- */
+.distribution {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-2);
+}
+
+.legend {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 var(--sara-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.legendItem {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+  min-block-size: var(--sara-control-height-xs);
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-text-label-line-height);
+}
+
+a.legendItem:hover {
+  color: hsl(var(--sara-color-text-link));
+}
+
+.legendItem[data-zero] {
+  color: hsl(var(--sara-color-text-muted));
+}
+
+.legendLabel {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+/* --- Tree --------------------------------------------------------------------------------------- */
+.tree {
+  --tree-count: calc(var(--sara-space-20) + var(--sara-space-2));
+  --tree-toggle: var(--sara-control-height-sm);
+  display: flex;
+  flex-direction: column;
+  margin-inline: calc(-1 * var(--sara-space-2));
+}
+
+.treeList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.treeHead,
+.treeRow {
+  display: flex;
+  align-items: center;
+  padding-inline: var(--sara-space-2);
+}
+
+.treeRow {
+  min-block-size: var(--sara-density-hit-target);
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-divider));
+}
+
+.treeRow:hover {
+  background: hsl(var(--sara-color-bg-hover));
+}
+
+.treeRow[data-depth='2'] {
+  padding-inline-start: calc(var(--sara-space-2) + var(--sara-space-5));
+}
+
+.treeRow[data-depth='3'] {
+  padding-inline-start: calc(var(--sara-space-2) + var(--sara-space-10));
+}
+
+.treeRow[data-depth='4'] {
+  padding-inline-start: calc(var(--sara-space-2) + var(--sara-space-5) * 3);
+}
+
+.treeRow[data-depth='5'] {
+  padding-inline-start: calc(var(--sara-space-2) + var(--sara-space-20));
+}
+
+.treeToggle {
+  display: flex;
+  flex: 0 0 var(--tree-toggle);
+}
+
+.treeTools {
+  flex: 1 1 auto;
+}
+
+.treeName {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--sara-space-2);
+  align-self: stretch;
+  min-inline-size: 0;
+  padding-block: var(--sara-space-1);
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+
+.treeRow[data-depth='1'] .treeName {
+  font-weight: var(--sara-text-body-strong-weight);
+}
+
+.treeMarks {
+  display: inline-flex;
+  gap: var(--sara-space-1);
+}
+
+.count,
+.headCell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 var(--tree-count);
+  inline-size: var(--tree-count);
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+}
+
+.count {
+  align-self: stretch;
+  min-block-size: var(--sara-density-hit-target);
+  color: hsl(var(--sara-color-text-link));
+  font-size: var(--sara-text-label-size);
+  font-weight: var(--sara-text-body-strong-weight);
+  font-variant-numeric: tabular-nums;
+}
+
+a.count:hover {
+  text-decoration: underline;
+}
+
+.count[data-zero] {
+  color: hsl(var(--sara-color-text-muted));
+  font-weight: var(--sara-text-body-weight);
+}
+
+.headCell {
+  color: hsl(var(--sara-color-text-muted));
+  font-weight: var(--sara-text-label-weight);
+  text-align: center;
+}
+
+.wideCell {
+  display: flex;
+}
+
+/* Desktop shows every state; the summed column belongs to narrow places. */
+.count[data-column='active'],
+.headCell[data-column='active'] {
+  display: none;
+}
+
+.narrowTree .tree {
+  --tree-count: calc(var(--sara-space-16) - var(--sara-space-1));
+}
+
+.narrowTree .wideCell {
+  display: none;
+}
+
+.narrowTree .count[data-column='active'],
+.narrowTree .headCell[data-column='active'] {
+  display: flex;
+}
+
+/* --- Orders as rows ----------------------------------------------------------------------------- */
+.orderRow {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sara-space-2);
+  padding-block: var(--sara-space-2);
+}
+
+.orderRow[data-active] {
+  background: hsl(var(--sara-color-bg-row-selected));
+}
+
+.orderMain {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+.successor {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  min-block-size: var(--sara-density-hit-target);
+  color: hsl(var(--sara-color-text-link));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.orderLink {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: var(--sara-space-0-5);
+  min-inline-size: 0;
+  min-block-size: var(--sara-density-hit-target);
+}
+
+.orderHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-2);
+}
+
+.orderTitle {
+  color: hsl(var(--sara-color-text-task-title));
+  font-size: var(--sara-text-body-large-size);
+  font-weight: var(--sara-text-label-weight);
+  line-height: var(--sara-text-body-large-line-height);
+  hyphens: auto;
+  overflow-wrap: anywhere;
+  text-wrap: pretty;
+}
+
+.orderLink:hover .orderTitle {
+  color: hsl(var(--sara-color-text-link));
+}
+
+.orderMeta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--sara-space-3);
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.orderMeta [data-attention] {
+  color: hsl(var(--sara-color-status-warning-text));
+}
+
+.stateMark {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sara-space-1);
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-metadata-size);
+  line-height: var(--sara-text-metadata-line-height);
+  white-space: nowrap;
+}
+
+.path {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--sara-space-1);
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-text-label-line-height);
+}
+
+.pathPart {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sara-space-1);
+}
+
+.pathPart a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--sara-control-height-sm);
+}
+
+.pathPart a:hover {
+  color: hsl(var(--sara-color-text-link));
+}
+
+/* --- Thema -------------------------------------------------------------------------------------- */
+.topicHead {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-2);
+  padding-block-end: var(--sara-space-3);
+}
+
+
+.goal {
+  max-inline-size: 65ch;
+  margin: 0;
+  color: hsl(var(--sara-color-text-secondary));
+  font-family: var(--sara-text-artifact-body-family);
+  font-size: var(--sara-text-artifact-body-size);
+  line-height: var(--sara-text-artifact-body-line-height);
+  text-wrap: pretty;
+}
+
+.facts,
+.measure {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sara-space-3);
+  max-inline-size: 65ch;
+  margin: 0;
+}
+
+.facts dt,
+.measure dt {
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.facts dd,
+.measure dd {
+  margin: 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  overflow-wrap: anywhere;
+}
+
+.measure dd.quiet {
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+}
+
+.measure dd:first-of-type {
+  font-weight: var(--sara-text-body-strong-weight);
+}
+
+.milestone {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-2);
+  padding-block: var(--sara-space-3);
+}
+
+.milestone:first-child {
+  padding-block-start: 0;
+}
+
+.milestoneHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sara-space-1) var(--sara-space-3);
+}
+
+.placeRow {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+  min-block-size: var(--sara-density-hit-target);
+}
+
+.history {
+  padding-block: var(--sara-space-3);
+}
+
+/* --- Inbox -------------------------------------------------------------------------------------- */
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-2);
+}
+
+.groupHead {
+  position: sticky;
+  z-index: var(--sara-z-raised, 1);
+  inset-block-start: var(--project-toolbar-height, 0);
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+  min-block-size: var(--sara-density-hit-target);
+  background: hsl(var(--sara-color-bg-canvas));
+}
+
+.groupTitle {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  margin: 0;
+  font-weight: var(--sara-text-body-strong-weight);
+}
+
+.proposal {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-3);
+  padding: var(--sara-space-3) var(--sara-space-4);
+  border: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-lg);
+  background: hsl(var(--sara-color-bg-surface));
+}
+
+.proposal[data-selected] {
+  border-color: hsl(var(--sara-color-border-focus));
+}
+
+.proposalHead {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sara-space-2);
+}
+
+.proposalTitle {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+
+.proposalBody {
+  display: grid;
+  gap: var(--sara-space-2);
+}
+
+.part {
+  display: grid;
+  grid-template-columns: calc(var(--sara-space-20) + var(--sara-space-2)) minmax(0, 1fr);
+  gap: var(--sara-space-0-5) var(--sara-space-3);
+}
+
+.partLabel {
+  margin: 0;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-label-size);
+  font-weight: var(--sara-text-body-strong-weight);
+  line-height: var(--sara-text-body-line-height);
+}
+
+.plainList {
+  margin: 0;
+  padding: 0;
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  list-style: none;
+}
+
+.plainList li + li {
+  margin-block-start: var(--sara-space-1);
+}
+
+.doneLine {
+  scroll-margin-block-start: var(--sara-space-3);
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+  padding: var(--sara-space-1) var(--sara-space-4);
+  border-radius: var(--sara-radius-lg);
+  background: hsl(var(--sara-color-bg-surface-inset));
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-text-label-line-height);
+}
+
+.fixed {
+  display: flex;
+  flex: 0 0 auto;
+}
+
+.doneText {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.bulkBar {
+  position: sticky;
+  z-index: var(--sara-z-sticky);
+  inset-block-end: var(--sara-space-3);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-2);
+  padding: var(--sara-space-2) var(--sara-space-3);
+  border: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-strong));
+  border-radius: var(--sara-radius-lg);
+  background: hsl(var(--sara-color-bg-surface-raised));
+  box-shadow: var(--sara-shadow-dialog);
+}
+
+/* A sentence with its switch at the end. */
+.switchRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sara-space-3);
+}
+
+.bulkCount {
+  flex: 1 1 auto;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-label-strong-size);
+  font-weight: var(--sara-text-label-strong-weight);
+  white-space: nowrap;
+}
+
+/* --- Toolbar, forms ------------------------------------------------------------------------------ */
+.toolbar {
+  background: hsl(var(--sara-color-bg-canvas));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-2);
+  padding: var(--sara-space-3) var(--sara-space-6);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sara-space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sara-space-1);
+  max-inline-size: 100%;
+  padding-inline: var(--sara-space-2) var(--sara-space-1);
+  border: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-pill);
+  background: hsl(var(--sara-color-bg-surface));
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-label-size);
+  line-height: var(--sara-text-label-line-height);
+}
+
+.searchBox {
+  inline-size: calc(var(--sara-space-24) * 2 + var(--sara-space-6));
+}
+
+.form {
+  display: grid;
+  gap: var(--sara-space-4);
+}
+
+.formScroll {
+  flex: 1;
+  min-block-size: 0;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+}
+
+.formScroll:not([data-with-footer]) {
+  padding-block-end: env(safe-area-inset-bottom, 0px);
+}
+
+.formBody {
+  padding: var(--sara-space-5) var(--sara-space-6);
+}
+
+.formFooter {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--sara-space-2);
+  padding: var(--sara-space-3) var(--sara-space-6);
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+  background: hsl(var(--sara-color-bg-surface));
+}
+
+.checkRow {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+  min-block-size: var(--sara-density-hit-target);
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-size);
+}
+
+.sheetList {
+  display: grid;
+  gap: var(--sara-space-1);
+}
+
+.table {
+  padding: 0 var(--sara-space-6) var(--sara-space-12);
+}
+
+.listGroup {
+  padding-block-end: var(--sara-space-3);
+}
+
+.listCard {
+  padding-inline: var(--sara-space-4);
+  border: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-default));
+  border-radius: var(--sara-radius-lg);
+  background: hsl(var(--sara-color-bg-surface));
+}
+
+.listHead {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+  min-block-size: var(--sara-density-hit-target);
+  margin: 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-window-title-size);
+  font-weight: var(--sara-text-window-title-weight);
+}
+
+.rail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-0-5);
+}
+
+@media (width < 768px) {
+  /* Tells the Button how far its invisible 44 px area may reach beside a neighbour. */
+  .actionRow,
+  .formFooter,
+  .bulkBar {
+    --sara-hit-neighbour-gap: var(--sara-space-3);
+    gap: var(--sara-space-3);
+  }
+
+  .inlineLink,
+  .pathPart a {
+    min-inline-size: var(--sara-density-hit-target);
+  }
+
+  .page {
+    padding: var(--sara-space-3) var(--sara-space-4) var(--sara-space-8);
+  }
+
+  .columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* One column: what needs the reader, what runs, the Themen, and the distribution last. */
+  .overview .columns,
+  .overview .areaNeeds,
+  .overview .areaSide {
+    display: contents;
+  }
+
+  .overview .areaTopics {
+    order: 1;
+  }
+
+  .overview .areaWork {
+    order: 2;
+  }
+
+  .overview .areaLast {
+    order: 3;
+  }
+
+  .tree {
+    --tree-count: calc(var(--sara-space-16) - var(--sara-space-1));
+    --tree-toggle: calc(var(--sara-space-8) + var(--sara-space-1));
+  }
+
+  .treeRow[data-depth='2'] { padding-inline-start: calc(var(--sara-space-2) + var(--sara-space-3)); }
+  .treeRow[data-depth='3'] { padding-inline-start: calc(var(--sara-space-2) + var(--sara-space-6)); }
+  .treeRow[data-depth='4'] { padding-inline-start: calc(var(--sara-space-2) + var(--sara-space-3) * 3); }
+  .treeRow[data-depth='5'] { padding-inline-start: calc(var(--sara-space-2) + var(--sara-space-12)); }
+
+  .treeName {
+    font-size: var(--sara-text-body-large-size);
+  }
+
+  .wideCell {
+    display: none;
+  }
+
+  .count[data-column='active'],
+  .headCell[data-column='active'] {
+    display: flex;
+  }
+
+  /* Two rows: what is selected with its way out, then the two decisions side by side. */
+  .bulkBar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .bulkBar > :last-child {
+    justify-self: end;
+    grid-area: 1 / 2;
+  }
+
+  .legend {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  /* A part that is empty has no colour in the bar, so a phone leaves its line out. */
+  .legend > li:has([data-zero]) {
+    display: none;
+  }
+
+  .legendItem,
+  .inlineLink,
+  .pathPart a {
+    min-block-size: var(--sara-density-hit-target);
+  }
+
+  .part {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .toolbar {
+    padding: var(--sara-space-2) var(--sara-space-4);
+  }
+
+  .searchBox {
+    inline-size: 100%;
+  }
+
+  .table {
+    padding-inline: var(--sara-space-4);
+  }
+
+  .formBody,
+  .formFooter {
+    padding-inline: var(--sara-space-4);
+  }
+
+  .formFooter > * {
+    flex: 1 1 0;
+  }
+}
+
+.tagAdd {
+  display: flex;
+  gap: var(--sara-space-2);
+}
+
+/* Names on a card wrap instead of being cut. */
+.wholeName {
+  display: block;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.proposal .orderTitle {
+  font-weight: var(--sara-text-body-strong-weight);
+}
+
+/* A proposal far off screen costs no layout until it comes near. */
+.proposal {
+  content-visibility: auto;
+  contain-intrinsic-size: auto calc(var(--sara-space-24) * 4);
+}
+
+.quickFilters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sara-space-2);
+}
+
+.groupTitle {
+  cursor: pointer;
+}
+
+.rowEnd {
+  display: flex;
+  gap: var(--sara-space-1);
+  margin-inline-start: auto;
+}
+
+/* Three decisions fit beside each other at 393 px. */
+.proposal .actionRow {
+  --sara-hit-neighbour-gap: var(--sara-space-2);
+  gap: var(--sara-space-2);
+}
+
+/* The title opens the proposal; its tap area reaches over the lines around it. */
+.proposalTitle .orderTitle a {
+  display: block;
+  margin-block: calc(var(--sara-space-2) * -1);
+  padding-block: var(--sara-space-2);
+}
+
+.proposalTitle .orderTitle a:hover {
+  color: hsl(var(--sara-color-text-link));
+}
+
+/* The heading of one band of the Kanban view: fold control, the main Thema, its exact count. */
+.laneHead {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+  min-block-size: var(--sara-density-hit-target);
+  padding-block: var(--sara-space-1);
+  border-block-end: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default));
+}
+
+.laneName {
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  margin: 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-window-title-size);
+  font-weight: var(--sara-text-window-title-weight);
+  overflow-wrap: anywhere;
+}
+
+.groupBox {
+  min-inline-size: calc(var(--sara-space-24) * 2);
+}
+
+.sheetGroup {
+  padding-block-start: var(--sara-space-3);
+}
+
+.sheetGroup .groupBox {
+  inline-size: 100%;
+}
+
+/* A linked rule: its kind and the way to take it off, then its text. */
+.ruleRow {
+  display: grid;
+  gap: var(--sara-space-1);
+  padding-block: var(--sara-space-3);
+}
+.ruleText {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}

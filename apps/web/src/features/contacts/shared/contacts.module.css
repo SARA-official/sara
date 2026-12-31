@@ -1,0 +1,42 @@
+.slot {
+  padding: var(--sara-space-4);
+  border: var(--sara-border-width-default) solid hsl(var(--sara-color-border-quiet));
+  border-radius: var(--sara-radius-lg);
+  background: hsl(var(--sara-color-bg-surface));
+  min-width: 0;
+}
+.slotHeading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sara-space-4);
+  flex-wrap: wrap;
+}
+.slotHeading h2 {
+  font-family: var(--sara-text-label-strong-family);
+  font-size: var(--sara-text-label-strong-size);
+  font-weight: var(--sara-text-label-strong-weight);
+  color: hsl(var(--sara-color-text-primary));
+}
+.status {
+  font-size: var(--sara-text-label-size);
+  color: hsl(var(--sara-color-text-secondary));
+}
+.muted {
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-size);
+}
+/* The mail window (decision D2) stands next to the numbers it belongs to, in ordinary type. */
+.mailWindow {
+  font-size: var(--sara-text-body-size);
+  color: hsl(var(--sara-color-text-secondary));
+}
+.mailWindow[data-known] {
+  color: hsl(var(--sara-color-text-primary));
+}
+.noticeRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-2) var(--sara-space-3);
+}

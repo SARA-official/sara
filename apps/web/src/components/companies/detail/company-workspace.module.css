@@ -1,0 +1,381 @@
+.workspace {
+  display: grid;
+  block-size: 100%;
+  min-block-size: 100%;
+  grid-template-rows: auto minmax(0, 1fr);
+  overflow: hidden;
+}
+
+/* ── Window bar: title cell over the rail, tabs over the content, one action. Every cell draws its part of the
+      hairline, because the tab list brings its own. ── */
+.workspaceTop {
+  display: grid;
+  min-block-size: var(--sara-measure-command-bar);
+  grid-template-columns: var(--company-title-cell-width, var(--sara-measure-sidebar)) minmax(
+      0,
+      1fr
+    ) auto;
+  background: hsl(var(--sara-color-bg-panel));
+}
+
+.railIdentity,
+.workAction {
+  display: flex;
+  min-inline-size: 0;
+  align-items: center;
+  border-block-end: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default));
+}
+
+.railIdentity {
+  gap: var(--company-title-cell-gap, var(--sara-space-2));
+  overflow: hidden;
+  padding-inline: var(--company-title-cell-padding-start, var(--sara-space-5))
+    var(--company-title-cell-padding-end, var(--sara-space-3));
+  border-inline-end: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default));
+}
+
+.railIdentity strong {
+  min-inline-size: 0;
+  flex: 1;
+  overflow: hidden;
+  font-size: var(--sara-text-window-title-size);
+  font-weight: var(--sara-text-window-title-weight);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.workAction {
+  padding-inline: var(--sara-space-2) var(--sara-space-4);
+}
+
+.desktopOnly {
+  display: inline-flex;
+}
+
+.mobileOnly {
+  display: none;
+}
+
+.primaryTabsViewport {
+  display: grid;
+  min-inline-size: 0;
+}
+
+.primaryTabs {
+  padding-inline-start: var(--company-tabs-inline-inset, var(--sara-space-8));
+}
+
+.tabContent {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+}
+
+.tabIcon {
+  display: inline-flex;
+}
+
+.tabCount,
+.railCount {
+  flex: none;
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-metadata-size);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--sara-text-metadata-weight);
+}
+
+/* ── Rail pane ── */
+.railPane {
+  display: grid;
+  inline-size: var(--sara-measure-sidebar);
+  min-block-size: 100%;
+  grid-template-rows: minmax(0, 1fr) auto;
+  border-inline-end: var(--sara-border-width-default) solid hsl(var(--sara-color-border-default));
+  background: hsl(var(--sara-color-bg-recessed));
+}
+
+.railFooter {
+  position: sticky;
+  inset-block-end: 0;
+  z-index: var(--sara-z-content);
+  padding: var(--sara-space-2);
+  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+  background: hsl(var(--sara-color-bg-recessed));
+}
+
+/* ── Content ── */
+.content {
+  box-sizing: border-box;
+  min-inline-size: 0;
+  padding-inline: var(--company-content-inline-inset, var(--sara-space-8));
+}
+
+/* A rail entry is no tab: its panel takes the block inset the tab panel brings. */
+.railPanel {
+  min-inline-size: 0;
+  padding-block: var(--sara-density-section-gap);
+}
+
+.summary,
+.detailsStack,
+.planStack,
+.intelligenceStack,
+.intelligenceCompact {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--sara-space-4);
+}
+
+.labels {
+  margin-block-end: var(--sara-space-3);
+}
+
+.labels:empty {
+  display: none;
+}
+
+.wiki {
+  margin-block-end: var(--sara-space-4);
+}
+
+.contextGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: var(--sara-space-4);
+}
+
+.projectCrumb {
+  display: flex;
+  min-inline-size: 0;
+  align-items: center;
+  gap: var(--sara-space-2);
+  margin-block-end: var(--sara-space-4);
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-size);
+}
+
+.projectCrumb strong {
+  min-inline-size: 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-weight: var(--sara-text-body-strong-weight);
+  overflow-wrap: anywhere;
+}
+
+.projectFactGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sara-space-3);
+  margin: 0;
+}
+
+.projectFactGrid dt {
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.projectFactGrid dd {
+  margin: 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  overflow-wrap: anywhere;
+}
+
+/* ── Plan ── */
+.missionBlock {
+  padding: var(--sara-space-3);
+  border-radius: var(--sara-radius-md);
+  background: hsl(var(--sara-color-bg-surface-inset));
+}
+
+.missionBlock strong,
+.planItem strong,
+.knowledgeSignals strong {
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-strong-size);
+  font-weight: var(--sara-text-body-strong-weight);
+  line-height: var(--sara-text-body-strong-line-height);
+}
+
+.missionBlock p,
+.planItem p,
+.knowledgeSignals p,
+.signalItems p {
+  margin: var(--sara-space-1) 0 0;
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  overflow-wrap: anywhere;
+}
+
+.planColumns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sara-space-4) var(--sara-space-6);
+}
+
+.planColumns h4 {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+  margin: 0 0 var(--sara-space-1);
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-label-strong-size);
+  font-weight: var(--sara-text-label-strong-weight);
+  line-height: var(--sara-text-label-strong-line-height);
+}
+
+.planItem {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--sara-space-1) var(--sara-space-2);
+  padding-block: var(--sara-space-2);
+  border-block-end: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+}
+
+.planItem:last-child {
+  border-block-end: 0;
+}
+
+.planItem > span,
+.planItem small {
+  color: hsl(var(--sara-color-text-muted));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.planItem small,
+.planItem p {
+  grid-column: 1 / -1;
+  margin-block-start: 0;
+}
+
+.dependency {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sara-space-1) var(--sara-space-2);
+  font-weight: var(--sara-text-body-strong-weight);
+}
+
+/* ── Prepared company knowledge ── */
+.verdictPanel {
+  display: grid;
+  gap: var(--sara-space-1);
+  padding: var(--sara-space-4);
+  border: var(--sara-border-width-hairline) solid hsl(var(--sara-color-status-success-border));
+  border-radius: var(--sara-radius-lg);
+  background: hsl(var(--sara-color-status-success-bg));
+}
+
+.verdictLabel,
+.knowledgeSignals article > div > span {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-label-strong-size);
+  font-weight: var(--sara-text-label-strong-weight);
+  line-height: var(--sara-text-label-strong-line-height);
+}
+
+.verdictPanel h2,
+.verdictPanel p {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.verdictPanel h2 {
+  font-size: var(--sara-text-subsection-title-size);
+  font-weight: var(--sara-text-subsection-title-weight);
+  line-height: var(--sara-text-subsection-title-line-height);
+}
+
+.verdictPanel p {
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+}
+
+.verdictPanel small,
+.knowledgeSignals small {
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+}
+
+.intelligenceGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--sara-space-4);
+}
+
+.knowledgeSignals,
+.signalItems {
+  display: grid;
+}
+
+.knowledgeSignals article {
+  display: grid;
+  gap: var(--sara-space-2);
+  padding-block: var(--sara-space-3);
+  border-block-end: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+}
+
+.knowledgeSignals article:last-child {
+  padding-block-end: 0;
+  border-block-end: 0;
+}
+
+.signalItems p {
+  margin: 0;
+  padding-block: var(--sara-space-2);
+  border-block-end: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
+}
+
+.signalItems p:last-child {
+  border-block-end: 0;
+}
+
+/* Must match `compact` in CompanyWorkspace (syncContentAlignment). */
+@media (width <= 860px) {
+  .railIdentity strong,
+  .railIdentity .railCount,
+  .desktopOnly,
+  .tabIcon {
+    display: none;
+  }
+
+  .mobileOnly {
+    display: inline-flex;
+  }
+
+  .railIdentity {
+    justify-content: center;
+    border-inline-end: 0;
+  }
+
+  .railPane {
+    inline-size: 100%;
+    border-inline-end: 0;
+    background: transparent;
+  }
+
+  .railFooter {
+    background: hsl(var(--sara-color-bg-surface));
+  }
+
+  .workAction {
+    padding-inline-end: var(--sara-space-3);
+  }
+
+  .contextGrid,
+  .intelligenceGrid,
+  .planColumns,
+  .projectFactGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

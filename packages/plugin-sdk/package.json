@@ -1,0 +1,24 @@
+{
+  "name": "@sara/plugin-sdk",
+  "version": "0.1.0",
+  "private": true,
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "scripts": {
+    "build": "tsc --noEmit -p tsconfig.json",
+    "lint": "eslint src/",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run --config vitest.config.ts src/*.test.ts"
+  },
+  "dependencies": {
+    "@sara/plugin-contracts": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^25.0.0",
+    "typescript": "^5.7.3",
+    "vitest": "^1.0.0"
+  },
+  "engines": {
+    "node": ">=22.0.0 <23.0.0"
+  }
+}

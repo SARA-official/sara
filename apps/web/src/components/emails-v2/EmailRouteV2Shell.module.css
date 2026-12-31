@@ -1,0 +1,290 @@
+/* DS §7.4 roles; no page-specific colour palette. Both the pane and portalled sheet use these. */
+.shell,
+.detail {
+  font-family: var(--sara-font-interface);
+}
+
+.detail [data-email-body] {
+  font-family: var(--sara-font-interface);
+  font-size: calc(var(--sara-space-3) + var(--sara-space-1) / 2);
+  line-height: calc(var(--sara-space-5) + var(--sara-space-1) / 4);
+  font-weight: var(--sara-text-body-weight);
+}
+
+.detail [data-email-body] > :first-child {
+  margin-top: 0;
+}
+
+.detail [data-email-body] > :last-child {
+  margin-bottom: 0;
+}
+
+.detail [data-email-body] :global(p) {
+  line-height: inherit;
+}
+
+/* Nothing selected, or the mail cannot be shown: the message stands in the middle of the reading pane. */
+.paneEmpty {
+  display: grid;
+  block-size: 100%;
+  min-block-size: 0;
+  place-content: center;
+  padding: var(--sara-space-8);
+  background: hsl(var(--sara-color-bg-surface));
+}
+
+.paneLead {
+  padding: var(--sara-space-4) var(--sara-space-6) 0;
+}
+
+/* Same inline inset as the reading header. */
+.paneBody {
+  display: grid;
+  min-inline-size: 0;
+  gap: var(--sara-space-3);
+  grid-template-columns: minmax(0, 1fr);
+  padding: var(--sara-space-4) var(--sara-space-6) var(--sara-space-6);
+}
+
+.listNotice {
+  padding: var(--sara-space-4) var(--sara-space-4) 0;
+}
+
+.noticeRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sara-space-3);
+}
+
+/* The retry button keeps its width; the sentence wraps. */
+.noticeRow > :last-child {
+  flex: none;
+}
+
+/* The sentence takes the free width of the notice on ONE line and ends in an ellipsis when it still does not
+   fit (the full sentence is in its title). The button keeps its size at the right edge. Below the zone width
+   in the container query further down, the short sentence replaces the long one. */
+.imagesBarText {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.imagesBarAction {
+  flex: none;
+}
+
+.imagesTextShort {
+  display: none;
+}
+
+/* Split divider between list and reading pane: positions a 4 x 40 grip (56 on hover) and a hairline. */
+.splitter {
+  position: relative;
+  min-block-size: 0;
+  cursor: col-resize;
+  touch-action: none;
+  user-select: none;
+  outline: none;
+  background: hsl(var(--sara-color-bg-surface));
+}
+
+.splitLine {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 50%;
+  inline-size: var(--sara-border-width-hairline);
+  background: hsl(var(--sara-color-border-divider));
+}
+
+.splitGrip {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 50%;
+  inline-size: 4px;
+  block-size: var(--sara-control-height-md);
+  transform: translate(-50%, -50%);
+  border-radius: var(--sara-radius-pill);
+  background: hsl(var(--sara-color-border-default));
+  transition: block-size var(--sara-motion-fast) ease, background-color var(--sara-motion-fast) ease;
+}
+
+.splitter:hover .splitGrip,
+.splitter:focus-visible .splitGrip,
+.splitter[data-resizing] .splitGrip {
+  block-size: 56px;
+  background: hsl(var(--sara-color-border-focus));
+}
+
+/* Slim bar above a mail whose remote images are held back: text left, the load button right. */
+.imagesBar {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sara-space-2) var(--sara-space-3);
+}
+
+/* Action row under the sender row: Summarize at the left, the images notice at the right, on ONE row whenever
+   both have room (the notice zone takes the rest of the row, never less than 18rem; the notice shortens
+   inside it, see the container query). Below 18rem of room the notice drops to its own row, still at the
+   right. Under 760 px they stack and the notice fills the width with the full sentence. */
+.actionRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sara-space-2) var(--sara-space-3);
+}
+
+.actionRowLeft {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--sara-space-2);
+}
+
+/* The notice zone is the size container of the sentence switch: its width, not the viewport's, decides. */
+.actionRowRight {
+  display: flex;
+  flex: 1 1 18rem;
+  justify-content: flex-end;
+  min-inline-size: 0;
+  container: action-notice / inline-size;
+}
+
+.actionRowNotice {
+  inline-size: max-content;
+  max-inline-size: 100%;
+}
+
+/* The long notice needs 576.6 px (41 + 398.5 text + 12 + 111.1 button + 12 + 2 border, measured on Demo); below 36.5rem (584 px) of zone width the short sentence shows. */
+@container action-notice (width < 36.5rem) {
+  .imagesTextLong {
+    display: none;
+  }
+
+  .imagesTextShort {
+    display: inline;
+  }
+}
+
+.disabledTrigger {
+  display: inline-flex;
+}
+
+/* Only one block present: it takes the full row width (Summarize left aligned; the notice with the full
+   sentence wrapping as before, text left and button right). */
+.actionRowSolo > .actionRowLeft,
+.actionRowSolo > .actionRowRight {
+  flex: 1 1 100%;
+  justify-content: flex-start;
+}
+
+.actionRowSolo > .actionRowRight {
+  display: block;
+}
+
+.actionRowSolo .actionRowNotice {
+  inline-size: 100%;
+}
+
+.actionRowSolo .imagesTextLong {
+  display: inline;
+}
+
+.actionRowSolo .imagesTextShort {
+  display: none;
+}
+
+.actionRowSolo .imagesBar {
+  flex-wrap: wrap;
+}
+
+.actionRowSolo .imagesBarText {
+  flex-basis: 14rem;
+  white-space: normal;
+}
+
+/* Phone type floor (decided 2026-11-12: all type 1 to 2 px larger): primary text 16, secondary and meta never below
+   14. Scoped token overrides on the pane and the portalled reading sheet (.detail); no component is restyled. */
+@media (max-width: 759px) {
+  .shell,
+  .detail {
+    --sara-text-body-size: 16px;
+    --sara-text-body-strong-size: 16px;
+    --sara-text-body-large-size: 16px;
+    --sara-text-body-small-size: 14px;
+    --sara-text-label-size: 14px;
+    --sara-text-label-strong-size: 14px;
+    --sara-text-metadata-size: 14px;
+  }
+
+  /* A size container as a column-flex item laid this zone out 1098 px tall on Chromium (the empty area under the
+     notice, mail body pushed 1000 px down). On the phone the long sentence always shows, so no container is needed. */
+  .actionRow > .actionRowRight {
+    container-type: normal;
+    flex: 0 0 auto;
+  }
+
+  .actionRow {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .actionRowRight {
+    flex: 0 0 auto;
+    justify-content: stretch;
+  }
+
+  .actionRow .actionRowNotice {
+    inline-size: 100%;
+  }
+
+  .actionRow .imagesTextLong {
+    display: inline;
+  }
+
+  .actionRow .imagesTextShort {
+    display: none;
+  }
+
+  .actionRow .imagesBar {
+    flex-wrap: wrap;
+  }
+
+  .actionRow .imagesBarText {
+    flex-basis: 14rem;
+    white-space: normal;
+  }
+}
+
+/* Columns of the list and the reading pane (xl and up; below that the grid is one column). The list track's default is the number
+   the component computes after hydration (SPLIT_DEFAULT_RATIO = 36% of the width, kept between LIST_PANE_MIN_WIDTH 360 and
+   width - PREVIEW_PANE_MIN_WIDTH 420 - SPLIT_HANDLE_WIDTH 10), so the first frame already has its final columns instead of
+   moving them at hydration. A saved or dragged width still wins through --emails-list-width. */
+@media (width >= 1280px) {
+  .split {
+    grid-template-columns:
+      var(--emails-list-width, clamp(360px, 36%, max(360px, calc(100% - 430px))))
+      10px
+      minmax(26rem, 1fr);
+  }
+}
+
+/* Phone with a floating footer: the list scrolls on underneath it (`--sara-footer-underlap`, AppFrame) and its
+   padding brings the last mail above the footer. */
+@media (width < 768px) {
+  .shell.shell {
+    height: calc(100% + var(--sara-footer-underlap, 0px));
+    margin-block-end: calc(-1 * var(--sara-footer-underlap, 0px));
+  }
+
+  .listScroll {
+    padding-block-end: var(--sara-footer-underlap, 0px);
+    scroll-padding-block-end: var(--sara-footer-underlap, 0px);
+  }
+}

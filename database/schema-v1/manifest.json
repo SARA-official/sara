@@ -1,0 +1,32 @@
+{
+  "schema": "sara.schema-v1-manifest.v1",
+  "generated_by": "scripts/schema-v1/build-baseline-package.mjs",
+  "postgres_image": {
+    "reference": "public.ecr.aws/supabase/postgres:17.6.1.074",
+    "digest": "sha256:f6dd23c95fbc45779ad135b9d18a1e74ad1d70fa3212380e49bce91abea20bee"
+  },
+  "flyway": {
+    "version": "13.6.0",
+    "artifact": "docker.io/redgate/flyway:13.6.0",
+    "digest": "sha256:8a18f15fb16fd54bd560949650d1d2a68f36e3b3fdf3f92c3088c45aae220bca"
+  },
+  "files": [
+    {
+      "path": "database/schema-v1/platform-and-roles.sql",
+      "sha256": "9a005725e5fc99485ecc689a4b1d6c65835517f67f69d91e87fb1db0fa6490c8"
+    },
+    {
+      "path": "database/schema-v1/schema.sql",
+      "sha256": "1b0bf0ef74d5a5c8606ae5ad5b4eef50d875a5b76483b4c53f384ff5f199e101"
+    },
+    {
+      "path": "database/schema-v1/reference-seeds.sql",
+      "sha256": "fe8e0a979d35c1c59f791ba0d6523eee749dbd94784c7b30227b84a75509a1b4"
+    },
+    {
+      "path": "database/schema-v1/verify.sql",
+      "sha256": "f9c725494f263d2757c0b17f6f84e6c03a7964ad3adb95dcaf0a821611718513"
+    }
+  ],
+  "sha256": "f6200fc6bb22518a76d4d128fa33800bea67a046e71b4369c9bb5b5704faa42a"
+}

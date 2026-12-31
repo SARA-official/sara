@@ -1,0 +1,77 @@
+/* Amber gap panel — the one place the calm shell raises its voice. Design source: Flow A Calm,
+   "Two things could not be sourced". Composed only from Layer-2 tokens. */
+
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-2);
+  padding: var(--sara-space-3) var(--sara-space-4);
+  border-radius: var(--sara-radius-lg);
+  background: hsl(var(--sara-color-status-warning-bg));
+  color: hsl(var(--sara-color-text-primary));
+}
+
+.title {
+  display: flex;
+  align-items: center;
+  gap: var(--sara-space-2);
+  margin: 0;
+  color: hsl(var(--sara-color-status-warning-text));
+  font-family: var(--sara-text-label-strong-family);
+  font-size: var(--sara-text-label-strong-size);
+  font-weight: var(--sara-text-label-strong-weight);
+  line-height: var(--sara-text-label-strong-line-height);
+}
+
+.detail {
+  margin: 0;
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  text-wrap: pretty;
+}
+
+.items {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-1);
+}
+
+.missing {
+  color: hsl(var(--sara-color-text-primary));
+  font-size: var(--sara-text-body-size);
+  line-height: var(--sara-text-body-line-height);
+  text-wrap: pretty;
+}
+
+.itemDetail {
+  color: hsl(var(--sara-color-text-secondary));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+  text-wrap: pretty;
+}
+
+.needed {
+  color: hsl(var(--sara-color-status-warning-text));
+  font-size: var(--sara-text-body-small-size);
+  line-height: var(--sara-text-body-small-line-height);
+  text-wrap: pretty;
+}
+
+.neededLabel {
+  font-weight: var(--sara-text-label-strong-weight);
+}
+
+.action {
+  display: flex;
+  padding-block-start: var(--sara-space-1);
+}

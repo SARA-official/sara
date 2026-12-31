@@ -1,0 +1,2082 @@
+{
+  "$defs": {
+    "__schema0": {
+      "maxLength": 44,
+      "minLength": 44,
+      "pattern": "^[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=$",
+      "type": "string"
+    },
+    "__schema1": {
+      "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)(?:-[0-9A-Za-z.-]+)?(?:\\+[0-9A-Za-z.-]+)?$",
+      "type": "string"
+    },
+    "__schema10": {
+      "maximum": 10000,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "__schema11": {
+      "maximum": 100000,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "__schema12": {
+      "maximum": 1000000,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "__schema13": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/__schema4"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "__schema14": {
+      "maximum": 300000,
+      "minimum": -300000,
+      "type": "integer"
+    },
+    "__schema15": {
+      "anyOf": [
+        {
+          "maxLength": 1000,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "__schema16": {
+      "const": "event_batch",
+      "type": "string"
+    },
+    "__schema17": {
+      "items": {
+        "$ref": "#/$defs/__schema18"
+      },
+      "maxItems": 100,
+      "minItems": 1,
+      "type": "array"
+    },
+    "__schema18": {
+      "additionalProperties": false,
+      "properties": {
+        "causation_id": {
+          "$ref": "#/$defs/__schema25"
+        },
+        "correlation_id": {
+          "$ref": "#/$defs/__schema24"
+        },
+        "data": {
+          "$ref": "#/$defs/__schema26"
+        },
+        "event_id": {
+          "$ref": "#/$defs/__schema20"
+        },
+        "event_type": {
+          "$ref": "#/$defs/__schema21"
+        },
+        "occurred_at": {
+          "$ref": "#/$defs/__schema4"
+        },
+        "producer": {
+          "$ref": "#/$defs/__schema22"
+        },
+        "project_key": {
+          "$ref": "#/$defs/__schema23"
+        },
+        "schema_version": {
+          "$ref": "#/$defs/__schema19"
+        }
+      },
+      "required": [
+        "schema_version",
+        "event_id",
+        "event_type",
+        "occurred_at",
+        "producer",
+        "project_key",
+        "correlation_id",
+        "data"
+      ],
+      "type": "object"
+    },
+    "__schema19": {
+      "const": 1,
+      "type": "number"
+    },
+    "__schema2": {
+      "pattern": "^[a-f0-9]{64}$",
+      "type": "string"
+    },
+    "__schema20": {
+      "maxLength": 200,
+      "minLength": 16,
+      "type": "string"
+    },
+    "__schema21": {
+      "maxLength": 200,
+      "pattern": "^[a-z][a-z0-9_]*(?:\\.[a-z][a-z0-9_]*)*\\.v[1-9][0-9]*$",
+      "type": "string"
+    },
+    "__schema22": {
+      "additionalProperties": false,
+      "properties": {
+        "bridge_version": {
+          "$ref": "#/$defs/__schema1"
+        },
+        "host_id": {
+          "$ref": "#/$defs/__schema3"
+        },
+        "producer_id": {
+          "maxLength": 200,
+          "minLength": 1,
+          "type": "string"
+        },
+        "sequence": {
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991,
+          "type": "integer"
+        }
+      },
+      "required": ["host_id", "producer_id", "sequence", "bridge_version"],
+      "type": "object"
+    },
+    "__schema23": {
+      "maxLength": 100,
+      "pattern": "^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$",
+      "type": "string"
+    },
+    "__schema24": {
+      "maxLength": 200,
+      "minLength": 1,
+      "type": "string"
+    },
+    "__schema25": {
+      "anyOf": [
+        {
+          "maxLength": 200,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "__schema26": {
+      "additionalProperties": {
+        "$ref": "#/$defs/__schema27"
+      },
+      "propertyNames": {
+        "type": "string"
+      },
+      "type": "object"
+    },
+    "__schema27": {
+      "anyOf": [
+        {
+          "type": "null"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "string"
+        },
+        {
+          "items": {
+            "$ref": "#/$defs/__schema27"
+          },
+          "type": "array"
+        },
+        {
+          "additionalProperties": {
+            "$ref": "#/$defs/__schema27"
+          },
+          "propertyNames": {
+            "type": "string"
+          },
+          "type": "object"
+        }
+      ]
+    },
+    "__schema28": {
+      "const": "event_batch_ack",
+      "type": "string"
+    },
+    "__schema29": {
+      "items": {
+        "$ref": "#/$defs/__schema20"
+      },
+      "maxItems": 100,
+      "type": "array"
+    },
+    "__schema3": {
+      "format": "uuid",
+      "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
+      "type": "string"
+    },
+    "__schema30": {
+      "items": {
+        "$ref": "#/$defs/__schema20"
+      },
+      "maxItems": 100,
+      "type": "array"
+    },
+    "__schema31": {
+      "items": {
+        "$ref": "#/$defs/__schema32"
+      },
+      "maxItems": 100,
+      "type": "array"
+    },
+    "__schema32": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "enum": [
+            "VALIDATION_ERROR",
+            "DUPLICATE_EVENT",
+            "SEQUENCE_GAP",
+            "HOST_REVOKED",
+            "PROTOCOL_UNSUPPORTED",
+            "PAYLOAD_LIMIT_EXCEEDED"
+          ],
+          "type": "string"
+        },
+        "event_id": {
+          "$ref": "#/$defs/__schema20"
+        },
+        "retryable": {
+          "type": "boolean"
+        }
+      },
+      "required": ["event_id", "code", "retryable"],
+      "type": "object"
+    },
+    "__schema33": {
+      "maximum": 9007199254740991,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "__schema34": {
+      "items": {
+        "$ref": "#/$defs/__schema35"
+      },
+      "maxItems": 1000,
+      "type": "array"
+    },
+    "__schema35": {
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991,
+      "type": "integer"
+    },
+    "__schema36": {
+      "const": "ed25519",
+      "type": "string"
+    },
+    "__schema37": {
+      "maxLength": 200,
+      "minLength": 1,
+      "type": "string"
+    },
+    "__schema38": {
+      "const": "reconciliation_request",
+      "type": "string"
+    },
+    "__schema39": {
+      "maximum": 9007199254740991,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "__schema4": {
+      "format": "date-time",
+      "pattern": "^(?:(?:\\d\\d[2468][048]|\\d\\d[13579][26]|\\d\\d0[48]|[02468][048]00|[13579][26]00)-02-29|\\d{4}-(?:(?:0[13578]|1[02])-(?:0[1-9]|[12]\\d|3[01])|(?:0[469]|11)-(?:0[1-9]|[12]\\d|30)|(?:02)-(?:0[1-9]|1\\d|2[0-8])))T(?:(?:[01]\\d|2[0-3]):[0-5]\\d(?::[0-5]\\d(?:\\.\\d+)?)?(?:Z|([+-](?:[01]\\d|2[0-3]):[0-5]\\d)))$",
+      "type": "string"
+    },
+    "__schema40": {
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991,
+      "type": "integer"
+    },
+    "__schema41": {
+      "items": {
+        "$ref": "#/$defs/__schema20"
+      },
+      "maxItems": 1000,
+      "type": "array"
+    },
+    "__schema42": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/__schema3"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "__schema43": {
+      "const": "reconciliation_response",
+      "type": "string"
+    },
+    "__schema44": {
+      "maximum": 9007199254740991,
+      "minimum": 0,
+      "type": "integer"
+    },
+    "__schema45": {
+      "items": {
+        "$ref": "#/$defs/__schema46"
+      },
+      "maxItems": 1000,
+      "type": "array"
+    },
+    "__schema46": {
+      "exclusiveMinimum": 0,
+      "maximum": 9007199254740991,
+      "type": "integer"
+    },
+    "__schema47": {
+      "items": {
+        "$ref": "#/$defs/__schema20"
+      },
+      "maxItems": 1000,
+      "type": "array"
+    },
+    "__schema48": {
+      "additionalProperties": false,
+      "properties": {
+        "command_ledger_head_sha256": {
+          "$ref": "#/$defs/__schema2"
+        },
+        "event_ledger_head_sha256": {
+          "$ref": "#/$defs/__schema2"
+        },
+        "reconciler_instance_id": {
+          "$ref": "#/$defs/__schema3"
+        }
+      },
+      "required": [
+        "reconciler_instance_id",
+        "event_ledger_head_sha256",
+        "command_ledger_head_sha256"
+      ],
+      "type": "object"
+    },
+    "__schema49": {
+      "const": "ed25519",
+      "type": "string"
+    },
+    "__schema5": {
+      "const": "heartbeat",
+      "type": "string"
+    },
+    "__schema50": {
+      "maxLength": 200,
+      "minLength": 1,
+      "type": "string"
+    },
+    "__schema51": {
+      "additionalProperties": false,
+      "properties": {
+        "authority": {
+          "$ref": "#/$defs/__schema54"
+        },
+        "command_id": {
+          "$ref": "#/$defs/__schema3"
+        },
+        "command_type": {
+          "const": "inventory.refresh",
+          "type": "string"
+        },
+        "expires_at": {
+          "$ref": "#/$defs/__schema4"
+        },
+        "host_id": {
+          "$ref": "#/$defs/__schema3"
+        },
+        "idempotency_key": {
+          "$ref": "#/$defs/__schema55"
+        },
+        "issued_at": {
+          "$ref": "#/$defs/__schema4"
+        },
+        "key_id": {
+          "$ref": "#/$defs/__schema57"
+        },
+        "message_type": {
+          "$ref": "#/$defs/__schema52"
+        },
+        "payload": {
+          "additionalProperties": false,
+          "properties": {
+            "project_key": {
+              "$ref": "#/$defs/__schema59"
+            },
+            "scope": {
+              "$ref": "#/$defs/__schema58"
+            }
+          },
+          "required": ["scope"],
+          "type": "object"
+        },
+        "payload_sha256": {
+          "$ref": "#/$defs/__schema2"
+        },
+        "project_key": {
+          "$ref": "#/$defs/__schema23"
+        },
+        "schema_version": {
+          "$ref": "#/$defs/__schema53"
+        },
+        "session_key": {
+          "type": "null"
+        },
+        "signature": {
+          "$ref": "#/$defs/__schema7"
+        },
+        "signature_algorithm": {
+          "$ref": "#/$defs/__schema56"
+        },
+        "signed_body_sha256": {
+          "$ref": "#/$defs/__schema2"
+        }
+      },
+      "required": [
+        "message_type",
+        "schema_version",
+        "command_id",
+        "issued_at",
+        "expires_at",
+        "host_id",
+        "project_key",
+        "authority",
+        "idempotency_key",
+        "payload_sha256",
+        "signed_body_sha256",
+        "signature_algorithm",
+        "key_id",
+        "signature",
+        "command_type",
+        "session_key",
+        "payload"
+      ],
+      "type": "object"
+    },
+    "__schema52": {
+      "const": "command",
+      "type": "string"
+    },
+    "__schema53": {
+      "const": 1,
+      "type": "number"
+    },
+    "__schema54": {
+      "enum": ["operator", "decider", "admin", "system"],
+      "type": "string"
+    },
+    "__schema55": {
+      "maxLength": 300,
+      "minLength": 1,
+      "type": "string"
+    },
+    "__schema56": {
+      "const": "ed25519",
+      "type": "string"
+    },
+    "__schema57": {
+      "maxLength": 200,
+      "minLength": 1,
+      "type": "string"
+    },
+    "__schema58": {
+      "enum": ["all", "project", "workspace"],
+      "type": "string"
+    },
+    "__schema59": {
+      "$ref": "#/$defs/__schema23"
+    },
+    "__schema6": {
+      "additionalProperties": false,
+      "properties": {
+        "body_sha256": {
+          "$ref": "#/$defs/__schema2"
+        },
+        "host_id": {
+          "$ref": "#/$defs/__schema3"
+        },
+        "key_id": {
+          "maxLength": 200,
+          "minLength": 1,
+          "type": "string"
+        },
+        "method": {
+          "const": "POST",
+          "type": "string"
+        },
+        "nonce": {
+          "maxLength": 300,
+          "minLength": 16,
+          "type": "string"
+        },
+        "path": {
+          "enum": [
+            "/bridge/v1/heartbeat",
+            "/bridge/v1/events",
+            "/bridge/v1/commands/result",
+            "/bridge/v1/reconcile"
+          ],
+          "type": "string"
+        },
+        "protocol_version": {
+          "const": 1,
+          "type": "number"
+        },
+        "signature": {
+          "$ref": "#/$defs/__schema7"
+        },
+        "signature_algorithm": {
+          "const": "ed25519",
+          "type": "string"
+        },
+        "timestamp_unix_ms": {
+          "maximum": 9007199254740991,
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "protocol_version",
+        "host_id",
+        "method",
+        "path",
+        "timestamp_unix_ms",
+        "nonce",
+        "body_sha256",
+        "signature_algorithm",
+        "key_id",
+        "signature"
+      ],
+      "type": "object"
+    },
+    "__schema60": {
+      "additionalProperties": false,
+      "properties": {
+        "authority": {
+          "$ref": "#/$defs/__schema54"
+        },
+        "command_id": {
+          "$ref": "#/$defs/__schema3"
+        },
+        "command_type": {
+          "const": "adapter.probe",
+          "type": "string"
+        },
+        "expires_at": {
+          "$ref": "#/$defs/__schema4"
+        },
+        "host_id": {
+          "$ref": "#/$defs/__schema3"
+        },
+        "idempotency_key": {
+          "$ref": "#/$defs/__schema55"
+        },
+        "issued_at": {
+          "$ref": "#/$defs/__schema4"
+        },
+        "key_id": {
+          "$ref": "#/$defs/__schema57"
+        },
+        "message_type": {
+          "$ref": "#/$defs/__schema52"
+        },
+        "payload": {
+          "additionalProperties": false,
+          "properties": {
+            "engine": {
+              "enum": ["claude_code", "codex", "custom"],
+              "type": "string"
+            }
+          },
+          "required": ["engine"],
+          "type": "object"
+        },
+        "payload_sha256": {
+          "$ref": "#/$defs/__schema2"
+        },
+        "project_key": {
+          "$ref": "#/$defs/__schema23"
+        },
+        "schema_version": {
+          "$ref": "#/$defs/__schema53"
+        },
+        "session_key": {
+          "type": "null"
+        },
+        "signature": {
+          "$ref": "#/$defs/__schema7"
+        },
+        "signature_algorithm": {
+          "$ref": "#/$defs/__schema56"
+        },
+        "signed_body_sha256": {
+          "$ref": "#/$defs/__schema2"
+        }
+      },
+      "required": [
+        "message_type",
+        "schema_version",
+        "command_id",
+        "issued_at",
+        "expires_at",
+        "host_id",
+        "project_key",
+        "authority",
+        "idempotency_key",
+        "payload_sha256",
+        "signed_body_sha256",
+        "signature_algorithm",
+        "key_id",
+        "signature",
+        "command_type",
+        "session_key",
+        "payload"
+      ],
+      "type": "object"
+    },
+    "__schema61": {
+      "additionalProperties": false,
+      "properties": {
+        "authority": {
+          "$ref": "#/$defs/__schema54"
+        },
+        "command_id": {
+          "$ref": "#/$defs/__schema3"
+        },
+        "command_type": {
+          "const": "session.start",
+          "type": "string"
+        },
+        "expires_at": {
+          "$ref": "#/$defs/__schema4"
+        },
+        "host_id": {
+          "$ref": "#/$defs/__schema3"
+        },
+        "idempotency_key": {
+          "$ref": "#/$defs/__schema55"
+        },
+        "issued_at": {
+          "$ref": "#/$defs/__schema4"
+        },
+        "key_id": {
+          "$ref": "#/$defs/__schema57"
+        },
+        "message_type": {
+          "$ref": "#/$defs/__schema52"
+        },
+        "payload": {
+          "additionalProperties": false,
+          "properties": {
+            "claims": {
+              "items": {
+                "$ref": "#/$defs/__schema62"
+              },
+              "maxItems": 100,
+              "type": "array"
+            },
+            "engine": {
+              "enum": ["claude_code", "codex"],
+              "type": "string"
+            },
+            "mode": {
+              "enum": ["headless", "interactive"],
+              "type": "string"
+            },
+            "objective": {
+              "maxLength": 20000,
+              "minLength": 1,
+              "type": "string"
+            },
+            "profile_key": {
+              "maxLength": 200,
+              "pattern": "^[a-z][a-z0-9_-]*$",
+              "type": "string"
+            },
+            "workspace_key": {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            "worktree_key": {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": [
+            "engine",
+            "workspace_key",
+            "worktree_key",
+            "objective",
+            "mode",
+            "profile_key",
+            "claims"
+          ],
+          "type": "object"
+        },
+        "payload_sha256": {
+          "$ref": "#/$defs/__schema2"
+        },
+        "project_key": {
+          "$ref": "#/$defs/__schema23"
+        },
+        "schema_version": {
+          "$ref": "#/$defs/__schema53"
+        },
+        "session_key": {
+          "type": "null"
+        },
+        "signature": {
+          "$ref": "#/$defs/__schema7"
+        },
+        "signature_algorithm": {
+          "$ref": "#/$defs/__schema56"
+        },
+        "signed_body_sha256": {
+          "$ref": "#/$defs/__schema2"
+        }
+      },
+      "required": [
+        "message_type",
+        "schema_version",
+        "command_id",
+        "issued_at",
+        "expires_at",
+        "host_id",
+        "project_key",
+        "authority",
+        "idempotency_key",
+        "payload_sha256",
+        "signed_body_sha256",
+        "signature_algorithm",
+        "key_id",
+        "signature",
+        "command_type",
+        "session_key",
+        "payload"
+      ],
+      "type": "object"
+    },
+    "__schema62": {
+      "maxLength": 300,
+      "minLength": 1,
+      "type": "string"
+    },
+    "__schema63": {
+      "additionalProperties": false,
+      "properties": {
+        "authority": {
+          "$ref": "#/$defs/__schema54"
+        },
+        "command_id": {
+          "$ref": "#/$defs/__schema3"
+        },
+        "command_type": {
+          "const": "session.message",
+          "type": "string"
+        },
+        "expires_at": {
+          "$ref": "#/$defs/__schema4"
+        },
+        "host_id": {
+          "$ref": "#/$defs/__schema3"
+        },
+        "idempotency_key": {
+          "$ref": "#/$defs/__schema55"
+        },
+        "issued_at": {
+          "$ref": "#/$defs/__schema4"
+        },
+        "key_id": {
+          "$ref": "#/$defs/__schema57"
+        },
+        "message_type": {
+          "$ref": "#/$defs/__schema52"
+        },
+        "payload": {
+          "additionalProperties": false,
+          "properties": {
+            "body": {
+              "maxLength": 100000,
+              "minLength": 1,
+              "type": "string"
+            },
+            "message_type": {
+              "enum": [
+                "instruction",
+                "decision",
+                "clarification",
+                "status_request",
+                "handoff_request"
+              ],
+              "type": "string"
+            },
+            "requires_ack": {
+              "type": "boolean"
+            },
+            "structured_payload": {
+              "additionalProperties": {
+                "$ref": "#/$defs/__schema27"
+              },
+              "propertyNames": {
+                "type": "string"
+              },
+              "type": "object"
+            }
+          },
+          "required": ["message_type", "body", "structured_payload", "requires_ack"],
+          "type": "object"
+        },
+        "payload_sha256": {
+          "$ref": "#/$defs/__schema2"
+        },
+        "project_key": {
+          "$ref": "#/$defs/__schema23"
+        },
+        "schema_version": {
+          "$ref": "#/$defs/__schema53"
+        },
+        "session_key": {
+          "$ref": "#/$defs/__schema64"
+        },
+        "signature": {
+          "$ref": "#/$defs/__schema7"
+        },
+        "signature_algorithm": {
+          "$ref": "#/$defs/__schema56"
+        },
+        "signed_body_sha256": {
+          "$ref": "#/$defs/__schema2"
+        }
+      },
+      "required": [
+        "message_type",
+        "schema_version",
+        "command_id",
+        "issued_at",
+        "expires_at",
+        "host_id",
+        "project_key",
+        "authority",
+        "idempotency_key",
+        "payload_sha256",
+        "signed_body_sha256",
+        "signature_algorithm",
+        "key_id",
+        "signature",
+        "command_type",
+        "session_key",
+        "payload"
+      ],
+      "type": "object"
+    },
+    "__schema64": {
+      "maxLength": 300,
+      "minLength": 1,
+      "type": "string"
+    },
+    "__schema65": {
+      "additionalProperties": false,
+      "properties": {
+        "authority": {
+          "$ref": "#/$defs/__schema54"
+        },
+        "command_id": {
+          "$ref": "#/$defs/__schema3"
+        },
+        "command_type": {
+          "const": "session.pause",
+          "type": "string"
+        },
+        "expires_at": {
+          "$ref": "#/$defs/__schema4"
+        },
+        "host_id": {
+          "$ref": "#/$defs/__schema3"
+        },
+        "idempotency_key": {
+          "$ref": "#/$defs/__schema55"
+        },
+        "issued_at": {
+          "$ref": "#/$defs/__schema4"
+        },
+        "key_id": {
+          "$ref": "#/$defs/__schema57"
+        },
+        "message_type": {
+          "$ref": "#/$defs/__schema52"
+        },
+        "payload": {
+          "$ref": "#/$defs/__schema66"
+        },
+        "payload_sha256": {
+          "$ref": "#/$defs/__schema2"
+        },
+        "project_key": {
+          "$ref": "#/$defs/__schema23"
+        },
+        "schema_version": {
+          "$ref": "#/$defs/__schema53"
+        },
+        "session_key": {
+          "$ref": "#/$defs/__schema64"
+        },
+        "signature": {
+          "$ref": "#/$defs/__schema7"
+        },
+        "signature_algorithm": {
+          "$ref": "#/$defs/__schema56"
+        },
+        "signed_body_sha256": {
+          "$ref": "#/$defs/__schema2"
+        }
+      },
+      "required": [
+        "message_type",
+        "schema_version",
+        "command_id",
+        "issued_at",
+        "expires_at",
+        "host_id",
+        "project_key",
+        "authority",
+        "idempotency_key",
+        "payload_sha256",
+        "signed_body_sha256",
+        "signature_algorithm",
+        "key_id",
+        "signature",
+        "command_type",
+        "session_key",
+        "payload"
+      ],
+      "type": "object"
+    },
+    "__schema66": {
+      "additionalProperties": false,
+      "properties": {
+        "grace_ms": {
+          "maximum": 30000,
+          "minimum": 0,
+          "type": "integer"
+        },
+        "reason": {
+          "maxLength": 500,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "required": ["reason", "grace_ms"],
+      "type": "object"
+    },
+    "__schema67": {
+      "additionalProperties": false,
+      "properties": {
+        "authority": {
+          "$ref": "#/$defs/__schema54"
+        },
+        "command_id": {
+          "$ref": "#/$defs/__schema3"
+        },
+        "command_type": {
+          "const": "session.resume",
+          "type": "string"
+        },
+        "expires_at": {
+          "$ref": "#/$defs/__schema4"
+        },
+        "host_id": {
+          "$ref": "#/$defs/__schema3"
+        },
+        "idempotency_key": {
+          "$ref": "#/$defs/__schema55"
+        },
+        "issued_at": {
+          "$ref": "#/$defs/__schema4"
+        },
+        "key_id": {
+          "$ref": "#/$defs/__schema57"
+        },
+        "message_type": {
+          "$ref": "#/$defs/__schema52"
+        },
+        "payload": {
+          "$ref": "#/$defs/__schema66"
+        },
+        "payload_sha256": {
+          "$ref": "#/$defs/__schema2"
+        },
+        "project_key": {
+          "$ref": "#/$defs/__schema23"
+        },
+        "schema_version": {
+          "$ref": "#/$defs/__schema53"
+        },
+        "session_key": {
+          "$ref": "#/$defs/__schema64"
+        },
+        "signature": {
+          "$ref": "#/$defs/__schema7"
+        },
+        "signature_algorithm": {
+          "$ref": "#/$defs/__schema56"
+        },
+        "signed_body_sha256": {
+          "$ref": "#/$defs/__schema2"
+        }
+      },
+      "required": [
+        "message_type",
+        "schema_version",
+        "command_id",
+        "issued_at",
+        "expires_at",
+        "host_id",
+        "project_key",
+        "authority",
+        "idempotency_key",
+        "payload_sha256",
+        "signed_body_sha256",
+        "signature_algorithm",
+        "key_id",
+        "signature",
+        "command_type",
+        "session_key",
+        "payload"
+      ],
+      "type": "object"
+    },
+    "__schema68": {
+      "additionalProperties": false,
+      "properties": {
+        "authority": {
+          "$ref": "#/$defs/__schema54"
+        },
+        "command_id": {
+          "$ref": "#/$defs/__schema3"
+        },
+        "command_type": {
+          "const": "session.stop",
+          "type": "string"
+        },
+        "expires_at": {
+          "$ref": "#/$defs/__schema4"
+        },
+        "host_id": {
+          "$ref": "#/$defs/__schema3"
+        },
+        "idempotency_key": {
+          "$ref": "#/$defs/__schema55"
+        },
+        "issued_at": {
+          "$ref": "#/$defs/__schema4"
+        },
+        "key_id": {
+          "$ref": "#/$defs/__schema57"
+        },
+        "message_type": {
+          "$ref": "#/$defs/__schema52"
+        },
+        "payload": {
+          "$ref": "#/$defs/__schema66"
+        },
+        "payload_sha256": {
+          "$ref": "#/$defs/__schema2"
+        },
+        "project_key": {
+          "$ref": "#/$defs/__schema23"
+        },
+        "schema_version": {
+          "$ref": "#/$defs/__schema53"
+        },
+        "session_key": {
+          "$ref": "#/$defs/__schema64"
+        },
+        "signature": {
+          "$ref": "#/$defs/__schema7"
+        },
+        "signature_algorithm": {
+          "$ref": "#/$defs/__schema56"
+        },
+        "signed_body_sha256": {
+          "$ref": "#/$defs/__schema2"
+        }
+      },
+      "required": [
+        "message_type",
+        "schema_version",
+        "command_id",
+        "issued_at",
+        "expires_at",
+        "host_id",
+        "project_key",
+        "authority",
+        "idempotency_key",
+        "payload_sha256",
+        "signed_body_sha256",
+        "signature_algorithm",
+        "key_id",
+        "signature",
+        "command_type",
+        "session_key",
+        "payload"
+      ],
+      "type": "object"
+    },
+    "__schema69": {
+      "additionalProperties": false,
+      "properties": {
+        "authority": {
+          "$ref": "#/$defs/__schema54"
+        },
+        "command_id": {
+          "$ref": "#/$defs/__schema3"
+        },
+        "command_type": {
+          "const": "session.snapshot",
+          "type": "string"
+        },
+        "expires_at": {
+          "$ref": "#/$defs/__schema4"
+        },
+        "host_id": {
+          "$ref": "#/$defs/__schema3"
+        },
+        "idempotency_key": {
+          "$ref": "#/$defs/__schema55"
+        },
+        "issued_at": {
+          "$ref": "#/$defs/__schema4"
+        },
+        "key_id": {
+          "$ref": "#/$defs/__schema57"
+        },
+        "message_type": {
+          "$ref": "#/$defs/__schema52"
+        },
+        "payload": {
+          "additionalProperties": false,
+          "properties": {
+            "reason": {
+              "maxLength": 500,
+              "minLength": 1,
+              "type": "string"
+            }
+          },
+          "required": ["reason"],
+          "type": "object"
+        },
+        "payload_sha256": {
+          "$ref": "#/$defs/__schema2"
+        },
+        "project_key": {
+          "$ref": "#/$defs/__schema23"
+        },
+        "schema_version": {
+          "$ref": "#/$defs/__schema53"
+        },
+        "session_key": {
+          "$ref": "#/$defs/__schema64"
+        },
+        "signature": {
+          "$ref": "#/$defs/__schema7"
+        },
+        "signature_algorithm": {
+          "$ref": "#/$defs/__schema56"
+        },
+        "signed_body_sha256": {
+          "$ref": "#/$defs/__schema2"
+        }
+      },
+      "required": [
+        "message_type",
+        "schema_version",
+        "command_id",
+        "issued_at",
+        "expires_at",
+        "host_id",
+        "project_key",
+        "authority",
+        "idempotency_key",
+        "payload_sha256",
+        "signed_body_sha256",
+        "signature_algorithm",
+        "key_id",
+        "signature",
+        "command_type",
+        "session_key",
+        "payload"
+      ],
+      "type": "object"
+    },
+    "__schema7": {
+      "maxLength": 88,
+      "minLength": 88,
+      "pattern": "^[A-Za-z0-9+/]{85}[AQgw]==$",
+      "type": "string"
+    },
+    "__schema70": {
+      "additionalProperties": false,
+      "properties": {
+        "authority": {
+          "$ref": "#/$defs/__schema54"
+        },
+        "command_id": {
+          "$ref": "#/$defs/__schema3"
+        },
+        "command_type": {
+          "const": "artifact.collect",
+          "type": "string"
+        },
+        "expires_at": {
+          "$ref": "#/$defs/__schema4"
+        },
+        "host_id": {
+          "$ref": "#/$defs/__schema3"
+        },
+        "idempotency_key": {
+          "$ref": "#/$defs/__schema55"
+        },
+        "issued_at": {
+          "$ref": "#/$defs/__schema4"
+        },
+        "key_id": {
+          "$ref": "#/$defs/__schema57"
+        },
+        "message_type": {
+          "$ref": "#/$defs/__schema52"
+        },
+        "payload": {
+          "additionalProperties": false,
+          "properties": {
+            "artifact_type": {
+              "enum": ["handoff", "test_report", "diff_stat", "log_excerpt"],
+              "type": "string"
+            },
+            "canonical_root": {
+              "enum": ["project_workspace", "project_worktree", "bridge_runtime"],
+              "type": "string"
+            },
+            "limits": {
+              "additionalProperties": false,
+              "properties": {
+                "max_bytes": {
+                  "maximum": 262144,
+                  "minimum": 1,
+                  "type": "integer"
+                }
+              },
+              "required": ["max_bytes"],
+              "type": "object"
+            },
+            "redaction_profile": {
+              "const": "default",
+              "type": "string"
+            }
+          },
+          "required": ["artifact_type", "canonical_root", "limits", "redaction_profile"],
+          "type": "object"
+        },
+        "payload_sha256": {
+          "$ref": "#/$defs/__schema2"
+        },
+        "project_key": {
+          "$ref": "#/$defs/__schema23"
+        },
+        "schema_version": {
+          "$ref": "#/$defs/__schema53"
+        },
+        "session_key": {
+          "type": "null"
+        },
+        "signature": {
+          "$ref": "#/$defs/__schema7"
+        },
+        "signature_algorithm": {
+          "$ref": "#/$defs/__schema56"
+        },
+        "signed_body_sha256": {
+          "$ref": "#/$defs/__schema2"
+        }
+      },
+      "required": [
+        "message_type",
+        "schema_version",
+        "command_id",
+        "issued_at",
+        "expires_at",
+        "host_id",
+        "project_key",
+        "authority",
+        "idempotency_key",
+        "payload_sha256",
+        "signed_body_sha256",
+        "signature_algorithm",
+        "key_id",
+        "signature",
+        "command_type",
+        "session_key",
+        "payload"
+      ],
+      "type": "object"
+    },
+    "__schema71": {
+      "additionalProperties": false,
+      "properties": {
+        "authority": {
+          "$ref": "#/$defs/__schema54"
+        },
+        "command_id": {
+          "$ref": "#/$defs/__schema3"
+        },
+        "command_type": {
+          "const": "handoff.request",
+          "type": "string"
+        },
+        "expires_at": {
+          "$ref": "#/$defs/__schema4"
+        },
+        "host_id": {
+          "$ref": "#/$defs/__schema3"
+        },
+        "idempotency_key": {
+          "$ref": "#/$defs/__schema55"
+        },
+        "issued_at": {
+          "$ref": "#/$defs/__schema4"
+        },
+        "key_id": {
+          "$ref": "#/$defs/__schema57"
+        },
+        "message_type": {
+          "$ref": "#/$defs/__schema52"
+        },
+        "payload": {
+          "additionalProperties": false,
+          "properties": {
+            "format": {
+              "enum": ["markdown", "json"],
+              "type": "string"
+            },
+            "max_bytes": {
+              "maximum": 262144,
+              "minimum": 1,
+              "type": "integer"
+            }
+          },
+          "required": ["format", "max_bytes"],
+          "type": "object"
+        },
+        "payload_sha256": {
+          "$ref": "#/$defs/__schema2"
+        },
+        "project_key": {
+          "$ref": "#/$defs/__schema23"
+        },
+        "schema_version": {
+          "$ref": "#/$defs/__schema53"
+        },
+        "session_key": {
+          "$ref": "#/$defs/__schema64"
+        },
+        "signature": {
+          "$ref": "#/$defs/__schema7"
+        },
+        "signature_algorithm": {
+          "$ref": "#/$defs/__schema56"
+        },
+        "signed_body_sha256": {
+          "$ref": "#/$defs/__schema2"
+        }
+      },
+      "required": [
+        "message_type",
+        "schema_version",
+        "command_id",
+        "issued_at",
+        "expires_at",
+        "host_id",
+        "project_key",
+        "authority",
+        "idempotency_key",
+        "payload_sha256",
+        "signed_body_sha256",
+        "signature_algorithm",
+        "key_id",
+        "signature",
+        "command_type",
+        "session_key",
+        "payload"
+      ],
+      "type": "object"
+    },
+    "__schema72": {
+      "additionalProperties": false,
+      "properties": {
+        "auth": {
+          "$ref": "#/$defs/__schema6"
+        },
+        "command_id": {
+          "$ref": "#/$defs/__schema3"
+        },
+        "command_payload_sha256": {
+          "$ref": "#/$defs/__schema2"
+        },
+        "host_id": {
+          "$ref": "#/$defs/__schema3"
+        },
+        "idempotency_key": {
+          "$ref": "#/$defs/__schema74"
+        },
+        "message_type": {
+          "$ref": "#/$defs/__schema73"
+        },
+        "progress": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "received_at": {
+          "$ref": "#/$defs/__schema4"
+        },
+        "status": {
+          "enum": ["accepted", "running"],
+          "type": "string"
+        },
+        "updated_at": {
+          "$ref": "#/$defs/__schema4"
+        }
+      },
+      "required": [
+        "message_type",
+        "auth",
+        "host_id",
+        "command_id",
+        "command_payload_sha256",
+        "idempotency_key",
+        "received_at",
+        "updated_at",
+        "status",
+        "progress"
+      ],
+      "type": "object"
+    },
+    "__schema73": {
+      "const": "command_result",
+      "type": "string"
+    },
+    "__schema74": {
+      "maxLength": 300,
+      "minLength": 1,
+      "type": "string"
+    },
+    "__schema75": {
+      "additionalProperties": false,
+      "properties": {
+        "auth": {
+          "$ref": "#/$defs/__schema6"
+        },
+        "command_id": {
+          "$ref": "#/$defs/__schema3"
+        },
+        "command_payload_sha256": {
+          "$ref": "#/$defs/__schema2"
+        },
+        "completed_at": {
+          "$ref": "#/$defs/__schema4"
+        },
+        "host_id": {
+          "$ref": "#/$defs/__schema3"
+        },
+        "idempotency_key": {
+          "$ref": "#/$defs/__schema74"
+        },
+        "message_type": {
+          "$ref": "#/$defs/__schema73"
+        },
+        "received_at": {
+          "$ref": "#/$defs/__schema4"
+        },
+        "result": {
+          "$ref": "#/$defs/__schema77"
+        },
+        "result_sha256": {
+          "$ref": "#/$defs/__schema2"
+        },
+        "status": {
+          "$ref": "#/$defs/__schema76"
+        },
+        "updated_at": {
+          "$ref": "#/$defs/__schema4"
+        }
+      },
+      "required": [
+        "message_type",
+        "auth",
+        "host_id",
+        "command_id",
+        "command_payload_sha256",
+        "idempotency_key",
+        "received_at",
+        "updated_at",
+        "status",
+        "result",
+        "result_sha256",
+        "completed_at"
+      ],
+      "type": "object"
+    },
+    "__schema76": {
+      "const": "succeeded",
+      "type": "string"
+    },
+    "__schema77": {
+      "additionalProperties": {
+        "$ref": "#/$defs/__schema27"
+      },
+      "propertyNames": {
+        "type": "string"
+      },
+      "type": "object"
+    },
+    "__schema78": {
+      "additionalProperties": false,
+      "properties": {
+        "auth": {
+          "$ref": "#/$defs/__schema6"
+        },
+        "command_id": {
+          "$ref": "#/$defs/__schema3"
+        },
+        "command_payload_sha256": {
+          "$ref": "#/$defs/__schema2"
+        },
+        "completed_at": {
+          "$ref": "#/$defs/__schema4"
+        },
+        "error": {
+          "additionalProperties": false,
+          "properties": {
+            "code": {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            "message": {
+              "maxLength": 1000,
+              "minLength": 1,
+              "type": "string"
+            },
+            "retryable": {
+              "type": "boolean"
+            }
+          },
+          "required": ["code", "message", "retryable"],
+          "type": "object"
+        },
+        "host_id": {
+          "$ref": "#/$defs/__schema3"
+        },
+        "idempotency_key": {
+          "$ref": "#/$defs/__schema74"
+        },
+        "message_type": {
+          "$ref": "#/$defs/__schema73"
+        },
+        "received_at": {
+          "$ref": "#/$defs/__schema4"
+        },
+        "status": {
+          "enum": ["failed", "rejected", "expired"],
+          "type": "string"
+        },
+        "updated_at": {
+          "$ref": "#/$defs/__schema4"
+        }
+      },
+      "required": [
+        "message_type",
+        "auth",
+        "host_id",
+        "command_id",
+        "command_payload_sha256",
+        "idempotency_key",
+        "received_at",
+        "updated_at",
+        "status",
+        "error",
+        "completed_at"
+      ],
+      "type": "object"
+    },
+    "__schema8": {
+      "enum": ["ready", "busy", "degraded"],
+      "type": "string"
+    },
+    "__schema9": {
+      "maximum": 9007199254740991,
+      "minimum": 0,
+      "type": "integer"
+    }
+  },
+  "$id": "https://getsara.pro/schemas/dev-host-protocol.schema.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "anyOf": [
+    {
+      "additionalProperties": false,
+      "properties": {
+        "enrollment_token": {
+          "maxLength": 500,
+          "minLength": 32,
+          "type": "string"
+        },
+        "host": {
+          "additionalProperties": false,
+          "properties": {
+            "architecture": {
+              "maxLength": 80,
+              "minLength": 1,
+              "type": "string"
+            },
+            "bridge_version": {
+              "$ref": "#/$defs/__schema1"
+            },
+            "build_sha256": {
+              "$ref": "#/$defs/__schema2"
+            },
+            "hostname": {
+              "maxLength": 253,
+              "minLength": 1,
+              "type": "string"
+            },
+            "name": {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            "operating_system": {
+              "maxLength": 120,
+              "minLength": 1,
+              "type": "string"
+            },
+            "stable_key": {
+              "maxLength": 200,
+              "minLength": 8,
+              "type": "string"
+            }
+          },
+          "required": [
+            "stable_key",
+            "name",
+            "hostname",
+            "operating_system",
+            "architecture",
+            "bridge_version",
+            "build_sha256"
+          ],
+          "type": "object"
+        },
+        "message_type": {
+          "const": "enrollment_request",
+          "type": "string"
+        },
+        "protocol_version": {
+          "const": 1,
+          "type": "number"
+        },
+        "public_key_ed25519": {
+          "$ref": "#/$defs/__schema0"
+        }
+      },
+      "required": [
+        "message_type",
+        "protocol_version",
+        "enrollment_token",
+        "public_key_ed25519",
+        "host"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "command_key": {
+          "additionalProperties": false,
+          "properties": {
+            "algorithm": {
+              "const": "ed25519",
+              "type": "string"
+            },
+            "key_id": {
+              "maxLength": 200,
+              "minLength": 1,
+              "type": "string"
+            },
+            "public_key_base64": {
+              "$ref": "#/$defs/__schema0"
+            }
+          },
+          "required": ["algorithm", "key_id", "public_key_base64"],
+          "type": "object"
+        },
+        "enrolled_at": {
+          "$ref": "#/$defs/__schema4"
+        },
+        "enrollment_token_consumed": {
+          "const": true,
+          "type": "boolean"
+        },
+        "host_id": {
+          "$ref": "#/$defs/__schema3"
+        },
+        "message_type": {
+          "const": "enrollment_response",
+          "type": "string"
+        },
+        "producer_id": {
+          "maxLength": 200,
+          "minLength": 1,
+          "type": "string"
+        },
+        "protocol_version": {
+          "const": 1,
+          "type": "number"
+        }
+      },
+      "required": [
+        "message_type",
+        "protocol_version",
+        "host_id",
+        "producer_id",
+        "command_key",
+        "enrolled_at",
+        "enrollment_token_consumed"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "active_projects": {
+          "$ref": "#/$defs/__schema10"
+        },
+        "active_sessions": {
+          "$ref": "#/$defs/__schema11"
+        },
+        "auth": {
+          "$ref": "#/$defs/__schema6"
+        },
+        "bridge_version": {
+          "$ref": "#/$defs/__schema1"
+        },
+        "build_sha256": {
+          "$ref": "#/$defs/__schema2"
+        },
+        "clock_offset_ms": {
+          "$ref": "#/$defs/__schema14"
+        },
+        "error_summary": {
+          "$ref": "#/$defs/__schema15"
+        },
+        "host_id": {
+          "$ref": "#/$defs/__schema3"
+        },
+        "last_inventory_at": {
+          "$ref": "#/$defs/__schema13"
+        },
+        "message_type": {
+          "$ref": "#/$defs/__schema5"
+        },
+        "sent_at": {
+          "$ref": "#/$defs/__schema4"
+        },
+        "spool_depth": {
+          "$ref": "#/$defs/__schema12"
+        },
+        "status": {
+          "$ref": "#/$defs/__schema8"
+        },
+        "uptime_seconds": {
+          "$ref": "#/$defs/__schema9"
+        }
+      },
+      "required": [
+        "message_type",
+        "auth",
+        "host_id",
+        "sent_at",
+        "status",
+        "bridge_version",
+        "build_sha256",
+        "uptime_seconds",
+        "active_projects",
+        "active_sessions",
+        "spool_depth",
+        "last_inventory_at",
+        "clock_offset_ms",
+        "error_summary"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "auth": {
+          "$ref": "#/$defs/__schema6"
+        },
+        "batch_id": {
+          "$ref": "#/$defs/__schema3"
+        },
+        "events": {
+          "$ref": "#/$defs/__schema17"
+        },
+        "host_id": {
+          "$ref": "#/$defs/__schema3"
+        },
+        "message_type": {
+          "$ref": "#/$defs/__schema16"
+        },
+        "sent_at": {
+          "$ref": "#/$defs/__schema4"
+        }
+      },
+      "required": ["message_type", "batch_id", "auth", "host_id", "sent_at", "events"],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "accepted": {
+          "$ref": "#/$defs/__schema29"
+        },
+        "batch_id": {
+          "$ref": "#/$defs/__schema3"
+        },
+        "duplicates": {
+          "$ref": "#/$defs/__schema30"
+        },
+        "highest_contiguous_sequence": {
+          "$ref": "#/$defs/__schema33"
+        },
+        "host_id": {
+          "$ref": "#/$defs/__schema3"
+        },
+        "key_id": {
+          "$ref": "#/$defs/__schema37"
+        },
+        "message_type": {
+          "$ref": "#/$defs/__schema28"
+        },
+        "missing_sequences": {
+          "$ref": "#/$defs/__schema34"
+        },
+        "received_at": {
+          "$ref": "#/$defs/__schema4"
+        },
+        "rejected": {
+          "$ref": "#/$defs/__schema31"
+        },
+        "signature": {
+          "$ref": "#/$defs/__schema7"
+        },
+        "signature_algorithm": {
+          "$ref": "#/$defs/__schema36"
+        },
+        "signed_body_sha256": {
+          "$ref": "#/$defs/__schema2"
+        }
+      },
+      "required": [
+        "message_type",
+        "batch_id",
+        "host_id",
+        "accepted",
+        "duplicates",
+        "rejected",
+        "highest_contiguous_sequence",
+        "missing_sequences",
+        "received_at",
+        "signed_body_sha256",
+        "signature_algorithm",
+        "key_id",
+        "signature"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "auth": {
+          "$ref": "#/$defs/__schema6"
+        },
+        "host_id": {
+          "$ref": "#/$defs/__schema3"
+        },
+        "last_acknowledged_sequence": {
+          "$ref": "#/$defs/__schema39"
+        },
+        "last_completed_command_id": {
+          "$ref": "#/$defs/__schema42"
+        },
+        "message_type": {
+          "$ref": "#/$defs/__schema38"
+        },
+        "next_local_sequence": {
+          "$ref": "#/$defs/__schema40"
+        },
+        "pending_event_ids": {
+          "$ref": "#/$defs/__schema41"
+        },
+        "reconciliation_id": {
+          "$ref": "#/$defs/__schema3"
+        },
+        "requested_at": {
+          "$ref": "#/$defs/__schema4"
+        }
+      },
+      "required": [
+        "message_type",
+        "auth",
+        "reconciliation_id",
+        "host_id",
+        "requested_at",
+        "last_acknowledged_sequence",
+        "next_local_sequence",
+        "pending_event_ids",
+        "last_completed_command_id"
+      ],
+      "type": "object"
+    },
+    {
+      "additionalProperties": false,
+      "properties": {
+        "authoritative_highest_contiguous_sequence": {
+          "$ref": "#/$defs/__schema44"
+        },
+        "host_id": {
+          "$ref": "#/$defs/__schema3"
+        },
+        "key_id": {
+          "$ref": "#/$defs/__schema50"
+        },
+        "message_type": {
+          "$ref": "#/$defs/__schema43"
+        },
+        "provenance": {
+          "$ref": "#/$defs/__schema48"
+        },
+        "reconciled_at": {
+          "$ref": "#/$defs/__schema4"
+        },
+        "reconciliation_id": {
+          "$ref": "#/$defs/__schema3"
+        },
+        "resend_sequences": {
+          "$ref": "#/$defs/__schema45"
+        },
+        "signature": {
+          "$ref": "#/$defs/__schema7"
+        },
+        "signature_algorithm": {
+          "$ref": "#/$defs/__schema49"
+        },
+        "signed_body_sha256": {
+          "$ref": "#/$defs/__schema2"
+        },
+        "stale_event_ids": {
+          "$ref": "#/$defs/__schema47"
+        }
+      },
+      "required": [
+        "message_type",
+        "reconciliation_id",
+        "host_id",
+        "reconciled_at",
+        "authoritative_highest_contiguous_sequence",
+        "resend_sequences",
+        "stale_event_ids",
+        "provenance",
+        "signed_body_sha256",
+        "signature_algorithm",
+        "key_id",
+        "signature"
+      ],
+      "type": "object"
+    },
+    {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/__schema51"
+        },
+        {
+          "$ref": "#/$defs/__schema60"
+        },
+        {
+          "$ref": "#/$defs/__schema61"
+        },
+        {
+          "$ref": "#/$defs/__schema63"
+        },
+        {
+          "$ref": "#/$defs/__schema65"
+        },
+        {
+          "$ref": "#/$defs/__schema67"
+        },
+        {
+          "$ref": "#/$defs/__schema68"
+        },
+        {
+          "$ref": "#/$defs/__schema69"
+        },
+        {
+          "$ref": "#/$defs/__schema70"
+        },
+        {
+          "$ref": "#/$defs/__schema71"
+        }
+      ]
+    },
+    {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/__schema72"
+        },
+        {
+          "$ref": "#/$defs/__schema75"
+        },
+        {
+          "$ref": "#/$defs/__schema78"
+        }
+      ]
+    }
+  ],
+  "title": "SARA Dev Control Host Protocol v1"
+}

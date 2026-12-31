@@ -1,0 +1,63 @@
+.root {
+  display: flex;
+  min-inline-size: 0;
+  flex-wrap: wrap;
+}
+
+/* The first dot, not its cell, stands on the edge of the label above. */
+.root {
+  margin-inline-start: calc((var(--sara-icon-size-lg) - var(--sara-control-height-xs)) / 2);
+}
+
+/* 28 px cell around the 18 px dot; the cell is the touch target and grows to 44 px. */
+.choice {
+  display: grid;
+  inline-size: var(--sara-control-height-xs);
+  block-size: var(--sara-control-height-xs);
+  place-items: center;
+  border: 0;
+  border-radius: var(--sara-radius-pill);
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.dot {
+  inline-size: var(--sara-icon-size-lg);
+  block-size: var(--sara-icon-size-lg);
+  border-radius: var(--sara-radius-pill);
+  background: var(--color-choice-swatch);
+  box-shadow: inset 0 0 0 var(--sara-border-width-hairline) hsl(var(--sara-color-border-strong));
+}
+
+.choice:hover:not(:disabled) .dot {
+  outline: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-strong));
+  outline-offset: var(--sara-space-0-5);
+}
+
+.choice[aria-pressed='true'] .dot,
+.choice[aria-pressed='true']:hover .dot {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-text-primary));
+  outline-offset: var(--sara-space-0-5);
+}
+
+.choice:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: 0;
+}
+
+.choice:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+@media (pointer: coarse) {
+  .root {
+    margin-inline-start: calc((var(--sara-icon-size-lg) - var(--sara-density-hit-target)) / 2);
+  }
+
+  .choice {
+    inline-size: var(--sara-density-hit-target);
+    block-size: var(--sara-density-hit-target);
+  }
+}
