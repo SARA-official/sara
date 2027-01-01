@@ -241,6 +241,7 @@ function fakeDatabase(
               },
               orderBy: () => builder,
               forUpdate: () => builder,
+              forNoKeyUpdate: () => builder,
               executeTakeFirst: async () => {
                 if (table !== 'action_log') return undefined
                 return actionLogRows.find((row) =>

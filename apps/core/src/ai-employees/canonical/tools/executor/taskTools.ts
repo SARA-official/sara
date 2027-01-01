@@ -58,6 +58,7 @@ import {
   policyDeniedError,
   workGateRequiredCorrectionError,
   type WorkGateCorrectionSafeDetails,
+  ownRefusal,
 } from './errors'
 import type { CoreEngineWorkGateIntent } from '../../../../coreengine/workGatesAuthority'
 import type { WorkGateRef } from '../../../../coordination/work-gates'
@@ -687,7 +688,7 @@ export async function executeCanonicalAgentTaskTool(
       const isChat = input.runtime?.readSurface === 'chat' ||
         (input.runtime?.readSurface === undefined && Boolean(input.runtime?.chatThreadId))
       if (isChat && !input.userId) {
-        return validationError('Task status changes in Chat require an authenticated requesting user.')
+        return ownRefusal('Task status changes in Chat require an authenticated requesting user.')
       }
       const authorizeChatTaskMutation = isChat
         ? (await import('./taskMutationTools')).authorizeTaskMutation : null
@@ -1762,14 +1763,14 @@ export async function executeCanonicalAgentTaskTool(
               .detail({ tenantId: input.tenantId, contactId: objectId })
           : await new (await import('../../../../services/retrieval/CompanyReadGatewayService')).CompanyReadGatewayService(db)
               .detail({ tenantId: input.tenantId, companyId: objectId })
-        if (result.status !== 'success') return validationError(`The selected ${objectType} is not readable in this workspace.`)
+        if (result.status !== 'success') return ownRefusal(`The selected ${objectType} is not readable in this workspace.`)
         const ref = await db.selectFrom('object_ref').select('id')
           .where('tenant_id', '=', input.tenantId).where('object_type', '=', objectType)
           .where('object_id', '=', objectId).executeTakeFirst()
         if (ref) {
           const { createSemanticSourceAdmissionService } = await import('../../../../services/semantic-memory/admission/SemanticSourceAdmissionService')
           const admission = await createSemanticSourceAdmissionService(db).read({ tenantId: input.tenantId, objectRefId: ref.id })
-          if (!admission?.admitted) return validationError(`The selected ${objectType} is not available to this workspace AI context.`)
+          if (!admission?.admitted) return ownRefusal(`The selected ${objectType} is not available to this workspace AI context.`)
         }
       }
       const parentRefusal = await taskCreateParentPrincipalRefusal(ctx, payload.parent_task_id)
@@ -1801,7 +1802,7 @@ export async function executeCanonicalAgentTaskTool(
           .where('user_profiles.user_id', '=', input.userId)
           .executeTakeFirst()
         if (!requesterProfile) {
-          throw new Error(validationError('Task requester profile was not found in this workspace.'))
+          throw new Error(ownRefusal('Task requester profile was not found in this workspace.'))
         }
         assigneeUserProfileId = requesterProfile.id
       }

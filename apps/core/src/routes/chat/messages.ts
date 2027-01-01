@@ -25,6 +25,7 @@ import { getDatabase, type AgentSessionTable, type ChatMessageTable } from '../.
 import { setDatabaseScopeChatTurnId } from '../../config/database-connection-scope'
 import { coreEngine, type CoreEngineResult } from '../../coreengine'
 import type { CoreEngineRequestContext } from '../../coreengine/types'
+import { wroteNothing } from '../../coreengine/idempotency/idempotencyStore'
 import { getRequestActorContext } from '../../middleware/request-context'
 import { chatService, CHAT_MESSAGE_PAGE_MAX_LIMIT } from '../../services/ChatService'
 import { getDatabaseTenantContext, runWithDatabaseTenantContext } from '../../services/DatabaseTenantContext'
@@ -79,13 +80,18 @@ import {
 import { cleanupFailedProvisionalThread } from '../../services/chat/ProvisionalChatThreadCleanup'
 import { demoRequestChatExecutor } from '../../services/chat/DemoRequestChatExecutor'
 import { auditLogService } from '../../services/logging/AuditLogService'
-import { resolveMutationContext, type RequestActorContext } from '../../services/logging/types'
+import { resolveMutationContext, type MutationContext, type RequestActorContext } from '../../services/logging/types'
 import {
   CHAT_API_ERROR_SCHEMA,
   isRetryableChatStatusCode,
   registerChatErrorContract,
   unexpectedChatApiError,
 } from './threadSchemas'
+import {
+  CHAT_TEST_TIMEOUT_OVERRIDE_DEFAULT_MS,
+  readChatTestForegroundTimeoutOverrideMs,
+  waitForChatMessageRequestTurn,
+} from './stream'
 
 /** Classify the authenticated HTTP sender before CoreEngine executes a user write. */
 export async function resolveChatUserSenderClass(
@@ -266,14 +272,14 @@ function readBrowserTimeZoneHeader(request: { headers: Record<string, unknown> }
   return isValidTimeZone(value) ? value : null
 }
 
-function extractCoreOutput<T>(result: CoreEngineResult, type: string, key: string): T {
+function extractCoreOutput<T>(result: CoreEngineResult, type: string, key: string, missing = 'CORE_RESULT_MISSING'): T {
   const output = (result.data || []).find(
     (item): item is Record<string, unknown> =>
       Boolean(item) && typeof item === 'object' && (item as Record<string, unknown>).type === type
   )
   const value = output?.[key]
   if (!value) {
-    throw new OperationError(`CoreEngine did not return ${type}`, 'CORE_RESULT_MISSING', 500)
+    throw new OperationError(`CoreEngine did not return ${type}`, missing, 500)
   }
   return value as T
 }
@@ -411,7 +417,7 @@ async function buildSafeChatThreadRuntimeUpdate(
   return safeUpdate
 }
 
-async function removeQueuedChatJobs(threadId: string) {
+async function removeQueuedChatJobs(threadId: string, turnId?: string) {
   if (isDemoRequestChatExecutionEnabled()) return 0
   const { getAiEmployeeRunQueues } = await import('../../queues')
   const jobs = (await Promise.all(getAiEmployeeRunQueues().map(queue =>
@@ -423,6 +429,7 @@ async function removeQueuedChatJobs(threadId: string) {
     if (data.chat_thread_id !== threadId && data.source_entity_id !== threadId) {
       continue
     }
+    if (turnId && data.chat_turn_id !== turnId) continue
     try {
       await job.remove()
       removed += 1
@@ -433,7 +440,7 @@ async function removeQueuedChatJobs(threadId: string) {
   return removed
 }
 
-async function cancelEvidenceResearchForThread(tenantId: string, threadId: string) {
+async function cancelEvidenceResearchForThread(tenantId: string, threadId: string, turnId?: string) {
   const db = getDatabase()
   const runs = await db
     .selectFrom('evidence_research_run')
@@ -441,6 +448,7 @@ async function cancelEvidenceResearchForThread(tenantId: string, threadId: strin
     .where('tenant_id', '=', tenantId)
     .where('thread_id', '=', threadId)
     .where('status', 'not in', ['completed', 'completed_with_warnings', 'failed', 'cancelled'])
+    .$if(Boolean(turnId), query => query.where('chat_turn_id', '=', turnId!))
     .execute()
 
   let cancelled = 0
@@ -451,13 +459,13 @@ async function cancelEvidenceResearchForThread(tenantId: string, threadId: strin
   return cancelled
 }
 
-async function cancelToolBrokerRunsForThread(tenantId: string, threadId: string) {
+async function cancelToolBrokerRunsForThread(tenantId: string, threadId: string, turnId?: string) {
   const db = getDatabase()
-  const first = await agentSessionRepository.listMessagesCancellableBrokerRunsPage(agentSessionRepository.agentSessionScope(tenantId, db), threadId)
+  const first = await agentSessionRepository.listMessagesCancellableBrokerRunsPage(agentSessionRepository.agentSessionScope(tenantId, db), threadId, {}, turnId)
   const runs = [...first.rows]
   let after = first.next
   while (after) {
-    const page = await agentSessionRepository.listMessagesCancellableBrokerRunsPage(agentSessionRepository.agentSessionScope(tenantId, db), threadId, { after })
+    const page = await agentSessionRepository.listMessagesCancellableBrokerRunsPage(agentSessionRepository.agentSessionScope(tenantId, db), threadId, { after }, turnId)
     runs.push(...page.rows)
     after = page.next
   }
@@ -470,7 +478,7 @@ async function cancelToolBrokerRunsForThread(tenantId: string, threadId: string)
   return runs.length
 }
 
-async function cancelToolBrokerSessionsForThread(tenantId: string, threadId: string) {
+async function cancelToolBrokerSessionsForThread(tenantId: string, threadId: string, turnId?: string) {
   const db = getDatabase()
   const schema = await sql<{ ready: boolean }>`
     SELECT to_regclass('public.tool_broker_session') IS NOT NULL AS ready
@@ -483,6 +491,8 @@ async function cancelToolBrokerSessionsForThread(tenantId: string, threadId: str
     .where('tenant_id', '=', tenantId)
     .where('chat_thread_id', '=', threadId)
     .where('status', '=', 'active')
+    // A later turn that takes a session over becomes its origin, so this never closes the one it works in.
+    .$if(Boolean(turnId), query => query.where('origin_chat_turn_id', '=', turnId!))
     .execute()
   const sessionService = new ToolBrokerSessionService(db as any)
   const runService = new ToolBrokerRunService(db as any)
@@ -523,6 +533,83 @@ export async function resolveChatCancellationThread(
   return thread
 }
 
+/** Stops the turn of one submitted message, named by its Idempotency-Key, and nothing else of the chat. */
+async function cancelChatMessageTurn(params: {
+  tenantId: string
+  threadId: string
+  userId: string
+  messageRequestKey: string
+  /** Until when a message that is still being accepted is waited for. */
+  deadline: number
+  reason: 'cancelled_by_user' | 'cancelled_by_tenant_admin'
+  adminAuditContext?: MutationContext
+  browserTimeZone: string | null
+}) {
+  const { tenantId, threadId, userId, reason, adminAuditContext } = params
+  const answer = {
+    ok: true, cancelled: false, session_id: null as string | null, run_id: null as string | null, removed_queued_jobs: 0,
+    cancelled_evidence_research_runs: 0, cancelled_tool_broker_runs: 0, cancelled_tool_broker_sessions: 0,
+    cancelled_chat_turn_ids: [] as string[], message_accepted: false,
+  }
+  // A tenant admin may stop a foreign chat, but a submit key only ever names the caller's own message.
+  if (!await chatService.getThreadById(threadId, tenantId, userId)) return answer
+
+  const outcome: { stored: boolean | null } = { stored: false }
+  const turn = await waitForChatMessageRequestTurn({
+    db: getDatabase(), tenantId, threadId, userId, messageRequestKey: params.messageRequestKey,
+    // A client that gave up waiting still wants the turn stopped.
+    deadline: params.deadline, signal: new AbortController().signal,
+    withoutTurn: stored => { outcome.stored = stored },
+  })
+  if (!turn) {
+    if (outcome.stored === null) {
+      throw new OperationError('Whether the message was accepted is not known yet.', 'CHAT_SEND_OUTCOME_UNKNOWN', 503)
+    }
+    return { ...answer, message_accepted: outcome.stored }
+  }
+  answer.message_accepted = true
+
+  // What belongs to this turn alone is ended, and whoever waits behind it gets the session.
+  const release = async (stopped: { id: string; agent_session_id: string | null }) => {
+    answer.cancelled = true
+    answer.cancelled_chat_turn_ids = [stopped.id]
+    const [jobs, research, brokerRuns, brokerSessions] = await Promise.all([
+      removeQueuedChatJobs(threadId, stopped.id),
+      cancelEvidenceResearchForThread(tenantId, threadId, stopped.id),
+      cancelToolBrokerRunsForThread(tenantId, threadId, stopped.id),
+      cancelToolBrokerSessionsForThread(tenantId, threadId, stopped.id),
+      stopped.agent_session_id
+        ? chatTurnLifecycleService.dispatchNext({
+            tenantId, threadId, sessionId: stopped.agent_session_id,
+            browserTimeZone: params.browserTimeZone, startRequestExecution: true,
+          }).catch(error => {
+            console.error('[chat-stop] next-turn dispatch failed', { turn_id: stopped.id, error })
+          })
+        : null,
+    ])
+    answer.removed_queued_jobs = jobs
+    answer.cancelled_evidence_research_runs = research
+    answer.cancelled_tool_broker_runs = brokerRuns
+    answer.cancelled_tool_broker_sessions = brokerSessions
+  }
+
+  if (await chatTurnLifecycleService.withdrawWaitingHumanTurn({ tenantId, threadId, turnId: turn.id, reason, adminAuditContext, stopped: true })) {
+    await release(turn)
+  } else {
+    // Running, handed to the background, or already finished: a finished turn is not found and nothing changes.
+    await chatTurnLifecycleService.cancelThread({
+      tenantId, threadId, turnId: turn.id, reason, adminAuditContext,
+      afterStop: async (_ids, [stopped]) => {
+        if (!stopped) return
+        answer.session_id = stopped.agent_session_id
+        answer.run_id = stopped.active_run_id
+        await release(stopped)
+      },
+    })
+  }
+  return answer
+}
+
 async function cancelActiveChatRuntime(params: {
   tenantId: string
   threadId: string
@@ -530,11 +617,24 @@ async function cancelActiveChatRuntime(params: {
   canManageTenantChat: boolean
   actor: RequestActorContext
   waitingTurnId?: string
+  message?: { requestKey: string; deadline: number; browserTimeZone: string | null }
 }) {
   const db = getDatabase()
   const thread = await resolveChatCancellationThread(params)
   const adminForeign = params.canManageTenantChat && thread.owner_user_id !== params.userId
   const reason = adminForeign ? 'cancelled_by_tenant_admin' : 'cancelled_by_user'
+
+  if (params.message) {
+    return cancelChatMessageTurn({
+      tenantId: params.tenantId, threadId: params.threadId, userId: params.userId,
+      messageRequestKey: params.message.requestKey, deadline: params.message.deadline,
+      browserTimeZone: params.message.browserTimeZone, reason,
+      adminAuditContext: adminForeign ? resolveMutationContext(params.tenantId, {
+        ...params.actor,
+        source: 'api.chat.cancel_active.tenant_admin_requested_stop',
+      }) : undefined,
+    })
+  }
 
   if (params.waitingTurnId) {
     const cancelled = await chatTurnLifecycleService.withdrawWaitingHumanTurn({
@@ -624,7 +724,7 @@ async function cancelActiveChatRuntime(params: {
             .selectAll()
             .where('tenant_id', '=', params.tenantId)
             .where('id', '=', params.threadId)
-            .forUpdate()
+            .forNoKeyUpdate()
             .executeTakeFirst()
         : null
 
@@ -1111,7 +1211,7 @@ export async function messageRoutes(fastify: FastifyInstance) {
       preHandler: [requireAuth],
       schema: {
         tags: ['chat'],
-        description: 'Withdraw one waiting chat turn, or cancel the active chat run and its background research',
+        description: 'Withdraw one waiting chat turn, stop the turn of one submitted message, or cancel the active chat run and its background research',
         params: {
           type: 'object',
           required: ['threadId'],
@@ -1135,6 +1235,7 @@ export async function messageRoutes(fastify: FastifyInstance) {
                 type: 'array',
                 items: { type: 'string', format: 'uuid' },
               },
+              message_accepted: { type: 'boolean' },
             },
           },
           400: CHAT_API_ERROR_SCHEMA,
@@ -1158,6 +1259,14 @@ export async function messageRoutes(fastify: FastifyInstance) {
       if (!waitingTurnId.success) {
         return reply.status(400).send({ error: { code: 'VALIDATION_ERROR', message: 'Invalid waiting turn ID.' } })
       }
+      // The Idempotency-Key of a message, with the bounds the send route has for it.
+      const messageRequestKey = z.string().trim().min(8).max(200).optional().safeParse(
+        (request.body as { message_request_key?: unknown } | undefined)?.message_request_key
+      )
+      if (!messageRequestKey.success || (messageRequestKey.data !== undefined && waitingTurnId.data !== undefined)) {
+        return reply.status(400).send({ error: { code: 'VALIDATION_ERROR',
+          message: 'Send one valid message_request_key, and no waiting_turn_id with it.' } })
+      }
 
       try {
         return await cancelActiveChatRuntime({
@@ -1167,6 +1276,12 @@ export async function messageRoutes(fastify: FastifyInstance) {
           canManageTenantChat: isTenantAdmin(request.user),
           actor: getRequestActorContext(request, 'api.chat.cancel_active'),
           waitingTurnId: waitingTurnId.data,
+          message: messageRequestKey.data === undefined ? undefined : {
+            requestKey: messageRequestKey.data,
+            deadline: Date.now() +
+              (readChatTestForegroundTimeoutOverrideMs(request) ?? CHAT_TEST_TIMEOUT_OVERRIDE_DEFAULT_MS),
+            browserTimeZone: readBrowserTimeZoneHeader(request),
+          },
         })
       } catch (error: any) {
         if (error.code === 'NOT_FOUND') {
@@ -1791,7 +1906,7 @@ export async function messageRoutes(fastify: FastifyInstance) {
           (status === 401 || status === 403 || status === 404 || status === 409)) {
         return reply.status(status).send({ error: { message: failure.message, code: details.code } })
       }
-      const attachment = extractCoreOutput(result, 'chat.message.attach_run.result', 'attachment')
+      const attachment = extractCoreOutput(result, 'chat.message.attach_run.result', 'attachment', 'CHAT_INTERNAL_ERROR')
 
       return reply.send({
         ok: true,
@@ -2135,7 +2250,9 @@ export async function postChatUserMessage(
             throw new OperationError(failure.message, failure.code, 409)
           }
         }
-        return extractCoreOutput<ChatMessageTable>(result, 'chat.message.create.result', 'message')
+        // "Not sent" is said only for a rolled-back write. A lost or replayed answer leaves it open.
+        return extractCoreOutput<ChatMessageTable>(result, 'chat.message.create.result', 'message',
+          wroteNothing(failure?.details) ? 'CORE_RESULT_MISSING' : 'CHAT_SEND_OUTCOME_UNKNOWN')
       })
       ingressTimings['core.ingress.message_wait_entered_unix_ms'] = Date.now()
       const message = await timeStepAwait('core.ingress.message_commit_ms',
@@ -2296,7 +2413,8 @@ export async function postChatUserMessage(
           },
         })
       }
-      if (cleanupParams) {
+      // Both codes speak of a message that may not be stored. A saved one must not say that.
+      if (cleanupParams || (messagePersisted && ['CORE_RESULT_MISSING', 'CHAT_SEND_OUTCOME_UNKNOWN'].includes(error.code))) {
         return reply.status(500).send(
           unexpectedChatApiError(error, {
             params: cleanupParams,

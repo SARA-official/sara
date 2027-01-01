@@ -12,8 +12,9 @@ import { markedAnswer, unmarkSources } from '../start/previousMarks'
 import { compactTurnOriginals, openOriginalSources, readCompactionOriginals } from './chatCompactionLookup'
 import { asTheReader } from '../start/previousReader'
 import { readTranscriptEnvelope } from './readWorkingSummary'
-import { compactClock, compactEntry, compactToolText, recentCompactPositions, renderCompactHistory, toolDocumentation } from './compactProjection'
-import { estimateTextTokensConservative } from './contextBudget'
+import { compactClock, compactEntry, compactToolText, heldWhole, RECENT_TOKENS, recentCompactPositions, recentTokens, renderCompactHistory,
+  toolDocumentation } from './compactProjection'
+import { estimateCompactionTokens, estimateTextTokensConservative } from './contextBudget'
 import { withheldStep, type CompactScope, type Original } from './compactedTurns'
 import type { Db } from './loopHelpers'
 
@@ -29,6 +30,8 @@ export type CompactTurn = {
   load(scope: CompactScope, messages: ChatMessage[]): Promise<Conversation | undefined>
   mechanical?: boolean
   progress?(running: boolean): void
+  /** A signal that ends a long call when the turn is stopped, until it is released. */
+  watchStop?(): { signal: AbortSignal; release(): void }
   projected(history: ChatMessage[]): void
 }
 
@@ -73,6 +76,68 @@ export function conversationWords(history: ChatHistory) {
     if (line) words.push({ kind: 'event', turn, at, position: 0, messageId: row.id, content: unmarkSources(line), sourceRefs: [] })
   }
   return words
+}
+
+/** One call with several reads: its stored steps share the id of the call. */
+const batchOf = (row: Original) => {
+  const call = row.kind === 'tool_result' && /^(.+)\/read\/\d+$/.exec(row.callId ?? '')?.[1]
+  return call ? row.runId + ':' + call : undefined
+}
+
+/** What the history turns of this request hold of each earlier file and result. A file block stands whole between two
+ * blank lines: its text is quoted line by line. */
+export function carryForward(rows: readonly Original[], history: ChatHistory, messages: readonly ChatMessage[], end: number, current: string) {
+  const starts = [...history.positions?.values() ?? []].sort((a, b) => a - b)
+  const exchange = (question: string) => {
+    const at = history.positions?.get(question)
+    return at === undefined ? [] : messages.slice(at, starts.find(next => next > at) ?? end)
+  }
+  const views = new Map<string, string>(), collected = new Set<string>()
+  const files = new Map<string, Map<string, string>>()
+  const blocksOf = (question: string) => {
+    let blocks = files.get(question)
+    if (blocks) return blocks
+    files.set(question, blocks = new Map())
+    const content = exchange(question)[0]?.content ?? ''
+    const to = content.indexOf('\n\n## Current user message\n'), from = content.lastIndexOf('\n\n## Files attached to ', to)
+    const versions = history.parts.views?.turns.get(question)?.sent?.files?.versions ??
+      history.parts.sent?.files.find(([id]) => id === question)?.[1] ?? []
+    const open = versions.filter(version => history.parts.fileVersions?.has(version))
+    const found = to < 0 || from < 0 ? [] : content.slice(from, to).split('\n\n').filter(part => part.startsWith('### '))
+    // A picture stood beside its block. The history has no picture, so the block alone would say what is not so.
+    if (found.length === open.length) found.forEach((block, i) => {
+      if (!block.includes('\nYou see this image after the current message.')) blocks!.set(open[i]!, block)
+    })
+    return blocks
+  }
+  for (const row of rows) {
+    if (row.closed || !row.messageId) continue
+    if (row.kind === 'file') {
+      const version = row.sourceRefs.find(ref => ref.startsWith('asset_version:'))?.slice('asset_version:'.length)
+      row.carried = version && blocksOf(row.messageId).get(version) || null
+      // The current message can carry it again, under another number and sign: the same name over the same text.
+      const [, name, text] = /^### (?:\[\d+\] )?([^\n]*?) · [^\n]*(\n[\s\S]+)$/.exec(row.carried ?? '') ?? []
+      if (name && text && current.includes(name) && current.includes(text)) row.here = true
+    } else if (row.kind === 'tool_result' && row.runId) {
+      if (!collected.has(row.messageId + row.runId)) {
+        collected.add(row.messageId + row.runId)
+        collectViews(views, row.runId, exchange(row.messageId))
+      }
+      row.carried = views.get(row.runId + ':' + (row.callId ?? row.stepId))
+    }
+  }
+  // Several reads of one call can have been sent as one result under that call. The last of its steps stands for it and
+  // the others point there, only while every one of them is open.
+  const batches = new Map<string, Original[]>()
+  for (const row of rows) {
+    const batch = batchOf(row)
+    if (batch) batches.set(batch, [...batches.get(batch) ?? [], row])
+  }
+  for (const [batch, steps] of batches) {
+    const view = views.get(batch)
+    if (!view || steps.some(row => row.closed || row.disclosure || row.carried != null)) continue
+    steps.forEach((row, i) => { row.carried = i === steps.length - 1 ? view : '' })
+  }
 }
 
 const key = (part: Original) => part.kind + ':' + (part.stepId ?? part.messageId) +
@@ -166,6 +231,7 @@ export async function chatOriginals(db: Db, scope: CompactScope, runId: string, 
     row.at = clock.instant(row.at)
     if (row.kind === 'tool_result' || row.kind === 'tool_call') row.content = clock.historical(row.content)
   })
+  carryForward(all.filter(row => row.runId !== runId), history, messages, start.history.length, tail[0]?.content ?? '')
   const checked = parts.filter(row => !row.closed)
   const verify = async (withhold = false) => {
     const visible = checked.filter(row => !row.closed)
@@ -173,6 +239,9 @@ export async function chatOriginals(db: Db, scope: CompactScope, runId: string, 
     for (const [i, value] of open.entries()) if (value === null) {
       if (!withhold) throw new Error('COMPACT_SOURCE_CHANGED')
       Object.assign(visible[i]!, { closed: true, content: '', label: undefined })
+      // A result that was sent together with the withheld one is rendered from its own step again.
+      const batch = batchOf(visible[i]!)
+      if (batch) for (const row of all) if (batchOf(row) === batch) delete row.carried
     }
   }
   // The cut may include only part of its last turn. Later whole turns already
@@ -223,8 +292,13 @@ const seenDigest = (rows: readonly Original[], keys: readonly string[]) => {
   }))).digest('hex')
 }
 
-export function newCompact(scope: CompactScope, input: Conversation, prior?: CompactCut): CompactCut {
-  const recent = recentCompactPositions(input.all, estimateTextTokensConservative)
+/** `room`: what the threshold leaves beside the instructions and the tools of this request. */
+export function newCompact(scope: CompactScope, input: Conversation, prior?: CompactCut, room?: number): CompactCut {
+  const words = input.all.reduce((sum, row) => !row.closed && ['user', 'assistant', 'event'].includes(row.kind)
+    ? sum + estimateCompactionTokens(row.content) : sum, estimateCompactionTokens(input.tail[0]?.content ?? ''))
+  const target = room === undefined ? RECENT_TOKENS : recentTokens(room - words)
+  // At the full size the 20,000 are the same text as ever, in every script. Where the window sets the size, it is the window's count.
+  const recent = recentCompactPositions(input.all, target < RECENT_TOKENS ? estimateCompactionTokens : estimateTextTokensConservative, target)
   // The actual live question, pictures and latest native exchanges follow the prefix unchanged.
   const covered = input.all.filter(row => row.runId !== input.runId || !recent.has(row.position))
   // A live tool can precede the admission of its question to stored history. Keep previously
@@ -279,7 +353,7 @@ export function projectConversation(input: Conversation, cut: CompactCut) {
   const { byKey, originals } = positionsOf(input, cut)
   const recent = new Set(cut.recent)
   // Tool documentation is only named in the history, so opening its place still returns it.
-  const present = new Set(originals.filter(row => recent.has(row.position) && !toolDocumentation(row) ||
+  const present = new Set(originals.filter(row => recent.has(row.position) && !toolDocumentation(row) && heldWhole(row) ||
     ['user', 'assistant', 'event'].includes(row.kind)).map(row => row.position))
   const bound = cut.seen, question = input.all.find(row => row.kind === 'user' && row.messageId === bound?.question)
   const valid = digest(originals) === cut.fingerprint && (!bound || !bound.withdrawn && seenDigest(input.all, bound.steps) === bound.fingerprint &&

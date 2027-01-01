@@ -3,6 +3,7 @@
 // written. Schema, admission, rights and grouping follow as for any other call. Taken over from d207e69727.
 import type { NativeToolCall } from '../../../ai-runtime/messages/chatTurnTypes'
 import { normalizeToolArguments } from '../../../ai-runtime/tools/ToolCallNormalizer'
+import { repairToolArgumentsJson } from '../../../ai-runtime/tools/ToolArgumentJsonRepair'
 import { workspaceReadBatchEntries } from '../runtime/loopToolSupport'
 import { workspaceReadBatchSchema } from '../tools/schemas'
 
@@ -37,10 +38,15 @@ export function openedReadGroup(call: NativeToolCall): NativeToolCall {
   const repairs: NonNullable<NativeToolCall['argumentSyntaxRepairs']> = []
   const payload = normalizeToolArguments(call.name, { reads: written }, workspaceReadBatchSchema, repairs) as Record<string, unknown>
   if (repairs.length !== 1 || repairs[0]?.kind !== 'schema_json_form' || !Array.isArray(payload.reads)) return call
-  // The generic normalizer can also repair broken JSON. Here nothing may differ from what was written.
-  try {
-    if (JSON.stringify(JSON.parse(written)) !== JSON.stringify(payload.reads)) return call
-  } catch { return call }
+  // The generic normalizer can also repair broken JSON. Here nothing may differ from what was written, except that a
+  // German quote closed by a straight one („X") gets the backslash it lacks.
+  let authored: unknown
+  try { authored = JSON.parse(written) } catch {
+    const opened = repairToolArgumentsJson('{"reads":' + written + '}', value => workspaceReadBatchSchema.safeParse(value).success)
+    if (!opened?.kinds.every(kind => kind === 'unescaped_quote_closing_low_quote')) return call
+    authored = opened.value.reads
+  }
+  if (JSON.stringify(authored) !== JSON.stringify(payload.reads)) return call
   const args = { ...call.arguments, reads: payload.reads }
   return workspaceReadBatchEntries({ name: call.name, payload: args }) ? openedReadGroup({ ...call, arguments: args }) : call
 }

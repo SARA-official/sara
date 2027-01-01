@@ -573,7 +573,7 @@ describe('completed artifact delivery repair', () => {
               predicates.push([table, ...args])
               return proxy
             }
-          if (key === 'forUpdate' || key === 'noWait')
+          if ((key === 'forUpdate' || key === 'forNoKeyUpdate') || key === 'noWait')
             return () => {
               locks.push(`${table}:${key}`)
               return proxy
@@ -728,25 +728,25 @@ describe('step writer session-before-run locking', () => {
     expect(statement.trim()).toMatch(/^with step_session_lock as materialized/u)
     expect(statement).toContain('select session_id from agent_session_run')
     expect(statement).toContain('session.tenant_id =')
-    expect(statement).toContain('for update of session')
+    expect(statement).toContain('for no key update of session')
     expect(statement).toContain('step_run_lock as materialized')
     expect(statement).toContain('inner join step_session_lock session on session.id = run.session_id')
     expect(statement).toContain('where run.id =')
     expect(statement).toContain('and run.tenant_id =')
     expect(statement).toContain('run.finished_at is null')
-    expect(statement).toContain('for update of run')
-    expect(statement.match(/for update/gu)).toHaveLength(2)
+    expect(statement).toContain('for no key update of run')
+    expect(statement.match(/for no key update/gu)).toHaveLength(2)
     expect(statement).toContain('step_live_run as materialized')
     expect(statement).toContain('select id, session_id from step_run_lock')
-    expect(statement.indexOf('for update of session')).toBeLessThan(statement.indexOf('step_run_lock as materialized'))
-    expect(statement.indexOf('for update of run')).toBeLessThan(statement.indexOf('step_live_run as materialized'))
+    expect(statement.indexOf('for no key update of session')).toBeLessThan(statement.indexOf('step_run_lock as materialized'))
+    expect(statement.indexOf('for no key update of run')).toBeLessThan(statement.indexOf('step_live_run as materialized'))
     expect(query.parameters).toContain(identity.tenantId)
     expect(query.parameters).toContain(identity.runId)
     if (durable) {
       expect(statement).toContain('where lease_owner =')
       expect(statement).toContain('and lease_generation =')
       expect(statement).toContain('and lease_expires_at > clock_timestamp()')
-      expect(statement.indexOf('lease_expires_at > clock_timestamp()')).toBeGreaterThan(statement.indexOf('for update of run'))
+      expect(statement.indexOf('lease_expires_at > clock_timestamp()')).toBeGreaterThan(statement.indexOf('for no key update of run'))
       expect(query.parameters).toContain(identity.runLeaseOwner)
       expect(query.parameters).toContain(identity.runLeaseGeneration)
     } else {

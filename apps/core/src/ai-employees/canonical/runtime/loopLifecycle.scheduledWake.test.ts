@@ -241,6 +241,10 @@ function taskDueAdmissionDatabase(options: {
           lockOrder.push(table)
           return query
         },
+        forNoKeyUpdate: () => {
+          lockOrder.push(table)
+          return query
+        },
         executeTakeFirst: async () => {
           if (table === 'task') return currentTask
           if (table === 'task_responsibility_mandate') return currentMandate

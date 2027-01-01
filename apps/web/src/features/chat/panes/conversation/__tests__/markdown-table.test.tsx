@@ -15,8 +15,12 @@ const catalogue = {
   en: JSON.parse(readFileSync(path.resolve(process.cwd(), 'messages/en/chat.json'), 'utf8')),
 } as const
 
-const TABLE_CSS = readFileSync(
+const BODY_CSS = readFileSync(
   path.resolve(process.cwd(), 'src/features/chat/panes/conversation/MarkdownBody.module.css'),
+  'utf8'
+)
+const TABLE_CSS = readFileSync(
+  path.resolve(process.cwd(), 'src/design-system/patterns/ProseTable/ProseTable.module.css'),
   'utf8'
 )
 
@@ -146,9 +150,9 @@ describe('a table never widens the pane at 390px', () => {
   /* jsdom performs no layout, so the widening guarantee is asserted on the declarations that carry
      it — the same source-computed approach DECISIONS D7 asks for — and measured for real in the
      Playwright harness at 390px. */
-  function rule(selector: string): string {
+  function rule(selector: string, source = TABLE_CSS): string {
     /* Anchored to a line start so `.table {` cannot resolve inside `.tableScroller {`. */
-    const css = `\n${TABLE_CSS}`
+    const css = `\n${source}`
     const start = css.indexOf(`\n${selector}`)
     expect(start, `missing rule ${selector}`).toBeGreaterThan(-1)
     const end = css.indexOf('}', start)
@@ -173,7 +177,7 @@ describe('a table never widens the pane at 390px', () => {
   })
 
   it('keeps the body root from establishing a width of its own', () => {
-    const root = rule('.root {')
+    const root = rule('.root {', BODY_CSS)
 
     expect(root).toMatch(/min-width: 0;/)
     expect(root).toMatch(/max-width: 100%;/)
@@ -185,8 +189,8 @@ describe('a table never widens the pane at 390px', () => {
     expect(content).toMatch(/word-break: normal;/)
     expect(rule('.longContent {')).toMatch(/overflow-wrap: anywhere;/)
     expect(rule('.longContent {')).toMatch(/min-width: [1-9]\d*ch;/)
-    expect(rule('.cellContent .link,')).toMatch(/word-break: normal;/)
-    expect(rule('.codeBlock {')).toMatch(/overflow-x: auto;/)
+    expect(rule('.cellContent a,')).toMatch(/word-break: normal;/)
+    expect(rule('.codeBlock {', BODY_CSS)).toMatch(/overflow-x: auto;/)
   })
 })
 

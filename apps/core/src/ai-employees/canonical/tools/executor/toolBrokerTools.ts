@@ -1505,7 +1505,7 @@ export async function executeCanonicalAgentToolBrokerTool(
 
   if (ctx.input.toolName === 'workspace_read') {
     // Only the canonical loop can admit leaves into its shared read window. Never nest dispatch.
-    if ('reads' in ctx.parsed.data) return validationError('workspace_read reads must be expanded by the canonical loop; nested or standalone batches are not executable here.')
+    if ('reads' in ctx.parsed.data) return validationError('reads could not be opened as a group, so nothing was read. Send reads as an array of read objects, not as text (a straight quote inside a text field needs a backslash), or send each read as its own workspace_read call.')
     const dataQueryPayload = ctx.parsed.data.operation === 'data.query' ? ctx.parsed.data : null
     const dataQueryAll = !!dataQueryPayload && (dataQueryPayload.page === 'all' || dataQueryPayload.select === 'count')
     const dataQueryCount = dataQueryPayload?.select === 'count'
@@ -1857,8 +1857,11 @@ export async function executeCanonicalAgentToolBrokerTool(
       // Indentation is not content. A page that is delivered whole must keep its sources, or its
       // entries lose their numbers, their cards and the paths that open them.
       const fits = (text: string) => Buffer.byteLength(text, 'utf8') <= metadataMap.workspace_read.max_result_bytes
-      if (fits(serialized) || workspace.domain === 'lagebild' || agendaPage || workspace.domain !== 'email' && fits(JSON.stringify(JSON.parse(serialized)))) {
-        if (workspace.domain === 'chat') rememberChatPaths(getReferenceStore(ctx.input), ctx.input, output.result)
+      // Every path this read can show must open, also from a program page, which the program's own budget holds
+      // and which may be larger than a direct answer. A path only selects: opening it checks the rights again.
+      if (workspace.domain === 'chat') rememberChatPaths(getReferenceStore(ctx.input), ctx.input, output.result)
+      // A chat page a program received is delivered too: every conversation it lists can be cited.
+      if (sdkResponse && workspace.domain === 'chat' || fits(serialized) || workspace.domain === 'lagebild' || agendaPage || workspace.domain !== 'email' && fits(JSON.stringify(JSON.parse(serialized)))) {
         for (const source of workspaceReadRecordSources(output, localTimeZone)) {
           rememberWorkspaceSource(ctx.input, source)
         }

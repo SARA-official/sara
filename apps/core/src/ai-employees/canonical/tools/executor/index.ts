@@ -795,6 +795,7 @@ async function executeCanonicalAgentToolInternal(
       ? describeArgumentIssue(issue, projection, input) : describeWorkspaceReadIssue(issue, input))
     const visibleResult = withIdentifierEvidence(validationError((draftAliasDiagnostics ? draftAliasDiagnostics + ' ' : '') +
       [...new Set(descriptions)].join(' '), {
+        argument_refusal: true,
         ...(issueField ? { field: issueField } : {}),
         ...(invalidIdentifierPaths(issues).length ? { model_visible_identifier_candidates: candidates } : {}),
       }))

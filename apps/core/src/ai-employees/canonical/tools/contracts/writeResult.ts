@@ -94,6 +94,10 @@ export function projectCanonicalWriteResult(toolName: string, _payload: Record<s
     ...(unconfirmed ? (typeof envelope.message === 'string' ? { cause_message: envelope.message } : {})
       : disabled ? { message: 'Schreiben ist für diese Verbindung ausgeschaltet. Den Schalter findest du unter Einstellungen > Verbindungen bei der Verbindung.' }
       : notOffered ? { message: 'Dieser Schreibvorgang wird in diesem Lauf nicht angeboten. Die Schreibfreigabe findest du unter Einstellungen > Verbindungen bei der Verbindung.' }
+        // Our own refusal of an argument says what to correct. A general sentence in its place left the model, and the
+        // diagnostic built from message, without the field. Only the marked refusals: the same codes also carry text
+        // that was caught from an adapter or the database.
+        : denied && detected?.argument_refusal === true && text(envelope.message) ? {}
         : denied && envelope.code !== 'conflict' ? { message: toolName === 'connected_change_propose'
           ? 'Der Schreibvorgang wurde abgelehnt. Prüfe die Schreibfreigabe unter Einstellungen > Verbindungen bei der Verbindung.'
           : 'Der Schreibvorgang wurde abgelehnt. Es wurde keine Wirkung bestätigt.',

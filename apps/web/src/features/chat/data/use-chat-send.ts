@@ -134,6 +134,12 @@ export interface UseChatSendOptions {
    */
   onDraftWithdrawn: (draft: WithdrawnDraft) => void
   /**
+   * Stops the turn of exactly this message, named by its request key, because the browser knows no turn id
+   * before Core has confirmed the message. Resolves to whether Core holds the message; rejects if Core could
+   * not be asked.
+   */
+  stopSentMessage: (threadId: string, messageRequestKey: string) => Promise<boolean>
+  /**
    * The turn was not stored, so its uploaded files were not attached to anything. They go back to
    * the composer, like the draft text.
    */
@@ -252,6 +258,13 @@ interface ActiveDelivery {
   draft: QueuedDraft
   controller: AbortController
   confirmed: boolean
+  /** The message request has left the browser at least once, so Core may hold the message. */
+  posted: boolean
+  /** The reader pressed Stop after that. Whether the message arrived decides what Stop does. */
+  stopRequested: boolean
+  /** Stops this message's turn at Core, once. */
+  stopAtCore: () => Promise<boolean>
+  stopping?: Promise<boolean>
   retryNow?: () => void
 }
 
@@ -453,7 +466,15 @@ export function useChatSend(options: UseChatSendOptions): ChatSendController {
       } = draft
       const { createThread: create, createMessage: persist, updateThread: rename } = mutationsRef.current
       const { session, onThreadCreated, onProvisionalThreadDeleted, onSendAccepted } = optionsRef.current
-      const delivery: ActiveDelivery = { draft, controller: new AbortController(), confirmed: false }
+      const delivery: ActiveDelivery = {
+        draft, controller: new AbortController(), confirmed: false, posted: false, stopRequested: false,
+        stopAtCore: () => {
+          const stopping = delivery.stopping ??= optionsRef.current.stopSentMessage(threadId, messageRequestKey)
+          // The delivery reads the outcome when it ends; until then a failure is not unhandled.
+          stopping.catch(() => undefined)
+          return stopping
+        },
+      }
       deliveryRef.current = delivery
       const { signal } = delivery.controller
       const sendScope = { tenantId: targetTenantScopeId, signal, onPosted: () => {} }
@@ -513,6 +534,8 @@ export function useChatSend(options: UseChatSendOptions): ChatSendController {
           } catch (error) {
             assertScope()
             takeDraft()
+            // Another attempt could store a message the reader has stopped.
+            if (delivery.stopRequested) throw error
             let delayMs: number
             if (isChatPostOutage(error)) {
               delayMs = OUTAGE_RETRY_DELAYS_MS[outageRetries] ?? 5_000
@@ -524,6 +547,7 @@ export function useChatSend(options: UseChatSendOptions): ChatSendController {
               throw error
             }
             await waitForPostRetry(delivery, delayMs)
+            if (delivery.stopRequested) throw error
             sessionMemo = createSessionMemo()
           }
         }
@@ -544,6 +568,7 @@ export function useChatSend(options: UseChatSendOptions): ChatSendController {
         setUnacceptedDelivery(null)
         onSendAccepted?.(uploads, assetIds)
         onAccepted?.()
+        if (delivery.stopRequested) void delivery.stopAtCore()
       }
 
       try {
@@ -618,7 +643,12 @@ export function useChatSend(options: UseChatSendOptions): ChatSendController {
         }
         // Reserve delivery synchronously above. Only the transport knows when
         // authentication has finished and the browser actually has the request.
-        const posted = new Promise<void>(resolve => { sendScope.onPosted = resolve })
+        const posted = new Promise<void>(resolve => {
+          sendScope.onPosted = () => {
+            delivery.posted = true
+            resolve()
+          }
+        })
         const saving = postUntilConfirmed(() => persist.mutateAsync(messageInput), true)
         await Promise.race([posted, saving])
         assertScope()
@@ -719,6 +749,18 @@ export function useChatSend(options: UseChatSendOptions): ChatSendController {
         }
       } catch (error) {
         takeDraft()
+        const cleanupOutcome = toChatAppError(error).params[CHAT_PROVISIONAL_THREAD_CLEANUP_PARAM]
+        // A stopped request or a retryable failure may already have reached Core.
+        const mayHaveArrived = cleanupOutcome !== 'deleted' &&
+          (isAbortError(error) || isChatPostOutage(error) || allowsSinglePostRetry(error))
+        /* Only Core knows whether a stopped message arrived although its request failed, and it stops the
+           turn in the same step. If Core cannot be asked, the text goes back as after any failed send. */
+        if (delivery.stopRequested && !delivery.confirmed && mayHaveArrived &&
+            await delivery.stopAtCore().catch(() => false) && !delivery.confirmed) {
+          delivery.confirmed = true
+          onSendAccepted?.(uploads, assetIds)
+          onAccepted?.()
+        }
         if (streamTask) {
           if (!signal.aborted) session.cancel()
           await streamTask
@@ -730,7 +772,6 @@ export function useChatSend(options: UseChatSendOptions): ChatSendController {
           )
         }
         settlePersistence()
-        const cleanupOutcome = toChatAppError(error).params[CHAT_PROVISIONAL_THREAD_CLEANUP_PARAM]
         if (
           isNewThread &&
           threadId &&
@@ -742,17 +783,24 @@ export function useChatSend(options: UseChatSendOptions): ChatSendController {
         const failureOwnerThreadId =
           isNewThread && cleanupOutcome === 'deleted' ? NO_THREAD_YET : threadId
         if (!delivery.confirmed && !queueRef.current.includes(draft)) {
-          // A stopped request or a retryable failure may already have reached Core.
-          if (cleanupOutcome !== 'deleted' &&
-              (isAbortError(error) || isChatPostOutage(error) || allowsSinglePostRetry(error))) {
-            replayableDrafts.current.push(draft)
-          }
-          returnDraft(draft, error, failureOwnerThreadId)
+          if (mayHaveArrived) replayableDrafts.current.push(draft)
+          // The reader asked for the message back, so its failed request is not an error to report.
+          returnDraft(draft, delivery.stopRequested ? new DOMException('Stopped by the reader.', 'AbortError') : error,
+            failureOwnerThreadId)
         } else if (delivery.confirmed && optimisticId) {
           void queryClient.invalidateQueries({ queryKey: messagesKey, exact: true })
         }
       } finally {
         settlePersistence()
+        // The next message leaves only after the stop of this one is answered.
+        await delivery.stopping?.catch(() => undefined)
+        if (delivery.stopRequested && delivery.confirmed && queueRef.current.includes(draft)) {
+          // The same words were sent again after the stop: a new message, since this key names the stopped one.
+          queueRef.current = queueRef.current.map(waiting => waiting === draft
+            ? { ...draft, targetThreadId: threadId, clientThreadId: undefined, messageRequestKey: crypto.randomUUID() }
+            : waiting)
+          setQueued([...queueRef.current])
+        }
         deliveryRef.current = null
         setUnacceptedDelivery(null)
         setIsSending(false)
@@ -841,7 +889,7 @@ export function useChatSend(options: UseChatSendOptions): ChatSendController {
 
       const activeDelivery = deliveryRef.current
       if (activeDelivery && !activeDelivery.confirmed && matches(activeDelivery.draft)) {
-        if (!activeDelivery.controller.signal.aborted) {
+        if (!activeDelivery.controller.signal.aborted && !activeDelivery.stopRequested) {
           activeDelivery.retryNow?.()
           return 'reused'
         }
@@ -952,7 +1000,14 @@ export function useChatSend(options: UseChatSendOptions): ChatSendController {
     if (!pendingDraft) return
     const activeDelivery = deliveryRef.current
     if (activeDelivery?.draft === pendingDraft) {
-      if (!activeDelivery.confirmed) activeDelivery.controller.abort()
+      // Before the message request has left, nothing can have arrived.
+      if (!activeDelivery.posted && !activeDelivery.confirmed) {
+        activeDelivery.controller.abort()
+        return
+      }
+      activeDelivery.stopRequested = true
+      if (activeDelivery.confirmed) void activeDelivery.stopAtCore()
+      else activeDelivery.retryNow?.()
       return
     }
     takeBack(pendingDraft)

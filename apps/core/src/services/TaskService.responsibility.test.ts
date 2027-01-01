@@ -87,6 +87,7 @@ function fakeTransaction() {
       selectAll: () => query,
       select: () => query,
       forUpdate: () => query,
+      forNoKeyUpdate: () => query,
       $if: (condition: boolean, callback: (query: any) => unknown) => condition ? callback(query) : query,
       where: (column: string, _operator: string, value: unknown) => {
         if (column === 'id' && table === 'agent') requestedEmployeeId = String(value)

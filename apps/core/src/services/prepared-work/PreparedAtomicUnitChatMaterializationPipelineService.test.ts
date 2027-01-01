@@ -163,6 +163,7 @@ function fakeSourceDb(
       },
       forShare: () => chain,
       forUpdate: () => chain,
+      forNoKeyUpdate: () => chain,
       orderBy: () => chain,
       limit: () => chain,
       where: (column: string, _operator: string, value: unknown) => {
@@ -245,6 +246,7 @@ function fakeWorkingNoteSourceDb(overrides: {
       select: () => chain,
       where: () => chain,
       forUpdate: () => chain,
+      forNoKeyUpdate: () => chain,
       innerJoin: (_joinedTable: string, build: (join: { onRef: () => unknown }) => unknown) => {
         const join = { onRef: () => join }
         build(join)
@@ -5633,6 +5635,7 @@ describe('classic fallback owner update target', () => {
       select: () => query,
       where: (key: string, operator: string, value: unknown) => { expect(operator).toBe('='); filters.push([key, value]); return query },
       forUpdate: () => { lock(); return query },
+      forNoKeyUpdate: () => { lock(); return query },
       executeTakeFirst: async () => filters.every(([key, value]) => row[key] === value) ? row : undefined,
     }
     const selectFrom = vi.fn().mockReturnValue(query)

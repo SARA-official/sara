@@ -2757,12 +2757,14 @@ export async function persistCompactionBlock(params: {
   intervention: CompactionIntervention | null
   expectedGeneration: number
   receiptPages?: readonly ProactiveCompactionReceiptPage[]
+  /** Nothing was replaced: only the receipt is kept, no generation and no cut. */
+  receiptOnly?: true
 } | {
   intervention?: undefined
 })) {
   const createdAt = params.createdAt ?? new Date()
   await params.db.transaction().execute(async (trx) => {
-    if (params.intervention !== undefined) {
+    if (params.intervention !== undefined && !params.receiptOnly) {
       // A section ends in the past; the session itself changes now.
       const advanced = await advancePromptCompactionGeneration(agentSessionScope(params.tenantId, trx), { sessionId: params.sessionId, generation: params.generation, expectedGeneration: params.expectedGeneration,
         createdAt: params.intervention ? createdAt : new Date() })
@@ -2782,7 +2784,7 @@ export async function persistCompactionBlock(params: {
         session_id: params.sessionId,
         tenant_id: params.tenantId,
         // Legacy workers treat every transcript_summary as a hard history boundary.
-        block_type: params.metadata.compact_view ? 'conversation_compact'
+        block_type: params.metadata.compact_view || params.intervention !== undefined && params.receiptOnly ? 'conversation_compact'
           : params.intervention !== undefined ? 'transcript_summary' : 'context_delivery_receipt',
         generation: params.generation,
         content: params.content,

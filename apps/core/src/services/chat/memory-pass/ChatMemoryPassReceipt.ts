@@ -554,7 +554,7 @@ export async function readChatMemoryPassReceipt(db: Kysely<Database>, scope: Thr
       .where(sql<boolean>`metrics_json->'memory_pass'->>'thread_id'=${scope.threadId}`)
       .where(sql<boolean>`metrics_json->'memory_pass'->>'requested_by_user_id'=${scope.userId}`)
       .where(sql<boolean>`(metrics_json->>'receipt_delivered_turn_id' is null or metrics_json->>'receipt_delivered_turn_id'=${scope.turnId})`)
-      .orderBy('created_at').orderBy('id').forUpdate().execute()
+      .orderBy('created_at').orderBy('id').forNoKeyUpdate().execute()
     const readableTurns = await readableReceiptTurns(trx, scope, jobs.flatMap(job => job.source_job_id ? [job.source_job_id] : []))
     const passes: Array<Record<string, any>> = []
     for (const job of jobs) {

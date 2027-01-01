@@ -14,6 +14,7 @@ vi.mock('../../services/ApiKeyService', async (original) => ({
 }))
 vi.mock('../../services/ModelCapabilityService', () => ({
   hydrateObservedModelCapability: async ({ capability }: { capability: unknown }) => ({ capability }),
+  withEndpointModelFacts: async (_tenantId: string, capability: unknown) => capability,
 }))
 
 function buildProfile(overrides: Partial<RuntimeProfile> = {}): RuntimeProfile {

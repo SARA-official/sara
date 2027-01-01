@@ -81,6 +81,7 @@ function buildClaimableDb(input: {
         selectAll: () => builder,
         where: () => builder,
         forUpdate: () => builder,
+        forNoKeyUpdate: () => builder,
         executeTakeFirst: async () => {
           if (table === 'chat_turn') return { ...turn }
           if (table === 'agent_session') return { ...session }

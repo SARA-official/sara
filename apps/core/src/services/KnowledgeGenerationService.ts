@@ -30,6 +30,7 @@ import {
 } from './TenantEffectiveAISettingsResolver'
 import { createProtectedProviderFetch } from './TenantProviderTransport'
 import { connectorContactAiVisibilityPredicate } from '../connectors/ConnectorSourceAuthorization'
+import { ownServerThinkingOff } from './ModelCapabilityService'
 
 export type SupportedKnowledgeEntityType =
   | 'contact'
@@ -1013,6 +1014,8 @@ export class KnowledgeGenerationService {
           },
         }),
       })
+      const ownServer = await ownServerThinkingOff(input.tenantId, input.generationAuth.credentialId,
+        input.generationAuth.model, this.db)
       // The source may be withdrawn while runtime settings and credentials are being
       // resolved. Recheck immediately before the only provider request in this path.
       if (contactId && !(await this.isContactAiSourceVisible(input.tenantId, contactId))) return null
@@ -1033,6 +1036,7 @@ export class KnowledgeGenerationService {
             provider: input.generationAuth.providerName,
             model: input.generationAuth.model,
           }),
+          ...ownServer,
           messages: [
             {
               role: 'system',

@@ -1,3 +1,4 @@
+import { proseTable, proseTableContentClass } from '@/design-system/patterns/ProseTable'
 import DOMPurify from 'dompurify'
 
 // Notes editor conversion and browser-command helpers. These functions preserve the current
@@ -224,19 +225,27 @@ export function markdownToVisualHtml(markdown: string): string {
 
       const headerCells = parseTableCells(tableLines[0])
       const bodyLines = tableLines.slice(2)
+      // The table looks like the one of a chat answer: same classes from the design system.
+      const alignments = parseTableCells(tableLines[1]).map((cell) =>
+        cell.endsWith(':') ? (cell.startsWith(':') ? proseTable.alignCenter : proseTable.alignRight) : ''
+      )
+      const cellHtml = (tag: 'th' | 'td', className: string, cell: string, index: number) =>
+        `<${tag} class="${[className, alignments[index]].filter(Boolean).join(' ')}">` +
+        `<div class="${proseTableContentClass(cell)}">${parseInlineMarkdownToHtml(cell)}</div></${tag}>`
       const headerHtml = headerCells
-        .map((cell) => `<th>${parseInlineMarkdownToHtml(cell)}</th>`)
+        .map((cell, index) => cellHtml('th', proseTable.tableHeadCell, cell, index))
         .join('')
       const bodyHtml = bodyLines
         .map((row) => {
           const cells = parseTableCells(row)
-          return `<tr>${cells.map((cell) => `<td>${parseInlineMarkdownToHtml(cell)}</td>`).join('')}</tr>`
+          const tone = cells.some((cell) => cell.includes('❌')) ? ` class="${proseTable.tableRowAttention}"` : ''
+          return `<tr${tone}>${cells.map((cell, index) => cellHtml('td', proseTable.tableCell, cell, index)).join('')}</tr>`
         })
         .join('')
 
       out.push(
-        `<div contenteditable="false" data-md-table="${encodeDataValue(tableLines.join('\n'))}">` +
-          `<table><thead><tr>${headerHtml}</tr></thead><tbody>${bodyHtml}</tbody></table></div>`
+        `<div class="${proseTable.tableScroller} ${proseTable.bleedEnd}" contenteditable="false" data-md-table="${encodeDataValue(tableLines.join('\n'))}">` +
+          `<table class="${proseTable.table}"><thead><tr>${headerHtml}</tr></thead><tbody>${bodyHtml}</tbody></table></div>`
       )
       continue
     }

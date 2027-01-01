@@ -402,7 +402,7 @@ function fakeDb(): any {
               return sessionRow(RUN_ID)
             }
           if (prop === 'executeTakeFirstOrThrow') return async () => rowFor(table)
-          if (prop === 'forUpdate') return () => builder(op, table, true)
+          if ((prop === 'forUpdate' || prop === 'forNoKeyUpdate')) return () => builder(op, table, true)
           if (prop === 'then') return undefined
           return () => builder(op, table)
         },

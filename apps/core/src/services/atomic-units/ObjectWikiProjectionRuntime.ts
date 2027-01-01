@@ -118,6 +118,7 @@ export function createObjectWikiModelPort(db: Kysely<Database>): ObjectWikiModel
           userId: input.userId,
           provider: runtime.provider_name,
           model: runtime.model,
+          credentialId: runtime.credentialId,
         })
       } catch (error) {
         return {

@@ -32,6 +32,7 @@ import {
   AUDIO_PRESENTATION_OUTLINE_WORKLOAD,
 } from './audioPresentationConstants'
 import type { OutlineModelAnswer, OutlineModelPort } from './audioPresentationOutline'
+import { ownServerThinkingOff } from '../ModelCapabilityService'
 
 /**
  * The model behind the outline step of "Audio → Präsentation".
@@ -312,6 +313,8 @@ export const directOutlineCompletion: OutlineCompletion = async (request) => {
     capability,
   })
   const thinking = Boolean(profile.thinking_enabled)
+  const ownServer = thinking || profile.reasoning_enabled ? {}
+    : await ownServerThinkingOff(request.tenantId, runtime.credentialId, model)
   const startedAt = Date.now()
   const response = await unwrapAIBudgetExceededError(
     client.chat.completions.create({
@@ -334,6 +337,7 @@ export const directOutlineCompletion: OutlineCompletion = async (request) => {
         thinkingEnabled: thinking,
         thinkingConfig: (profile.thinking_config ?? null) as Record<string, unknown> | null,
       }),
+      ...ownServer,
       ...(capability.reasoningParamLocation === 'reasoning_effort' &&
       profile.reasoning_enabled &&
       profile.reasoning_effort

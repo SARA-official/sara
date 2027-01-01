@@ -396,9 +396,12 @@ describe('KyselyAtomicUnitPersistenceAdapter transaction composition', () => {
     expect(h.begin).toHaveBeenCalledTimes(1)
     expect(h.commit).not.toHaveBeenCalled()
     expect(h.rollback).toHaveBeenCalledTimes(1)
+    // The caller's limits are read before the write's own and set back after it.
     expect(h.statements).toEqual([
+      expect.stringContaining("current_setting('statement_timeout')"),
       "set local lock_timeout = '250ms'",
       "set local statement_timeout = '1500ms'",
+      expect.stringContaining("set_config('statement_timeout'"),
     ])
     await h.db.destroy()
   })

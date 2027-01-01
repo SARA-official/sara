@@ -24,6 +24,14 @@ describe('common canonical write result', () => {
     } else expect(value.code).toEqual(expect.any(String))
   })
 
+  it.each(['SCHEMA_VALIDATION_FAILED', 'NOT_FOUND'])('keeps our own sentence about an argument for %s, no other text', code => {
+    const refusal = { error_code: code, message: 'topic_2: expected a declared field.' }
+    expect(project({ ...refusal, detected: { argument_refusal: true } }, 'my_topics'))
+      .toMatchObject({ outcome: 'rejected', message: refusal.message })
+    expect(project({ ...refusal, message: 'relation "x" does not exist' }, 'my_topics').message)
+      .toBe('Der Schreibvorgang wurde abgelehnt. Es wurde keine Wirkung bestätigt.')
+  })
+
   it('names the switch location only from an explicit disabled-connection code', () => {
     const disabled = project({ error_code: 'POLICY_DENIED', detected: { write_code: 'CONNECTION_WRITE_ACCESS_DISABLED' } }, 'connected_change_propose')
     expect(disabled).toMatchObject({ outcome: 'not_offered', code: 'CONNECTION_WRITE_ACCESS_DISABLED' })

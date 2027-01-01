@@ -73,6 +73,12 @@ export function validationError(
   })
 }
 
+/** A refusal in a sentence this product wrote itself, which a write result therefore keeps (writeResult.ts).
+ * Never pass it text that was caught: that can quote the database, a provider or a record. */
+export function ownRefusal(sentence: string): string {
+  return validationError(sentence, { argument_refusal: true })
+}
+
 export function occError(message: string): string {
   return formatStructuredError({
     error_code: 'OCC_ERROR',

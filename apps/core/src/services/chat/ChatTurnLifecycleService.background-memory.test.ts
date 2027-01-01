@@ -17,7 +17,7 @@ function database() {
     state.inTransaction = true
     try { return await work(db) } finally { state.inTransaction = false }
   } }), selectFrom: () => {
-    const q: any = { selectAll: () => q, where: () => q, forUpdate: () => q, executeTakeFirst: async () => turn }
+    const q: any = { selectAll: () => q, where: () => q, forUpdate: () => q, forNoKeyUpdate: () => q, executeTakeFirst: async () => turn }
     return q
   }, updateTable: () => {
     let patch: any

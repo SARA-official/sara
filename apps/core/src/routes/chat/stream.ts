@@ -261,6 +261,12 @@ async function waitForChatMessageRequestTurn(params: {
   messageRequestKey: string
   deadline: number
   signal: AbortSignal
+  /**
+   * For Stop, which may name a submit that never arrived or that gets no turn: instead of waiting for the
+   * turn to appear, answer what is known. `false` nothing is under this key, `true` the message is stored
+   * without a turn, `null` its acceptance did not end in a known way.
+   */
+  withoutTurn?: (stored: boolean | null) => void
 }): Promise<Awaited<ReturnType<typeof chatTurnLifecycleService.getByUserMessage>>> {
   const idempotencyKey = resolveChatMessageIdempotencyKey({
     tenantId: params.tenantId, threadId: params.threadId, userId: params.userId,
@@ -307,7 +313,11 @@ async function waitForChatMessageRequestTurn(params: {
           action.idempotency_key !== idempotencyKey) {
         throw new Error('The requested message correlation did not match.')
       }
-      if (action.status === 'error') throw new Error('The requested message could not be accepted.')
+      if (action.status === 'error') {
+        if (!params.withoutTurn) throw new Error('The requested message could not be accepted.')
+        params.withoutTurn(null)
+        return null
+      }
       if (action.status === 'success') {
         const data = action.result_json?.data
         const created = Array.isArray(data) ? data.find((item: any) =>
@@ -321,7 +331,15 @@ async function waitForChatMessageRequestTurn(params: {
         const turn = await acceptedTurn(message.id)
         if (turn) return turn
         if (params.signal.aborted) return null
+        // The command succeeds only after the turn of its message is admitted, so none is coming.
+        if (params.withoutTurn) {
+          params.withoutTurn(true)
+          return null
+        }
       }
+    } else if (params.withoutTurn) {
+      params.withoutTurn(false)
+      return null
     }
     if (Date.now() >= params.deadline) break
     await new Promise<void>(resolve => {
@@ -336,8 +354,13 @@ async function waitForChatMessageRequestTurn(params: {
     })
   }
   if (params.signal.aborted) return null
+  if (params.withoutTurn) {
+    params.withoutTurn(null)
+    return null
+  }
   throw new Error('The requested message was not accepted before the foreground wait ended.')
 }
+export { waitForChatMessageRequestTurn }
 
 interface ChatReplyDeltaEvent {
   tenant_id: string

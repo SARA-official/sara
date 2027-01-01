@@ -1,3 +1,4 @@
+import { sql } from 'kysely'
 import { neutralizeServerEnvelopes } from '../../ai-employees/canonical/runtime/serverEnvelopeNeutralization'
 import { loadSourceTurnOwnerPrompt, renderSharedSaraVoicePrefix } from '../../ai-employees/canonical/sharedVoice'
 import { loadCanonicalPromptContext } from '../../ai-employees/canonical/promptContext'
@@ -134,6 +135,7 @@ export function buildTitlePrompt(messages: readonly TranscriptMessageRow[]): str
     'Rules:',
     `- Keep it well under ${THREAD_TITLE_MAX_LENGTH} characters — a few words, not a sentence.`,
     '- Output ONLY the title text: no quotes, no markdown, no trailing punctuation, no preamble.',
+    '- Write the title in the SAME language the user wrote in below. Never translate it.',
     "- Name the topic in your own words; do not just repeat the user's message verbatim.",
     '- If you cannot confidently do this — not enough content yet, or you are unsure of the',
     `  language — output exactly: ${MODEL_DECLINED_TOKEN}`,
@@ -214,6 +216,8 @@ class ChatThreadTitleService {
       .select(['id', 'role', 'content'])
       .where('thread_id', 'in', ownedThread.select('id'))
       .where('role', 'in', ['user', 'assistant'])
+      // A failure notice is stored as an assistant row. It is not SARA's answer and never names a chat.
+      .where(sql<boolean>`chat_messages.semantic_type IS DISTINCT FROM 'error_notice'`)
       .orderBy('created_at', 'asc')
       .limit(4)
       .execute()

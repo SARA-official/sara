@@ -7,7 +7,7 @@ import { coreEngine } from '../../../../coreengine'
 import { writeDisplayNames } from '../../../../coreengine/presenter/confirmedWriteDisplay'
 import type { TaskAgreementBeforeActionInput } from '../../../../services/read-adapters/DevelopmentKnowledgeBeforeAction'
 import { findTasksClosedToAi } from '../../../../db/repositories/objectRef'
-import { actingUserRefusalError, executionError, notFoundError, occError, policyDeniedError, validationError } from './errors'
+import { actingUserRefusalError, executionError, notFoundError, ownRefusal, occError, policyDeniedError, validationError } from './errors'
 import { isSameWorkspaceUser, type CanonicalAgentExecutorContext } from './shared'
 
 interface TaskMutationPayload {
@@ -139,12 +139,12 @@ export async function executeCanonicalAgentTaskMutationTool(
   const { input, parsed } = ctx
   if (input.toolName !== 'task_update' && input.toolName !== 'task_delete') return null
   if (!input.userId)
-    return validationError('Task mutation requires an authenticated requesting user.')
+    return ownRefusal('Task mutation requires an authenticated requesting user.')
 
   const payload = parsed.data as TaskMutationPayload
   const idempotencyKey = canonicalTaskMutationIdempotencyKey(input, payload)
   if (!idempotencyKey) {
-    return validationError('Task mutation requires durable session, run, and step identity.')
+    return ownRefusal('Task mutation requires durable session, run, and step identity.')
   }
   const target = await readAuthorizedTaskMutationTarget(ctx, payload.task_id)
   if (target.task === null) return target.refusal
@@ -154,7 +154,7 @@ export async function executeCanonicalAgentTaskMutationTool(
     payload.assignee_user_profile_id != null &&
     payload.assigned_agent_id != null
   ) {
-    return validationError('A task may be assigned to a user or an AI employee, not both.')
+    return ownRefusal('A task may be assigned to a user or an AI employee, not both.')
   }
 
   const protectedText = input.toolName === 'task_update'
@@ -179,7 +179,7 @@ export async function executeCanonicalAgentTaskMutationTool(
     ...(payload.ai_routing_keys !== undefined ? { ai_routing_keys: payload.ai_routing_keys } : {}),
   }
   if (input.toolName === 'task_update' && Object.keys(updatePayload).length === 1) {
-    return validationError('Task update requires at least one field to change.')
+    return ownRefusal('Task update requires at least one field to change.')
   }
 
   const agreementAdvice = input.toolName === 'task_update'

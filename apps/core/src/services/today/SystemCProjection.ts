@@ -26,6 +26,8 @@ const projectedEffect=z.preprocess(value=>{
 const matter=todayEditorialMatterSchema.omit({effects:true}).extend({proposed_effects:z.array(projectedEffect).optional(),title:z.string().min(1),source_refs:refs.min(1),source_handles:z.array(z.number().int().positive()),items:z.array(source),category_label:z.string(),primary_refs:refs.optional(),editorial_run_id:z.string().uuid().optional(),entry_revision:z.string().regex(/^[a-f0-9]{64}$/).optional(),card_date_at:stamp.nullable().optional()}).strip()
 /** A stored layer is data, not a trusted type assertion. No Zod effects enter the tool graph. */
 const layerSchema=z.object({
+  unavailable_refs:refs.optional(),
+  withdrawn_sources:z.array(z.enum(['deleted','access','unavailable'])).optional(),
   version:z.literal(1),input_hash:z.string().min(1),editorial_built_at:stamp,
   local_day:z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),time_zone:z.string().optional(),
   greeting:z.object({text:z.string().min(1),intro:z.string().optional(),source_refs:refs.min(1),reused_from:stamp.optional()}).nullable(),
@@ -92,16 +94,25 @@ export function projectSystemCDeadlineClock(page:TodayBriefPage,now:Date):TodayB
 
 /** Read-time C edition over the authorized raw inventory. */
 export function projectSystemC(savedRaw:TodayBriefPage,storedLayer:unknown,excludedRefs:readonly string[]=[],now:Date=new Date()):TodayBriefPage {
-  const raw=currentRawPage(savedRaw)
+  let raw=currentRawPage(savedRaw)
   if(!layerSchema.safeParse(storedLayer).success)return raw
   // Keep the original marked tree: schema parsing would strip current registry annotations.
   const layer=storedLayer as SystemCLayer
+  // A removed editorial card must not reveal the same mail again through its underlying raw row.
+  if(layer.unavailable_refs?.length){
+    const denied=new Set(layer.unavailable_refs)
+    const allowed=(item:{id?:string;ref?:string;source_refs?:string[]})=>!ownRefs(item).some(ref=>denied.has(ref))
+    const visible=(item:TodayBriefItem):boolean=>allowed(item)&&!item.sources?.some(source=>source.ref&&denied.has(source.ref))
+      &&(!item.source_entries||item.source_entries.every(visible))
+    raw={...raw,items:raw.items.filter(visible),background_history:raw.background_history?.filter(allowed),
+      hints:raw.hints?.filter(allowed)}
+  }
   const keys=new Set<string>(),all=Object.values(layer.sections).flatMap(bucket=>bucket.matters)
   for(const [section,bucket] of Object.entries(layer.sections))for(const item of bucket.matters){
     if(item.section!==section||keys.has(item.matter_key)||item.items.some(source=>!item.source_refs.includes(source.ref))||primaryRefs(item).some(ref=>!item.source_refs.includes(ref)))return raw
     keys.add(item.matter_key)
   }
-  const testRefs=new Set<string>(excludedRefs)
+  const testRefs=new Set<string>([...excludedRefs,...(layer.unavailable_refs??[])])
   const collectTests=(node:unknown)=>{
     if(Array.isArray(node)){node.forEach(collectTests);return}
     if(!node||typeof node!=='object')return
@@ -229,6 +240,7 @@ export function projectSystemC(savedRaw:TodayBriefPage,storedLayer:unknown,exclu
   // carries its original time, so the page labels it as an older edition and never presents it as a new-day introduction.
   // The raw deterministic greeting and original Stand remain available.
   const page:TodayBriefPage={...raw,...(raw.hints?{hints:raw.hints.filter(hint=>hint.type!=='overlap'||!notPersonal(hint.source_refs))}:{}),
+    ...(layer.withdrawn_sources?.length?{withdrawn_sources:layer.withdrawn_sources}:{}),
     items:[...cards,...remaining],editorial_greeting:greeting??undefined,editorial_greeting_reused_at:greeting?reusedAt:undefined,editorial_intro:intro,summary:greeting?(intro===undefined?[greeting]:intro?[intro]:[]):raw.summary}
   page.counts=todayPageCounts(page)
   return projectSystemCDeadlineClock(appendHistory(page,expiredEntries),now)

@@ -68,6 +68,7 @@ import { createProtectedProviderFetch } from './TenantProviderTransport'
 import { aiCallTraceService, aiToolCallTraceService, isBrokenToolCall } from '../ai-runtime/traces'
 import { aiModelRuntimeResolver } from './AIModelRuntimeResolver'
 import { beginLogolyticsProviderCall, withoutLogolyticsProviderCall } from '../observability/logolytics'
+import { ownServerThinkingOff } from './ModelCapabilityService'
 
 /** Inspect the serialized wire request, never retain an image URL or its bytes. */
 function imageInputDiagnostics(request: Record<string, unknown>) {
@@ -287,6 +288,12 @@ export class AIService implements ChatTurnGateway {
     return limit.maxTokens === null ? {} : { max_tokens: limit.maxTokens }
   }
 
+  /** A workload that says thinking off says it to a model on the operator's own server too. */
+  private ownServerThinking(): Promise<Record<string, unknown>> {
+    return this.providerThinkingMode === 'disabled'
+      ? ownServerThinkingOff(this.tenantId, this.primaryCredentialId, this.model) : Promise.resolve({})
+  }
+
   /** Anthropic's Messages API rejects a request without max_tokens; never invent one. */
   private requiredOutputLimit(override?: number): number {
     return requireRequestOutputLimit({
@@ -477,6 +484,7 @@ export class AIService implements ChatTurnGateway {
                 : ('openai_chat_completions' as const)
       // Unknown model details stay unknown: these conservative adapter placeholders never
       // filter the primary's SDK-shaped request and are never persisted as model facts.
+      const ownServerOff = !registered && Object.keys(await this.ownServerThinking()).length > 0
       const capability = registered
         ? {
             ...registered,
@@ -497,7 +505,7 @@ export class AIService implements ChatTurnGateway {
             reasoningParamLocation: 'none' as const,
             supportedReasoningEfforts: [],
             supportsThinking: false,
-            thinkingParamLocation: 'none' as const,
+            thinkingParamLocation: ownServerOff ? 'reasoning_effort_off' as const : 'none' as const,
             supportedThinkingModes: [],
             requiresReasoningReplayForToolCalls: false,
             preservesNativeToolTranscript: false,
@@ -855,11 +863,13 @@ Be precise and accurate in your responses`,
       openaiMessages.unshift({ role: 'system', content: systemPrompt })
     }
 
+    const ownServer = await this.ownServerThinking()
     const response = await unwrapAIBudgetExceededError(
       this.openaiClient.chat.completions.create({
         model: this.model,
         messages: openaiMessages as any,
         ...this.openAIOutputLimitParam(),
+        ...ownServer,
       })
     )
 
@@ -1293,6 +1303,7 @@ Be precise and accurate in your responses`,
       raw = await withoutLogolyticsProviderCall(() => dispatcher.call({
         providerRequest,
         runtime_context: input.runtimeContext,
+        ...(input.signal ? { signal: input.signal } : {}),
         onTransportStarted: input.onTransportStarted,
         ...(input.beforeSend ? { beforeSend: input.beforeSend } : {}),
         ...(this.recheckSource ? { recheckSource: this.recheckSource } : {}),
@@ -1673,8 +1684,9 @@ Be precise and accurate in your responses`,
     })
     let response
     try {
+      const ownServer = await this.ownServerThinking()
       response = await unwrapAIBudgetExceededError(
-        this.openaiClient.chat.completions.create(this.openAIChatRequest(input) as any)
+        this.openaiClient.chat.completions.create({ ...this.openAIChatRequest(input), ...ownServer } as any)
       )
     } catch (error) {
       providerCall.finish({ status: 'failed', errorCode: (error as { code?: unknown } | null)?.code })

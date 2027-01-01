@@ -458,8 +458,18 @@ export function coerceSchemaArguments(payload: unknown, schema: z.ZodType, repai
     const atChangedPath = (issues: readonly z.ZodIssue[], change: Coercion): boolean => flatten(issues).some(issue =>
       change.path.every((part, index) => issue.path[index] === part))
     const full = new Map<string, { payload: unknown; plan: Coercion[] }>()
+    // A field with two object forms fails as a union, whose inner paths start at the field. Text there is still one
+    // container to decode. Left as a union it also kept every other field of the call from being decoded.
+    const asContainer = (issue: z.ZodIssue): z.ZodIssue => {
+      if (issue.code !== 'invalid_union' || typeof argumentAtPath(normalized, issue.path) !== 'string') return issue
+      const forms = issue.errors.flat(), first = forms[0]
+      return first?.code === 'invalid_type' && (first.expected === 'object' || first.expected === 'array') &&
+        forms.every(form => form.code === 'invalid_type' && form.expected === first.expected && !form.path.length)
+        ? { ...first, path: issue.path } : issue
+    }
+    const found = checked.error.issues.map(asContainer)
     // Check individual candidates only. Never enumerate combinations of alternative forms.
-    for (const issue of flatten(checked.error.issues)) {
+    for (const issue of flatten(found)) {
       for (const change of choicesFor(issue)) {
         const candidate = applyCoercion(normalized, change)
         if (schema.safeParse(candidate).success) full.set(JSON.stringify(candidate), { payload: candidate, plan: [change] })
@@ -486,7 +496,7 @@ export function coerceSchemaArguments(payload: unknown, schema: z.ZodType, repai
         }
         return selected
       }
-      const issues = selectIssues(checked.error.issues)
+      const issues = selectIssues(found)
       if (!issues) return normalized
       const changes = new Map<string, Coercion>()
       for (const issue of issues) {

@@ -169,6 +169,10 @@ function createFakeDb(store: FakeStore, hooks: FakeHooks = {}) {
         locking = true
         return builder
       },
+      forNoKeyUpdate: () => {
+        locking = true
+        return builder
+      },
       limit: (value: number) => {
         limit = value
         return builder

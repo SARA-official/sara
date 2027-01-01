@@ -314,7 +314,7 @@ export async function commitAgreement(
   }
 
   const messages = await trx.selectFrom('chat_messages').selectAll().where('thread_id', '=', source.threadId)
-    .where('id', 'in', [input.sourceMessageId, input.confirmingMessageId]).orderBy('id').forUpdate().execute()
+    .where('id', 'in', [input.sourceMessageId, input.confirmingMessageId]).orderBy('id').forNoKeyUpdate().execute()
   const proposed = messages.find(message => message.id === input.sourceMessageId)
   const confirming = messages.find(message => message.id === input.confirmingMessageId)
   if (!proposed?.content?.trim() || !confirming?.content?.trim() || confirming.role !== 'user' ||

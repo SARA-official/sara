@@ -156,3 +156,11 @@ it('stores what a sign stood for, so that a later turn issues a sign that opens'
   expect(restoreIssuedReferences(note, store, owner)).toBe('Read ' + value + ', not broker_chat_thread_900.')
   expect(restoreIssuedReferences(note, store, { ...owner, actorId: 'other' })).toBe(note)
 })
+
+it('reads a typed sign written behind its own type as one reference', () => {
+  const value = 'person:' + uuid
+  const store: ModelReferenceState = { modelReferences: new Map([['broker_person_3', { ...scope, handle: 'broker_person_3', value }]]) }
+  expect(resolveModelReferences({ record_ref: 'person:broker_person_3', reads: JSON.stringify([{ record_ref: 'person:broker_person_3' }]) }, store, scope))
+    .toEqual({ record_ref: value, reads: JSON.stringify([{ record_ref: value }]) })
+  expect(resolveModelReferences('broker_person_3 and contact:broker_person_3', store, scope)).toBe(value + ' and contact:' + value)
+})

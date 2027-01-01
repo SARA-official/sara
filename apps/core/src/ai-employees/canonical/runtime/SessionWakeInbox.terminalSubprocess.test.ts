@@ -51,6 +51,7 @@ function transactionFixture(
       query.where = vi.fn(() => query)
       query.orderBy = vi.fn(() => query)
       query.forUpdate = vi.fn(() => query)
+      query.forNoKeyUpdate = query.forUpdate
       query.executeTakeFirst = vi.fn(async () => {
         if (table === 'agent_session')
           return {

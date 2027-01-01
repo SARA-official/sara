@@ -359,6 +359,16 @@ describe('a source that may no longer be shown', () => {
     expect(calls.model).not.toHaveBeenCalled()
   })
 
+  // Seen live on 2027-01-01: stopped 0.6 s after the program began, and the chat said that what it had collected cannot be shown.
+  it('holds nothing back of a program that was still running and had no result yet', async () => {
+    const program = (stored: object) => step('code.run', 3, 4, {}, { status: 'running', result_status: 'running', completed_at: null, ...stored })
+    expect((await collect('cancelled_by_user', [program({ result_json: {} })], {}))?.content).toBe('Zwischenstand: Der Lauf wurde gestoppt.\n\nDer Bericht ist fertig.')
+    expect(material()).not.toContain('Withheld')
+    calls.model.mockClear()
+    expect((await collect('cancelled_by_user', [program({ result_json: { tool_result: 'PROGRAM TEXT' } })], {}))?.content).toBe('Zwischenstand: Der Lauf wurde gestoppt.\n\n' + nothing)
+    expect(calls.model).not.toHaveBeenCalled()
+  })
+
   it('writes nothing when the check could not be answered', async () => {
     calls.check.mockRejectedValue(new Error('connection lost'))
     await expect(collect('runtime_timeout', [note()], {})).rejects.toThrow('connection lost')

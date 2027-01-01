@@ -98,7 +98,7 @@ async function resolveOwnedMailAccounts(
 ) {
   const owned = await db
     .selectFrom('integration_account')
-    .select(['id', 'provider', 'updated_at', 'last_full_sync_at', 'last_delta_sync_at'])
+    .select(['id', 'provider', 'status', 'updated_at', 'last_full_sync_at', 'last_delta_sync_at'])
     .where('tenant_id', '=', tenantId)
     .where('user_id', '=', principalId)
     .where(mailboxReadAccountPredicate('integration_account', principalId, false))
@@ -212,11 +212,13 @@ export async function resolveAuthorizedContactScopeForPrincipal(
     }
     addresses = points.map((point) => point.value_norm).sort()
   }
+  // A mailbox contributes what decides its rights (which one, connected or not), never what a sync
+  // writes on its row. A new or changed mail moves the dataset revision of the read that pages it.
   const permissionRevision = createHash('sha256')
     .update(
       JSON.stringify([
         contact.updated_at.toISOString(),
-        selected.map((row) => [row.id, row.provider, row.updated_at.toISOString()]).sort(),
+        selected.map((row) => [row.id, row.provider, row.status]).sort(),
       ])
     )
     .digest('hex')
@@ -333,7 +335,7 @@ export async function resolveAuthorizedCompanyContactScope(
       JSON.stringify([
         company.updated_at.toISOString(),
         contacts.map((contact) => [contact.id, contact.updated_at.toISOString()]).sort(),
-        selected.map((row) => [row.id, row.provider, row.updated_at.toISOString()]).sort(),
+        selected.map((row) => [row.id, row.provider, row.status]).sort(),
       ])
     )
     .digest('hex')

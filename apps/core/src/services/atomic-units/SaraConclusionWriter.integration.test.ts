@@ -18,13 +18,14 @@ import * as proactiveMailEvidence from '../chat/ProactiveMailEvidence'
 import { CHAT_ATOMIC_UNIT_MATERIALIZATION_CAPABILITY_ID, CHAT_ATOMIC_UNIT_MATERIALIZATION_CAPABILITY_VERSION } from '../chat/ChatAtomicUnitMaterializationContract'
 import { resolveChatIngressSender } from '../chat/ChatMessageSender'
 import { readRunningToolArtifact } from '../chat/ChatAtomicUnitSourceRegistrationService'
-import { findQuoteSpan } from '../chat/RunDocumentQuoteEvidence'
+import { findQuoteSpan, listDocumentQuoteCandidates } from '../chat/RunDocumentQuoteEvidence'
 import { authorizeShortenedHistoricalMailArtifacts } from '../chat/memory-pass/ChatMemoryPassExternalSource'
 import { EmailRetrievalGatewayService } from '../retrieval/EmailRetrievalGatewayService'
 import { KyselyEmailMessageSemanticSourceRepository } from '../semantic-memory/sources/KyselyEmailMessageSemanticSourceRepository'
 import { runWithDatabaseTenantContext } from '../DatabaseTenantContext'
 import { getAtomicContextProfileContract } from './AtomicContextProfileContract'
 import { AtomicUnitStore, KyselyAtomicUnitPersistenceAdapter, TENANT_WORKSPACE_KEY } from './AtomicUnitStore'
+import { KnowledgeRetractionService } from './KnowledgeRetractionService'
 import { KnowledgeRunAuthorityError, type KnowledgeRunScope } from './KnowledgeRunAuthority'
 import { writeSaraConclusion } from './SaraConclusionWriter'
 
@@ -89,16 +90,19 @@ describe('SARA conclusion in a live knowledge writer step', () => {
       VALUES (${agentId}::uuid, ${tenantId}::uuid, 'conclusion-fixture', 'communicator',
         ${`conclusion-fixture-${agentId}`}, 'Conclusion fixture', 'active')`.execute(admin)
 
-    const current = getAtomicContextProfileContract('current')
+    // A receipt read of chat.source_fact goes through the timeline profile: the label had an event version.
     const rolloutEvidence = { schema: 'sara.toolbroker.rollout-decision-evidence.v1', transition: {
       operator_activation_opt_in: true, operator_activation_allowed: true, operator_activation_scorecard_required: false,
       target_scorecard_required: false, legal_transition: true, operator_activation_target_stage: 'default',
     } }
-    await sql`INSERT INTO public.tool_broker_capability_rollout_decision
-      (tenant_id, capability_id, capability_version, idempotency_key, to_stage, decision, reason, evidence_json, decision_hash)
-      VALUES (${tenantId}::uuid, ${current.rolloutCapabilityId}, ${current.rolloutCapabilityVersion}, ${randomUUID()},
-        'default', 'applied', 'TEST conclusion fact read', ${JSON.stringify(rolloutEvidence)}::jsonb, ${'c'.repeat(64)})`
-      .execute(admin)
+    for (const name of ['current', 'timeline'] as const) {
+      const profile = getAtomicContextProfileContract(name)
+      await sql`INSERT INTO public.tool_broker_capability_rollout_decision
+        (tenant_id, capability_id, capability_version, idempotency_key, to_stage, decision, reason, evidence_json, decision_hash)
+        VALUES (${tenantId}::uuid, ${profile.rolloutCapabilityId}, ${profile.rolloutCapabilityVersion}, ${randomUUID()},
+          'default', 'applied', 'TEST conclusion fact read', ${JSON.stringify(rolloutEvidence)}::jsonb, ${'c'.repeat(64)})`
+        .execute(admin)
+    }
   })
 
   afterEach(async () => {
@@ -108,6 +112,14 @@ describe('SARA conclusion in a live knowledge writer step', () => {
     vi.restoreAllMocks()
     vi.unstubAllEnvs()
   })
+
+  /** Fixture rows whose source triggers require the tenant of the row. */
+  function asTenant<T>(work: (trx: Kysely<Database>) => Promise<T>) {
+    return admin.transaction().execute(async trx => {
+      await sql`SELECT set_config('app.tenant_id', ${tenantId}, true)`.execute(trx)
+      return work(trx)
+    })
+  }
 
   function runAs<T>(fixture: Fixture, work: () => T) {
     return runWithDatabaseTenantContext({ tenantId, userId, tenantRole: 'owner',
@@ -212,7 +224,7 @@ describe('SARA conclusion in a live knowledge writer step', () => {
       const persisted = await admin.selectFrom('atomic_unit_head as head')
         .innerJoin('atomic_unit_assessment as assessment', 'assessment.id', 'head.current_assessment_id')
         .innerJoin('object_ref as subject', 'subject.id', 'head.subject_object_ref_id')
-        .select(['head.exposure_state', 'head.label_major_version', 'head.primary_scope_object_ref_id',
+        .select(['head.exposure_state', 'head.label_semantic_major_version as label_major_version', 'head.primary_scope_object_ref_id',
           'assessment.resolved_authority_class', 'assessment.confirmation_state',
           'subject.id as subject_ref_id', 'subject.object_type', 'subject.object_id'])
         .where('head.tenant_id', '=', tenantId).where('head.current_unit_id', '=', unitId).executeTakeFirstOrThrow()
@@ -292,7 +304,9 @@ describe('SARA conclusion in a live knowledge writer step', () => {
     { state: 'readable', receipt: 'budget-cut', cut: true, noAiUsage: false },
     { state: 'NoAI', receipt: 'complete', cut: false, noAiUsage: true },
     { state: 'NoAI', receipt: 'budget-cut', cut: true, noAiUsage: true },
-  ])('reopens a $state document from a $receipt batch child completed before my_topics', async ({ cut, noAiUsage }) => {
+    { state: 'readable, then NoAI', receipt: 'budget-cut', cut: true, noAiUsage: false, after: 'no_ai' },
+    { state: 'readable, then deleted', receipt: 'complete', cut: false, noAiUsage: false, after: 'deleted' },
+  ])('reopens a $state document from a $receipt batch child completed before my_topics', async ({ cut, noAiUsage, after }) => {
     const fixture = await seedRun()
     const assetId = randomUUID()
     const versionId = randomUUID()
@@ -370,8 +384,47 @@ describe('SARA conclusion in a live knowledge writer step', () => {
       .where('evidence.tenant_id', '=', tenantId).where('evidence.unit_id', '=', result.unitId!)
       .where('evidence.evidence_role', '=', 'supporting').executeTakeFirstOrThrow()
     expect(evidence).toMatchObject({
-      object_type: 'asset', object_id: assetId, quote_text: sourceQuote, locator_json: { type: 'whole_object' },
+      object_type: 'asset', object_id: assetId, quote_text: sourceQuote,
+      locator_json: { type: 'text_span', start_offset: 7996, end_offset: 7996 + sourceQuote.length },
     })
+    if (!after) return
+    // What the thought shows of its findings: only a unit that is active with an active source.
+    const shown = () => runAs(fixture, async () => {
+      const unit = await new KnowledgeRetractionService(db).readReceiptUnit({ tenantId, userId, unitId: result.unitId! })
+      return Boolean(unit?.activated && unit.source_state === 'active')
+    })
+    expect(await shown()).toBe(true)
+    await asTenant(trx => trx.updateTable('assets')
+      .set(after === 'no_ai' ? { no_ai_usage: true } : { deleted_at: new Date() })
+      .where('id', '=', assetId).execute())
+    expect(await shown()).toBe(false)
+  })
+
+  it('leaves out only a document whose stored text lacks a word of the quote', async () => {
+    const fixture = await seedRun()
+    const quote = 'Delivery status: The parcel seal still needs to be checked.'
+    const ids = { holds: randomUUID(), lacks: randomUUID(), blank: randomUUID(), unknown: randomUUID() }
+    const texts = { holds: 'Delivery status:\r\n\t The parcel seal still needs to be checked.',
+      lacks: 'Delivery status: The parcel seal was checked.', blank: undefined }
+    for (const [name, text] of Object.entries(texts)) {
+      const assetId = ids[name as keyof typeof texts], versionId = randomUUID()
+      await sql`
+        INSERT INTO assets (id, tenant_id, owner_id, title, original_filename, mime, size_bytes, current_version, status)
+        VALUES (${assetId}, ${tenantId}, ${userId}, 'TEST quote candidates', 'test.txt', 'text/plain', 64, 1, 'ready')
+      `.execute(admin)
+      await sql`
+        INSERT INTO asset_versions (id, asset_id, version_number, storage_bucket, storage_path, filename,
+          mime, size_bytes, status, created_by)
+        VALUES (${versionId}, ${assetId}, 1, 'assets', ${`documents/${versionId}`}, 'test.txt',
+          'text/plain', 64, 'ready', ${userId})
+      `.execute(admin)
+      if (text !== undefined) await sql`
+        INSERT INTO asset_text (asset_version_id, text_plain, text_source) VALUES (${versionId}, ${text}, 'txt')
+      `.execute(admin)
+    }
+    const refs = Object.values(ids).map(id => `asset:${id}`)
+    const kept = await runAs(fixture, () => listDocumentQuoteCandidates(db, { tenantId, refs, quote }))
+    expect([...kept].sort()).toEqual([ids.holds, ids.blank, ids.unknown].map(id => `asset:${id}`).sort())
   })
 
   it.each([
@@ -465,14 +518,16 @@ describe('SARA conclusion in a live knowledge writer step', () => {
       (tenant_id, capability_id, capability_version, idempotency_key, to_stage, decision, reason, evidence_json, decision_hash)
       SELECT tenant_id, ${CHAT_ATOMIC_UNIT_MATERIALIZATION_CAPABILITY_ID}, ${CHAT_ATOMIC_UNIT_MATERIALIZATION_CAPABILITY_VERSION},
         ${randomUUID()}, to_stage, decision, reason, evidence_json, ${'d'.repeat(64)}
-      FROM public.tool_broker_capability_rollout_decision WHERE tenant_id = ${tenantId}`.execute(admin)
+      FROM public.tool_broker_capability_rollout_decision WHERE tenant_id = ${tenantId}
+        AND capability_id = ${getAtomicContextProfileContract('current').rolloutCapabilityId}`.execute(admin)
     await admin.insertInto('agent_session_step').values({
       id: readId, tenant_id: tenantId, session_id: sessionId, run_id: runId, step_index: 1, tool_call_id: readId,
       tool_key: 'artifact_create', handler_kind: 'write', input_json: { spec: { blocks: [{ text: sourceQuote }] } },
       status: 'completed', result_status: 'success', result_json: { tool_result: '{}' },
       created_at: readAt, started_at: readAt, completed_at: readAt,
     } as never).execute()
-    const payload = { statement: 'TEST The parcel seal has been inspected.', quote: 'TEST The seal check is complete.' }
+    const payload = { statement: 'TEST The parcel seal has been inspected.', quote: 'TEST The seal check is complete.',
+      category: 'source_fact', label_key: 'chat.source_fact' }
     const ctx = { db, parsed: { data: payload },
       input: { tenantId, userId, toolName: 'knowledge_remember', payload,
         runtime: { sessionId, runId, stepId, chatThreadId: threadId, chatTurnId: turnId,
@@ -552,33 +607,35 @@ describe('SARA conclusion in a live knowledge writer step', () => {
       learning: { ...DEFAULT_SEMANTIC_MEMORY_SOURCE_SETTINGS.learning, research_results: 'always' } }
     await admin.insertInto('tenant_settings').values({ tenant_id: tenantId,
       key: 'semantic_memory.sources.v1', value: settings } as never).execute()
-    await sql`
-      INSERT INTO email_thread (id, tenant_id, user_id, source_provider, source_account_id, source_object_id, last_message_at)
-      VALUES (${threadId}, ${tenantId}, ${userId}, 'imap', ${accountId}, ${threadId}, now())
-    `.execute(admin)
-    await sql`
-      INSERT INTO email_message (id, tenant_id, user_id, thread_id, source_provider, source_account_id,
-        source_object_id, provider_message_id, from_email_norm, to_emails_norm,
-        subject, body_clean_text, body_html, snippet, received_at, direction)
-      SELECT id, ${tenantId}::uuid, ${userId}::uuid, ${threadId}::uuid, 'imap', ${accountId}::uuid,
-        id::text, id::text, 'sender@example.test', '["owner@example.test"]'::jsonb,
-        CASE WHEN id = ${messageId}::uuid AND ${match}::text = 'subject' THEN ${quote} ELSE 'TEST parcel' END,
-        CASE WHEN id = ${messageId}::uuid AND ${match}::text IN ('body', 'whitespace') THEN ${sourceQuote}
-          WHEN id = ${messageId}::uuid AND ${match}::text IN ('html', 'snippet') THEN NULL
-          ELSE ${quote.toLowerCase()} END,
-        CASE WHEN id = ${messageId}::uuid AND ${match}::text = 'html'
-          THEN ${`<p>${quote.replace('&', '&amp;')}</p>`} END,
-        CASE WHEN id = ${messageId}::uuid AND ${match}::text = 'snippet' THEN ${quote} END, now(), 'inbound'
-      FROM unnest(${ids}::uuid[]) AS candidates(id)
-    `.execute(admin)
-    const identity = await new KyselyEmailMessageSemanticSourceRepository(admin)
-      .readCurrentIdentity({ tenantId, sourceObjectId: messageId })
-    expect(identity).toBeDefined()
-    await admin.insertInto('object_ref').values({
-      tenant_id: tenantId, object_type: 'email_message', object_id: messageId, source_hash: identity!.sourceHash,
-      owner_user_id: userId, source_account_id: accountId, source_kind: 'provider_synced',
-      visibility_scope: 'tenant', no_ai_usage: noAi,
-    }).execute()
+    await asTenant(async trx => {
+      await sql`
+        INSERT INTO email_thread (id, tenant_id, user_id, source_provider, source_account_id, source_object_id, last_message_at)
+        VALUES (${threadId}, ${tenantId}, ${userId}, 'imap', ${accountId}, ${threadId}, now())
+      `.execute(trx)
+      await sql`
+        INSERT INTO email_message (id, tenant_id, user_id, thread_id, source_provider, source_account_id,
+          source_object_id, provider_message_id, from_email_norm, to_emails_norm,
+          subject, body_clean_text, body_html, snippet, received_at, direction)
+        SELECT id, ${tenantId}::uuid, ${userId}::uuid, ${threadId}::uuid, 'imap', ${accountId}::uuid,
+          id::text, id::text, 'sender@example.test', '["owner@example.test"]'::jsonb,
+          CASE WHEN id = ${messageId}::uuid AND ${match}::text = 'subject' THEN ${quote} ELSE 'TEST parcel' END,
+          CASE WHEN id = ${messageId}::uuid AND ${match}::text IN ('body', 'whitespace') THEN ${sourceQuote}
+            WHEN id = ${messageId}::uuid AND ${match}::text IN ('html', 'snippet') THEN NULL
+            ELSE ${quote.toLowerCase()} END,
+          CASE WHEN id = ${messageId}::uuid AND ${match}::text = 'html'
+            THEN ${`<p>${quote.replace('&', '&amp;')}</p>`} END,
+          CASE WHEN id = ${messageId}::uuid AND ${match}::text = 'snippet' THEN ${quote} END, now(), 'inbound'
+        FROM unnest(${ids}::uuid[]) AS candidates(id)
+      `.execute(trx)
+      const identity = await new KyselyEmailMessageSemanticSourceRepository(trx)
+        .readCurrentIdentity({ tenantId, sourceObjectId: messageId })
+      expect(identity).toBeDefined()
+      await trx.insertInto('object_ref').values({
+        tenant_id: tenantId, object_type: 'email_message', object_id: messageId, source_hash: identity!.sourceHash,
+        owner_user_id: userId, source_account_id: accountId, source_kind: 'provider_synced',
+        visibility_scope: 'tenant', no_ai_usage: noAi,
+      }).execute()
+    })
 
     const readAt = new Date((await admin.selectFrom('agent_session_step').select('created_at')
       .where('id', '=', fixture.stepId).executeTakeFirstOrThrow()).created_at.getTime() - 500)
@@ -652,11 +709,11 @@ describe('SARA conclusion in a live knowledge writer step', () => {
       expect((await authorize('TEST Quote absent from all bound receipts.')).get(artifact.stepId)).toBe(false)
 
       // An inaccessible required reference denies the historical receipt even if another mail matches.
-      await admin.insertInto('object_ref').values({
+      await asTenant(trx => trx.insertInto('object_ref').values({
         tenant_id: tenantId, object_type: 'email_message', object_id: ids[0]!, source_hash: 'a'.repeat(64),
         owner_user_id: userId, source_account_id: accountId, source_kind: 'provider_synced',
         visibility_scope: 'tenant', no_ai_usage: true,
-      }).execute()
+      }).execute())
       expect((await authorize(quote)).get(artifact.stepId)).toBe(false)
       expect(detail).toHaveBeenCalledTimes(1)
     }
@@ -783,17 +840,17 @@ describe('SARA conclusion in a live knowledge writer step', () => {
     await runAs(first, () => store.transaction(async trx => {
       const [head] = await trx.listHeadsForUnit(unitId)
       const operationId = randomUUID()
-      const next = await trx.compareAndSetHead({ key: head.key, expectedVersion: head.headVersion,
-        next: { exposureState: 'inactive', winningOperationId: operationId, updatedAt: new Date() } })
-      if (!next) throw new Error('Expected the original conclusion head.')
       await trx.appendTransition({
         id: randomUUID(), tenantId, workspaceKey: TENANT_WORKSPACE_KEY, unitId,
         sequence: await trx.nextTransitionSequence(unitId), previousState: 'active', nextState: 'inactive',
         transitionType: 'user_retract', reasonCode: 'USER_RETRACTION', actorType: 'user', operationId, createdAt: new Date(),
         headKey: head.key, priorHeadUnitId: unitId, priorAssessmentId: head.currentAssessmentId,
         priorHeadExposureState: 'active', nextHeadExposureState: 'inactive',
-        expectedHeadVersion: head.headVersion, resultingHeadVersion: next.headVersion,
+        expectedHeadVersion: head.headVersion, resultingHeadVersion: head.headVersion + 1,
       })
+      const next = await trx.compareAndSetHead({ key: head.key, expectedVersion: head.headVersion,
+        next: { exposureState: 'inactive', winningOperationId: operationId, updatedAt: new Date() } })
+      if (!next) throw new Error('Expected the original conclusion head.')
     }))
     await expect(runAs(second, () => writeSaraConclusion(db, { scope: second, statement })))
       .resolves.toMatchObject({ status: 'rejected', reason: 'OWNER_RETRACTION_KEPT' })
@@ -844,7 +901,8 @@ describe('SARA conclusion in a live knowledge writer step', () => {
       (tenant_id, capability_id, capability_version, idempotency_key, to_stage, decision, reason, evidence_json, decision_hash)
       SELECT tenant_id, ${CHAT_ATOMIC_UNIT_MATERIALIZATION_CAPABILITY_ID}, ${CHAT_ATOMIC_UNIT_MATERIALIZATION_CAPABILITY_VERSION},
         ${randomUUID()}, to_stage, decision, reason, evidence_json, ${'f'.repeat(64)}
-      FROM public.tool_broker_capability_rollout_decision WHERE tenant_id = ${tenantId}`.execute(admin)
+      FROM public.tool_broker_capability_rollout_decision WHERE tenant_id = ${tenantId}
+        AND capability_id = ${getAtomicContextProfileContract('current').rolloutCapabilityId}`.execute(admin)
   }
 
   async function runLiveRulesRemember(input: {

@@ -373,7 +373,8 @@ export function agendaMarkdown(page: Row, cite?: CitationHeading): string | unde
       return true
     }).map(readerNote))]
       : once([...new Set(notes.map(note => taskNote(note, true)).filter(Boolean).map(readerNote)), ...(cite ? ['To open a task, copy its sign into record_ref, for example ' + JSON.stringify(entries[0]!.number) + '.'] : [])], cite)),
-    events && cite && !detail && 'To open an entry, pass its heading number as record_ref, for example "[' + (/\d+/.exec(entries[0]!.number)?.[0] ?? '1') + ']". A handle such as Board 1 works the same way in its field.',
+    // The sign as it stands: without a heading number it is a word and a number, and "[1]" would name another entry.
+    events && cite && !detail && 'To open an entry, copy its sign into record_ref, for example ' + JSON.stringify(entries[0]!.number) + '. A handle such as Board 1 works the same way in its field.',
     ...shown,
     markers.length && markerLines(markers, handle),
     events && !detail && dayPlan(blocks, more === true),

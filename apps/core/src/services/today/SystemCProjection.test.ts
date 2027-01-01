@@ -31,6 +31,22 @@ describe('System C saved-page projection',()=>{
    expect(read().some(item=>item.ref===ref)).toBe(false)
   } finally {vi.unstubAllEnvs()}
  })
+ it('keeps the remaining Today card and its count without reattaching a withdrawn mail from the raw page',()=>{
+  const stored=layer(),raw=page(),ref='email_message:withdrawn'
+  const affected=entry('notification:withdrawn','Private mail')
+  affected.source_refs!.push(ref)
+  raw.items.push(affected)
+  raw.background_history=[{ref:'notification:withdrawn',kind:'info',title:'Private mail',href:null,at:stamp,tool:null,
+    source_refs:[ref],is_since_last_visit:false}]
+  stored.unavailable_refs=[ref]
+  stored.withdrawn_sources=['access']
+  const result=projectSystemC(raw,stored,[],new Date(stamp))
+  expect(result.withdrawn_sources).toEqual(['access'])
+  expect(result.items.map(item=>item.id)).toContain('editorial:registration')
+  expect(result.background_history).toEqual([])
+  expect(JSON.stringify(result)).not.toContain('Private mail')
+  expect(JSON.stringify(result)).not.toContain(ref)
+ })
  it('validates registry-annotated proposals without losing the edition or exposing excluded sources',()=>{
   const stored=layer(),raw=page()
   const effect={id:'change',kind:'task_priority' as const,target_ref:'task:target',after:'high',depends_on:[],

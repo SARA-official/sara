@@ -133,7 +133,7 @@ async function renderSend(overrides: Record<string, unknown> = {}) {
         streamThreadId: null,
         streamPhase: 'idle',
         onThreadCreated: vi.fn(),
-        onProvisionalThreadDeleted: vi.fn(),
+        onProvisionalThreadDeleted: vi.fn(), stopSentMessage: vi.fn(async () => false),
         onSendFailed: vi.fn(),
         ...overrides,
       }),

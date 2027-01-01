@@ -293,8 +293,9 @@ const emptyLeases = (): StuckLeaseCounts => ({
   feed_materialize: 0,
   activity_aggregate: 0,
 })
-function finding(code: string, key: string, title: string, body: string): PipelineFinding {
-  return { code, key, title, body }
+/** German is the stored default; `en` is what a reader with an English profile gets in the bell. */
+function finding(code: string, key: string, title: string, body: string, en: { title: string; body: string }): PipelineFinding {
+  return { code, key, title, body, translations: { en } }
 }
 function eligibleEntry(entry: RunInventoryEntry): boolean {
   return (
@@ -332,6 +333,37 @@ function notificationLabel(entry: RunInventoryEntry): string {
     ai_workload: 'KI-Aufgaben',
     scheduled_job: 'Geplante Aufgaben',
   }[entry.kind] ?? 'Hintergrundaufgabe'
+}
+
+function englishNotificationLabel(entry: RunInventoryEntry): string {
+  const labels: Record<string, string> = {
+    'agent_session.chat': 'Conversations with SARA',
+    'agent_session.manual': 'Manually started tasks',
+    'agent_session.heartbeat': 'Automatic knowledge follow-up',
+    'company.setup': 'Company setup',
+    evidence_research: 'Research',
+    workplanner: 'Task planning',
+    'prepared.ocr': 'Text recognition',
+    'prepared.asset_extract': 'Reading files',
+    'prepared.embedding': 'Preparing knowledge for search',
+    ai_employee: 'SARA tasks',
+    'connector.fetch': 'Account sync',
+    'email.spam_scan': 'Checking unwanted mail',
+    'email.gate': 'Releasing mail',
+    'email.enrich': 'Preparing mail',
+    'feed.materialize': 'Feed preparation (old)',
+    'activity.aggregate': 'Preparing activities',
+  }
+  return labels[entry.key] ?? {
+    heartbeat_lane: 'Automatic background tasks',
+    prepared_lane: 'Preparing content',
+    queue_worker: 'Background processing',
+    agent_run: 'SARA tasks',
+    tool_run: 'Tool runs',
+    automation: 'Automation',
+    ai_workload: 'AI tasks',
+    scheduled_job: 'Scheduled tasks',
+  }[entry.kind] ?? 'Background task'
 }
 
 /** Sender rules override domain rules, including an explicit allow over a domain deny. */
@@ -459,7 +491,9 @@ export async function checkPipelines(
         'worker',
         'worker',
         'Hintergrundverarbeitung steht',
-        'Die eingeschaltete Hintergrundverarbeitung hat sich seit mehr als 2 Minuten nicht mehr gemeldet.'
+        'Die eingeschaltete Hintergrundverarbeitung hat sich seit mehr als 2 Minuten nicht mehr gemeldet.',
+        { title: 'Background processing has stopped',
+          body: 'Background processing is switched on but has not reported for more than 2 minutes.' }
       )
     )
   const tenants = await sql<{ tenant_id: string; user_id: string }>`
@@ -536,7 +570,9 @@ export async function checkPipelines(
             'leases',
             `leases:${key}`,
             `${notificationLabel({ key: LEASE_LANES[key], kind: 'heartbeat_lane' } as RunInventoryEntry)}: ${leases[key]} Sperren hängen`,
-            `${leases[key]} abgelaufene Sperren: in zwei aufeinanderfolgenden Prüfungen, jeweils seit mehr als 60 Sekunden.`
+            `${leases[key]} abgelaufene Sperren: in zwei aufeinanderfolgenden Prüfungen, jeweils seit mehr als 60 Sekunden.`,
+            { title: `${englishNotificationLabel({ key: LEASE_LANES[key], kind: 'heartbeat_lane' } as RunInventoryEntry)}: ${leases[key]} stuck leases`,
+              body: `${leases[key]} expired leases: in two checks in a row, each for more than 60 seconds.` }
           )
         )
       } else if (leases[key] > 0) incomplete = true
@@ -644,7 +680,9 @@ export async function checkPipelines(
                   queued ? 'queue' : 'pipeline',
                   `${queued ? 'queue' : 'pipeline'}:${entry.id}`,
                   `${notificationLabel(entry)}: ${queued ? 'Warteschlange wird nicht verarbeitet' : 'macht nichts fertig'}`,
-                  `${notificationLabel(entry)}: Der eingeschaltete Ablauf hat kein aktuelles Ergebnis. Details stehen in der Prozessübersicht.`
+                  `${notificationLabel(entry)}: Der eingeschaltete Ablauf hat kein aktuelles Ergebnis. Details stehen in der Prozessübersicht.`,
+                  { title: `${englishNotificationLabel(entry)}: ${queued ? 'the queue is not being processed' : 'nothing gets finished'}`,
+                    body: `${englishNotificationLabel(entry)}: The switched-on process has no current result. Details are in the process overview.` }
                 )
                 if (platform) platformFindings.push(item)
                 else findings.push(item)
@@ -656,7 +694,9 @@ export async function checkPipelines(
                   'failures',
                   `failures:${entry.id}`,
                   `${notificationLabel(entry)}: ${failures} Fehler in 24 Stunden`,
-                  `${notificationLabel(entry)}: ${failures} Fehler in den letzten 24 Stunden. Details stehen in der Prozessübersicht.`
+                  `${notificationLabel(entry)}: ${failures} Fehler in den letzten 24 Stunden. Details stehen in der Prozessübersicht.`,
+                  { title: `${englishNotificationLabel(entry)}: ${failures} errors in 24 hours`,
+                    body: `${englishNotificationLabel(entry)}: ${failures} errors in the last 24 hours. Details are in the process overview.` }
                 )
                 if (platform) platformFindings.push(item)
                 else findings.push(item)
@@ -686,7 +726,9 @@ export async function checkPipelines(
                     'embedding',
                     'embedding',
                     'Einbettung macht nichts fertig',
-                    `${coverage.covered} von ${coverage.eligible} neuen eingehenden Mails der letzten 7 Tage haben aktuelle Einbettungen. Erforderlich: mindestens 95 %. Ausgeblendete Mails, verworfener Spam und Mails ohne KI-Freigabe sind ausgenommen.`
+                    `${coverage.covered} von ${coverage.eligible} neuen eingehenden Mails der letzten 7 Tage haben aktuelle Einbettungen. Erforderlich: mindestens 95 %. Ausgeblendete Mails, verworfener Spam und Mails ohne KI-Freigabe sind ausgenommen.`,
+                    { title: 'Embedding gets nothing finished',
+                      body: `${coverage.covered} of ${coverage.eligible} new incoming emails of the last 7 days have current embeddings. Required: at least 95 %. Hidden emails, discarded spam and emails without AI permission are excluded.` }
                   )
                 )
               }

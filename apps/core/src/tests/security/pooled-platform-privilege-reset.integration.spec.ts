@@ -348,6 +348,96 @@ describe('pooled connections carry no platform privilege after release', () => {
     }
   })
 
+  it('shows each identity only its own rows in the first checks of a connection, also after a failed one', async () => {
+    const adminDatabase = process.env.SARA_TEST_ADMIN_DATABASE_URL
+    if (!adminDatabase) throw new Error('SARA_TEST_ADMIN_DATABASE_URL is required for the rows of this test')
+    const a = { tenantId: randomUUID(), userId: randomUUID(), tenantRole: 'user', isPlatformAdmin: false }
+    // Another workspace, and a colleague in the workspace of the first person.
+    const b = { ...a, tenantId: randomUUID(), userId: randomUUID() }, colleague = { ...a, userId: randomUUID() }
+    const identities = [a, b, colleague]
+    const fixture = new pg.Client({ connectionString: adminDatabase })
+    await fixture.connect()
+    const contacts: string[] = []
+    // The marker of the check before a send: it brings the context statement with the setting for a kept plan.
+    const text = `/* named_plan:chat_disclosure_rows_v1 */ SELECT app_current_tenant_id()::text AS tenant, app_current_user_id()::text AS person,
+      (SELECT array_agg(tenant_id::text) FROM contact WHERE id=ANY($1::uuid[])) AS contacts,
+      (SELECT array_agg(user_id::text) FROM user_preferences WHERE user_id=ANY($2::uuid[])) AS preferences,
+      current_setting('plan_cache_mode') AS mode, 1 / $3::int AS n`
+    const only = (who: typeof a) => ({ tenant: who.tenantId, person: who.userId, contacts: [who.tenantId], preferences: [who.userId], mode: 'force_generic_plan', n: 1 })
+    try {
+      await fixture.query('BEGIN')
+      await fixture.query('SET LOCAL session_replication_role=replica')
+      for (const tenant of [a.tenantId, b.tenantId]) {
+        const id = randomUUID()
+        contacts.push(id)
+        await fixture.query("INSERT INTO contact(id,tenant_id,first_name,last_name) VALUES ($1,$2,'Own','Row')", [id, tenant])
+      }
+      for (const who of identities) await fixture.query('INSERT INTO user_preferences(user_id) VALUES ($1)', [who.userId])
+      await fixture.query('COMMIT')
+      const everyone = identities.map(who => who.userId)
+      // What the first check of the connection does, and what the connection has already run.
+      for (const divisor of [1, 0]) for (const used of [false, true]) for (const next of [b, colleague]) {
+        const own = new pg.Pool({ connectionString: env.DATABASE_URL, max: 1 })
+        installTenantContextPoolHardening(own)
+        const pids = new Set<number>()
+        const as = async <T>(who: typeof a, work: (client: pg.PoolClient) => Promise<T>) => {
+          const client = await own.connect()
+          try {
+            pids.add((client as unknown as { processID: number }).processID)
+            return await runWithDatabaseTenantContext(who, () => work(client))
+          } finally { client.release() }
+        }
+        const known = (client: pg.PoolClient) => Object.keys((client as unknown as { connection: { parsedStatements: object } }).connection.parsedStatements)
+        const check = (client: pg.PoolClient, by = 1) => client.query(text, [contacts, everyone, by])
+        try {
+          if (used) await as(a, client => client.query('SELECT $1::int', [1]))
+          await as(a, async client => {
+            expect(known(client)).not.toContain('sara_chat_disclosure_context_v1')
+            if (divisor) expect((await check(client)).rows[0]).toEqual(only(a))
+            else await expect(check(client, 0)).rejects.toMatchObject({ code: '22012' })
+            expect(known(client)).toContain('sara_chat_disclosure_context_v1')
+            // From the first use on the connection keeps the plan. A plan for one use would count as a custom one.
+            if (divisor) expect((await client.query("SELECT generic_plans::int AS kept, custom_plans::int AS made FROM pg_prepared_statements WHERE name LIKE 'chat_disclosure_rows_v1_%'")).rows)
+              .toEqual([{ kept: 1, made: 0 }])
+          })
+          expect((await as(next, client => check(client))).rows[0]).toEqual(only(next))
+          // The setting for the plan stays with the check, and the next statement keeps the identity.
+          expect((await as(next, client => client.query("SELECT current_setting('plan_cache_mode') AS mode, app_current_user_id()::text AS person, $1::int AS n", [1]))).rows[0])
+            .toEqual({ mode: 'auto', person: next.userId, n: 1 })
+          // A later check that fails, and the first person again.
+          await as(next, client => expect(check(client, 0)).rejects.toMatchObject({ code: '22012' }))
+          expect((await as(a, client => check(client))).rows[0]).toEqual(only(a))
+          expect(pids.size).toBe(1)
+        } finally { await own.end() }
+        // Side by side on a new connection: the second waits for both round trips of the first.
+        const beside = new pg.Pool({ connectionString: env.DATABASE_URL, max: 1 })
+        installTenantContextPoolHardening(beside)
+        const logged = vi.spyOn(console, 'error').mockImplementation(() => {})
+        const client = await beside.connect()
+        try {
+          const [first, second, third] = await Promise.allSettled([
+            runWithDatabaseTenantContext(a, () => check(client, divisor)),
+            runWithDatabaseTenantContext(next, () => check(client)),
+            runWithDatabaseTenantContext(a, () => check(client)),
+          ])
+          if (divisor) expect((first as PromiseFulfilledResult<pg.QueryResult>).value.rows[0]).toEqual(only(a))
+          else expect((first as PromiseRejectedResult).reason).toMatchObject({ code: '22012' })
+          expect((second as PromiseFulfilledResult<pg.QueryResult>).value.rows[0]).toEqual(only(next))
+          expect((third as PromiseFulfilledResult<pg.QueryResult>).value.rows[0]).toEqual(only(a))
+        } finally {
+          logged.mockRestore()
+          client.release()
+          await beside.end()
+        }
+      }
+    } finally {
+      await fixture.query('ROLLBACK')
+      await fixture.query('DELETE FROM contact WHERE id=ANY($1::uuid[])', [contacts])
+      await fixture.query('DELETE FROM user_preferences WHERE user_id=ANY($1::uuid[])', [identities.map(who => who.userId)])
+      await fixture.end()
+    }
+  }, 60_000)
+
   it('keeps each statement under its own identity when several wait on one client', async () => {
     const own = new pg.Pool({ connectionString: env.DATABASE_URL, max: 1 })
     installTenantContextPoolHardening(own)

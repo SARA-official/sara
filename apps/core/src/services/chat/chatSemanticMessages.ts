@@ -181,6 +181,15 @@ const CHAT_REPLY_RETAINED_COPY = {
     declineMissing: 'Dass du keine Website angeben möchtest, ist wegen eines Fehlers nicht gespeichert.',
     withheld: 'Ich kann diese Antwort gerade nicht anzeigen, weil ich den erforderlichen Zugriff nicht bestätigen kann.',
     workerFailed: 'Ein technischer Fehler hat die Antwort unterbrochen.',
+    queueWaitTimeout: 'Ich konnte deine Anfrage nicht rechtzeitig starten. Die blockierte Ausführung wurde freigegeben; bitte schick die Frage noch einmal.',
+    stalled: 'Ich habe die Bearbeitung beendet, weil sie zu lange keinen verlässlichen Fortschritt gemeldet hat. Bitte schick die Frage noch einmal.',
+    runtimeTimeout: 'Ich konnte die Antwort innerhalb des Zeitlimits nicht fertigstellen. Bitte schick die Frage noch einmal.',
+    preparationTimeout: 'Die Vorbereitung deiner Anfrage konnte innerhalb einer Minute nicht abgeschlossen werden. Es wurde noch keine inhaltliche Antwort erstellt. Der Chat ist wieder frei; bitte versuche es erneut.',
+    contextUnavailable: 'Ich kann den bisherigen Kontext dieses Gesprächs gerade nicht vollständig berücksichtigen. Deine bisherigen Nachrichten bleiben erhalten. Bitte versuche es in diesem Gespräch noch einmal.',
+    preparationFailed: (attachments: number, seconds: number, restarted: boolean) =>
+      `Ich konnte ${attachments === 0 ? 'deine Anfrage' : attachments === 1 ? 'die angehängte Datei' : `die ${attachments} angehängten Dateien`} nicht rechtzeitig vorbereiten. Die Vorbereitung wurde nach ${seconds} Sekunden unterbrochen. ` +
+      (restarted ? 'Auch der einmalige automatische Neustart konnte nicht abgeschlossen werden. ' : '') +
+      'Bitte schick die Frage noch einmal.' + (attachments === 0 ? '' : attachments === 1 ? ' Die Datei bleibt angehängt.' : ' Die Dateien bleiben angehängt.'),
     mailbox: {
       scope: (active: number, failing: number) => `Postfächer für diese Abfrage: ${active} aktiv${failing ? `, ${failing} nicht verbunden` : ''}.`,
       limit: 'Gelesen wurden nur bereits importierte Mails. Neuere können fehlen.',
@@ -288,6 +297,15 @@ const CHAT_REPLY_RETAINED_COPY = {
     declineMissing: 'Your choice not to give a website was not saved because of an error.',
     withheld: 'I cannot show this answer because I cannot confirm the required access.',
     workerFailed: 'A technical error interrupted the reply.',
+    queueWaitTimeout: 'I could not start your request in time. The blocked run was released; please send the question again.',
+    stalled: 'I ended the work because it reported no reliable progress for too long. Please send the question again.',
+    runtimeTimeout: 'I could not finish the answer within the time limit. Please send the question again.',
+    preparationTimeout: 'Preparing your request could not be finished within one minute. No answer to it has been written yet. The chat is free again; please try once more.',
+    contextUnavailable: 'I cannot take the earlier context of this conversation fully into account right now. Your earlier messages are kept. Please try again in this conversation.',
+    preparationFailed: (attachments: number, seconds: number, restarted: boolean) =>
+      `I could not prepare ${attachments === 0 ? 'your request' : attachments === 1 ? 'the attached file' : `the ${attachments} attached files`} in time. Preparation was stopped after ${seconds} seconds. ` +
+      (restarted ? 'The one automatic restart could not be finished either. ' : '') +
+      'Please send the question again.' + (attachments === 0 ? '' : attachments === 1 ? ' The file stays attached.' : ' The files stay attached.'),
     mailbox: {
       scope: (active: number, failing: number) => `Mailboxes in this read: ${active} active${failing ? `, ${failing} not connected` : ''}.`,
       limit: 'Only mail that is already imported was read. Newer mail may be missing.',
@@ -2351,6 +2369,8 @@ export async function persistChatSemanticNotice(
     existingQuery = runId
       ? existingQuery.where('agent_session_run_id', '=', runId)
       : existingQuery.where('agent_session_run_id', 'is', null)
+    // Without a run the notice belongs to its turn. Another turn of the chat can have the same one.
+    if (!runId && input.turnId) existingQuery = existingQuery.where('chat_turn_id', '=', input.turnId)
 
     const existing = await existingQuery.executeTakeFirst()
     if (existing) return { id: existing.id }
@@ -2366,10 +2386,10 @@ export async function persistChatSemanticNotice(
   if (input.fields.semantic_type !== 'background_handoff') {
     if (!input.turnId) return writeNotice(input.db)
     return input.db.transaction().execute(async (trx) => {
-      // The message insert takes FK key-share locks on both session and turn. Take the
-      // turn first, matching terminalization's turn -> session order.
+      // FOR SHARE waits for a terminalization that holds this turn, so its final reply is
+      // seen here. A key share would pass it by. Order: db/repositories/agentSession.ts.
       const turn = await trx.selectFrom('chat_turn').select(['final_message_id'])
-        .where('id', '=', input.turnId!).forKeyShare().executeTakeFirst()
+        .where('id', '=', input.turnId!).forShare().executeTakeFirst()
       if (turn?.final_message_id) return null
       return writeNotice(trx)
     })

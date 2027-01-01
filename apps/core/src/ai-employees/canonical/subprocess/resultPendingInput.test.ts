@@ -204,7 +204,7 @@ describe('P11 pending-input run-lease fence follows the durability gate', () => 
       expect(read.parameters).toEqual(expect.arrayContaining(['owner-1', 3]))
     }
     // Pre-withdrawal clocks: the boundary's `observedAt`, then the next injected observation.
-    expect(boundary!.sql).toContain('for update')
+    expect(boundary!.sql).toContain('for no key update')
     expect(boundary!.parameters).toContain(boundaryAt)
     expect(write!.parameters).toContain(writeAt)
     expect(driver.executed.some((query) => query.sql.includes('agent_session_context_block'))).toBe(

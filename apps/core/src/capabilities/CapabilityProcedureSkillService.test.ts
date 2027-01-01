@@ -1218,7 +1218,7 @@ describe('procedure skill storage', () => {
       expect(query.parameters).toContain(TENANT)
     }
     expect(queries[0]!.sql).toContain('"v"."version" = $3')
-    expect(queries[1]!.sql).toMatch(/for update$/)
+    expect(queries[1]!.sql).toMatch(/for no key update$/)
     expect(queries[4]!.sql).toMatch(/select "id" from "tenant" where "id" = \$1 for update$/)
     expect(queries[4]!.parameters).toEqual([TENANT])
   })

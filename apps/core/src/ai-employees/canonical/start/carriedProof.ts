@@ -83,16 +83,23 @@ export function proofOf(key: ChatSourceKey, role: string | undefined, keys: Disc
     unsettled: [...sources.keys()].filter(ref => !stands.sources.has(ref)) }
 }
 
+/** Another release, another person or another role decides anew. */
+export const canStand = (key: ChatSourceKey, role: string | undefined, proof: CarriedProof) => proof.schema === 'sara.chat-source-proof.v1' &&
+  !!process.env.BUILD_COMMIT && proof.release === process.env.BUILD_COMMIT && proof.reader === proofReader(key, role)
+
 /** Of the decisions of an earlier turn the ones that still stand, by one statement over the rows they rested on. */
 export async function knownSources(db: Kysely<Database>, key: ChatSourceKey, role: string | undefined, proof: CarriedProof): Promise<KnownSources | undefined> {
-  if (proof.schema !== 'sara.chat-source-proof.v1' || !process.env.BUILD_COMMIT || proof.release !== process.env.BUILD_COMMIT ||
-      proof.reader !== proofReader(key, role)) return
+  if (!canStand(key, role, proof)) return
   const { disclosureQuery } = await import('../../../db/operations/chatDisclosureRows')
   const steps = Object.keys(proof.steps)
   const read = await disclosureQuery(db, { ...key, turnId: proof.turn, messageId: proof.message }, { ...proof.keys, steps }, '')
   const live = await read(db)
   return { ...standing(proof, live), read: { refs: new Set(proof.keys.refs), steps: new Set(steps), live } }
 }
+
+/** The decisions as they were proved, for a reading that is only used when the comparison finds every one of them unchanged. */
+export const standsAsProved = (proof: CarriedProof): KnownSources => ({ sources: new Map(Object.entries(proof.sources)), answers: new Map(Object.entries(proof.answers)),
+  chat: true, same: () => true, writes: true, steps: null })
 
 export function standing(proof: CarriedProof, live: DisclosureVersions): KnownSources {
   // Every message, answer, run and page of the chats involved, up to the turn that proved it.

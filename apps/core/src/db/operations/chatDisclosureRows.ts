@@ -13,6 +13,9 @@ import { withheldNoteIdsSql } from '../repositories/atomicUnitDerivedSourceVisib
 import { nameableRows } from './chatRecordRights'
 import { versionedOrigins } from './knowledgeOriginals'
 import { withKeptPlan } from './keptPlan'
+import { onConnectionWithPlan } from '../../config/tenant-context-pool'
+
+export const DISCLOSURE_PLAN = 'chat_disclosure_rows_v1'
 import { chatTurnOwnership, type ChatSourceKey } from './chatSource'
 
 /** A help article is part of the release. What the others rest on is named beside them. */
@@ -51,10 +54,10 @@ const mailAccount = (alias: string) => sql`json_build_array(${sql.ref(alias + '.
  * the memory pass and by the enrichment, which change nothing of this. No row has no stamp. */
 const refStamp = (alias: string) => {
   const of = (column: string) => sql.ref(alias + '.' + column)
-  return sql`CASE WHEN ${of('id')} IS NOT NULL THEN json_build_array(${sql.join(['id', 'no_ai_usage', 'deleted_at', 'visibility_scope', 'owner_user_id', 'creator_user_id',
+  return sql`CASE WHEN ${of('id')} IS NOT NULL THEN md5(json_build_array(${sql.join(['id', 'no_ai_usage', 'deleted_at', 'visibility_scope', 'owner_user_id', 'creator_user_id',
     'work_capture_owner_id', 'workspace_id', 'active_hat_id', 'source_account_id', 'source_kind', 'source_provider', 'source_external_id',
     'source_version', 'source_hash', 'entity_type_definition_id',
-    'ai_context_enabled', 'chat_visibility', 'privacy_flags'].map(of))})::text END`
+    'ai_context_enabled', 'chat_visibility', 'privacy_flags'].map(of))})::text) END`
 }
 /** A message, a turn or a run of a chat gets its reference only later, often while the next turn already runs. Its readers
  * ask whether a reference withholds it, so one that withholds nothing is the same as none. */
@@ -117,28 +120,35 @@ async function knowledgeVersions(db: Kysely<Database>, { tenantId, actorId }: Ch
     LEFT JOIN public.email_message m ON x.object_type='email_message' AND m.tenant_id=${tenant} AND m.id=x.object_id
     LEFT JOIN public.email_thread t ON x.object_type='email_thread' AND t.tenant_id=${tenant} AND t.id=x.object_id
     LEFT JOIN public.integration_account account ON account.tenant_id=${tenant} AND account.id=coalesce(m.source_account_id,t.source_account_id)
-  ), notes AS (${withheldNoteIdsSql(sql`SELECT * FROM units WHERE label_key='sara.chat_note'`)}),
+  ), hidden AS MATERIALIZED (
+    SELECT tenant_id, workspace_key, unit_id FROM public.atomic_unit_sara_hidden_v1 WHERE tenant_id=${tenant} AND workspace_key=${workspace}
+  ), notes AS (${withheldNoteIdsSql(sql`SELECT * FROM units WHERE label_key='sara.chat_note'`, {
+    links: sql`SELECT id AS unit_id, ref AS ref_id FROM sources WHERE version NOT IN ('subject','scope')`, hidden: sql`SELECT * FROM hidden` })}),
   policies AS (
     SELECT string_agg(rule_key||':'||revision||':'||xmin::text, ',' ORDER BY rule_key, revision) AS versions
     FROM public.semantic_source_admission_rule WHERE tenant_id=${tenant} AND workspace_key=${workspace}
       AND owner_user_id IS NULL AND is_current
   ), lineage AS MATERIALIZED (
-    SELECT CASE WHEN EXISTS (SELECT FROM objects WHERE object_type='chat_run' AND program IS NOT NULL)
-      THEN md5((${programs})::text) ELSE '' END AS stamp
+    SELECT concat_ws(':',item->>'thread_id',item->>'agent_session_id',item->>'reply_id') AS address, md5(string_agg(item::text,',' ORDER BY nr)) AS stamp
+    FROM json_array_elements(CASE WHEN EXISTS (SELECT FROM objects WHERE object_type='chat_run' AND program IS NOT NULL) THEN ${programs} END)
+      WITH ORDINALITY resolved(item, nr) GROUP BY 1
   ), versions(id, item) AS (
     -- Crossing one of these times changes no row.
     SELECT id, 'u'||version||(valid_until IS NULL OR valid_until>statement_timestamp())
       ||(valid_from IS NULL OR valid_from<=statement_timestamp()) FROM units
     UNION ALL SELECT o.id, 'mail'||mail.stamp FROM objects o JOIN mail ON mail.ref=o.ref
     UNION ALL SELECT id, 'denied' FROM notes
-    UNION ALL SELECT unit_id, 'hidden' FROM public.atomic_unit_sara_hidden_v1
-      WHERE tenant_id=${tenant} AND workspace_key=${workspace} AND unit_id=ANY(${ids}::uuid[])
+    UNION ALL SELECT unit_id, 'hidden' FROM hidden WHERE unit_id=ANY(${ids}::uuid[])
     UNION ALL SELECT current_unit_id, 'h'||id||':'||xmin ${readKnowledge('head').from}
       WHERE tenant_id=${tenant} AND workspace_key=${workspace} AND current_unit_id=ANY(${ids}::uuid[])
     ${sql.join((['assessment', 'transition', 'trash'] as const).map(kind => sql`
       UNION ALL SELECT unit_id, ${kind}::text||':'||${kind === 'trash' ? sql`unit_id` : sql`id`}||':'||xmin${kind === 'transition' ? sql`||(effective_at<=statement_timestamp())` : sql``}
         ${readKnowledge(kind).from}
         WHERE tenant_id=${tenant} AND workspace_key=${workspace} AND unit_id=ANY(${ids}::uuid[])`), sql` `)}
+    -- The programs an entry rests on, each by the chat and the reply it belongs to, as their reader finds them. An entry does not depend on what else is asked with it.
+    UNION ALL SELECT o.id, 'program'||coalesce(step->>'reply_id','')||':'||coalesce(l.stamp,'') FROM objects o
+      CROSS JOIN LATERAL jsonb_array_elements(CASE WHEN jsonb_typeof(o.program->'steps')='array' THEN o.program->'steps' END) step
+      LEFT JOIN lineage l ON l.address=lower(concat_ws(':',o.program->>'thread_id',o.program->>'session_id',step->>'reply_id')) WHERE o.object_type='chat_run'
     -- Claiming this turn changes the thread status between assembly and
     -- first send. Only its identity, visibility, archive and owner enter the
     -- native knowledge decision. The note prefix is checked independently.
@@ -154,7 +164,7 @@ async function knowledgeVersions(db: Kysely<Database>, { tenantId, actorId }: Ch
   -- An entry with an origin that has no version here gets none itself, so its own reader is asked.
   SELECT json_object_agg('atomic_unit:'||id, hash) FILTER (WHERE id IN (SELECT id FROM units)
     AND id NOT IN (SELECT id FROM objects WHERE object_type <> ALL(${[...versionedOrigins]}::text[]))) AS stamps
-  FROM (SELECT id, md5(string_agg(item, ',' ORDER BY item)||coalesce((SELECT versions FROM policies),'')||(SELECT stamp FROM lineage)) AS hash
+  FROM (SELECT id, md5(string_agg(item, ',' ORDER BY item)||coalesce((SELECT versions FROM policies),'')) AS hash
     FROM versions GROUP BY id) grouped WHERE mode.point IS NOT NULL OFFSET 0) facts`
 }
 
@@ -164,30 +174,41 @@ const pageFile = sql`CASE WHEN b.result_backing_asset_version_id IS NULL THEN ''
   FROM public.asset_versions v JOIN public.assets a ON a.id=v.asset_id AND a.tenant_id=b.tenant_id
   WHERE v.id=CASE WHEN pg_input_is_valid(b.result_backing_asset_version_id,'uuid') THEN b.result_backing_asset_version_id::uuid END),'') END`
 
-/** One text for every chat with stored results or sources. A connection plans it once and then keeps the plan, whatever
- * kinds the next chat has: planning costs more than reading the rows. No row has this address. */
+/** Planning costs many times what reading does, and a connection rarely has the plan of a chat already. So the statement
+ * holds only the groups of kinds that the chat has. A group is always whole: that keeps the number of texts small, and
+ * a connection that did plan one uses it for every chat with the same groups. The groups follow what is asked, not what is
+ * still unread, so the comparison, the last read of a start and the checks of its turn share one text. No row has the
+ * address `nowhere`. */
 const nowhere = '00000000-0000-0000-0000-000000000000'
-const everyKind = ['chat_message', 'chat_thread', 'atomic_unit', 'email_message', 'email_thread', 'email_attachment', 'asset', 'asset_version',
-  'task', 'note', 'company', 'contact', 'calendar_event', 'initiative', 'board', 'task_board', 'record_type', 'custom_entity_record', 'outbound_draft',
-  'hat', 'agent', 'user', 'user_profile', 'note_folder', 'calendar', 'routine', 'automation_run', 'notification', 'b_result', ...Object.values(basis)].map(kind => kind + ':' + nowhere)
+const always = ['chat_message', 'chat_thread', 'task', 'note', 'company', 'contact']
+const groups = [
+  ['atomic_unit'],
+  ['email_message', 'email_thread'],
+  ['asset', 'asset_version', 'email_attachment'],
+  [basis.noteText],
+  ['calendar_event', 'calendar', 'initiative', 'board', 'task_board', 'record_type', 'custom_entity_record', 'outbound_draft', 'hat', 'agent', 'user',
+    'user_profile', 'note_folder', basis.page],
+  [basis.gone],
+  ['routine', 'automation_run', 'notification', 'b_result', 'artifact', basis.artifact, basis.card, basis.background],
+]
+const kindsOf = (refs: readonly string[]) => {
+  const present = new Set(refs.map(ref => ref.slice(0, ref.indexOf(':'))))
+  return [...always, ...groups.filter(group => group.some(kind => present.has(kind))).flat()].map(kind => kind + ':' + nowhere)
+}
 
 /** Rows that were read in this very snapshot already, by the references and steps they were asked for. */
 export type DisclosureRead = { refs: ReadonlySet<string>; steps: ReadonlySet<string>; live: DisclosureVersions }
 
-/** With `read` only the chat itself and what is new are read, and the rest is taken from there. A version depends on the
- * other references only in two ways: names of the same record share their rows, and entries share the programs they rest on.
- * So a record is read again unless it was asked for by the very same names, and the entries unless they are the same ones. */
+/** With `read` only the chat itself and what is new are read, and the rest is taken from there. The names of one record
+ * share its rows, so a record is read again unless it was asked for by the very same names. */
 export async function disclosureQuery(db: Kysely<Database>, key: ChatSourceKey, asked: DisclosureKeys, revision: string, read?: DisclosureRead) {
-  const entry = (ref: string) => ref.startsWith('atomic_unit:')
-  const entries = asked.refs.filter(entry)
-  const everyEntry = !read || entries.length !== [...read.refs].filter(entry).length || entries.some(ref => !read.refs.has(ref))
   const address = (ref: string) => ref.slice(ref.indexOf(':') + 1).toLowerCase()
   const now = new Set(asked.refs)
   const fresh = new Set(read && [...asked.refs.filter(ref => !read.refs.has(ref)), ...[...read.refs].filter(ref => !now.has(ref))].map(address))
-  const wanted = read ? asked.refs.filter(ref => entry(ref) ? everyEntry : fresh.has(address(ref))) : asked.refs
+  const wanted = read ? asked.refs.filter(ref => fresh.has(address(ref))) : asked.refs
   const steady = asked.steps.length || asked.refs.length
   const keys = steady ? { ...asked, steps: [...read ? asked.steps.filter(id => !read.steps.has(id)) : asked.steps, nowhere],
-    refs: [...wanted, ...everyKind, 'artifact:' + nowhere] } : asked
+    refs: [...wanted, ...kindsOf(asked.refs)] } : asked
   const { tenantId, actorId } = key
   const tenant = sql`${tenantId}::uuid`, actor = sql`${actorId}::uuid`, thread = sql`${key.threadId}::uuid`
   const ids = (kind: string) => keys.refs.filter(ref => ref.startsWith(kind + ':')).map(ref => ref.slice(kind.length + 1))
@@ -233,7 +254,12 @@ export async function disclosureQuery(db: Kysely<Database>, key: ChatSourceKey, 
       SELECT m.id, m.thread_id, m.role, m.xmin::text AS version, m.message_params ? 'copied_from' AS copied FROM public.chat_messages m
       WHERE m.id=ANY(${messages}::uuid[])
     ), conversations AS MATERIALIZED (
-      SELECT ${thread} AS id UNION SELECT thread_id FROM mentioned WHERE role='assistant'
+      -- What an answer rests on was read up to its own turn. So of another chat only the turns up to the newest answer
+      -- named from it count, and not what is said there today. An answer without a turn keeps all of them.
+      SELECT ${thread} AS id, NULL::timestamptz AS until
+      UNION ALL SELECT m.thread_id, CASE WHEN bool_and(own.id IS NOT NULL) THEN max(own.created_at) END
+      FROM mentioned m LEFT JOIN public.chat_turn own ON own.final_message_id=m.id AND own.tenant_id=${tenant} AND own.thread_id=m.thread_id
+      WHERE m.role='assistant' AND m.thread_id<>${thread} GROUP BY m.thread_id
     ), turns AS MATERIALIZED (
       -- Later turns do not participate in this boundary. Retain every already
       -- displayed row even if a timestamp or a turn binding was changed.
@@ -244,7 +270,7 @@ export async function disclosureQuery(db: Kysely<Database>, key: ChatSourceKey, 
         SELECT p.id,p.created_at,p.requested_by_user_id,p.agent_id,p.agent_session_id,p.user_message_id,
           p.final_message_id,p.status,p.terminal_reason,p.cancel_requested_at,p.completed_at FROM public.chat_turn p
         WHERE p.tenant_id=${tenant} AND p.thread_id=c.id AND p.id<>${key.turnId}::uuid
-          AND (c.id<>${thread} OR (p.created_at,p.id)<(SELECT created_at,id FROM cut)
+          AND (c.id<>${thread} AND (c.until IS NULL OR p.created_at<=c.until) OR (c.id=${thread} AND (p.created_at,p.id)<(SELECT created_at,id FROM cut))
             OR p.user_message_id=ANY(${keys.history}::uuid[]) OR p.final_message_id=ANY(${keys.history}::uuid[])) OFFSET 0
       ) t
     ), runs AS MATERIALIZED (
@@ -288,7 +314,7 @@ export async function disclosureQuery(db: Kysely<Database>, key: ChatSourceKey, 
         WHERE r.tenant_id=${tenant} AND r.object_type='chat_thread' AND r.object_id=k.id OFFSET 0) o
       UNION ALL SELECT 'session',s.id,coalesce(s.source_entity_id::text,'') FROM public.agent_session s WHERE s.tenant_id=${tenant}
         AND s.id IN (SELECT agent_session_id FROM turns)
-      ${files.length ? sql`UNION ALL SELECT 'file',f.id,f.xmin::text FROM public.chat_message_attachments f
+      ${assets.length ? sql`UNION ALL SELECT 'file',f.id,f.xmin::text FROM public.chat_message_attachments f
         WHERE f.tenant_id=${tenant} AND f.type='asset' AND f.ref_id=ANY(${files}::uuid[])` : sql``}
     ), permissions AS (${rights ?? sql`SELECT NULL::text AS ref, false AS redacted, false AS blocked WHERE false`}),
     record_rows(ref, version) AS (
@@ -341,14 +367,13 @@ export async function disclosureQuery(db: Kysely<Database>, key: ChatSourceKey, 
   return async (reader: Kysely<Database>): Promise<DisclosureVersions> => {
     // Outside a transaction the context of the connection asks for the kept plan (tenant-context-pool.ts). In the snapshot
     // of a start it is asked for here and given back, because planning costs more than reading.
-    const { rows } = await withKeptPlan(reader, () => reader.executeQuery(statement))
+    const { rows } = await onConnectionWithPlan(DISCLOSURE_PLAN, statement.sql, () => withKeptPlan(reader, () => reader.executeQuery(statement)))
     const { counters, ...result } = rows[0]!, current = sameInstructionCounters(tenantId, revision, counters ?? [])
     if (!read) return { ...result, current }
     const stepIds = new Set(asked.steps)
-    const kept = Object.fromEntries(Object.entries(read.live.records ?? {}).filter(([ref]) => !fresh.has(address(ref))))
-    return { ...result, current, records: { ...kept, ...result.records },
-      steps: { ...Object.fromEntries(Object.entries(read.live.steps ?? {}).filter(([id]) => stepIds.has(id))), ...result.steps },
-      units: everyEntry ? result.units : read.live.units }
+    const kept = (rows: Record<string, string> | null) => Object.fromEntries(Object.entries(rows ?? {}).filter(([ref]) => !fresh.has(address(ref))))
+    return { ...result, current, records: { ...kept(read.live.records), ...result.records }, units: { ...kept(read.live.units), ...result.units },
+      steps: { ...Object.fromEntries(Object.entries(read.live.steps ?? {}).filter(([id]) => stepIds.has(id))), ...result.steps } }
   }
 }
 

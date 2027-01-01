@@ -36,7 +36,7 @@ describe('page size of a direct knowledge search', () => {
     const page = await read(result => result.records.length <= 24)
     expect(page.records).toHaveLength(24)
     expect(page.meta.response_full).toBe(true)
-    expect(search.mock.calls.map(call => call[0])).toEqual([40, 32, 24])
+    expect(search.mock.calls.map(call => call[0])).toEqual([Infinity, 32, 24])
     // The same kept selection, so the smaller page does not search and judge again.
     expect(selections[0]).toBe(selections[1])
     const next = await read(result => result.records.length <= 24, { cursor: page.meta.continuation.token })
@@ -58,22 +58,35 @@ describe('page size of a direct knowledge search', () => {
         next: through < ids.length ? { token: JSON.stringify({ ids: ids.slice(through) }), through, incomplete: true,
           delivered: (prior?.delivered ?? 0) + entries.length, resolvedIssues: [] } : null }
     })
-    const first = offset ? await read(() => true) : undefined
+    // A later page starts behind a first page that could not hold the whole selection.
+    const first = offset ? await read(result => result.records.length <= offset) : undefined
+    if (first) {
+      expect(search.mock.calls.map(call => call[0])).toEqual([Infinity, 48, 40])
+      expect(first.records.map(row => row.value)).toEqual(ids.slice(0, offset))
+      expect(first.meta.continuation.token).toBeTruthy()
+      expect(first.meta.response_full).toBe(true)
+    }
     search.mockClear()
     const page = await read(result => result.records.length <= 7, { cursor: first?.meta.continuation.token })
-    expect(search.mock.calls.map(call => call[0])).toEqual([40, 8])
+    expect(search.mock.calls.map(call => call[0])).toEqual([Infinity, 8])
     expect(page.meta.knowledge_view).toMatchObject({ ranked_through: offset + 8, ranked_verified: offset + 6 })
     expect(page.meta.response_full).toBe(true)
+    // A selection longer than the response still ends this page with the way to the rest.
+    expect(page.meta.continuation.token).toBeTruthy()
     const last = await read(() => true, { cursor: page.meta.continuation.token })
     expect([...page.records, ...last.records].map(row => row.value)).toEqual(ids.slice(offset + 2))
     expect(last.meta.continuation.token).toBeNull()
+    // All pages together are the selection: only the two entries that lost their authorization are missing, none twice.
+    const together = [...first?.records ?? [], ...page.records, ...last.records].map(row => row.value)
+    expect(together).toEqual(ids.filter((_, index) => index !== offset && index !== offset + 1))
+    expect(new Set(together).size).toBe(together.length)
   })
 
   it('never returns a larger page when the smaller read loses authorization', async () => {
     const make = mocks.page.getMockImplementation()!
     mocks.page.mockResolvedValueOnce({ ...await make(null, null, 9), next: null }).mockResolvedValueOnce({ status: 'denied' })
     await expect(read(() => false)).rejects.toThrow('Knowledge evidence could not be authorized')
-    expect(search.mock.calls.map(call => call[0])).toEqual([40, 8])
+    expect(search.mock.calls.map(call => call[0])).toEqual([Infinity, 8])
   })
 
   it('delivers the whole selection on one page when it fits', async () => {
@@ -81,6 +94,25 @@ describe('page size of a direct knowledge search', () => {
     expect(page.records).toHaveLength(40)
     expect(page.meta.continuation.token).toBeNull()
     expect(search).toHaveBeenCalledOnce()
+  })
+
+  it('delivers a selection beyond forty on one page as far as the response holds it', async () => {
+    const ids = Array.from({ length: 96 }, (_, i) => 'unit' + i)
+    const make = mocks.page.getMockImplementation()!
+    mocks.page.mockImplementation(async (_db, _request, size: number, prior) => {
+      const start = prior?.through ?? 0
+      const entries = ids.slice(start, start + size).map(id => ({ readPath: 'atomic_unit:' + id, state: 'current',
+        observedAt: '2026-12-01T00:00:00Z', recordedAt: '2026-12-01T00:00:00Z', original: id, support: ['x'] }))
+      const through = start + entries.length
+      return { ...await make(_db, _request, 1, undefined), entries, through, examined: ids.length,
+        next: through < ids.length ? { token: 't' + through, through, incomplete: true, resolvedIssues: [] } : null }
+    })
+    const whole = await read(() => true)
+    expect(whole.records).toHaveLength(96)
+    expect(whole.meta.continuation.token).toBeNull()
+    const full = await read(result => result.records.length <= 50)
+    expect(full.records).toHaveLength(48)
+    expect(full.meta.response_full).toBe(true)
   })
 
   it('delivers the requested count as one page and leaves the rest to an explicit next page', async () => {
@@ -111,15 +143,15 @@ describe('page size of a direct knowledge search', () => {
           observedAt: '2026-12-01T00:00:00Z', recordedAt: '2026-12-01T00:00:00Z', original: id, support: ['x'] })),
         examined: 144, limitations: [], next: position }
     })
-    const first = await read(() => true, { category: undefined })
+    const first = await read(() => true, { category: undefined, requestedCount: 40 })
     const cursor = first.meta.continuation.token!
     expect(first.records).toHaveLength(40)
     expect(cursor.length).toBeGreaterThan(READ_CURSOR_MAX_LENGTH)
-    await expect(read(() => true, { category: undefined, cursor })).rejects.toThrow()
-    const second = await read(() => true, { category: undefined, cursor, retainedKnowledgeCursor: cursor })
-    const third = await read(() => true, { category: undefined, cursor: second.meta.continuation.token,
+    await expect(read(() => true, { category: undefined, requestedCount: 40, cursor })).rejects.toThrow()
+    const second = await read(() => true, { category: undefined, requestedCount: 40, cursor, retainedKnowledgeCursor: cursor })
+    const third = await read(() => true, { category: undefined, requestedCount: 40, cursor: second.meta.continuation.token,
       retainedKnowledgeCursor: second.meta.continuation.token })
-    const fourth = await read(() => true, { category: undefined, cursor: third.meta.continuation.token,
+    const fourth = await read(() => true, { category: undefined, requestedCount: 40, cursor: third.meta.continuation.token,
       retainedKnowledgeCursor: third.meta.continuation.token })
     expect([second.records.length, third.records.length, fourth.records.length]).toEqual([40, 40, 24])
     // The other store is named once, where the search begins, and never by a search of that store itself.

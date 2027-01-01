@@ -247,6 +247,7 @@ export function newWorkspaceReleases(deploymentMode = process.env.SARA_DEPLOYMEN
 const DEFAULT_RUNTIME_PROFILE_KEYS = [
   'default.fast_chat',
   'chat_preset.auto',
+  'chat_preset.fast',
   'default.json_small',
   'canonical_agent.tool_intent_normalizer',
   'canonical_agent.relationship_research',

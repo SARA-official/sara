@@ -1045,6 +1045,19 @@ export async function cancelActiveChatRun(threadId: string, waitingTurnId?: stri
   })
 }
 
+/** Stops the turn of one sent message, named by its Idempotency-Key, and no other turn of the chat. */
+export async function stopSentChatMessage(threadId: string, messageRequestKey: string): Promise<{
+  /** Something was still running and is stopped now. */
+  cancelled: boolean
+  /** Core holds the message. */
+  message_accepted: boolean
+}> {
+  return authFetch(`/api/chat/threads/${encodeURIComponent(threadId)}/cancel-active`, {
+    method: 'POST',
+    body: JSON.stringify({ message_request_key: messageRequestKey }),
+  })
+}
+
 export async function postChatUserApprovalDecision(
   threadId: string,
   approvalId: string,
@@ -1283,8 +1296,10 @@ export interface ChatSettingsSnapshot {
 }
 
 /** Both surfaces format the same server-resolved values; no model-id or effort inference. */
-export function chatSettingsLineValues(resolved: ChatResolvedSettings, on: string, off: string) {
-  return { model: resolved.model_label, thinking: resolved.thinking === 'on' ? on : off, effort: resolved.effort_label }
+export function chatSettingsLineValues(resolved: ChatResolvedSettings, on: string, off: string, providerDefault: string) {
+  // Without a chosen effort the words are the interface's own, in the reader's language.
+  return { model: resolved.model_label, thinking: resolved.thinking === 'on' ? on : off,
+    effort: resolved.effort ? resolved.effort_label : providerDefault }
 }
 
 export interface ChatEnginePreset {

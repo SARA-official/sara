@@ -138,25 +138,20 @@ export async function resolveAuthorizedContactListScope(
 
   const accounts = await db
     .selectFrom('integration_account')
-    .select(['id', 'provider', 'updated_at', 'last_full_sync_at', 'last_delta_sync_at'])
+    .select(['id', 'provider', 'status'])
     .where('tenant_id', '=', tenantId)
     .where('user_id', '=', principalId)
     .where(mailboxReadAccountPredicate('integration_account', principalId, false))
     .where('provider', 'in', ['sara', ...MAIL_SOURCE_PROVIDERS])
     .execute()
   const accountIds = accounts.map((account) => account.id).sort()
+  // The state of the RIGHTS: which mailboxes are read and whether each is connected. A removed
+  // or deleted one drops out of the set above. Nothing a sync writes belongs here (`updated_at`
+  // moves on every write of the row): whether the values moved is `dataset_revision`'s question.
   const permissionRevision = createHash('sha256')
     .update(
       JSON.stringify(
-        accounts
-          .map((account) => [
-            account.id,
-            account.provider,
-            account.updated_at.toISOString(),
-            account.last_full_sync_at?.toISOString() ?? null,
-            account.last_delta_sync_at?.toISOString() ?? null,
-          ])
-          .sort()
+        accounts.map((account) => [account.id, account.provider, account.status]).sort()
       )
     )
     .digest('hex')

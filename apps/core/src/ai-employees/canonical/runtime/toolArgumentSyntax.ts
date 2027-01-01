@@ -35,7 +35,10 @@ export function repairCanonicalToolArgumentSyntax(calls: NativeToolCall[], offer
       // Carriers have a delivered wrapper schema. Their operation/loaded-schema resolution
       // and business arguments still pass the unchanged native dispatcher afterward.
       if (call.name === 'execute' || call.name === 'capability_use') {
-        try { return new Ajv2020({ strict: true, logger: false }).compile(definition.inputSchema)(candidate) === true }
+        // The dispatcher takes the activity line beside a carrier although the offer does not list it. It decides nothing.
+        const { status_message, ...carrier } = candidate
+        if (status_message !== undefined && typeof status_message !== 'string') return false
+        try { return new Ajv2020({ strict: true, logger: false }).compile(definition.inputSchema)(carrier) === true }
         catch { return false }
       }
       // Null is the existing empty metadata carrier, never a new business field. Non-null

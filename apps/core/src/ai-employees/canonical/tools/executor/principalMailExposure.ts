@@ -193,6 +193,8 @@ export interface CanonicalAgentPrincipalMailRead {
   conflictingReaders?: boolean
   /** Historical in-process field retained for old callers; never applied to content. */
   label?: string
+  /** Mails that earlier turns of this conversation had read, for the audit of what is written now. */
+  earlierMailRefs?: readonly string[]
 }
 
 const EMPTY_RESULT_KEYS = [
@@ -338,6 +340,32 @@ export function recordPrincipalMailRead(input: CanonicalAgentExecutorInput, resu
   }
 }
 
+/**
+ * A chat turn carries results of earlier turns of the asking person only: a turn starts only for the
+ * owner of a private chat (readChatSource), the history reads the steps of her own turns
+ * (compactionOriginalQuery) and a kept conversation is taken over for the same person only
+ * (carriedProof.ts). Another member's results never reach her start (test
+ * mail-read-state.integration.spec.ts), so she is the reader of every mail among them. Where one of
+ * them read mail, the run holds that from its start, as it does while it reads mail itself. Taken from
+ * the history the start has already loaded.
+ */
+export function rememberEarlierMailRead(
+  store: CanonicalAgentToolReferenceStore,
+  history: ReadonlyArray<{ kind: string; tool?: string; failed?: boolean; sourceRefs: readonly string[] }>,
+  principalUserId: string
+): void {
+  const refs = new Set<string>()
+  let read = false
+  for (const row of history) {
+    if (row.kind !== 'tool_result' || row.failed) continue
+    const mails = row.sourceRefs.filter(ref => /^email_(?:message|thread):/.test(ref))
+    if (!mails.length && !PRINCIPAL_MAIL_READ_TOOLS.has(row.tool ?? '')) continue
+    read = true
+    for (const ref of mails) refs.add(ref)
+  }
+  if (read) store.principalMailRead = { authUserId: principalUserId, earlierMailRefs: [...refs] }
+}
+
 /** Dynamic runtime evidence, after history; never a new fixed prompt/cache prefix. */
 export function principalMailLegacyNotice(store: CanonicalAgentToolReferenceStore): string | null {
   const exposure = store.principalMailRead
@@ -460,9 +488,15 @@ export async function withPrincipalMailOutputAudit<T>(
   // An unknown historical marker proves neither a reader nor that this output uses that mail.
   // Keep the ordinary governed writer audit; do not falsely attribute it to the current mailbox.
   if (!exposure.authUserId) return work()
-  const sourceMailRefs = (input.referenceStore?.workspaceSources ?? [])
-    .filter((source) => /mail|email/i.test(`${source.kind} ${source.entity_type ?? ''}`))
-    .map(({ kind, entity_type, entity_id }) => ({ kind, entity_type, entity_id }))
+  const sourceMailRefs = [
+    ...(input.referenceStore?.workspaceSources ?? [])
+      .filter((source) => /mail|email/i.test(`${source.kind} ${source.entity_type ?? ''}`))
+      .map(({ kind, entity_type, entity_id }) => ({ kind, entity_type, entity_id })),
+    ...(exposure.earlierMailRefs ?? []).map((ref) => {
+      const [kind, entity_id] = ref.split(':') as [string, string]
+      return { kind, entity_type: kind, entity_id }
+    }),
+  ]
   return runWithPrincipalMailAudit({
     tenantId: input.tenantId,
     agentId: input.agentId,

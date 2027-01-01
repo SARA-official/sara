@@ -5,7 +5,7 @@ import * as React from 'react'
 import { createPortal } from 'react-dom'
 import { describe, expect, it, vi } from 'vitest'
 
-import { MOBILE_AREA_ORDER, MobileBar, MobileBarCount, MobileNavigation } from './MobileNavigation'
+import { MOBILE_AREA_ORDER, MobileBar, MobileBarCount, MobileBarTitleSwitcher, MobileNavigation } from './MobileNavigation'
 
 const copy = {
   tabListLabel: 'Primary navigation',
@@ -28,6 +28,24 @@ describe('MobileNavigation', () => {
     // The title gives way, the number never does.
     expect(css).toMatch(/\.titleText\s*\{[^}]*text-overflow: ellipsis;/)
     expect(css).toMatch(/\.titleCount\s*\{[^}]*flex: none;/)
+  })
+
+  it('turns the bar title into a switcher that is still the heading', () => {
+    const onClick = vi.fn()
+    const view = render(
+      <>
+        <MobileBar copy={{ barLabel: 'bar' }} title="Notes" />
+        <MobileBarTitleSwitcher label="All notes" count={112} expanded={false} onClick={onClick} />
+      </>
+    )
+    const button = screen.getByRole('button', { name: 'All notes' })
+    expect(button.closest('h1')).not.toBeNull()
+    expect(button).toHaveAttribute('aria-expanded', 'false')
+    fireEvent.click(button)
+    expect(onClick).toHaveBeenCalledTimes(1)
+    expect(view.container.querySelector('[data-sara-bar-title]')?.textContent).toBe('All notes112')
+    const css = readFileSync(path.resolve(process.cwd(), 'src/design-system/layout/MobileNavigation/MobileNavigation.module.css'), 'utf8')
+    expect(css).toMatch(/\.switcherSlot:not\(:empty\) ~ \*\s*\{\s*display: none;/)
   })
 
   it('renders exactly Today, Work, Relations, Ask in fixed order and destinations', () => {

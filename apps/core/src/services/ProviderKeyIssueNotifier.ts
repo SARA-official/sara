@@ -329,6 +329,44 @@ export async function notifyMissingJudgmentModel(input: {
   })
 }
 
+/**
+ * A background step on a model of the operator's own server that nothing repeats. The bell's wait for a
+ * passing outage (confirm-before-bell) never ends for it: no further call of this step comes, and an answer
+ * in the chat from the same server clears the held record. So it is said at once. Hosted providers keep the wait.
+ */
+export async function notifyGivenUpOwnServerStep(input: {
+  tenantId: string; actorUserId: string; runId: string; workload: 'chat.memory_pass'
+}): Promise<void> {
+  if (process.env.SARA_DEPLOYMENT_MODE !== 'foss') return
+  const last = await getDatabase().selectFrom('ai_provider_attempt as attempt')
+    .innerJoin('ai_provider_attempt_outcome as outcome', join => join
+      .onRef('outcome.tenant_id', '=', 'attempt.tenant_id').onRef('outcome.attempt_id', '=', 'attempt.id'))
+    .innerJoin('tenant_api_keys as key', join => join
+      .onRef('key.tenant_id', '=', 'attempt.tenant_id').onRef('key.id', '=', 'attempt.credential_id'))
+    .select(['attempt.resolved_model', 'attempt.credential_id', 'outcome.terminal_status', 'key.auth_mode', 'key.provider_type'])
+    .where('attempt.tenant_id', '=', input.tenantId).where('attempt.run_id', '=', input.runId)
+    .where('attempt.workload', '=', input.workload)
+    .orderBy('attempt.started_at', 'desc').limit(1).executeTakeFirst()
+  // A model that answered did not fail here; the cause then lies elsewhere.
+  if (!last || last.terminal_status === 'succeeded' || last.terminal_status === 'cancelled') return
+  if (last.auth_mode !== 'none' && last.provider_type !== FOSS_CUSTOM_PROVIDER_TYPE) return
+  const model = last.resolved_model
+  const reason = `local_model:gave_up:${model}:${input.workload}`.toLowerCase()
+  const source = await notificationSource(input.tenantId)
+  await notificationService.notifyProviderKeyIssue({
+    tenantId: input.tenantId, actorUserId: input.actorUserId, credentialId: last.credential_id,
+    dedupeKey: sourceDedupeKey(reason, source), severity: 'error',
+    // Not a provider key: a later answer to other work must not close this notice.
+    metadata: { provider: 'local model', model, workload: input.workload, reason, local_model: true,
+      observed_at: new Date().toISOString(), ...source },
+    text: ({ language }) => language === 'en'
+      ? { title: 'Notes from the chat: saving failed',
+          body: `SARA could not finish saving notes from a chat with ${model} on your own model server, also on the last attempt, and does not try this step again. Please check that the model server is running and answers in time.` }
+      : { title: 'Notizen aus dem Chat: Merken gescheitert',
+          body: `SARA konnte das Merken aus einem Chat mit ${model} auf deinem Modellserver auch beim letzten Versuch nicht abschließen und versucht diesen Schritt nicht erneut. Bitte prüfe, ob der Modellserver läuft und rechtzeitig antwortet.` },
+  })
+}
+
 /** Called once at Core startup. */
 export function registerProviderKeyIssueNotifier(): void {
   registerProviderFailureObserver((observation) => notifyProviderKeyIssueFromFailure(observation))

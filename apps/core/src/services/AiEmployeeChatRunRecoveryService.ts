@@ -13,7 +13,7 @@ import { pendingEventUuidReference } from './chat/pendingEventUuidReference'
 import { ChatTurnLifecycleService, readCompletedWriteRefusal, terminalChatTurnRecoveryCandidates } from './chat/ChatTurnLifecycleService'
 import { classifyProviderFailure, type ProviderFailure } from '../ai-runtime/usage/providerKeyIssue'
 import { getProviderModelCapability } from '../ai-runtime/capabilities'
-import { loadCanonicalPromptPreferences } from '../ai-employees/canonical/promptContext'
+import { detectCurrentMessageLanguage, loadCanonicalPromptPreferences } from '../ai-employees/canonical/promptContext'
 import { notifyProviderKeyIssueFromFailure, notifyTenantAIBudgetExceeded } from './ProviderKeyIssueNotifier'
 import { readTenantDailyAIBudget } from '../ai-runtime/usage/budget/AIBudgetNotice'
 import { CHAT_TEST_ACTOR_PATTERN } from '../ai-employees/types'
@@ -32,7 +32,7 @@ import {
   updateChatThreadForCurrentRun,
 } from './chat/ChatRunStateFence'
 import { chatTurnLifecycleService } from './chat/ChatTurnLifecycleService'
-import { runFailedSemanticFields, providerFailedSemanticFields, chatProviderFailureContent, supersedeBackgroundHandoff, type ChatProviderFailure, type ChatRunFailureLimit, type ChatSemanticMessageFields, type ChatPreparationFailureNotice, preparationFailedSemanticFields } from './chat/chatSemanticMessages'
+import { runFailedSemanticFields, providerFailedSemanticFields, chatProviderFailureContent, supersedeBackgroundHandoff, type ChatProviderFailure, type ChatRunFailureLimit, type ChatSemanticMessageFields, type ChatPreparationFailureNotice, preparationFailedSemanticFields, chatReplyRetainedCopy } from './chat/chatSemanticMessages'
 import { recoverPresentationCompletionWakes } from './chat/PresentationCompletionDeliveryService'
 import { getCapturedRuntimeEnvironment } from '../config/runtimeEnvironment'
 import { listTenantsWithWork } from '../db/repositories/tenantWork'
@@ -316,23 +316,37 @@ async function humanChatQueueWaitExempt(db: Db, ref: ChatJobRef): Promise<boolea
 }
 
 /** Persisted fallback is user-facing too (copy/export/assistive and older clients). */
-function recoveryMessage(reason: AiEmployeeChatRecoveryReason): string {
+function recoveryMessage(reason: AiEmployeeChatRecoveryReason, language?: string | null): string {
+  const copy = chatReplyRetainedCopy(language)
   switch (reason) {
-    case 'queue_wait_timeout': return 'Ich konnte deine Anfrage nicht rechtzeitig starten. Die blockierte Ausführung wurde freigegeben; bitte schick die Frage noch einmal.'
+    case 'queue_wait_timeout': return copy.queueWaitTimeout
     case 'runtime_stalled':
-    case 'stale_progress_timeout': return 'Ich habe die Bearbeitung beendet, weil sie zu lange keinen verlässlichen Fortschritt gemeldet hat. Bitte schick die Frage noch einmal.'
-    case 'runtime_timeout': return 'Ich konnte die Antwort innerhalb des Zeitlimits nicht fertigstellen. Bitte schick die Frage noch einmal.'
-    case 'worker_failed': return chatProviderFailureContent()
+    case 'stale_progress_timeout': return copy.stalled
+    case 'runtime_timeout': return copy.runtimeTimeout
+    case 'worker_failed': return chatProviderFailureContent(null, language)
   }
 }
 
-function preparationFailureMessage(notice: ChatPreparationFailureNotice): string {
-  const subject = notice.attachmentCount === 0 ? 'deine Anfrage' : notice.attachmentCount === 1
-    ? 'die angehängte Datei' : `die ${notice.attachmentCount} angehängten Dateien`
-  return `Ich konnte ${subject} nicht rechtzeitig vorbereiten. Die Vorbereitung wurde nach ${notice.elapsedSeconds} Sekunden unterbrochen. ` +
-    (notice.retryState === 'exhausted' ? 'Auch der einmalige automatische Neustart konnte nicht abgeschlossen werden. ' : '') +
-    'Bitte schick die Frage noch einmal.' + (notice.attachmentCount === 0 ? '' : notice.attachmentCount === 1
-      ? ' Die Datei bleibt angehängt.' : ' Die Dateien bleiben angehängt.')
+function preparationFailureMessage(notice: ChatPreparationFailureNotice, language?: string | null): string {
+  return chatReplyRetainedCopy(language)
+    .preparationFailed(notice.attachmentCount, notice.elapsedSeconds, notice.retryState === 'exhausted')
+}
+
+/** The reader's language of a failure notice, as for provider failures: the message being answered, else the profile. */
+async function failureNoticeLanguage(db: Db, tenantId: string, threadId: string, turnId?: string | null) {
+  try {
+    const turns = db.selectFrom('chat_turn as turn')
+      .innerJoin('chat_messages as source', 'source.id', 'turn.user_message_id')
+      .select(['source.content', 'turn.requested_by_user_id'])
+      .where('turn.tenant_id', '=', tenantId).where('turn.thread_id', '=', threadId)
+    const turn = await (turnId ? turns.where('turn.id', '=', turnId) : turns.orderBy('turn.created_at', 'desc'))
+      .limit(1).executeTakeFirst()
+    if (!turn?.requested_by_user_id) return null
+    return detectCurrentMessageLanguage(turn.content ?? '') ??
+      (await loadCanonicalPromptPreferences(db, tenantId, turn.requested_by_user_id)).user_language.primary_language
+  } catch {
+    return null // A notice must still be written; the catalogue's default language is used.
+  }
 }
 
 function recoveryLabel(reason: AiEmployeeChatRecoveryReason): string {
@@ -934,19 +948,20 @@ export class AiEmployeeChatRunRecoveryService {
     const effectiveLimit: ChatRunFailureLimit | undefined = params.limit ?? (preparationTimedOut
       ? { limitValue: 60, limitUnit: 'seconds' } : undefined)
     // The closed runtime_timeout key and effective limit retain the existing localized UI path.
-    // Legacy clients that display content directly receive the same honest German notice.
-    const recoveryCopy = preparationFailure ? preparationFailureMessage(preparationFailure) : params.errorMessage?.trim() || (preparationTimedOut
-      ? 'Die Vorbereitung deiner Anfrage konnte innerhalb einer Minute nicht abgeschlossen werden. Es wurde noch keine inhaltliche Antwort erstellt. Der Chat ist wieder frei; bitte versuche es erneut.'
-      : semanticFailureReason
-      ? 'Ich kann den bisherigen Kontext dieses Gesprächs gerade nicht vollständig berücksichtigen. Deine bisherigen Nachrichten bleiben erhalten. Bitte versuche es in diesem Gespräch noch einmal.'
-      : recoveryMessage(params.reason))
+    // Clients that display content directly receive the same notice in the reader's language.
+    const noticeLanguage = await failureNoticeLanguage(this.db, params.tenantId, params.threadId, params.turnId)
+    const copy = chatReplyRetainedCopy(noticeLanguage)
+    const recoveryCopy = preparationFailure ? preparationFailureMessage(preparationFailure, noticeLanguage)
+      : params.errorMessage?.trim() || (preparationTimedOut ? copy.preparationTimeout
+        : semanticFailureReason ? copy.contextUnavailable
+        : recoveryMessage(params.reason, noticeLanguage))
     const budgetFailure = targetRunId && !params.stallFence
       ? await loadChatRunBudgetFailure(this.db, params.tenantId, params.threadId, targetRunId, preparationCode) : null
     // Exact budget code first, then capacity, before any provider-attempt classification.
     const retainedProviderFailure = !params.stallFence && !budgetFailure && !semanticFailureReason && targetRunId
       ? await loadChatRunProviderFailure(this.db, params.tenantId, targetRunId, params.providerFailure) : null
     const providerFailure = budgetFailure || semanticFailureReason ? null : retainedProviderFailure?.failure ?? params.providerFailure ?? null
-    const message = providerFailure ? chatProviderFailureContent(providerFailure) : recoveryCopy
+    const message = providerFailure ? chatProviderFailureContent(providerFailure, noticeLanguage) : recoveryCopy
     if (retainedProviderFailure && params.providerFailure == null) {
       // Recovery can win the race with the provider caller; the normal notification key still
       // collapses this with its attempt observer. A missing/failed notification cannot block closure.
@@ -1114,7 +1129,7 @@ export class AiEmployeeChatRunRecoveryService {
         preparationFailure,
         providerFailure,
         budgetFailure,
-        message: providerFailure ? chatProviderFailureContent(providerFailure, language) : message,
+        message: providerFailure ? chatProviderFailureContent(providerFailure, language ?? noticeLanguage) : message,
         reason: params.reason,
         semanticFailureReason: semanticFailureReason,
         limit: effectiveLimit,

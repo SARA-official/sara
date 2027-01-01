@@ -13,6 +13,9 @@ import { createThinkingStream } from './thinking'
 import { chatOriginals } from '../runtime/compactConversation'
 import { historyLoss, rebuildRounds } from '../runtime/withdrawnHistory'
 import { dispatchMainRequest } from '../runtime/compactBoundary'
+import { CanonicalAgentRuntimeDeadlineError, CanonicalAgentUserCancelledError } from '../runtime/loopLifecycle'
+import { RunLeaseLostError } from '../runtime/RunLeaseService'
+import { RunRecordMissingError } from '../runtime/runTerminalGuards'
 
 export function createDispatch(start: ChatStart, active: ActiveChat, broker: ChatBroker,
   model: Awaited<ReturnType<typeof bindChatModel>>, files?: AttachedFiles) {
@@ -72,6 +75,16 @@ export function createDispatch(start: ChatStart, active: ActiveChat, broker: Cha
       toolName: 'chat_compact_note',
       phase: running ? 'started' : 'completed', status: running ? 'running' : 'complete',
     })
+    // A stop is stored at once and the lease notices it only with its next renewal. A call that answers in one piece
+    // asks every second, and ends.
+    const watchStop = () => {
+      const stop = new AbortController()
+      // Only what ends the run ends the call. A check that could not read says nothing about it.
+      const ends = (error: unknown) => [CanonicalAgentUserCancelledError, CanonicalAgentRuntimeDeadlineError, RunLeaseLostError,
+        RunRecordMissingError].some(kind => error instanceof kind)
+      const timer = setInterval(() => { active.assertActive().catch(error => { if (ends(error)) stop.abort(error) }) }, 1000)
+      return { signal: AbortSignal.any([active.signal, stop.signal]), release: () => clearInterval(timer) }
+    }
     // The stored conversation names an image. Only the request carries it.
     const send = () => dispatchMainRequest(model, broker.constants, { ...envelope, verifyTurnSources: verifySources, verbatim: start.verbatim }, db, {
       messages: files?.pictures.attach(quotes.project(messages)) ?? quotes.project(messages), chatWire: memory.chatWire, tools: start.wireTools, systemPrompt: start.system, runtimeContext,
@@ -91,7 +104,7 @@ export function createDispatch(start: ChatStart, active: ActiveChat, broker: Cha
         }
         return false
       },
-    }, { mechanical: changed >= 2, progress, load: (scope, input) => chatOriginals(db, scope, runId, start, input), projected: memory.projected })
+    }, { mechanical: changed >= 2, progress, watchStop, load: (scope, input) => chatOriginals(db, scope, runId, start, input), projected: memory.projected })
     let response: Awaited<ReturnType<typeof send>> | undefined
     while (!response) {
       if (stale()) {

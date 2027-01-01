@@ -34,6 +34,10 @@ function fakeTransaction(input: {
         lockOrder.push(table)
         return query
       },
+      forNoKeyUpdate: () => {
+        lockOrder.push(table)
+        return query
+      },
       executeTakeFirst: async () => {
         if (table !== 'task') throw new Error(`Unexpected single-row query: ${table}`)
         const task = input.parentTask

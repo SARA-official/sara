@@ -28,6 +28,7 @@ import {
   getIdempotencyLookup,
   isIdempotencyRequired,
   reserveIdempotentRun,
+  keptIdempotencyKey,
 } from './idempotency/idempotencyStore'
 import { buildCoreEngineResponse } from './presenter/buildResponse'
 import type {
@@ -294,7 +295,7 @@ async function canonicalChatReplayRefusalReason(input: {
       ])
       .where('tenant_id', '=', authority.tenantId)
       .where('id', '=', authority.turnId)
-      .forUpdate()
+      .forNoKeyUpdate()
       .executeTakeFirst()
     if (
       !turn ||
@@ -1948,7 +1949,7 @@ export class CoreEngine {
             agent_id: agentJournalMeta.agent_id,
             hat_id: agentJournalMeta.hat_id,
             injection_hash: agentJournalMeta.injection_hash,
-            idempotency_key: idempotencyKey,
+            idempotency_key: keptIdempotencyKey(error, idempotencyKey),
             intent_json: intentResult.intent,
             plan_json: result.plan,
             result_json: result,
@@ -1964,7 +1965,7 @@ export class CoreEngine {
             agent_id: agentJournalMeta.agent_id,
             hat_id: agentJournalMeta.hat_id,
             injection_hash: agentJournalMeta.injection_hash,
-            idempotency_key: idempotencyKey,
+            idempotency_key: keptIdempotencyKey(error, idempotencyKey),
             intent_json: intentResult.intent,
             plan_json: result.plan,
             result_json: result,

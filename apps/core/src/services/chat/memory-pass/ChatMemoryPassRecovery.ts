@@ -340,7 +340,7 @@ export async function recoverChatMemoryPass(db: Kysely<Database>, input: Recover
   let admitted: { source: ChatMemoryPassSource; jobId: string } | undefined
   const result = await db.transaction().execute(async trx => {
     const lock = await trx.selectFrom('chat_turn').select('id').where('tenant_id', '=', input.tenantId)
-      .where('id', '=', input.turnId).where('requested_by_user_id', '=', input.userId).forUpdate().executeTakeFirst()
+      .where('id', '=', input.turnId).where('requested_by_user_id', '=', input.userId).forNoKeyUpdate().executeTakeFirst()
     if (!lock) throw new ChatMemoryPassRecoveryError('MEMORY_PASS_RECOVERY_NOT_FOUND')
     if (input.repairPreferenceUnitId) {
       const { source, originalJobId, repair } = await readChatMemoryPassRecoverySource(trx, input)

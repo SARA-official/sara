@@ -4,12 +4,25 @@ import { parseExactJson } from './chatToolReceiptModelView'
 // A stable compact is made from the original positions. Only the working note is generated.
 import { compactPartLine, compactReadGuide, withheldStep, type Original } from './compactedTurns'
 import { redactSensitiveForPersistence, redactSensitiveText } from '../../../services/logging/SensitiveLogRedaction'
+import { unmarkSources } from '../start/previousMarks'
+import { COMPACT_NOTE_TOKENS } from './contextBudget'
 
-// The measured recent suffix is a minimum, never a budget for cutting a group.
-export function recentCompactPositions(originals: readonly Original[], count: (text: string) => number) {
+/** The recent steps in full wherever the window has room for them. */
+export const RECENT_TOKENS = 20_000
+
+/** `room` is what the threshold leaves beside the parts that no compaction shortens: instructions, tools, the words of the
+ * chat and the current message. The working note takes its size from it. Half of the rest is for recent steps, the other
+ * half for the chat to go on before the next compaction. */
+export const recentTokens = (room: number) => Math.max(1, Math.min(RECENT_TOKENS, Math.floor((room - COMPACT_NOTE_TOKENS) / 2)))
+
+/** A file that the request holds elsewhere, or never held, is named with its address and takes no room here. */
+const namedOnly = (row: Original) => row.kind === 'file' && (row.carried === null || !!row.here)
+
+// A group is never cut. At the full size the one that crosses it is still taken.
+export function recentCompactPositions(originals: readonly Original[], count: (text: string) => number, target = RECENT_TOKENS) {
   const recent = new Set<number>()
   let tokens = 0
-  for (let i = originals.length - 1; i >= 0 && tokens < 20_000;) {
+  for (let i = originals.length - 1; i >= 0 && tokens < target;) {
     const end = originals[i]!
     const group = end.group ?? end.stepId ?? end.callId
     let first = i
@@ -20,11 +33,13 @@ export function recentCompactPositions(originals: readonly Original[], count: (t
         first--
       }
     } else if (end.kind === 'tool_result' && originals[i - 1]?.kind === 'tool_call') first--
-    for (; i >= first; i--) {
-      const row = originals[i]!
-      recent.add(row.position)
-      if (!row.closed && !speech(row)) tokens += count(row.content)
-    }
+    const rows = originals.slice(first, i + 1).filter(row => !namedOnly(row))
+    const size = rows.reduce((sum, row) => sum + (row.closed || speech(row) ? 0 : count(row.carried ?? row.content)), 0)
+    // In a small window only the newest group, which the turn is working with, may be larger than the room.
+    if (target < RECENT_TOKENS && recent.size && tokens + size > target) break
+    for (const row of rows) recent.add(row.position)
+    tokens += size
+    i = first - 1
   }
   return recent
 }
@@ -101,6 +116,27 @@ export function compactClock(zone: string) {
   return { instant, historical }
 }
 
+const address = (row: Original) => 'chat_read_result:before:part:' + row.position
+/** A result replayed from its stored step says so in its first line. */
+const replayed = /^Reconstructed from the stored step\. The original model view was not recorded\.\n/
+
+/** Whether the conversation held all of it. Otherwise the reader must still be able to open it. */
+export function heldWhole(row: Original) {
+  if (row.kind === 'file') return row.carried === undefined || /\nWhole [a-z ]+, \d+ characters/.test(row.carried ?? '')
+  return row.carried == null || unmarkSources(compactToolText(row.carried.replace(replayed, ''))) === row.content
+}
+
+/** The body of a file or result: what the conversation last sent, never a longer form of it. */
+function body(row: Original) {
+  if (row.kind === 'file') {
+    if (row.carried === undefined) return compactToolText(row.content)
+    if (row.carried === null) return '[' + row.content.split('\n')[0] + '. Its text is not part of this history. Stored text: ' + address(row) + '.]'
+    return row.carried + (heldWhole(row) ? '' : '\n[The whole stored file opens at ' + address(row) + '.]')
+  }
+  if (row.carried === '') return '[Sent in one result with the next read of the same call, shown below.]'
+  return row.carried == null ? compactToolText(row.content) : redactSensitiveText(row.carried)
+}
+
 const moment = (row: Original) => row.at.replace('T', ' ').replace(/\.000(?=Z$|[+-]\d\d:\d\d$)/, '')
 const speech = (row: Original) => row.kind === 'user' || row.kind === 'assistant' || row.kind === 'event'
 function who(row: Original) {
@@ -118,7 +154,7 @@ export function compactEntry(row: Original, seen: Map<string, number>) {
   const marker = row.label && row.kind === 'assistant' ? '[' + row.label + ']\n' : ''
   if (previous !== undefined && speech(row)) return label + '\n[Same wording as ' + previous + '.]'
   if (speech(row)) seen.set(row.content, row.position)
-  return label + '\n' + marker + (speech(row) ? row.content : compactToolText(row.content)) +
+  return label + '\n' + marker + (speech(row) ? row.content : body(row)) +
     (row.sourceNotice ? '\n[' + row.sourceNotice + ']' : '')
 }
 

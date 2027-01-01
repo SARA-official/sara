@@ -19,6 +19,10 @@ function database(current: Record<string, unknown>, updateResult?: Record<string
       lockedForUpdate = true
       return selected
     },
+    forNoKeyUpdate: () => {
+      lockedForUpdate = true
+      return selected
+    },
     executeTakeFirst: async () => current,
   }
   const updated: any = {
@@ -172,6 +176,7 @@ describe('ToolBrokerRunService result contract repair', () => {
       select: () => selected,
       where: () => selected,
       forUpdate: () => selected,
+      forNoKeyUpdate: () => selected,
       executeTakeFirst: async () => ({
         id: 'session-1',
         session_id: 'session-1',

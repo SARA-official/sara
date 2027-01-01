@@ -63,8 +63,8 @@ export function thoughtCapabilityEntry(): CanonicalAgentToolRegistryEntry {
   }
 }
 
-const reject = (error_code: string, message: string) =>
-  JSON.stringify({ status: 'rejected', outcome: 'rejected', executed: false, error_code, message })
+const reject = (error_code: string, message: string, detected?: { argument_refusal: true }) =>
+  JSON.stringify({ status: 'rejected', outcome: 'rejected', executed: false, error_code, message, ...(detected ? { detected } : {}) })
 
 async function thoughtToolResult(
   result: NonNullable<Awaited<ReturnType<ProactiveThoughtService['save']>>>,
@@ -166,10 +166,11 @@ export async function executeThoughtCapability(ctx: CanonicalAgentExecutorContex
 
   try {
     const result = await new ProactiveThoughtService(db).save(scope, changes, provenance, runtime, unknownSources)
-    if (!result) return reject('NOT_FOUND', 'There is no thought with that number in the current user’s thoughts.')
+    if (!result) return reject('NOT_FOUND', 'There is no thought with that number in the current user’s thoughts. To create one, send title without topic, the number is given by the server. To update one, take its number from the list of thoughts.',
+      { argument_refusal: true })
     return thoughtToolResult(result, ctx.argumentRepairs)
   } catch (error) {
-    if (error instanceof StoredProgressConflict) return reject('SCHEMA_VALIDATION_FAILED', error.message)
+    if (error instanceof StoredProgressConflict) return reject('SCHEMA_VALIDATION_FAILED', error.message, { argument_refusal: true })
     throw error
   }
 }

@@ -19,6 +19,12 @@ const labels: Record<string, string> = {
   email_thread: 'Mailverläufe',
   email_attachment: 'Mailanhänge',
 }
+const englishLabels: Record<string, string> = {
+  chat: 'Chats',
+  email_message: 'Emails',
+  email_thread: 'Email threads',
+  email_attachment: 'Email attachments',
+}
 
 /** Observe canonical discovery reads only: never dispatch, create, advance or reset a checkpoint. */
 export async function observeDiscoveryProgress(
@@ -131,6 +137,8 @@ export async function observeDiscoveryProgress(
           key,
           title: 'Übernahme ins Wissen steht',
           body: `${labels[family] ?? family}: Seit mehr als einer Stunde kein Fortschritt, obwohl freigegebene Quellen warten. Details stehen in der Prozessübersicht.`,
+          translations: { en: { title: 'Taking sources into knowledge has stalled',
+            body: `${englishLabels[family] ?? family}: No progress for more than an hour although released sources are waiting. Details are in the process overview.` } },
         })
       }
     } catch {

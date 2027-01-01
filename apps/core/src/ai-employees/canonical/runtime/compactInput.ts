@@ -1,6 +1,7 @@
 import { sql } from 'kysely'
 import type { Database } from '../../../config/database'
 import type { CompactCut } from './compactConversation'
+import type { NoteTimeout } from './compactNote'
 import type { CompactScope } from './compactedTurns'
 import { createHash } from 'node:crypto'
 import { fitRequestOutputToWindow } from '../../../ai-runtime/capabilities/outputLimit'
@@ -9,7 +10,7 @@ import type { ProviderRequest } from '../../../ai-runtime/gateway/types'
 import type { NativeToolTurnResult } from '../../../ai-runtime/messages/chatTurnTypes'
 import type { Db } from './loopHelpers'
 import {
-  estimateTextTokensConservative, lastContextBudgetAttempt, matchContextBudgetProviderUsage, shouldCompactTranscript,
+  estimateCompactionTokens, lastContextBudgetAttempt, matchContextBudgetProviderUsage, shouldCompactTranscript,
   type ContextBudgetProviderUsage, type ResolvedContextBudgetPolicy,
 } from './contextBudget'
 
@@ -17,6 +18,8 @@ export type CompactInputCount = {
   inputTokens: number
   inputBytes: number
   source: 'adapter_estimate' | 'provider_calibrated_estimate'
+  /** The share of the count that pictures take, when the request has any. */
+  imageTokens?: number
   previousUsage: ContextBudgetProviderUsage | null
 }
 
@@ -102,23 +105,36 @@ function nativeInput(request: Record<string, unknown>, pictures: string[]) {
     for (const data of pictures.slice(0, images)) hash.update('\0').update(data)
     return hash.digest('hex')
   }
-  return { inputBytes, textTokens: estimateTextTokensConservative(messages + system + tools), prefix }
+  return { inputBytes, textTokens: estimateCompactionTokens(messages + system + tools), prefix }
 }
 
-function counted({ inputBytes, textTokens }: ReturnType<typeof nativeInput>, imageTokens: number, previous?: Calibration | null): CompactInputCount {
+/** `extendsPrevious`: the request begins with the very request the provider has counted. `share` is the share of the window
+ * at which the chat is compacted. */
+function counted({ inputBytes, textTokens }: ReturnType<typeof nativeInput>, imageTokens: number, previous?: Calibration | null,
+  extendsPrevious = true, share = 0): CompactInputCount {
   const measured = previous?.usage.inputTokens
-  if (previous && measured && inputBytes >= previous.inputBytes) {
+  if (previous && measured && extendsPrevious && inputBytes >= previous.inputBytes) {
     // The entire reported count includes cached input and all earlier pictures. Add only the change.
     const delta = previous.textTokens === undefined
       ? Math.ceil((inputBytes - previous.inputBytes) * measured / previous.inputBytes) : textTokens - previous.textTokens
     return { inputTokens: measured + delta + imageTokens - (previous.imageTokens ?? 0), inputBytes,
       source: 'provider_calibrated_estimate', previousUsage: previous.usage }
   }
+  // Another request of the same chat, as every new turn is whose predecessor showed more of itself than its history
+  // keeps: the report still says what this chat's text counts. What the request adds is never taken below its estimate.
+  // Other text can weigh more than the reported one. A rate never below the trigger's share still compacts before the
+  // plain estimate, which is not below the real count, reaches the window.
+  if (previous && measured && previous.textTokens) {
+    const rate = Math.max(Math.min(1, share), (measured - (previous.imageTokens ?? 0)) / previous.textTokens)
+    const added = textTokens - previous.textTokens
+    const text = added < 0 ? Math.ceil(textTokens * rate) : Math.ceil(rate * previous.textTokens) + Math.ceil(added * Math.max(1, rate))
+    return { inputTokens: text + imageTokens, inputBytes, source: 'provider_calibrated_estimate', previousUsage: previous.usage }
+  }
   return { inputTokens: textTokens + imageTokens, inputBytes, source: 'adapter_estimate', previousUsage: null }
 }
 
-export function countCompactInput(request: Record<string, unknown>, previous?: Calibration | null): CompactInputCount {
-  return counted(nativeInput(request, []), 0, previous)
+export function countCompactInput(request: Record<string, unknown>, previous?: Calibration | null, share = 0): CompactInputCount {
+  return counted(nativeInput(request, []), 0, previous, true, share)
 }
 
 // Bound models live for one turn. Repeated images keep their token charge but no pixels or bytes.
@@ -147,16 +163,18 @@ async function inspect(owner: object, native: Readonly<ProviderRequest>, previou
   })
   const verified = previous?.prefix && previous.pictures !== undefined && previous.pictures <= pictures.length &&
     previous.inputBytes <= text.inputBytes && previous.prefix === text.prefix(previous.inputBytes, previous.pictures)
-  const count = counted(text, imageTokens, previous?.prefix && !verified ? null : previous)
+  const count = counted(text, imageTokens, previous, !previous?.prefix || !!verified, policy.compressionTriggerRatio)
   if (compacted && verified && count.source === 'provider_calibrated_estimate')
     fitRequestOutputToWindow(native.request, policy.contextWindowTokens, count.inputTokens)
-  return count
+  return imageTokens ? { ...count, imageTokens } : count
 }
 
 function usageQuery(db: Db, context: NonNullable<NativeToolTurnInput['runtimeContext']>, selectedModel: string) {
   return lastContextBudgetAttempt(db, {
     tenantId: context.tenant_id, threadId: context.thread_id!, runtimeKey: context.runtime_key,
-  }).select(eb => eb.selectFrom('ai_call_trace as trace').select('trace.request_summary')
+  // The last MAIN call that the provider has counted. A failed call after it, or a working note, reports nothing.
+  }).where('attempt.workload', '=', 'canonical_agent.chat').where('outcome.terminal_status', '=', 'succeeded')
+    .where('outcome.input_tokens', 'is not', null).select(eb => eb.selectFrom('ai_call_trace as trace').select('trace.request_summary')
     .whereRef('trace.tenant_id', '=', 'attempt.tenant_id')
     .where(sql<boolean>`trace.trace_id = CASE WHEN attempt.run_id ~* '^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$'
       THEN attempt.run_id::uuid END`)
@@ -185,7 +203,8 @@ export async function savedCompact(db: Db, scope: CompactScope, generation: numb
       .selectAll('last_call').select(checkpoint.limit(1).as('metadata')).executeTakeFirst()
     : await checkpoint.executeTakeFirst()
   const cut = row?.metadata?.compact_view as CompactCut | undefined
-  return { cut: cut?.user === scope.userId && cut.thread === scope.conversationId && Array.isArray(cut.keys) ? cut : undefined,
+  const own = cut?.user === scope.userId && cut.thread === scope.conversationId && Array.isArray(cut.keys)
+  return { cut: own ? cut : undefined, noteTimeout: own ? row!.metadata!.note_timeout as NoteTimeout | undefined : undefined,
     attempt: row as Attempt }
 }
 
@@ -220,9 +239,10 @@ export async function withCompactInput(
   if (!policy?.enabled) return send(request)
   const changed = Symbol('compact input replaced')
   let replacement: NativeToolTurnInput | undefined
+  let reported: Calibration | null = null
   try {
     return await send({ ...request, inspectMainInput: async native => {
-      const previous = await calibration(db, request, model.modelId, native, saved)
+      const previous = reported = await calibration(db, request, model.modelId, native, saved)
       const count = await inspect(model, native, previous, policy, !!saved?.cut)
       if (!shouldCompactTranscript({ ...request, policy, estimatedPromptTokens: count.inputTokens })) return
       replacement = await prepare(count, async note => {
@@ -234,7 +254,8 @@ export async function withCompactInput(
   } catch (error) {
     if (error !== changed || !replacement) throw error
     return send({ ...replacement, inspectMainInput: async native => {
-      const after = await inspect(model, native, null, policy, true)
+      // The replacement is counted at the same rate as the request it replaces.
+      const after = await inspect(model, native, reported?.textTokens ? reported : null, policy, true)
       await onRecount?.(after)
     } })
   }

@@ -247,6 +247,7 @@ function schedulerDatabase(
         orderBy: () => query,
         limit: () => query,
         forUpdate: () => query,
+        forNoKeyUpdate: () => query,
         executeTakeFirst: async () => {
           if (table === 'agent_session') return currentSession
           if (table === 'task') {
@@ -406,6 +407,7 @@ function taskDueWakeDatabase(
         orderBy: () => query,
         limit: () => query,
         forUpdate: () => query,
+        forNoKeyUpdate: () => query,
         executeTakeFirst: async () => {
           if (table === 'task') {
             const matches = filters.every(([column, operator, value]) => {

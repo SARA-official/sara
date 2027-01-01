@@ -87,6 +87,7 @@ function database(
     innerJoin: vi.fn().mockReturnThis(),
     orderBy: vi.fn().mockReturnThis(),
     forUpdate: vi.fn().mockReturnThis(),
+    forNoKeyUpdate: vi.fn().mockReturnThis(),
     executeTakeFirst: vi.fn(async () => {
       if (selectedTable === 'automation_run_item as item') return undefined
       if (selectedTable === 'agent_steps as step') {

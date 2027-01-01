@@ -44,12 +44,13 @@ export function fitRequestOutputToWindow(request: Record<string, unknown>, windo
 export function resolveRequestOutputLimit(input: {
   explicit: number | null | undefined
   capability:
-    | Pick<ProviderModelCapability, 'maxOutputTokens' | 'omittedMaxTokens'>
+    | Pick<ProviderModelCapability, 'maxOutputTokens' | 'omittedMaxTokens' | 'outputCeilingTokens'>
     | null
     | undefined
 }): RequestOutputLimit {
   const explicit = positiveInteger(input.explicit)
-  if (explicit !== null) return { maxTokens: explicit, source: 'explicit' }
+  const ceiling = positiveInteger(input.capability?.outputCeilingTokens)
+  if (explicit !== null) return { maxTokens: Math.min(explicit, ceiling ?? explicit), source: 'explicit' }
 
   const maximum = positiveInteger(input.capability?.maxOutputTokens)
   const omitted = input.capability?.omittedMaxTokens

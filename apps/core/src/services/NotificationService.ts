@@ -2772,7 +2772,7 @@ export class NotificationService {
           .where('thread.id', '=', origin.thread_id).where('thread.owner_user_id', '=', userId)
           .where('thread.visibility', '=', 'private').where('thread.is_archived', '=', false)
           .where('session.id', '=', origin.session_id).where('session.source_entity_type', '=', 'chat_thread')
-          .forUpdate('thread').executeTakeFirst()
+          .forNoKeyUpdate('thread').executeTakeFirst()
         if (!thread) continue
         await this.db.insertInto('chat_messages').values({
           id: crypto.randomUUID(), thread_id: thread.id, role: 'system', semantic_type: 'system_notice',

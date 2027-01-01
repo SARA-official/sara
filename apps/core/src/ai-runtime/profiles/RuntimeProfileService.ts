@@ -1,5 +1,5 @@
 import { validateJevOutageRuntimeFlags } from '../../services/JevOutageSetting'
-import { resolveRuntimeThinking } from '../capabilities/thinkingLevel'
+import { resolveRuntimeThinking, thinkingCanBeSwitchedOff, THINKING_OFF } from '../capabilities/thinkingLevel'
 import {getCapturedRuntimeEnvironmentIfPresent} from '../../config/runtimeEnvironment'
 import {
   DEFAULT_COMPRESSION_TRIGGER_RATIO,
@@ -20,6 +20,8 @@ import { loadRuntimeConfigurationRevision } from '../RuntimeConfigurationRevisio
 import { currentStepTimingsSnapshot, recordStepTiming, timeStepAwait } from '../../ai-employees/canonical/runtime/stepTimings'
 import { writeSettingsMutationAudit } from '../../settings/SettingsAuditService'
 import { getCapabilityByModel, getProviderModelCapability } from '../capabilities'
+import type { ProviderModelCapability } from '../capabilities/types'
+import { withEndpointModelFacts } from '../../services/ModelCapabilityService'
 import { RuntimeProfileValidationError, runtimeProfileValidator } from './RuntimeProfileValidator'
 import type {
   RuntimeProfile,
@@ -400,6 +402,16 @@ DEFAULT_PROFILE_TEMPLATES.push({
   profile_key: CHAT_SETTING_PROFILE_KEY,
   label: 'Chat: Auto',
   description: 'Model and thinking of a conversation without its own choice.',
+  runtime_flags: { purpose: 'chat preset' },
+})
+
+/** The "Fast" choice of the composer: the workspace chat model, without thinking. */
+export const CHAT_FAST_PROFILE_KEY = 'chat_preset.fast'
+DEFAULT_PROFILE_TEMPLATES.push({
+  ...DEFAULT_PROFILE_TEMPLATES.find((template) => template.profile_key === 'default.fast_chat')!,
+  profile_key: CHAT_FAST_PROFILE_KEY,
+  label: 'Chat: Fast',
+  description: 'The workspace chat model without thinking.',
   runtime_flags: { purpose: 'chat preset' },
 })
 
@@ -824,8 +836,12 @@ export class RuntimeProfileService {
     ).flatMap((template) => {
       try {
         // A workspace from before this profile keeps the chat model it already has.
-        return [normalizeProfileInput(template.profile_key === CHAT_SETTING_PROFILE_KEY && chatChoice
-          ? { ...template, ...Object.fromEntries(MODEL_CHOICE_FIELDS.map((field) => [field, chatChoice[field]])) } : template)]
+        const fast = template.profile_key === CHAT_FAST_PROFILE_KEY
+        const own = (fast || template.profile_key === CHAT_SETTING_PROFILE_KEY) && chatChoice
+          ? { ...template, ...Object.fromEntries(MODEL_CHOICE_FIELDS.map((field) => [field, chatChoice[field]])) } : template
+        const capability = fast ? getCapabilityByModel(own.model) : null
+        // A model that only thinks keeps its own setting: there is no "off" to write for it.
+        return [normalizeProfileInput(capability && thinkingCanBeSwitchedOff(capability) ? { ...own, ...THINKING_OFF } : own)]
       } catch (error) {
         console.error(
           `[RuntimeProfileService] default profile "${template.profile_key}" skipped: ${error instanceof Error ? error.message : String(error)}`
@@ -1393,9 +1409,25 @@ export class RuntimeProfileService {
     return this.db.transaction().execute((trx) => mutation(trx))
   }
 
-  enrichProfile(profile: RuntimeProfile) {
+  /** `enrichProfile` with what was observed on the operator's own server, for what the settings show. */
+  async enrichObservedProfiles(profiles: readonly RuntimeProfile[]) {
+    const readings = new Map<string, Promise<ProviderModelCapability | undefined>>()
+    return Promise.all(profiles.map(async profile => {
+      let reading = readings.get(profile.model)
+      if (!reading) {
+        const named = getCapabilityByModel(profile.model)
+        reading = named
+          ? withEndpointModelFacts(profile.tenant_id, named, this.db).then(seen => seen === named ? undefined : seen)
+          : Promise.resolve(undefined)
+        readings.set(profile.model, reading)
+      }
+      return this.enrichProfile(profile, await reading)
+    }))
+  }
+
+  enrichProfile(profile: RuntimeProfile, observed?: ProviderModelCapability) {
     const normalizedProfile = normalizeRuntimeProfileRow(profile)
-    const capability = getProviderModelCapability({
+    const capability = observed ?? getProviderModelCapability({
       provider: normalizedProfile.provider, model: normalizedProfile.model,
     }) ?? getCapabilityByModel(normalizedProfile.model)
     const thinking = resolveRuntimeThinking(normalizedProfile, capability)

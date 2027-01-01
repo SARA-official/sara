@@ -23,7 +23,7 @@ export function reopenOnboardingGreeting(db: Kysely<Database>, input: Onboarding
     const turn = await trx.selectFrom('chat_turn').selectAll()
       .where('tenant_id', '=', tenantId).where('thread_id', '=', threadId)
       .where('requested_by_user_id', '=', userId)
-      .orderBy('created_at', 'desc').orderBy('id', 'desc').limit(1).forUpdate().executeTakeFirst()
+      .orderBy('created_at', 'desc').orderBy('id', 'desc').limit(1).forNoKeyUpdate().executeTakeFirst()
     if (!turn || turn.id !== input.turnId || !turn.agent_session_id || turn.cancel_requested_at) return null
     if (['queued', 'dispatching', 'running', 'background'].includes(turn.status)) return turn
     if (turn.status !== 'failed' || turn.active_run_id) return null

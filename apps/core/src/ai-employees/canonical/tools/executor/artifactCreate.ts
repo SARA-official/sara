@@ -177,7 +177,7 @@ export async function persistCanonicalArtifactCard(input: {
         .selectAll()
         .where('tenant_id', '=', input.tenantId)
         .where('id', '=', runtime.chatTurnId)
-        .forUpdate()
+        .forNoKeyUpdate()
         .executeTakeFirst()
       if (
         !turn ||

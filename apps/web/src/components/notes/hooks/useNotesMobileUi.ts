@@ -142,7 +142,9 @@ export function useNotesMobileUi({
   const handleMobileEditorTouchStart = useCallback(
     (event: TouchEvent<HTMLElement>, disabled: boolean, hasActiveSelection: () => boolean) => {
       if (!isMobileViewport || disabled) return
-      if (hasActiveSelection()) {
+      // A swipe on a table scrolls the table; it is not the edge swipe to the list or the details.
+      const onTable = event.target instanceof Element && event.target.closest('[data-md-table]')
+      if (onTable || hasActiveSelection()) {
         editorTouchRef.current = null
         return
       }

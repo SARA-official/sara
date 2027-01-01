@@ -9,6 +9,8 @@ export const DEFAULT_MAX_TRANSCRIPT_MESSAGES = 999
 export const DEFAULT_COMPRESSION_TRIGGER_RATIO = 0.8
 export const DEFAULT_PRESERVE_RECENT_MESSAGES = 50
 export const DEFAULT_TOKEN_COUNTING_STRATEGY = 'conservative_estimate' as const
+/** The size the instruction of the working note asks for. The recent steps of a compaction leave it free. */
+export const COMPACT_NOTE_TOKENS = 6_000
 
 export type ContextBudgetTokenCountingStrategy = typeof DEFAULT_TOKEN_COUNTING_STRATEGY
 
@@ -150,6 +152,13 @@ export function chatCompactPolicy(input: ResolveContextBudgetPolicyInput): Resol
 export function estimateTextTokensConservative(value: string): number {
   if (!value) return 0
   return Math.ceil(value.length / 3)
+}
+
+/** The count of the compaction: characters/3, except that a character beyond plain ASCII counts its UTF-8 bytes/3. Plain
+ * ASCII counts as above. A Chinese or Japanese character is three bytes and so one token. For a Chinese one DeepSeek
+ * documents about 0.6 token and Qwen 0.56 to 0.67, where characters/3 counted 0.33 and let the window overflow. */
+export function estimateCompactionTokens(value: string): number {
+  return Math.ceil(Buffer.byteLength(value, 'utf8') / 3)
 }
 
 export function estimateRuntimePromptTokens(input: RuntimePromptTokenEstimateInput): number {

@@ -72,7 +72,9 @@ export async function readChatThreadThinking(
     // idx_pending_event_chat_message_dedupe_prefix_v1 instead of every chat.message.created row.
     .where('dedupe_key', 'like', `chat:user\\_message:${threadId}:%`)
     .where(sql<boolean>`dedupe_key ~>=~ ${`chat:user_message:${threadId}:`} AND dedupe_key ~<~ ${`chat:user_message:${threadId};`}`)
-    .where(sql<boolean>`event_payload ? ${CHAT_THINKING_PAYLOAD_KEY}`)
+    // A preset send without a conversation choice writes only its frozen preset fields. Asking for
+    // `chat_thinking` alone lost them, and the turn ran with the Core profile's thinking.
+    .where(sql<boolean>`event_payload ?| array[${CHAT_THINKING_PAYLOAD_KEY}, 'chat_preset_thinking']`)
   if (messageId) query = query.where('dedupe_key', '=', `chat:user_message:${threadId}:${messageId}`)
   const event = await query.orderBy('created_at', 'desc').limit(1).executeTakeFirst()
   if (messageId && !event) return { choice: 'default', model: null }

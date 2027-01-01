@@ -32,6 +32,8 @@ export interface NativeToolTurnInput {
   runtimeContext?: SaraToolRuntimeContext
   recoverOutputLimit?: boolean
   beforeOutputLimitRetry?: () => Promise<void>
+  /** Ends the provider call itself when the person stops the turn. */
+  signal?: AbortSignal
 }
 export interface ChatTurnGateway {
   chatCompletionWithTools(input: NativeToolTurnInput): Promise<NativeToolTurnResult>

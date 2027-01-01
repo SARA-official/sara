@@ -246,10 +246,10 @@ describe('running Chat turns with finished runs', () => {
         tenant_id: turn.tenant_id, session_id: session.id, thread_id: turn.thread_id,
       }]
       if (sql.includes('from "chat_turn"')) return [turn]
-      if (sql.includes('from "agent_session_run"') && !sql.includes('for update')) {
+      if (sql.includes('from "agent_session_run"') && !sql.includes('for no key update')) {
         return [{ id: 'run-a', tenant_id: turn.tenant_id, session_id: session.id, chat_turn_id: turn.id }]
       }
-      if (sql.includes('from "agent_session"') && sql.includes('for update')) return [session]
+      if (sql.includes('from "agent_session"') && sql.includes('for no key update')) return [session]
       if (sql.startsWith('update "agent_session_pending_event"') && sql.includes('as "marker_id"')) {
         expect(sql).toContain('set "processed_at" = $1, "disposition" = $2 where "tenant_id" = $3 and "session_id" = $4 and "event_type" = $5 and "processed_at" is null and (')
         expect(parameters).toEqual([expect.any(Date), 'session_ended', 'tenant-a', 'session-a', 'chat.user_message.interject'])
@@ -308,8 +308,8 @@ describe('running Chat turns with finished runs', () => {
     await expect(new ChatTurnLifecycleService(fixture.db).finalizeFailure(recovery))
       .resolves.toMatchObject({ kind: 'stale', turn })
     expect(draft.mock.calls[0]?.[6]).toMatchObject({ finishedDraftOnly: true })
-    expect(fixture.queries[1]?.sql).toContain('for update')
-    expect(fixture.queries[2]?.sql).toContain('for update')
+    expect(fixture.queries[1]?.sql).toContain('for no key update')
+    expect(fixture.queries[2]?.sql).toContain('for no key update')
     expect(fixture.queries[3]?.sql).toContain('"run"."finished_at" <=')
     expect(fixture.queries[3]?.parameters).toContain('run-a')
     expect(fixture.queries.some(query => /^(update|insert)/i.test(query.sql))).toBe(false)

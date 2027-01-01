@@ -220,6 +220,7 @@ function parentLockRecordingDb(options: {
         select: (columns: unknown) => { selections.push({ table, columns }); return query },
         where: (column: string, _op: unknown, value: unknown) => { predicates.push({ table, column, value }); return query },
         forUpdate: () => { events.push(`lock:${table}`); return query },
+        forNoKeyUpdate: () => { events.push(`lock:${table}`); return query },
         executeTakeFirst: async () => {
           events.push(`read:${table}`)
           return table === 'agent_session' ? options.session === undefined ? { id: 'session-1' } : options.session : run

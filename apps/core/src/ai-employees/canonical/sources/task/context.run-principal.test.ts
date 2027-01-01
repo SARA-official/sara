@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { getDatabase } from '../../../../config/database'
 import { searchService } from '../../../../services/SearchService'
 
@@ -40,6 +40,7 @@ vi.mock('../../../../coreengine/registry/teamRegistry', () => ({
 }))
 
 import { createTaskMailAccessChecker, loadCanonicalAgentContext } from './context'
+import { identified, keysetCandidates, rawStatements, subqueryOf } from '../../../../tests/repository-double'
 import { canonicalAgentTaskAdapter } from './adapter'
 import { getEffectivePolicyForPrincipal } from '../../../../coreengine/registry/teamRegistry'
 
@@ -117,8 +118,15 @@ function database(
 ) {
   const selects: Record<string, unknown[]> = {}
   const orderBys: Record<string, unknown[]> = {}
+  const runs = (session?.runs ?? []) as Array<Record<string, unknown>>
   const db = {
-    selectFrom(table: string) {
+    isTransaction: true,
+    // The principal's language and time zone preferences: none recorded.
+    ...rawStatements(({ sql }) => (sql.includes('FROM user_profiles AS profile') ? [] : null), unanswered),
+    selectFrom(table: any) {
+      // Only the session runs of this fixture are read page by page.
+      if (typeof table !== 'string')
+        return keysetCandidates(table.subqueryOf === 'agent_session_run as run' ? runs : [])
       const query: any = new Proxy(
         {},
         {
@@ -147,7 +155,7 @@ function database(
             if (key === 'execute')
               return async () => {
                 if (session?.rows?.[table]) return session.rows[table]
-                if (table === 'agent_session_run as run') return session?.runs ?? []
+                if (table === 'agent_session_run as run') return identified(runs)
                 if (table === 'agent_session_ask as ask') return session?.asks ?? []
                 if (table === 'task_comment as comment')
                   return (session?.comments ?? []).map((comment) => ({
@@ -161,6 +169,7 @@ function database(
                   }))
                 return []
               }
+            if (key === 'as') return () => subqueryOf(table)
             if (key === 'then') return undefined
             return () => query
           },
@@ -201,7 +210,12 @@ const taskCreatedBeforeResume = () => ({
 const renderedPrompt = (context: Awaited<ReturnType<typeof loadCanonicalAgentContext>>) =>
   canonicalAgentTaskAdapter.renderPrompt({ context, requestedByUserId: null })
 
+/** Raw statements the fixture had no answer for (reset and checked per test). */
+const unanswered: string[] = []
+afterEach(() => expect(unanswered).toEqual([]))
+
 beforeEach(() => {
+  unanswered.length = 0
   vi.mocked(searchService.getProviderReadiness).mockClear()
   vi.mocked(getEffectivePolicyForPrincipal).mockReset().mockResolvedValue(null)
 })

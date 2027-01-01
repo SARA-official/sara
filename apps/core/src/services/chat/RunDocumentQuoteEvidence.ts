@@ -1,4 +1,4 @@
-import type { Kysely } from 'kysely'
+import { sql, type Kysely } from 'kysely'
 import type { Database } from '../../config/database'
 const assetRef = /^asset:[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/iu
 // Use the same whitespace as PostgreSQL's \s under the C collation.
@@ -65,6 +65,35 @@ export function findRunQuoteText(value: unknown, quote: string, skipFields?: Rea
   for (const text of runQuoteStrings(value, skipFields)) {
     if (findQuoteSpan(text, quote)) return text
   }
+}
+
+/** The one set check before any document is opened: which of these refs can still hold the quote.
+ * A ref is left out only when its current stored text is there and lacks one of the quote's words
+ * (a match across other whitespace still holds every word). A document without stored text stays in,
+ * the reader may extract it. This grants nothing: every ref kept is opened through
+ * readRunDocumentQuote and its rights checks as before. */
+export async function listDocumentQuoteCandidates(db: Kysely<Database>, input: {
+  tenantId: string
+  refs: readonly string[]
+  quote: string
+}): Promise<ReadonlySet<string>> {
+  const refs = [...new Set(input.refs)].filter(ref => assetRef.test(ref))
+  if (!refs.length || !input.quote.length) return new Set()
+  const words = input.quote.split(quoteWhitespace).filter(Boolean)
+  const { rows } = await sql<{ ref: string }>`
+    SELECT requested.ref FROM unnest(${refs}::text[]) AS requested(ref)
+    WHERE NOT EXISTS (
+      SELECT 1 FROM public.assets asset
+      JOIN public.asset_versions version ON version.asset_id = asset.id
+        AND version.version_number = asset.current_version AND version.deleted_at IS NULL
+      JOIN public.asset_text stored ON stored.asset_version_id = version.id
+      WHERE asset.tenant_id = ${input.tenantId}::uuid AND asset.id = substr(requested.ref, 7)::uuid
+        AND stored.text_plain <> ''
+        AND EXISTS (SELECT 1 FROM unnest(${words}::text[]) AS word(value)
+          WHERE position(word.value in stored.text_plain) = 0)
+    )
+  `.execute(db)
+  return new Set(rows.map(row => row.ref))
 }
 
 /** Reopen the returned documents as the acting user and find the literal span. */

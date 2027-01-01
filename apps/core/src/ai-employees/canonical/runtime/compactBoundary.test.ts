@@ -243,3 +243,69 @@ it('continues an unchanged turn after a threshold read failed, telling SARA and 
     expect(request.beforeSend).toHaveBeenCalledTimes(2)
   } finally { await db.destroy() }
 })
+
+it('does not send a compaction that would not be smaller: the request stays, no note, no generation and one receipt', async () => {
+  const saved = vi.spyOn(persistence, 'persistCompactionBlock').mockResolvedValue(undefined)
+  const { db } = createRecordingKysely(() => [])
+  const request: NativeToolTurnInput = { systemPrompt: 'Stable', messages: [{ role: 'user', content: 'a'.repeat(4000) }],
+    tools: [], runtimeContext: { user_id: scope.userId } as never }
+  const delivered: NativeToolTurnInput[] = []
+  const ai = { chatCompletionWithTools: async (input: NativeToolTurnInput) => {
+    await input.inspectMainInput?.({ request: { messages: input.messages } } as never)
+    delivered.push(input)
+    return { content: 'ok', stopReason: 'final', toolCalls: [] }
+  } }
+  const model = { ai, modelId: 'selected', compactPolicy: resolveContextBudgetPolicy({ runtimeFlags: { context_budget: { context_window_tokens: 1000 } } }) }
+  const state = { run: { id: id(90), tenant_id: scope.tenantId }, session: { id: scope.sessionId, compaction_generation: 0,
+    source_entity_type: scope.sourceEntityType, source_entity_id: scope.conversationId } }
+  const rows = [part(1, 1, 'user', 'w'.repeat(6000), { messageId: id(21) }), part(1, 2, 'tool_result', 'old', { stepId: id(40) }),
+    part(1, 3, 'tool_result', 'new', { stepId: id(41) })]
+  const projected = vi.fn()
+  const host = { load: async () => ({ all: rows.map(row => ({ ...row })), profile: '', tail: [], groups: new Map(), runId: 'live',
+    dropped: 0, verify: async () => {} }), projected }
+  const constants = new ToolBrokerRunConstants(scope.tenantId, id(90))
+  try {
+    for (let round = 0; round < 2; round++) await dispatchMainRequest(model as never, constants, state as never, db, request, host)
+    expect(delivered.map(input => input.messages)).toEqual([request.messages, request.messages])
+    expect(projected).not.toHaveBeenCalled()
+    expect(constants.compactReader).toBeUndefined()
+    expect(state.session.compaction_generation).toBe(0)
+    expect(saved).toHaveBeenCalledOnce()
+    expect(saved.mock.calls[0]![0]).toMatchObject({ generation: 0, receiptOnly: true, metadata: { context_budget_report: { outcome: 'not_sent' } } })
+  } finally { saved.mockRestore(); await db.destroy() }
+})
+
+it('does not ask for a working note again after one ran out of time on the same model for a request no larger', async () => {
+  const saved = vi.spyOn(persistence, 'persistCompactionBlock').mockResolvedValue(undefined)
+  const { db } = createRecordingKysely(() => [{ metadata: saved.mock.calls.at(-1)?.[0].metadata }])
+  const request: NativeToolTurnInput = { systemPrompt: 'Stable', messages: [{ role: 'user', content: 'a'.repeat(30_000) }],
+    tools: [], runtimeContext: { user_id: scope.userId } as never }
+  let notes = 0
+  const ai = { chatCompletionWithTools: async (input: NativeToolTurnInput) => {
+    await input.inspectMainInput?.({ request: { messages: input.messages } } as never)
+    if (input.runtimeContext?.metadata?.workload === 'chat.compact_note') {
+      notes++
+      throw Object.assign(new Error('deadline'), { code: 'PROVIDER_TIMEOUT' })
+    }
+    return { content: 'ok', stopReason: 'final', toolCalls: [] }
+  } }
+  const model = { ai, modelId: 'selected', compactPolicy: resolveContextBudgetPolicy({ runtimeFlags: { context_budget: { context_window_tokens: 1000 } } }) }
+  const state = { run: { id: id(90), tenant_id: scope.tenantId }, session: { id: scope.sessionId, compaction_generation: 0,
+    source_entity_type: scope.sourceEntityType, source_entity_id: scope.conversationId } }
+  const rows = [part(1, 1, 'user', 'hi', { messageId: id(21) })]
+  const grow = (n: number) => rows.push(part(1, n, 'tool_result', 'r'.repeat(20_000), { stepId: id(40 + n) }))
+  const host = { load: async () => ({ all: rows.map(row => ({ ...row })), profile: '', tail: [], groups: new Map(), runId: 'live',
+    dropped: 0, verify: async () => {} }), projected: vi.fn() }
+  const send = () => dispatchMainRequest(model as never, new ToolBrokerRunConstants(scope.tenantId, id(90)), state as never, db, request, host)
+  try {
+    grow(2); grow(3)
+    await send()
+    expect(notes).toBe(1)
+    expect(saved.mock.calls[0]![0].metadata).toMatchObject({ note_timeout: { model: 'selected' }, context_budget_report: { note_status: 'failed' } })
+    grow(4)
+    await send()
+    expect(notes).toBe(1)
+    expect(saved.mock.calls[1]![0].metadata).toMatchObject({ note_timeout: saved.mock.calls[0]![0].metadata.note_timeout,
+      context_budget_report: { note_status: 'not_asked' } })
+  } finally { saved.mockRestore(); await db.destroy() }
+})

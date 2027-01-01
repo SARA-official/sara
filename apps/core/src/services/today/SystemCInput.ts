@@ -17,7 +17,7 @@ import { EmailMessageDetailMessage, EmailRetrievalGatewayService, ProcessingEmai
 import {withEmailReferenceReadBatch} from '../retrieval/EmailReferenceReadBatch'
 import type {SystemCKnowledgeSubject} from '../read-adapters/KnowledgeAtomicReadGateway'
 import {redactSensitiveText} from '../logging/SensitiveLogRedaction'
-import { mailboxProcessingSourcePredicate } from '../MailboxReadAccess'
+import { mailboxSourcePredicate, type MailboxUse } from '../MailboxReadAccess'
 import {getDatabaseTenantContext} from '../DatabaseTenantContext'
 import {markSavedTestObjectTree} from './TestObjectRegistryProjection'
 import {isTodayTest} from './TodayTestProjection'
@@ -76,6 +76,8 @@ export interface SystemCInput {
   editorial_locale?:UiLocale;
   /** Server-only retained owner-state entries; never serialized into the model packet. */
   owner_retained_matters?:SystemCResolvedMatter[];
+  /** Server-side only: the mails this input showed something of. Publishing its answer may still read them. */
+  mail_read_refs?:string[];
   packet_budget?:Omit<SystemCPacketBudget,'limitations'>;
   /** Owner configuration frozen with this prompt input, never copied into source data. */
   editorial_settings?:{system_prompt:string;include_sara_persona:boolean;config_revision:number};
@@ -1080,7 +1082,17 @@ export function retainSystemCPlacedBMatters(layer:unknown,handles:Record<number,
 
 /** Reads the saved raw carrier and canonical admitted knowledge; never composes or calls a model. */
 export class SystemCInputBuilder {
-  constructor(private readonly db:Kysely<Database>) {}
+  /**
+   * `answered` is set only to publish a finished answer: what its input already showed is READ, so a sign-in
+   * that broke meanwhile changes nothing. Every other mail is new material and stays with PROCESSING.
+   */
+  constructor(private readonly db:Kysely<Database>,private readonly answered:ReadonlySet<string>=new Set()) {}
+  private mailUse(ref:string):MailboxUse{
+    return this.answered.has(ref)?'reading':'processing'
+  }
+  private mailGateway(use:MailboxUse){
+    return use==='reading'?new EmailRetrievalGatewayService(this.db):new ProcessingEmailRetrievalGatewayService(this.db)
+  }
   async build(scope:LagebildScope,now:Date,timeZone:string,budget?:SystemCPacketBudget):Promise<SystemCInput> {
     const actor=getDatabaseTenantContext()
     if(actor?.tenantId!==scope.tenantId||actor.userId!==scope.userId)throw new Error('TODAY_USER_CONTEXT_REQUIRED')
@@ -1177,7 +1189,9 @@ export class SystemCInputBuilder {
     const preference=selfHosted||series.rows.some(row=>row.recommended_draft)
       ?await this.db.selectFrom('user_preferences').select('ui_locale').where('user_id','=',scope.userId).executeTakeFirst()
       :undefined
-    return {...built,...(selfHosted?{editorial_locale:normalizeBrowserLocale(preference?.ui_locale)??DEFAULT_UI_LOCALE}:{}),
+    const mail_read_refs=[...new Set([...mail_origins.keys(),...subscription_evidence.originals.map(row=>String(row.ref)),
+      ...[...mail_bodies].flatMap(([ref,body])=>body.text?[ref]:[])])].sort()
+    return {...built,mail_read_refs,...(selfHosted?{editorial_locale:normalizeBrowserLocale(preference?.ui_locale)??DEFAULT_UI_LOCALE}:{}),
       ...(preference?.ui_locale?{draft_locale:preference.ui_locale}:{}),...(budget?{packet_budget:{configured:budget.configured,model_window:budget.model_window,effective:budget.effective}}:{}),owner_retained_matters:[...new Map([...placedMatters,...retainSystemCEntryMatters(states,saved.system_c,prepared.handle_map)].map(matter=>[matter.matter_key,matter])).values()],today_dirty_version:String(stored.find(row=>row.section==='today')!.dirty_version)}
   }
   /** Stored calendar-list context only: unlike listCalendars this must never create an account/container. */
@@ -1300,7 +1314,9 @@ export class SystemCInputBuilder {
         AND source.object_id=message.id AND source.source_hash=fact.source_hash AND NOT source.no_ai_usage AND source.deleted_at IS NULL
       WHERE fact.tenant_id=${scope.tenantId}::uuid AND fact.user_id=${scope.userId}::uuid
         AND fact.payment_key=ANY(${keys}::text[]) AND fact.kind<>'none'
-        AND ${mailboxProcessingSourcePredicate({tenantId:'message.tenant_id',ownerUserId:'message.user_id',sourceAccountId:'message.source_account_id'}, scope.userId, true)}
+        AND (${mailboxSourcePredicate('processing',{tenantId:'message.tenant_id',ownerUserId:'message.user_id',sourceAccountId:'message.source_account_id'}, scope.userId, true)}
+          OR message.id=ANY(${[...this.answered].map(ref=>ref.slice('email_message:'.length))}::uuid[])
+            AND ${mailboxSourcePredicate('reading',{tenantId:'message.tenant_id',ownerUserId:'message.user_id',sourceAccountId:'message.source_account_id'}, scope.userId, true)})
         AND NOT EXISTS (SELECT 1 FROM public.object_ref thread WHERE thread.tenant_id=message.tenant_id
           AND thread.object_type='email_thread' AND thread.object_id=message.thread_id AND (thread.no_ai_usage OR thread.deleted_at IS NOT NULL))
       ORDER BY fact.payment_key, message.id
@@ -1322,7 +1338,8 @@ export class SystemCInputBuilder {
       const payment=paymentRef(source.kind,source.original,source.source_refs)
       return [...new Set([...systemCMailRefs(source.original),...(payment ? (payments.get(payment)??[]).map(row=>row.ref) : [])])]
     }
-    const gateway=new ProcessingEmailRetrievalGatewayService(this.db)
+    const gateway=this.mailGateway('processing'),reader=this.mailGateway('reading')
+    const gatewayFor=(ref:string)=>this.mailUse(ref)==='reading'?reader:gateway
     const messages=new Map<string,SubscriptionOriginal|null>(), searches=new Map<string,Awaited<ReturnType<typeof searchSubscriptionReference>>>()
     const threads=new Map<string,Awaited<ReturnType<typeof readSubscriptionPredecessors>>>()
     const seeds:Array<{source:SystemCHandle;refs:string[]}>=[], unreadPaymentOriginals=new Set<string>()
@@ -1341,7 +1358,7 @@ export class SystemCInputBuilder {
       await withEmailReferenceReadBatch('detail',unseen,async()=>{
         const loaded:SubscriptionOriginal[]=[]
         for(const ref of unseen){
-          const original=await readSubscriptionOriginal(gateway,scope,ref)
+          const original=await readSubscriptionOriginal(gatewayFor(ref),scope,ref)
           if(original)loaded.push(original)
           else messages.set(ref,null)
         }
@@ -1367,6 +1384,7 @@ export class SystemCInputBuilder {
       if(likely||matching.size)seeds.push({source,refs:likely?refs:[...matching]})
     }
     if(unreadPaymentOriginals.size)limitations.push(`The full authorized original was unavailable for ${unreadPaymentOriginals.size} linked payment mails. Recurring terms in unread material remain unknown.`)
+    const answeredThreads=new Set<string>()
     const neighbours=(original:SubscriptionOriginal)=>{
       const thread=original.message.thread_ref
       const graph=thread&&threads.get(thread)
@@ -1386,10 +1404,12 @@ export class SystemCInputBuilder {
         if(!thread||threads.has(thread))continue
         pending.add(original)
         refs.add(thread)
+        // A thread lies in the mailbox of its mail.
+        if(this.answered.has(original.ref))answeredThreads.add(thread)
       }
       if(!refs.size)return
       await withEmailReferenceReadBatch('thread',[...refs],async()=>{
-        for(const ref of refs)threads.set(ref,await readSubscriptionPredecessors(gateway,scope,ref))
+        for(const ref of refs)threads.set(ref,await readSubscriptionPredecessors(answeredThreads.has(ref)?reader:gateway,scope,ref))
       })
       const adjacent=new Set<string>()
       for(const original of pending)for(const ref of neighbours(original)?.refs??[])adjacent.add(ref)
@@ -1409,6 +1429,8 @@ export class SystemCInputBuilder {
           queried.add(key);hasStableReference=true
           if(!searches.has(anchor.value)){
             const hits=await searchSubscriptionReference(gateway,scope,anchor.value)
+            if(this.answered.size)for(const ref of (await searchSubscriptionReference(reader,scope,anchor.value)).refs)
+              if(this.answered.has(ref))hits.refs.add(ref)
             searches.set(anchor.value,hits)
             await readOriginals(hits.refs)
           }
@@ -1500,7 +1522,9 @@ export class SystemCInputBuilder {
     // Include stored handles before budget cuts: feedback can protect a handle in the final packet.
     const refs=[...new Set([...Object.values(input.handle_map).flatMap(handle=>systemCMailRefs(handle.original)),...relatedRefs])]
     const result=new Map<string,SystemCMailOrigin>();if(!refs.length)return result
-    const rows=await new ProcessingEmailRetrievalGatewayService(this.db).readSourceTitleMetadata({...scope,recordRefs:refs})
+    const rows=await this.mailGateway('processing').readSourceTitleMetadata({...scope,recordRefs:refs})
+    const unread=refs.filter(ref=>this.answered.has(ref)&&!rows.some(row=>row.ref===ref))
+    if(unread.length)rows.push(...await this.mailGateway('reading').readSourceTitleMetadata({...scope,recordRefs:unread}))
     const requested=new Set(refs)
     for(const row of rows){
       if(typeof row.ref!=='string'||!requested.has(row.ref))continue
@@ -1539,11 +1563,10 @@ export class SystemCInputBuilder {
       ORDER BY email_id,processed_at DESC,created_at DESC,id DESC`.execute(this.db)).rows
     const admitted=rows.filter(row=>row.authority_delivery_sender)
     if(!admitted.length)return result
-    const gateway=new ProcessingEmailRetrievalGatewayService(this.db)
     for(const row of admitted){
       const ref=`email_message:${row.email_id}`
       try{
-        const detail=await gateway.messageDetail({...scope,messageRef:ref})
+        const detail=await this.mailGateway(this.mailUse(ref)).messageDetail({...scope,messageRef:ref})
         const message=detail.message
         // A snippet is not a body. Missing/denied bodies are disclosed without revealing private content.
         result.set(ref,message&&message.body_source!=='snippet'&&message.body_source!=='none'

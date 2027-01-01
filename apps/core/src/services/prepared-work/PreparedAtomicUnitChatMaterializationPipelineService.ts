@@ -125,6 +125,7 @@ import {
   InitiativeReadGatewayService,
   parseInitiativeRecordRef,
 } from '../retrieval/InitiativeReadGatewayService'
+import { ownServerThinkingOff } from '../ModelCapabilityService'
 
 async function collectAtomicPages<Row>(read: (after: string | null) => Promise<{ rows: Row[]; next: string | null }>): Promise<Row[]> {
   const rows: Row[] = []
@@ -2309,6 +2310,7 @@ export class OpenAIChatAtomicUnitSemanticExtractor implements ChatAtomicUnitSema
         },
       }),
     })
+    const ownServer = await ownServerThinkingOff(input.tenantId, runtime.credentialId, runtime.model, this.db)
     const response = await unwrapAIBudgetExceededError(
       client.chat.completions.create({
         model: runtime.model,
@@ -2320,6 +2322,7 @@ export class OpenAIChatAtomicUnitSemanticExtractor implements ChatAtomicUnitSema
         // resolved runtime carries no thinking flag, so thinking stays off rather than spending
         // the output budget above on reasoning the compiler never reads.
         ...directCallThinkingParams({ provider: runtime.provider_name, model: runtime.model }),
+        ...ownServer,
         messages: [
           { role: 'system', content: CHAT_ATOMIC_UNIT_EXTRACTION_SYSTEM_PROMPT },
           { role: 'user', content: buildExtractorInput(input) },
@@ -3792,7 +3795,7 @@ export class GovernedChatAtomicUnitMaterializer implements PreparedAtomicUnitCha
           const sourceRow = db.selectFrom('chat_messages').select('id').where('thread_id', '=', s.threadId)
             .where('id', '=', source.id)
           // A stable candidate spans passes. Serialize result writes on the existing original row.
-          if (!preparing) await (original ? sourceRow.forUpdate() : sourceRow.forShare()).execute()
+          if (!preparing) await (original ? sourceRow.forNoKeyUpdate() : sourceRow.forShare()).execute()
           let found = await readMemoryPassOwnerSource(db, input.authority, source.id, quote, undefined, undefined, role)
           let searchedSources: string[] = []
           if (!found && !original && !program) {
@@ -6180,7 +6183,7 @@ async function readRunningExplicitSource(
     .selectAll()
     .where('tenant_id', '=', input.tenantId)
     .where('id', '=', input.turnId)
-    .forUpdate()
+    .forNoKeyUpdate()
     .executeTakeFirst()
   if (
     !options?.allowClosedTurn &&

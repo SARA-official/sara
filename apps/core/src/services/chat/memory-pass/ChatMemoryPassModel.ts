@@ -27,6 +27,7 @@ import { PersistentAIWorkloadResolver } from '../../../ai-runtime/workloads/Pers
 import { getCanonicalAgentToolRegistryEntry } from '../../../ai-employees/canonical/tools/registry'
 import { memoryCommitBusinessSchema } from '../../../ai-employees/canonical/tools/schemas'
 import { AIModelRuntimeConfigurationError, AIModelRuntimeResolver } from '../../AIModelRuntimeResolver'
+import { withEndpointModelFacts } from '../../ModelCapabilityService'
 import { buildChatMemoryPassRequest, applyChatMemoryPassPrefix, prependChatMemoryPassTranscript, memoryPassTranscriptIsNative, readableMemoryPassTranscript,
   type ChatMemoryPassPlainMessage, type ChatMemoryPassWireSnapshot } from './ChatMemoryPassRequestBuilder'
 import type { ChatMemoryPassSource } from './ChatMemoryPassTrigger'
@@ -125,10 +126,13 @@ export function memoryPassSchemaRepairResult(toolCallId: string, fields: readonl
         : 'Repair the listed fields and call memory_commit exactly once; no proposal was committed.' } } }
 }
 
-function bindModel(profile: ResolvedRuntimeProfile, model: string, provider: string): ResolvedRuntimeProfile {
+async function bindModel(profile: ResolvedRuntimeProfile, model: string, provider: string,
+  db: Kysely<Database>): Promise<ResolvedRuntimeProfile> {
   if ((profile.profile.model === model || profile.capability.nativeModel === model) &&
       profile.capability.provider === provider) return profile
-  const rebound = rebindResolvedProfileToModel({ profile, model })
+  const picked = getCapabilityByModel(model)
+  const rebound = rebindResolvedProfileToModel({ profile, model,
+    ...(picked ? { capability: await withEndpointModelFacts(profile.profile.tenant_id, picked, db) } : {}) })
   if (!rebound || rebound.capability.provider !== provider) throw new Error('MEMORY_PASS_MODEL_BINDING_UNAVAILABLE')
   return rebound
 }
@@ -466,14 +470,14 @@ export async function runChatMemoryPassModel(db: Kysely<Database>, input: {
   const resolvedProfile = await runtimeProfileResolver.resolve({ tenantId: source.tenantId,
     userId: source.requestedByUserId, runtimeKey: 'canonical_agent.chat', sourceType: 'chat', sessionId: source.sessionId })
   let bound: ResolvedRuntimeProfile
-  try { bound = bindModel(resolvedProfile, selected.selection_model ?? selected.model, selected.provider_name) }
+  try { bound = await bindModel(resolvedProfile, selected.selection_model ?? selected.model, selected.provider_name, db) }
   catch (error) {
     if (!snapshot || selected === current || !(error instanceof Error) ||
         error.message !== 'MEMORY_PASS_MODEL_BINDING_UNAVAILABLE') throw error
     // A historical model can retain a credential yet no longer have an admitted adapter binding.
     selected = current
     modelChanged = true
-    bound = bindModel(resolvedProfile, selected.selection_model ?? selected.model, selected.provider_name)
+    bound = await bindModel(resolvedProfile, selected.selection_model ?? selected.model, selected.provider_name, db)
   }
   const prepareToolProfile = (binding: ResolvedRuntimeProfile, fallbackMaximum?: number) => toolSafeResolvedProfile({
     profile: { ...binding, profile: { ...binding.profile, tool_mode: 'required',

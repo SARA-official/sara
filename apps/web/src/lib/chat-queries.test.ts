@@ -4,6 +4,7 @@ import { act, render, renderHook, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
   chatQueryKeys,
+  chatSettingsLineValues,
   createEvidenceResearchExport,
   finishEvidenceResearchRun,
   provideEvidenceResearchInput,
@@ -1299,5 +1300,16 @@ describe('stream failure metadata', () => {
     await streamChatCompletion({ threadId: 'thread-1', messages: [], onContent: vi.fn(), onError })
     expect(onError).toHaveBeenCalledWith('Load failed', { source: 'transport' })
     expect(fetchMock).toHaveBeenCalledTimes(1)
+  })
+})
+
+describe('chatSettingsLineValues', () => {
+  it('names the provider default in the interface language and keeps a chosen effort', () => {
+    const resolved = { model: 'm', model_label: 'qwen3:0.6b', provider: 'openai', provider_label: 'Local', route: 'direct',
+      route_label: 'Direkt', thinking: 'off' as const, effort: null, effort_label: 'Anbieter-Standard' }
+    expect(chatSettingsLineValues(resolved, 'On', 'Off', 'Provider default'))
+      .toEqual({ model: 'qwen3:0.6b', thinking: 'Off', effort: 'Provider default' })
+    expect(chatSettingsLineValues({ ...resolved, effort: 'high', effort_label: 'Hoch' }, 'On', 'Off', 'Provider default').effort)
+      .toBe('Hoch')
   })
 })

@@ -261,3 +261,11 @@ it('names what only a change needs with the opened event, and in a list no more 
   expect(read('calendar.range_search', { pending_sara_reminders: 2 })).toContain('Reminders by SARA still to come: 2')
   expect(read('calendar.event_detail')).toContain('proposal candidates calendar_hide, calendar_silence')
 })
+
+it('names in the opening line the sign the first entry has, also when it has no heading number', () => {
+  const read = () => page('calendar.range_search', [meeting(1, 'Work', [])])
+  const unnumbered = agendaMarkdown(read(), createCitationChoices().headings([]))!
+  expect(unnumbered).toContain('To open an entry, copy its sign into record_ref, for example "Calendar event 1".')
+  const numbered = agendaMarkdown(read(), createCitationChoices().headings([source('calendar_event:' + id(1), 'Weekly')]))!
+  expect(numbered).toContain('To open an entry, copy its sign into record_ref, for example "[1]".')
+})

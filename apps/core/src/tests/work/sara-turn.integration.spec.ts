@@ -224,3 +224,168 @@ it('answers once when two workers of this installation get the same turn', async
     expect((await admin.query('SELECT stop_reason FROM agent_session_run WHERE chat_turn_id = $1', [turnId])).rows.map((row) => row.stop_reason)).toContain('chat_turn_busy')
   } finally { handBack.mockRestore() }
 }, 180_000)
+
+it('publishes the retained Today mail after disconnect and removes only the lost matter after deletion or a revoked grant', async () => {
+  const { getDatabase } = await import('../../config/database')
+  const { SystemCService } = await import('../../services/today/SystemCService')
+  const owner = await newTenant('TEST Today publication')
+  const { tenantId, userId } = owner
+  const scope = { tenantId, userId }
+  const time = new Date('2026-12-30T11:07:00Z')
+  // The account and message triggers require the tenant on the same connection as each write.
+  const inTenant = async (write: (connection: import('pg').PoolClient) => Promise<void>) => {
+    const connection = await admin.connect()
+    try {
+      await connection.query('BEGIN')
+      await connection.query("SELECT set_config('app.tenant_id',$1,true)", [tenantId])
+      await write(connection)
+      await connection.query('COMMIT')
+    } catch (error) {
+      await connection.query('ROLLBACK')
+      throw error
+    } finally { connection.release() }
+  }
+  const mailbox = async (person: string) => {
+    const account = randomUUID(), thread = randomUUID(), message = randomUUID()
+    const own = { tenant_id: tenantId, user_id: person, source_provider: 'imap', source_account_id: account }
+    await inTenant(async connection => {
+      await connection.query(`INSERT INTO integration_account(id,tenant_id,user_id,provider,provider_account_id,account_email,
+        account_label,status,enabled_products,capabilities) VALUES ($1,$2,$3,'imap',$4,$5,'Inbox','active','{}','{}')`,
+      [account, tenantId, person, account, account + '@example.invalid'])
+      await connection.query(`INSERT INTO email_thread(id,tenant_id,user_id,source_provider,source_account_id,source_object_id,
+        subject_norm,subject_canonical,message_count,first_message_at,last_message_at,outbound_ratio)
+        VALUES ($1,$2,$3,$4,$5,$6,'review','Review',1,$7,$7,0)`, [thread, ...Object.values(own), thread, time])
+      await connection.query(`INSERT INTO email_message(id,tenant_id,user_id,source_provider,source_account_id,source_object_id,
+        thread_id,subject,subject_raw,from_email_norm,body_clean_text,sent_at,received_at,direction)
+        VALUES ($1,$2,$3,$4,$5,$6,$7,'Review','Review','mail@example.invalid','Review this',$8,$8,'inbound')`,
+      [message, ...Object.values(own), message, thread, time])
+    })
+    await insert('object_ref', { tenant_id: tenantId, object_type: 'email_message', object_id: message, source_hash: message })
+    return { account, message }
+  }
+  const mine = await mailbox(userId), shared = await mailbox(owner.member.userId)
+  await insert('tenant_settings', { tenant_id: tenantId, key: 'mailbox_read_grants',
+    value: { owners: { [owner.member.userId]: [userId] } } })
+  await insert('lagebild_section', { tenant_id: tenantId, user_id: userId, section: 'today', as_of: time,
+    state: 'ready', payload: { today: { page: { items: [] } } } })
+  for (const change of ['disconnect', 'deleted', 'granted', 'withdrawn'] as const) {
+    const id = randomUUID()
+    const mail = change === 'disconnect' || change === 'deleted' ? mine : shared
+    const ref = 'email_message:' + mail.message
+    time.setMinutes(time.getMinutes() + 1)
+    const at = time.toISOString()
+    const retained = (key: string, source: string) => ({
+      matter_key: key, section: 'important' as const, category_label: 'Important', title: key, summary: key,
+      why_shown: 'Due', expected_action: 'review' as const, action_text: 'Read', deadline: null, urgency: 'normal' as const,
+      importance: 'normal' as const, primary_refs: [key], source_refs: [key, source], source_handles: [7],
+      items: [{ handle: 7, ref: key, title: key, source_refs: [source], role: null, kind: 'B-Ergebnis', at, href: null }],
+      entry_revision: key === 'private-report' ? 'a'.repeat(64) : 'b'.repeat(64), options: [],
+    })
+    const input = {
+      packet: { date: '2026-12-30', snapshot_at: at, time_zone: 'Europe/Vienna', owner_importance_text: '',
+        feedback: [], sources: [{ source: 7, kind: 'Kalender', title: 'Calendar', at: null, summary: '' }],
+        knowledge: [], conflict_candidates: [], limitations: [] },
+      input_hash: id, handle_map: { 7: { ref: 'calendar:fixture', href: null, kind: 'Kalender', title: 'Calendar', at: null,
+        source_refs: [], original: {} } }, estimated_tokens: 100, test_count: 0, omitted_count: 0,
+      token_counting_strategy: 'conservative_estimate', over_budget: false,
+      owner_retained_matters: [retained('private-report', ref), retained('unrelated', 'task:other')],
+    } satisfies import('../../services/today/SystemCInput').SystemCInput
+    await insert('today_system_c_run', { tenant_id: tenantId, user_id: userId, id, input_hash: id,
+      input_snapshot: input, output: { greeting: { text: 'Guten Morgen, Alex!', intro: 'Dein Kalender ist bereit.', source_refs: [7] },
+        calendar_judgments: [], matters: [], history: [{ source_refs: [7], reason_code: 'no_action' }] },
+      run: { id, input_hash: id, state: 'deferred', trigger: 'schedule', started_at: at, finished_at: at, duration_ms: 0,
+        model: null, thinking: null, input_counts: {}, output_counts: {}, model_requested: true,
+        tokens: { input: 10, output: 5, cache: 0, fresh: 15, total: 15 }, cost_usd: null, discarded_refs: 0,
+        discarded_matters: 0, guards: [], limitations: ['SNAPSHOT_CHANGED_OR_PRIVATE'], backoff_until: null } })
+    if (change !== 'granted') await inTenant(async connection => {
+      if (change === 'disconnect') await connection.query("UPDATE integration_account SET status='error' WHERE id=$1 AND tenant_id=$2", [mail.account, tenantId])
+      if (change === 'deleted') await connection.query('UPDATE email_message SET deleted_at=now() WHERE id=$1 AND tenant_id=$2', [mail.message, tenantId])
+      if (change === 'withdrawn') await connection.query("UPDATE tenant_settings SET value='{}' WHERE tenant_id=$1 AND key='mailbox_read_grants'", [tenantId])
+    })
+    // A deleted mail makes the database clear the saved page; the lagebild run rebuilds it before anything is published.
+    await inTenant(async connection => {
+      await connection.query(`UPDATE lagebild_section SET state='ready', as_of=$3,
+        payload=coalesce(payload,'{}'::jsonb)||'{"today":{"page":{"items":[]}}}'::jsonb
+        WHERE tenant_id=$1 AND user_id=$2 AND section='today'`, [tenantId, userId, time])
+    })
+    let builds = 0
+    await runWithDatabaseTenantContext({ ...scope, tenantRole: 'admin', isPlatformAdmin: false }, async () => {
+      const service = new SystemCService(getDatabase(), { now: () => time, input: async () => { builds++; return input },
+        routine: async () => ({ timezone: 'Europe/Vienna' } as never),
+        profile: async () => ({ profile: { runtime_flags: {}, thinking_enabled: true, provider: 'tokenplan',
+          model: 'deepseek-v4.1-flash-1214' } } as never) })
+      const published = await service.republish(scope, id).catch(async (error: Error) => {
+        const { rows } = await admin.query('SELECT run->\'limitations\' AS notes FROM today_system_c_run WHERE id=$1', [id])
+        throw new Error(`${change}: ${error.message} ${JSON.stringify(rows[0]?.notes)}`)
+      })
+      expect(published).toMatchObject({ id, state: 'ok', tokens: { total: 15 } })
+    })
+    expect(builds).toBe(1)
+    const saved = (await admin.query("SELECT payload->'system_c' AS layer FROM lagebild_section WHERE tenant_id=$1 AND user_id=$2 AND section='today'", [tenantId, userId])).rows[0].layer
+    const readable = change === 'disconnect' || change === 'granted'
+    expect(saved.sections.important.matters.map((row: { matter_key: string }) => row.matter_key), change)
+      .toEqual(readable ? ['private-report', 'unrelated'] : ['unrelated'])
+    expect(saved.withdrawn_sources?.length ?? 0).toBe(readable ? 0 : 1)
+    if (!readable) expect(JSON.stringify(saved.sections)).not.toContain(ref)
+  }
+})
+
+// The real input builder, on the connection pool of the app: what the model was not shown at generation must not
+// invalidate its answer, and what it was shown stays readable when the sign-in breaks.
+it.each(['connected throughout', 'disconnected before the run', 'disconnected during the model call'])(
+  'keeps a Today notice about a stored mail, mailbox %s', async (when) => {
+    const { getDatabase } = await import('../../config/database')
+    const { SystemCService } = await import('../../services/today/SystemCService')
+    const { tenantId, userId } = await newTenant('TEST Today notice')
+    const time = new Date('2026-11-10T06:45:00Z'), account = randomUUID(), mail = randomUUID()
+    const inTenant = async (sql: string, values: unknown[]) => {
+      const connection = await admin.connect()
+      try {
+        await connection.query('BEGIN')
+        await connection.query("SELECT set_config('app.tenant_id',$1,true)", [tenantId])
+        await connection.query(sql, values)
+        await connection.query('COMMIT')
+      } catch (error) {
+        await connection.query('ROLLBACK')
+        throw error
+      } finally { connection.release() }
+    }
+    await inTenant(`INSERT INTO integration_account(id,tenant_id,user_id,provider,provider_account_id,account_email,account_label,status)
+      VALUES ($1,$2,$3,'imap',$4,'box@example.invalid','Box',$5)`,
+    [account, tenantId, userId, account, when === 'disconnected before the run' ? 'error' : 'active'])
+    await inTenant(`INSERT INTO email_message(id,tenant_id,user_id,source_provider,source_account_id,source_object_id,subject)
+      VALUES ($1,$2,$3,'imap',$4,$5,'Anmeldung')`, [mail, tenantId, userId, account, mail])
+    await insert('object_ref', { tenant_id: tenantId, object_type: 'email_message', object_id: mail, source_hash: mail })
+    const page = { greeting: { name: 'Alex', part: 'morning' }, summary: [], day: { dateLabel: '', now: 0, from: 0, to: 1440, events: [], nextDays: [] },
+      items: [{ id: 'notification:one', section: 'know', mark: { kind: 'initials', text: 'A', name: 'Anmeldung' }, title: 'Anmeldung prüfen',
+        paragraphs: ['Die vorbereiteten Unterlagen sind verfügbar.'], basis: { kind: 'confirmed' }, actions: [], sources: [],
+        href: '/notifications', source_refs: ['artifact_revision:' + randomUUID(), 'email_message:' + mail] }],
+      atHand: { resume: { title: '', summary: '', prepared: '', stamp: '' }, recent: [], tasks: { total: 0, items: [] }, priorities: [] },
+      learned: [], work: [], evening: { summary: '', groups: [], tomorrow: [] }, visiblePerSection: 5 }
+    await insert('lagebild_section', { tenant_id: tenantId, user_id: userId, section: 'today', as_of: time, state: 'ready',
+      payload: { today: { page }, system_c_request: { trigger: 'on_demand', requested_at: time.toISOString() } } })
+    const answer = { greeting: { text: 'Guten Morgen, Alex. Deine Unterlagen für die Anmeldung sind vorbereitet. Du kannst die aktuelle Übersicht in Ruhe prüfen. 🙂', source_refs: [1] },
+      calendar_judgments: [], history: [], matters: [{ matter_key: 'registration', section: 'important', title: 'Anmeldung prüfen',
+        summary: 'Die Unterlagen liegen bereit und die Anmeldung ist noch offen. Die aktuelle Übersicht enthält die nächsten Schritte.',
+        why_shown: 'Die Anmeldung steht für diese Woche an.', expected_action: 'review', action_text: 'Prüfe die vorbereiteten Unterlagen.',
+        deadline: null, urgency: 'normal', importance: 'normal', source_refs: [1], items: [{ source_ref: 1, role: null }], options: [] }] }
+    let calls = 0
+    await runWithDatabaseTenantContext({ tenantId, userId, tenantRole: 'admin', isPlatformAdmin: false }, async () => {
+      const service = new SystemCService(getDatabase(), { now: () => time, load: () => 0,
+        profile: async () => ({ profile: { is_enabled: true, provider: 'tokenplan', model: 'tokenplan/deepseek-v4.1-flash-1214',
+          runtime_flags: {}, thinking_enabled: true, reasoning_effort: 'medium', thinking_config: {}, max_tokens: 393216 } } as never),
+        routine: async () => ({ timezone: 'Europe/Vienna' } as never), prefix: async () => '',
+        model: async () => {
+          calls++
+          if (when === 'disconnected during the model call') await inTenant("UPDATE integration_account SET status='error' WHERE id=$1", [account])
+          return { final_text: JSON.stringify(answer), stop_reason: 'final' } as never
+        },
+        usage: async () => ({ attempts: 1, tokens: { input: 10, output: 10, cache: 7, fresh: 13, total: 20 }, cost_usd: 0.01 }),
+        dayCost: async () => ({ cost: 0, unknown: 0 }) })
+      const run = await service.run({ tenantId, userId })
+      expect(run.state, JSON.stringify(run.limitations)).toBe('ok')
+      const saved = (await admin.query("SELECT payload->'system_c' AS layer FROM lagebild_section WHERE tenant_id=$1 AND user_id=$2 AND section='today'", [tenantId, userId])).rows[0].layer
+      expect(saved.sections.important.matters.map((row: { matter_key: string }) => row.matter_key), JSON.stringify(run.limitations)).toEqual(['registration'])
+    })
+    expect(calls).toBe(1)
+  })

@@ -277,6 +277,10 @@ function fakeDb(options: {
         events.push('turn-lock')
         return chain
       },
+      forNoKeyUpdate: () => {
+        events.push('turn-lock')
+        return chain
+      },
       executeTakeFirst: async () => {
         if (row === turn && options.beforeLock) await options.beforeLock()
         return row
@@ -523,7 +527,7 @@ describe('persistChatSemanticNotice', () => {
       createIntrospector: db => new PostgresIntrospector(db), createQueryCompiler: () => new PostgresQueryCompiler(),
     } })
     expect(await handoff(db as never)).toEqual({ id: 'inserted-message' })
-    expect(queries[0].sql).toContain('where "tenant_id" = $1 and "thread_id" = $2 and "id" = $3 for update')
+    expect(queries[0].sql).toContain('where "tenant_id" = $1 and "thread_id" = $2 and "id" = $3 for no key update')
     expect(queries[0].parameters).toEqual(['tenant-1', 'thread-1', 'turn-1'])
     expect(queries[2].parameters).toEqual(['tenant-1', 'session-1', 'turn-1', 'run-1'])
     expect(queries[3].sql).toContain('from "chat_messages"')

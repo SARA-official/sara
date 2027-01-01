@@ -95,6 +95,7 @@ function database(options: {
         orderBy: () => query,
         limit: () => query,
         forUpdate: () => query,
+        forNoKeyUpdate: () => query,
         executeTakeFirst: async () => {
           reads.push(table)
           if (table === 'agent_session') return options.currentSession ?? session

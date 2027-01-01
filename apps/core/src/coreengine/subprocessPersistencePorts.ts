@@ -701,7 +701,7 @@ export async function loadSubprocessParentPolicyBudgetStateInTransaction(
           ])
           .where('tenant_id', '=', command.tenantId)
           .where('id', '=', parentRun.chat_turn_id)
-          .forUpdate()
+          .forNoKeyUpdate()
           .executeTakeFirst()
       : null
     const runScope = parentRun?.tool_scope_snapshot_json

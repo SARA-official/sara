@@ -8,6 +8,7 @@ import { env } from '../config/env'
 import { persistentAIWorkloadResolver } from '../ai-runtime/workloads'
 import { createProtectedProviderFetch } from '../services/TenantProviderTransport'
 import type { CapabilityDataPlan, CapabilityDataPlanSignal, CapabilitySpec } from './types'
+import { ownServerThinkingOff } from '../services/ModelCapabilityService'
 
 const DATA_PLAN_VERSION: CapabilityDataPlan['version'] = '2026-05-13.v1'
 
@@ -378,6 +379,8 @@ export class CapabilityReasoningService {
           ...(runtime.thinking
             ? storedThinkingParams({ provider: runtime.provider_name, model: runtime.model, thinking: runtime.thinking })
             : {}),
+          ...(runtime.thinking && !runtime.thinking.thinking_enabled && !runtime.thinking.reasoning_enabled
+            ? await ownServerThinkingOff(input.tenantId, runtime.credentialId, runtime.model) : {}),
           messages: [
             {
               role: 'system',

@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import type { NativeToolTurnInput } from '../../../ai-runtime/gateway/chatTurnGateway'
 import type { ProviderRequest } from '../../../ai-runtime/gateway/types'
 import { createRecordingKysely } from '../../../tests/recording-kysely'
-import { resolveContextBudgetPolicy } from './contextBudget'
+import { estimateCompactionTokens, estimateTextTokensConservative, resolveContextBudgetPolicy } from './contextBudget'
 import { countCompactInput, withCompactInput } from './compactInput'
 
 const request: NativeToolTurnInput = {
@@ -143,4 +143,76 @@ it('fits only a previously compacted and provider-counted continuation, even on 
     expect(queries[0]!.parameters).toContain('conversation_compact')
     expect(queries[0]!.sql).toContain('ai_call_trace')
   } finally { await db.destroy() }
+})
+
+it('keeps the provider count of this chat for a request that does not extend the counted one', () => {
+  const earlier = countCompactInput({ messages: [{ role: 'user', content: 'a'.repeat(30_000) }] })
+  const report = { usage: { inputTokens: earlier.inputTokens / 2, cachedInputTokens: null }, inputBytes: earlier.inputBytes, textTokens: earlier.inputTokens }
+  // Shorter, as after a compaction: the estimate at the reported rate.
+  const shorter = { messages: [{ role: 'user', content: 'b'.repeat(15_000) }] }
+  const plain = countCompactInput(shorter).inputTokens
+  expect(countCompactInput(shorter, report)).toMatchObject({ source: 'provider_calibrated_estimate', inputTokens: Math.ceil(plain / 2) })
+})
+
+/** A request whose plain estimate is exactly `tokens`. */
+const estimated = (tokens: number) => ({ messages: [{ role: 'user', content: 'a'.repeat(3 * tokens -
+  JSON.stringify([{ role: 'user', content: '' }]).length - 2) }] })
+const counted = (inputTokens: number, textTokens: number) =>
+  ({ usage: { inputTokens, cachedInputTokens: null }, inputBytes: 3 * textTokens, textTokens })
+
+it('never counts another request at less than the share at which the chat is compacted', () => {
+  // The measured case: 12,255 real for 25,331 estimated, then a shorter request of 17,380 estimated and 11,305 real.
+  const request = estimated(17_380)
+  expect(countCompactInput(request).inputTokens).toBe(17_380)
+  expect(countCompactInput(request, counted(12_255, 25_331)).inputTokens).toBe(8_409)
+  expect(countCompactInput(request, counted(12_255, 25_331), 0.8).inputTokens).toBe(13_904)
+  // A report above the share is taken as it is.
+  expect(countCompactInput(request, counted(23_000, 25_331), 0.8).inputTokens).toBe(Math.ceil(17_380 * 23_000 / 25_331))
+  // Dense text after a file of separators: longer than the counted request, and still not below the share.
+  const dense = countCompactInput(estimated(40_000), { ...counted(10_000, 25_000), inputBytes: 200_000 }, 0.8)
+  expect(dense.inputTokens).toBe(20_000 + 15_000)
+})
+
+it.each([32_768, 1_000_000])('compacts another request at the latest when its plain estimate reaches a window of %i', async window => {
+  const summary = { model: adapter.request.model, compact_text_bytes: 12_000_000, compact_text_tokens: 4_000_000,
+    compact_image_tokens: 0, compact_prefix: 'another request', compact_pictures: 0 }
+  const { db } = createRecordingKysely(() => [{ resolved_model: adapter.request.model, resolved_provider: adapter.provider,
+    protocol: adapter.protocol, input_tokens: 1_600_000, actor_user_id: 'owner', workload: 'canonical_agent.chat', lane: 'chat',
+    terminal_status: 'succeeded', usage_quality: 'provider_reported', ended_at: new Date(), run_id: 'run', request_summary: summary }])
+  const compactPolicy = resolveContextBudgetPolicy({ runtimeFlags: { context_budget: { context_window_tokens: window } } })
+  const triggers = async (tokens: number) => {
+    const prepare = vi.fn(async () => undefined)
+    await withCompactInput({ ...model, compactPolicy }, db, request, async input => {
+      await input.inspectMainInput!({ ...adapter, request: { model: adapter.request.model, ...estimated(tokens) } })
+      return response
+    }, prepare)
+    return prepare.mock.calls.length > 0
+  }
+  try {
+    // The lowest estimate that 80 % of it reaches 80 % of the window is one below the window itself.
+    expect([await triggers(window - 2), await triggers(window - 1), await triggers(window)]).toEqual([false, true, true])
+  } finally { await db.destroy() }
+})
+
+it('calibrates from the last successful main call, also when a note or a failed call came after it', async () => {
+  const { db, queries } = createRecordingKysely(() => [])
+  await withCompactInput(model, db, request, async input => { await input.inspectMainInput!(adapter); return response }, async () => undefined)
+  expect(queries[0]!.sql).toMatch(/"attempt"."workload" = \$\d+ and "outcome"."terminal_status" = \$\d+ and "outcome"."input_tokens" is not null/)
+  expect(queries[0]!.parameters).toEqual(expect.arrayContaining(['canonical_agent.chat', 'succeeded']))
+  await db.destroy()
+})
+
+it('counts plain English as before, German within a few percent, and a Chinese or Japanese character as one token', () => {
+  const english = 'The plan is due on Monday. Please check the numbers and send them to Mara.\n'.repeat(50)
+  expect(estimateCompactionTokens(english)).toBe(estimateTextTokensConservative(english))
+  const german = 'Die Prüfung läuft am Montag. Bitte schau dir die Zahlen an und schicke sie Mara.\n'.repeat(50)
+  const ratio = estimateCompactionTokens(german) / estimateTextTokensConservative(german)
+  expect(ratio).toBeGreaterThan(1)
+  expect(ratio).toBeLessThan(1.04)
+  for (const script of ['会议在星期一举行。', 'これは月曜日の会議です。']) {
+    const text = script.repeat(300)
+    expect(estimateCompactionTokens(text)).toBe(text.length)
+    // So a request of this script reaches the threshold at its real size and not at three times it.
+    expect(countCompactInput({ messages: [{ role: 'user', content: text }] }).inputTokens).toBeGreaterThan(text.length)
+  }
 })

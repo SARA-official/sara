@@ -1009,3 +1009,25 @@ describe('the context statement in one round trip', () => {
     expect(client.sent).toEqual(['context', 'execute', 'sync'])
   })
 })
+
+it('hands out the free connection that already has the plan, the same text before another text of the statement', async () => {
+  const { leaveConnectionWithPlan, onConnectionWithPlan, takeConnectionWithPlan } = await import('./tenant-context-pool')
+  const { createHash } = await import('node:crypto')
+  const name = (text: string) => 'large_v1_' + createHash('sha256').update(text).digest('hex').slice(0, 12)
+  const client = (id: string, ...plans: string[]) => ({ client: { id, connection: { parsedStatements: Object.fromEntries(plans.map(plan => [plan, 'text'])) } } })
+  const idle = () => [client('none'), client('same', name('a')), client('other text', name('b')), client('newest', 'large_v10_x')]
+  const next = (list: ReturnType<typeof idle>) => list.at(-1)!.client.id
+  const wish = (text?: string) => { const list = idle(); onConnectionWithPlan('large_v1', text, () => takeConnectionWithPlan(list)); expect(list).toHaveLength(4); return next(list) }
+  expect(wish('a')).toBe('same')
+  expect(wish('c')).toBe('other text')
+  expect(wish()).toBe('other text')
+  const untouched = idle()
+  takeConnectionWithPlan(untouched)
+  onConnectionWithPlan('unknown_v1', undefined, () => takeConnectionWithPlan(untouched))
+  expect(untouched.map(item => item.client.id)).toEqual(['none', 'same', 'other text', 'newest'])
+  // Who holds a connection beside the statement leaves the one with its plan free, unless there is no other.
+  const held = [client('older'), client('none'), client('same', name('a'))], planned = [client('one', name('a')), client('two', name('b'))]
+  leaveConnectionWithPlan('large_v1', () => { takeConnectionWithPlan(held); takeConnectionWithPlan(planned) })
+  expect(held.map(item => item.client.id)).toEqual(['older', 'same', 'none'])
+  expect(planned.map(item => item.client.id)).toEqual(['one', 'two'])
+})

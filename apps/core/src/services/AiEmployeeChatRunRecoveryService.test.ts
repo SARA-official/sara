@@ -199,7 +199,8 @@ describe('stalled Chat run recovery', () => {
 
     expect(finishTurn).not.toHaveBeenCalled()
     expect(queries.some(query => query.sql.startsWith('update "agent_session_pending_event"'))).toBe(false)
-    expect(queries.some(query => query.sql.includes('"chat_messages"'))).toBe(false)
+    // The language of the notice is read from the message. Nothing may be written there.
+    expect(queries.some(query => /^(?:insert into|update|delete from) "chat_messages"/.test(query.sql))).toBe(false)
     const sessionUpdate = queries.find(query => query.sql.startsWith('update "agent_session"'))
     const threadUpdate = queries.find(query => query.sql.startsWith('update "chat_threads"'))
     if (stillTurnless) {
@@ -213,5 +214,19 @@ describe('stalled Chat run recovery', () => {
       expect(threadUpdate).toBeUndefined()
       expect(dispatch).not.toHaveBeenCalled()
     }
+  })
+})
+
+describe('failure notice language', () => {
+  it.each([
+    ['Hello SARA, please tell me what is on my list.', 'A technical error interrupted the reply.'],
+    ['Hallo SARA, was ist auf meiner Liste und bitte kurz.', 'Ein technischer Fehler hat die Antwort unterbrochen.'],
+  ])('answers %s in the language of the message', async (content, notice) => {
+    const { db } = fixture(query => query.sql.includes('"source"."content"')
+      ? { rows: [{ content, requested_by_user_id: 'user-a' }] } : { rows: [] })
+    const finalize = vi.spyOn(chatTurnLifecycleService, 'finalizeFailure')
+      .mockResolvedValue({ kind: 'cancelled', message: null, turn: null })
+    await new AiEmployeeChatRunRecoveryService(db).finalizeChatRun({ ...ref, turnId: 'turn-a', reason: 'worker_failed' })
+    expect(finalize).toHaveBeenCalledWith(expect.objectContaining({ message: notice }))
   })
 })

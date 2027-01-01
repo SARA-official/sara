@@ -73,6 +73,7 @@ function recorderDatabase() {
         selectAll: () => query,
         where: () => query,
         forUpdate: () => query,
+        forNoKeyUpdate: () => query,
         executeTakeFirst: async () =>
           table === 'agent_session'
             ? state.session

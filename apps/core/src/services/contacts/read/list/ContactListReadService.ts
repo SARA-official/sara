@@ -158,6 +158,7 @@ interface SummaryRow {
   max_updated_at: Date | null
   max_last_contact_at: Date | null
   projection_digest: string
+  order_digest: string
 }
 
 interface GroupRow {
@@ -1416,7 +1417,8 @@ export class ContactListReadService {
               max(last_contact_at) as max_last_contact_at,
               concat(coalesce(sum(hashtext(id::text || coalesce(object_ref_id::text, '') || label_ids::text || is_favourite::text || is_active::text))::text, '0'),
                 ':', coalesce(sum(hashtext('contacts-v2:' || id::text || label_ids::text ||
-                  is_favourite::text || is_active::text || coalesce(object_ref_id::text, '')))::text, '0')) as projection_digest
+                  is_favourite::text || is_active::text || coalesce(object_ref_id::text, '')))::text, '0')) as projection_digest,
+              coalesce(sum(hashtextextended(id::text || '=' || coalesce(sort_key, ''), 0))::text, '0') as order_digest
             from filtered
           ), facet_summary as (
             select ${mailWindowSummary(now, quietAfterDays)},
@@ -1459,6 +1461,7 @@ export class ContactListReadService {
           max_updated_at: null,
           max_last_contact_at: null,
           projection_digest: '0:0',
+          order_digest: '0',
         }
         const total = toNumber(summary.total)
         const facetSummary: FacetSummaryRow = head ?? {
@@ -1487,6 +1490,9 @@ export class ContactListReadService {
               summary.max_updated_at?.toISOString() ?? null,
               summary.max_last_contact_at?.toISOString() ?? null,
               summary.projection_digest,
+              // A cursor continues one order. Mail that moves a contact without moving a count
+              // or a maximum above (older mail imported under the volume sort) must end it.
+              summary.order_digest,
               preference?.record_version ?? 0,
             ])
           )

@@ -281,6 +281,9 @@ async function askOriginalSources(db: Kysely<Database>, scope: CompactionOrigina
     }
   }
   const sources = of('atomic_unit')
+  // Whether a missing entry is gone, and what took its place, is asked beside the rest. Only what stays missing uses it.
+  const through = tracked && new Map<string, string[]>()
+  let goneEntries: Awaited<ReturnType<typeof import('../start/previousGone').goneSources>> | undefined
   const knowledge = async (db: Kysely<Database>) => {
     if (sources.length || tracked?.saved?.length) {
       const { TENANT_WORKSPACE_KEY: workspace } = await import('../../../services/atomic-units/AtomicUnitStoreDomain')
@@ -299,7 +302,9 @@ async function askOriginalSources(db: Kysely<Database>, scope: CompactionOrigina
       const [replaced, historical, snapshots] = await sideBySide(db, tracked?.beside, [
         db => readableReplaced(db, actor, rest),
         marks && rest.length ? db => historicalEntries(db as Transaction<Database>, { ...scope, threadId }, actor, unknown) : undefined,
-        rest.length ? db => snapshotReadSummarySourceBatch(db, { ...scope, threadId }, unknown) : undefined])
+        rest.length ? db => snapshotReadSummarySourceBatch(db, { ...scope, threadId }, unknown) : undefined,
+        marks && rest.length ? async db => { goneEntries = await (await import('../start/previousGone')).goneSources(db, { tenantId, actorId: userId }, unknown, through) } : undefined,
+        tracked?.paths && rest.length ? async db => { for (const [id, path] of await laterVersions(db, tenantId, rest)) tracked.paths!.set(id, path) } : undefined])
       const older = replaced!
       if (tracked) {
         // An entry of the development history rests on its own rows and on every version that took its place.
@@ -443,7 +448,6 @@ async function askOriginalSources(db: Kysely<Database>, scope: CompactionOrigina
     asked(/^(?:development|dev_ledger_event|background_action|planner_report|user_profile|user|agent|hat|task_board|note_folder|https?|topic):|^T[1-9]|^own_background_work$/) ? work : undefined,
     named])
   if (marks) {
-    const lost = [...new Set([...sources, ...(tracked?.saved ?? []).map(id => 'atomic_unit:' + id)])].filter(ref => !open.has(ref)).map(ref => ref.slice(12)).filter(id => identifier.test(id))
     const ids = (kind: string) => of(kind).filter(ref => open.has(ref)).map(ref => ref.slice(kind.length + 1))
     const lifecycle = ['task', 'automation_run', 'task_board', 'board', 'record_type', 'custom_entity_record']
     const ended = async (db: Kysely<Database>) => {
@@ -472,10 +476,9 @@ async function askOriginalSources(db: Kysely<Database>, scope: CompactionOrigina
     }
     const missing = refs.filter(ref => !open.has(ref) && /^(?:atomic_unit|email_message|calendar_event|asset|contact|person):/.test(ref)
       && (mailAllowed || !/^(?:asset|email_message):/.test(ref)))
-    const gone = async (db: Kysely<Database>) => {
-      const { goneSources } = await import('../start/previousGone')
-      const through = tracked && new Map<string, string[]>()
-      for (const [ref, what] of await goneSources(db, { tenantId, actorId: userId }, missing, through)) {
+    const others = goneEntries ? missing.filter(ref => !ref.startsWith('atomic_unit:')) : missing
+    const nameGone = (found: Iterable<[string, import('../start/previousGone').GoneSource]>) => {
+      for (const [ref, what] of found) {
         marks.set(ref, 'Historical source ' + what + '. Do not treat this as current.')
         open.add(ref)
         if (/^(?:email_message|calendar_event|asset):/.test(ref)) {
@@ -488,8 +491,10 @@ async function askOriginalSources(db: Kysely<Database>, scope: CompactionOrigina
         }
       }
     }
-    await sideBySide(db, tracked?.beside, [missing.length ? gone : undefined, lifecycle.some(kind => ids(kind).length) ? ended : undefined,
-      tracked?.paths && lost.length ? async db => { for (const [id, path] of await laterVersions(db, tenantId, lost)) tracked.paths!.set(id, path) } : undefined])
+    if (goneEntries) nameGone(missing.flatMap(ref => { const what = goneEntries!.get(ref); return what ? [[ref, what] as [string, typeof what]] : [] }))
+    await sideBySide(db, tracked?.beside, [
+      others.length ? async db => nameGone(await (await import('../start/previousGone')).goneSources(db, { tenantId, actorId: userId }, others, through)) : undefined,
+      lifecycle.some(kind => ids(kind).length) ? ended : undefined])
   }
   // A notification can name a finding, which in turn names its subjects.
   for (const [ref, required] of [...parents].reverse()) if (required.length && required.every(parent => open.has(parent))) {

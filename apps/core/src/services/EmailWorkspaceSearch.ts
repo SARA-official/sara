@@ -4,6 +4,7 @@ import { emailMessageAiAllowedPredicate, MAIL_PROVIDERS } from './MailIdentitySe
 import { emailSpeakerSourceHashSql } from './EmailMessageSpeakerViewService'
 import { stripHtml } from './EmailMessageNormalizationService'
 import { currentStepTimingsSnapshot, recordStepTiming, stepScopedMemo } from '../ai-employees/canonical/runtime/stepTimings'
+import { emailWordForms, formWords, senderNames, wholeWordsQuery, wordStartQuery, type WordForms } from './retrieval/emailSearchTerms'
 
 export type EmailSearchMode = 'complete' | 'relevant'
 export type EmailSearchHitCounts = { total: number; word: number; substring_only: number; recipient: number }
@@ -12,6 +13,10 @@ export type EmailSearchCandidate = {
   hit_kinds: string[]; sparse_score: number
   /** Positions in `alternatives`, counted from 1. */
   matched_terms: number[]
+  /** The other forms of the searched words that this mail holds. Read only for a caller that gives `onWordForms`. */
+  forms: string[]
+  /** Searched words that turned out to be a sender's name: no other forms of them were searched. The same in every row. */
+  named: string[]
 }
 export type EmailSearchInput = {
   executor: any
@@ -24,6 +29,8 @@ export type EmailSearchInput = {
   from?: Date | null
   toExclusive?: Date | null
   compiledQuery?: string
+  /** Told which words have other forms to search, and which. Each row's `named` takes the names out again. */
+  onWordForms?: (searched: WordForms[]) => void
 }
 
 const MIN_ACCOUNTS_FOR_HASHED_DOCUMENT_EXCLUSION = 8
@@ -186,6 +193,9 @@ export async function emailSearchMissingDocumentMatches(input: EmailSearchInput)
 
 /** One relation for both presentations. Reuse missing matches only within the
  * same read and search scope; current authorization is checked on every page.
+ * A word also finds its other grammatical forms ("cartons" a mail that says "carton"): the same search function is asked for
+ * them as whole words, so rights, mailbox, NoAI and dates hold as for the word as written. Those mails rank like parts of
+ * words, behind the word as written.
  */
 export async function emailSearchCandidates(
   mode: EmailSearchMode,
@@ -202,23 +212,46 @@ export async function emailSearchCandidates(
   const rankQuery = input.compiledQuery !== undefined ? sql`${input.compiledQuery}::tsquery`
     : sql`coalesce((SELECT to_tsquery('simple',string_agg(quote_literal(word)||':*',' & ' ORDER BY word))
         FROM unnest(tsvector_to_array(to_tsvector('simple',public.unaccent(${literal})))) words(word)),''::tsquery)`
+  const searched = await emailWordForms(input.executor, session.tenant, terms)
+  input.onWordForms?.(searched)
+  const formsOf = new Map(searched.map(({ word, forms }) => [word, forms]))
+  const everyForm = [...new Set(searched.flatMap(({ forms }) => forms))]
+  const search = (literal: string) => sql`public.sara_email_search_candidates_v2(
+        ${input.tenantId}::uuid,${input.userId}::uuid,${literal},'{}'::uuid[],
+        ${input.from ?? null}::timestamptz,${input.toExclusive ?? null}::timestamptz,NULL::text)`
+  const asWritten = (word: string) => sql`SELECT id,received_at,ingested_at FROM ${search(wordStartQuery(word))}`
+  const inForms = (word: string) => sql`SELECT id,received_at,ingested_at FROM ${search(wholeWordsQuery(formsOf.get(word)!))}
+        WHERE NOT EXISTS (SELECT 1 FROM sender_name WHERE sender_name.word=${word})`
+  const formed = terms.flatMap((term, index) => {
+    const words = formWords(term)
+    if (!words.some(word => formsOf.has(word))) return []
+    // Several words of one term all have to stand in the mail, each as written or in a form.
+    const each = words.length === 1 ? inForms(words[0]!) : sql.join(words.map(word => formsOf.has(word)
+      ? sql`(${asWritten(word)} UNION ${inForms(word)})` : sql`(${asWritten(word)})`), sql` INTERSECT `)
+    return [sql`SELECT id,received_at,ingested_at,ARRAY['word']::text[],${sql.lit(index + 1)}::int,true FROM (${each}) formed_hit`]
+  })
   return sql<EmailSearchCandidate>`
-    WITH candidates AS MATERIALIZED (
-      ${sql.join(terms.map((term, index) => sql`SELECT id,received_at,ingested_at,hit_kinds,${sql.lit(index + 1)}::int AS term FROM public.sara_email_search_candidates_v2(
-        ${input.tenantId}::uuid,${input.userId}::uuid,${term},'{}'::uuid[],
-        ${input.from ?? null}::timestamptz,${input.toExclusive ?? null}::timestamptz,NULL::text)`), sql` UNION ALL `)}
+    WITH written AS MATERIALIZED (
+      ${sql.join(terms.map((term, index) => sql`SELECT id,received_at,ingested_at,hit_kinds,${sql.lit(index + 1)}::int AS term FROM ${search(term)}`), sql` UNION ALL `)}
+    ), sender_name AS MATERIALIZED (
+      ${formed.length ? senderNames(session.tenant, sql`written`, [...formsOf.keys()]) : sql`SELECT NULL::text AS word WHERE FALSE`}
+    ), candidates AS MATERIALIZED (
+      ${sql.join([sql`SELECT written.*,false AS formed FROM written`, ...formed], sql` UNION ALL `)}
       UNION ALL
-      SELECT em.id,em.received_at,em.ingested_at,ARRAY['substring']::text[],NULL::int
+      SELECT em.id,em.received_at,em.ingested_at,ARRAY['substring']::text[],NULL::int,false
       FROM public.email_message em WHERE em.tenant_id=${session.tenant}::uuid
         AND em.id=ANY(${missingMatches}::uuid[]) AND ${authority} AND ${accountFilter}
         AND ${emailMessageAiAllowedPredicate('em')}
     ), deduplicated AS (
       SELECT c.id,c.received_at,c.ingested_at,array_agg(DISTINCT kind ORDER BY kind) hit_kinds,
-        coalesce(array_agg(DISTINCT c.term) FILTER (WHERE c.term IS NOT NULL),'{}'::int[]) matched_terms
+        coalesce(array_agg(DISTINCT c.term) FILTER (WHERE c.term IS NOT NULL),'{}'::int[]) matched_terms,
+        bool_or(c.formed) formed
       FROM candidates c CROSS JOIN LATERAL unnest(c.hit_kinds) kinds(kind)
       GROUP BY c.id,c.received_at,c.ingested_at
     )
     SELECT c.id,c.id message_id,c.received_at,c.ingested_at,c.hit_kinds,c.matched_terms,
+      ${input.onWordForms ? sql`CASE WHEN c.formed THEN ARRAY(SELECT form FROM unnest(ARRAY[${sql.join(everyForm)}]::text[]) form
+        WHERE em.search_vector @@ quote_literal(form)::tsquery) ELSE '{}'::text[] END` : sql`'{}'::text[]`} forms, ARRAY(SELECT word FROM sender_name) named,
       ${mode === 'relevant' ? sql`ts_rank_cd(em.search_vector,${rankQuery})::double precision` : sql`0::double precision`} sparse_score
     FROM deduplicated c JOIN public.email_message em ON em.id=c.id AND em.tenant_id=${session.tenant}::uuid
     WHERE ${accountFilter}

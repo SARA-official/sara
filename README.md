@@ -144,7 +144,7 @@ Only the deadline is replaced. Alba's role keeps its original source, and the ol
 
 <br>
 
-When a chat fills 80 percent of the model's context window, SARA condenses it. You can change that share in the settings. She builds the condensed history so that its beginning stays the same from one request to the next, and the model provider can reuse it from its cache.
+When a chat fills 80 percent of the model's context window, SARA condenses its older files and tool results. You can change that share in the settings. She builds the condensed history so that its beginning stays the same from one request to the next, and the model provider can reuse it from its cache.
 
 - What you and SARA said stays in order, and the latest steps stay complete.
 - Older tool results shrink to one line each. SARA can open the original again when she needs it.
@@ -220,14 +220,14 @@ To try SARA on one machine without a domain, run `configure` without an address.
 - SARA and the other AI employees do not carry out tasks or routines on their own yet. If you assign a task to SARA or start it, she says so and the task stays with you. This comes with an update.
 - There are no private notes. Every member of a workspace can read all notes, and SARA can use them in every member's chat.
 - A mail server inside your own network cannot be connected.
-- With a model on your own machine, SARA does not write the overview on Today yet.
+- With a small model on your own machine, SARA did not finish the written overview on Today in our tests. We have not tried a larger local model yet.
+- With one model on your own machine, background work can hold up the chat, because both wait for the same model.
 
 **Good to know**
 
-- If you send a message in the moment an answer starts, sending can fail in rare cases. Your text stays in the field, send it again.
-- Condensing long chats is new and has not run in daily use yet. SARA can then miss a detail from the early part. Local models with a small window reach this point sooner.
-- Until your mails are ready for search by meaning, SARA can miss a mail. A mail search for an exact word does not find its other forms: “cartons” does not find “carton”.
-- During a long mailbox sync the contact list can say that it could not load. Load the page again.
+- Condensing long chats is new and has not run in daily use yet. SARA can then miss a detail from the early part. Only older files and tool results get shorter, your messages and SARA's answers do not. A very long chat of text alone does not get smaller: when it fills the whole window, the answer fails. With a local model, condensing can hold up the chat for up to two minutes.
+- On a computer without a graphics card, a local model can need more than three minutes before an answer starts. SARA then ends the reply with an error. In our last test with a small model on four processor cores, most replies ended that way.
+- Until your mails are ready for search by meaning, SARA can miss a mail. A mail search for an exact word also finds its regular forms in English and German, such as “carton” for “cartons”. It misses irregular ones, such as “bought” for “buy”.
 - A copied chat starts more slowly than a new one, and a long chat can start a few seconds later. A search in old chats sometimes finds only exact words and can then take more than ten seconds.
 
 <details>

@@ -284,7 +284,7 @@ describe('P09 run-lease fence follows the durability gate', () => {
       expect(read.parameters).toEqual(expect.arrayContaining(['owner-1', 3]))
     }
     // The boundary judges expiry at its own observation, the write at the next one.
-    expect(boundary!.sql).toContain('for update')
+    expect(boundary!.sql).toContain('for no key update')
     expect(boundary!.parameters).toContain(boundaryAt)
     expect(write!.parameters).toContain(writeAt)
   })

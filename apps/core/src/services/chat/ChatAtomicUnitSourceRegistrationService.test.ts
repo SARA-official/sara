@@ -517,6 +517,8 @@ describe('KyselyChatAtomicUnitCanonicalSourceReader', () => {
           selectAll: () => builder,
           where: () => builder,
           forUpdate: () => builder,
+          forNoKeyUpdate: () => builder,
+          forShare: () => builder,
           executeTakeFirst: async () => (Array.isArray(rows[table]) ? rows[table][0] : rows[table]),
           execute: async () => (Array.isArray(rows[table]) ? rows[table] : [rows[table]]),
         }
@@ -664,7 +666,8 @@ describe('KyselyChatAtomicUnitCanonicalSourceReader', () => {
       selectFrom(table: keyof typeof rows) {
         const builder = {
           select: () => builder, selectAll: () => builder, where: () => builder, $if: applyIf,
-          forUpdate: () => builder, forShare: () => builder,
+          forUpdate: () => builder,
+          forNoKeyUpdate: () => builder, forShare: () => builder,
           executeTakeFirst: async () => rows[table],
         }
         return builder
@@ -696,6 +699,8 @@ describe('KyselyChatAtomicUnitCanonicalSourceReader', () => {
         const builder = {
           select: () => builder, selectAll: () => builder, where: () => builder, $if: applyIf,
           forUpdate: () => builder,
+          forNoKeyUpdate: () => builder,
+          forShare: () => builder,
           executeTakeFirst: async () => ({
             id: '77777777-7777-4777-8777-777777777777', source_kind: 'user_created',
             source_provider: 'sara-chat', no_ai_usage: false, deleted_at: null,
@@ -783,6 +788,7 @@ describe('KyselyChatAtomicUnitCanonicalSourceReader', () => {
         const builder = {
           select: () => builder, selectAll: () => builder, where: () => builder, $if: applyIf,
           forUpdate: () => { events.push(`lock:${table}`); return builder },
+          forNoKeyUpdate: () => { events.push(`lock:${table}`); return builder },
           forShare: () => { events.push(`share:${table}`); return builder },
           executeTakeFirst: async () => {
             if (table === 'object_ref') {
@@ -818,7 +824,7 @@ describe('KyselyChatAtomicUnitCanonicalSourceReader', () => {
       tenantId: TENANT_ID, userId: ACTOR_ID, messageId: USER_MESSAGE_ID,
     })).resolves.toMatchObject({ ok: true, objectRefId })
     expect(events).toEqual([
-      'lock:chat_messages', 'lock:chat_threads', 'lock:object_ref', 'share:user_roles',
+      'lock:chat_messages', 'share:chat_threads', 'lock:object_ref', 'share:user_roles',
       'upsert:object_ref',
     ])
   })

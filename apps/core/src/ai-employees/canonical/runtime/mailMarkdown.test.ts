@@ -40,10 +40,13 @@ it('numbers every hit of a search, quotes the senders and names what can be miss
 
 it('says whose mail it covers, and names a number of searched mails only when there is one', () => {
   const limitations = ['Only mailboxes owned by the acting user or active ones explicitly granted for reading were read; all other mailboxes are outside this read.',
-    'Shared visible-text, word and recipient search: 1 matching mails within the applied filters. The matches are complete. No unrelated mailbox fallback was read.']
+    'Shared visible-text, word and recipient search: 1 matching mails within the applied filters. The matches are complete. No unrelated mailbox fallback was read.',
+    'Matched these words as written: "cartons", also inside longer words. Meaning was not compared.']
   const { text } = read('email.text_search', [row(1)], { limitations, predicate_facts: { executed: { text_search: { examined_count: null, import_window: [] } } } })
   expect(text.split('Covered is imported mail in the mailboxes this user may read.')).toHaveLength(2)
   expect(text).not.toMatch(/Searched |null|could not be counted/)
+  // What a word search did not look for reaches the model.
+  expect(text).toContain('Matched these words as written: "cartons", also inside longer words. Meaning was not compared.')
 })
 
 it('says how many contacts a name led to and names the others when it is not clear', () => {

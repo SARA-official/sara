@@ -98,6 +98,7 @@ const transport = vi.hoisted(() => ({
   stream: vi.fn(),
   readStoredReply: vi.fn(),
   cancelActiveRun: vi.fn(),
+  stopSentMessage: vi.fn(),
   localSessionCancel: vi.fn(),
   routerReplace: vi.fn(),
   routerPush: vi.fn(),
@@ -190,6 +191,7 @@ vi.mock('@/lib/chat-queries', async (importOriginal) => {
       isSuccess: transport.threadDetailAvailable && !transport.threadDetailError,
       isError: Boolean(transport.threadDetailError),
       error: transport.threadDetailError,
+      refetch: transport.refetch,
       isFetching: transport.threadsFetching,
     }),
     useChatThreads: () => ({
@@ -237,6 +239,7 @@ vi.mock('@/lib/chat-queries', async (importOriginal) => {
     createEvidenceResearchExport: (runId: string, formats: string[]) =>
       transport.createExport(runId, formats),
     cancelActiveChatRun: (threadId: string) => transport.cancelActiveRun(threadId),
+    stopSentChatMessage: (...args: unknown[]) => transport.stopSentMessage(...args),
     streamChatCompletion: (options: unknown) => transport.stream(options),
     readStoredReply: (...args: unknown[]) => transport.readStoredReply(...args),
   }
@@ -1723,6 +1726,34 @@ describe('cancelling a run', () => {
     renderScreen()
 
     expect(screen.queryByRole('button', { name: 'Stop this run' })).toBeNull()
+  })
+
+  it.each([true, false])('stops a message before its confirmation (arrived: %s)', async (arrived) => {
+    keepLocalRunOpen()
+    let settle!: () => void
+    transport.createMessage.mockImplementationOnce((variables: { sendScope: { onPosted: () => void } }) =>
+      new Promise((resolve, reject) => {
+        variables.sendScope.onPosted()
+        settle = () => arrived
+          ? resolve({ id: 'message-sent', thread_id: 'thread-1', role: 'user', content: 'Stop me early', sources: [] })
+          : reject(new TypeError('Failed to fetch'))
+      }))
+    transport.stopSentMessage.mockReset()
+    transport.stopSentMessage.mockResolvedValue({ cancelled: arrived, message_accepted: arrived })
+    renderScreen()
+    const field = typeAndSend('Stop me early')
+    await waitFor(() => expect(field.value).toBe(''))
+    fireEvent.click(await screen.findByRole('button', { name: 'Stop this run' }))
+    await act(async () => { settle() })
+
+    await waitFor(() => expect(transport.stopSentMessage).toHaveBeenCalledTimes(1))
+    expect(transport.stopSentMessage).toHaveBeenCalledWith('thread-1', expect.any(String))
+    // Never the stop of the whole chat.
+    expect(transport.cancelActiveRun).not.toHaveBeenCalled()
+    await waitFor(() => expect(field.value).toBe(arrived ? '' : 'Stop me early'))
+    await waitFor(() => expect(screen.queryAllByText('Run stopped')).toHaveLength(arrived ? 1 : 0))
+    expect(screen.queryByText('Run not stopped — cancellation could not be confirmed')).toBeNull()
+    expect(screen.queryByText('Nothing stopped — no active run was found')).toBeNull()
   })
 
   it('sends only one cancellation request across duplicate clicks', async () => {

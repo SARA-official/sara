@@ -405,7 +405,7 @@ export async function completeCanonicalChatFinalizerJournalTail(input: {
       ])
       .where('tenant_id', '=', binding.tenantId)
       .where('id', '=', binding.turnId)
-      .forUpdate()
+      .forNoKeyUpdate()
       .executeTakeFirst()
     if (
       !turn ||

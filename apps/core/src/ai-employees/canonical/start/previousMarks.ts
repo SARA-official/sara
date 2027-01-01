@@ -123,6 +123,14 @@ export async function collectHistoryProof<T>(read: () => Promise<T>, unchanged?:
   const value = await traversal.run(scope, read)
   return { value, proof: scope.proof, all: scope.all }
 }
+/** What a reading beside another check had proved, once that check allows to use it. */
+export function adoptProof({ proof, all }: Pick<Traversal, 'proof' | 'all'>) {
+  const scope = traversal.getStore()
+  if (!scope) return
+  if (all) scope.all = { answers: new Map([...scope.all?.answers ?? [], ...all.answers]), seen: new Set([...scope.all?.seen ?? [], ...all.seen]),
+    decided: new Map([...scope.all?.decided ?? [], ...all.decided]) }
+  if (proof) scope.proof = proof
+}
 export function noteHistoryProof(proof: HistoryProof) {
   const scope = traversal.getStore()
   if (!scope) return

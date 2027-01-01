@@ -1365,7 +1365,7 @@ export async function repairCompletedArtifactCard(input: {
     .where('agent_session_id', '=', sessionId)
     .where('active_run_id', '=', runId)
     // Cancellation locks turn before session/run; never wait on that turn with recovery locks held.
-    .forUpdate()
+    .forNoKeyUpdate()
     .noWait()
     .executeTakeFirst()
   if (!turn?.requested_by_user_id || turn.requested_by_user_id !== input.ownerUserId) {

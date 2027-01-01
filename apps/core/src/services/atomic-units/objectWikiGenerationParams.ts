@@ -2,6 +2,7 @@ import { getProviderModelCapability } from '../../ai-runtime/capabilities/modelR
 import { directCallThinkingParams } from '../../ai-runtime/capabilities/thinkingControl'
 import { runtimeProfileResolver } from '../../ai-runtime/profiles/RuntimeProfileResolver'
 import { OBJECT_WIKI_WORKLOAD_KEY } from '../semantic-memory/wiki/ObjectWikiProjectionContracts'
+import { ownServerThinkingOff } from '../ModelCapabilityService'
 
 /**
  * Sampling and thinking fields of a wiki page call, as the stored runtime profile sets them.
@@ -18,6 +19,7 @@ export async function resolveObjectWikiGenerationParams(input: {
   readonly userId: string
   readonly provider: string
   readonly model: string
+  readonly credentialId?: string | null
 }): Promise<Record<string, unknown>> {
   const { profile } = await runtimeProfileResolver.resolve({
     tenantId: input.tenantId,
@@ -34,6 +36,8 @@ export async function resolveObjectWikiGenerationParams(input: {
       thinkingEnabled: thinking,
       thinkingConfig: profile.thinking_config,
     }),
+    ...(thinking || profile.reasoning_enabled ? {}
+      : await ownServerThinkingOff(input.tenantId, input.credentialId, input.model)),
     ...(capability?.reasoningParamLocation === 'reasoning_effort' &&
     profile.reasoning_enabled &&
     profile.reasoning_effort

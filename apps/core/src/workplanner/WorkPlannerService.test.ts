@@ -755,6 +755,7 @@ describe('WorkPlanner continuation and cancellation runtime', () => {
       select: () => selectBuilder,
       where: () => selectBuilder,
       forUpdate: () => selectBuilder,
+      forNoKeyUpdate: () => selectBuilder,
       executeTakeFirst: async () => ({ status: 'cancel_requested' }),
     }
     const transaction = {
@@ -808,6 +809,10 @@ describe('WorkPlanner continuation and cancellation runtime', () => {
           select: () => builder,
           orderBy: () => builder,
           forUpdate: () => {
+            lockedTables.push(table)
+            return builder
+          },
+          forNoKeyUpdate: () => {
             lockedTables.push(table)
             return builder
           },
@@ -872,6 +877,7 @@ describe('WorkPlanner continuation and cancellation runtime', () => {
           where: () => builder,
           orderBy: () => builder,
           forUpdate: () => builder,
+          forNoKeyUpdate: () => builder,
           executeTakeFirst: async () => runRow,
           execute: async () => [],
         }
@@ -1061,7 +1067,7 @@ describe('WorkPlanner maintenance node projections', () => {
         selectAll: () => builder,
         select: (value: readonly string[]) => { columns = value; return builder },
         where: (...args: unknown[]) => { if (table === 'workplanner_node') predicates.push(args); return builder },
-        orderBy: () => builder, forUpdate: () => builder,
+        orderBy: () => builder, forUpdate: () => builder, forNoKeyUpdate: () => builder,
         executeTakeFirst: async () => run,
         execute: async () => rows.map(row => Object.fromEntries(columns.map(key => [key, row[key]]))),
       }
@@ -1868,6 +1874,7 @@ describe('Evidence Research report milestones', () => {
         selectAll: () => builder, select: () => builder,
         where: (...args: unknown[]) => { predicates[table]!.push(args); return builder },
         forUpdate: vi.fn(() => builder),
+        forNoKeyUpdate: vi.fn(() => builder),
         executeTakeFirst: async () => undefined,
         execute: async () => roots,
       }
@@ -1899,6 +1906,7 @@ describe('Evidence Research report milestones', () => {
           selectAll: () => builder, select: () => builder,
           where: (...args: unknown[]) => { predicates[table]!.push(args); return builder },
           forUpdate: () => builder,
+          forNoKeyUpdate: () => builder,
           executeTakeFirst: async () => ({ ...run, created_at: new Date(Date.now() - 61 * 60_000) }),
           execute: async () => roots,
         }
@@ -1964,7 +1972,7 @@ describe('Evidence Research report recovery', () => {
     const transaction: any = {
       selectFrom: (table: string) => {
         const builder: any = {
-          select: () => builder, selectAll: () => builder, forUpdate: () => builder,
+          select: () => builder, selectAll: () => builder, forUpdate: () => builder, forNoKeyUpdate: () => builder,
           where: (...args: unknown[]) => { (predicates[table] ??= []).push(args); return builder },
           orderBy: () => builder, limit: () => builder,
           executeTakeFirst: async () => table === 'workplanner_run' ? run
@@ -2085,7 +2093,7 @@ describe('Evidence Research report recovery', () => {
       const transaction: any = {
         selectFrom: (table: string) => {
           const builder: any = { selectAll: () => builder, select: () => builder,
-            where: () => builder, forUpdate: () => builder, orderBy: () => builder,
+            where: () => builder, forUpdate: () => builder, forNoKeyUpdate: () => builder, orderBy: () => builder,
             executeTakeFirst: async () => ({ status: 'running', metrics_json: {} }),
             execute: async () => [...roots, reportNode], }
           return builder
@@ -2122,7 +2130,7 @@ describe('Evidence Research date clarification uses the existing bound Ask', () 
       selectFrom(table: string) {
         const builder: any = {}
         const join: any = { onRef: () => join }
-        for (const method of ['selectAll', 'select', 'where', 'forUpdate']) builder[method] = () => builder
+        for (const method of ['selectAll', 'select', 'where', 'forUpdate', 'forNoKeyUpdate']) builder[method] = () => builder
         builder.innerJoin = (_table: string, bind: (join: any) => unknown) => { bind(join); return builder }
         builder.executeTakeFirst = async () => table === 'tool_broker_run' ? {
           id: 'broker', surface: 'chat', capability_id: 'workspace.evidence-research',

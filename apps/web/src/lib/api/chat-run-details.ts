@@ -45,8 +45,8 @@ export interface ChatRunDetails {
     size_counting_source?: 'estimate' | null
     trigger_count_source?: 'provider' | 'estimate' | null
     trigger_input_tokens?: number | null; trigger_cached_input_tokens?: number | null; trigger_new_input_tokens?: number | null
-    replacement_kind?: 'pointers' | 'full_compaction' | null
-    note_status?: 'failed' | 'empty' | 'unfinished' | 'written' | 'sources_changed' | null
+    replacement_kind?: 'pointers' | 'full_compaction' | 'none' | null
+    note_status?: 'failed' | 'empty' | 'unfinished' | 'written' | 'sources_changed' | 'not_asked' | null
     model_window_too_small?: boolean | null
     reason: 'transcript_budget' | 'provider_context_capacity' | 'read_notes_projection' | 'read_reference_projection' | null
   }>

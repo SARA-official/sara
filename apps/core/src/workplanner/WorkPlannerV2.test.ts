@@ -183,6 +183,7 @@ describe('WorkPlanner v2 deadline and soft-yield contract', () => {
             return builder
           },
           forUpdate: () => builder,
+          forNoKeyUpdate: () => builder,
           executeTakeFirst: async () => state[table].find((row) => matches(row, clauses)),
           execute: async () => state[table].filter((row) => matches(row, clauses)),
         }
@@ -230,6 +231,7 @@ describe('WorkPlanner v2 deadline and soft-yield contract', () => {
       selectAll: () => select,
       where: () => select,
       forUpdate: () => select,
+      forNoKeyUpdate: () => select,
       executeTakeFirst: async () => run,
     }
     const insert: any = {
@@ -574,6 +576,7 @@ describe('WorkPlanner v2 expansion, dispatch, and progress primitives', () => {
           select: () => builder,
           where: () => builder,
           forUpdate: () => builder,
+          forNoKeyUpdate: () => builder,
           executeTakeFirst: async () => {
             if (table === 'workplanner_run') {
               enterRunLock()
@@ -710,6 +713,7 @@ describe('WorkPlanner v2 terminalization policy fences', () => {
           selectAll: () => builder,
           where: () => builder,
           forUpdate: () => builder,
+          forNoKeyUpdate: () => builder,
           orderBy: () => builder,
           executeTakeFirst: async () => {
             if (table !== 'workplanner_run') return undefined
@@ -796,6 +800,7 @@ describe('WorkPlanner v2 terminalization policy fences', () => {
           selectAll: () => builder,
           where: () => builder,
           forUpdate: () => builder,
+          forNoKeyUpdate: () => builder,
           executeTakeFirst: async () => {
             enterRunLock()
             await coverageCommitted
@@ -842,6 +847,7 @@ describe('WorkPlanner v2 terminalization policy fences', () => {
           selectAll: () => builder,
           where: () => builder,
           forUpdate: () => builder,
+          forNoKeyUpdate: () => builder,
           orderBy: () => builder,
           executeTakeFirst: async () => (table === 'workplanner_run' ? run : undefined),
           execute: async () => [],

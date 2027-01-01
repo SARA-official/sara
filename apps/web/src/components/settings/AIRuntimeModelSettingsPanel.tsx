@@ -1777,6 +1777,9 @@ export function AIRuntimeModelSettingsPanel({
   const chatEffortOptions = chatPreviewSettings?.controls.effort.options ?? []
   const chatThinkingSupported = chatPreviewSettings?.controls.thinking.enabled ?? false
   const chatModelLabel = runtimeModelOptionByValue.get(chatDraft?.model || '')?.label || t('chatConfiguration.modelUnknown')
+  // Core says which values exist; the sentence is the interface's, in the reader's language.
+  const chatThinkingReason = t(chatPreviewSettings?.controls.thinking.values.includes('on')
+    ? 'chatConfiguration.alwaysOn' : 'chatConfiguration.thinkingUnsupported', { model: chatModelLabel })
   const chatConfigurationEditable = Boolean(canManageModels && runtimeProfilesReadable && workspaceChatSettings && chatDraft && !saving && !chatProfileSaving && chatPreviewSettings && !chatOptionsQuery.isFetching)
   const chatEffortValue = chatEffortDraft?.profileId === chatDraft?.id && chatEffortDraft?.model === chatDraft?.model
     ? chatEffortDraft?.value ?? '__provider_default__'
@@ -1870,7 +1873,7 @@ export function AIRuntimeModelSettingsPanel({
                 ? t('chatConfiguration.thinkingHelp')
                 : chatOptionsQuery.isError && !chatPreviewSettings
                   ? t('chatConfiguration.previewFailed')
-                  : chatPreviewSettings?.controls.thinking.disabled_reason ?? t('chatConfiguration.unsupported', { model: chatModelLabel })
+                  : chatThinkingReason
               }
               data-testid="chat-thinking"
             >
@@ -1903,7 +1906,7 @@ export function AIRuntimeModelSettingsPanel({
                 detail={!chatThinkingSupported || chatEffortOptions.length === 0
                   ? chatOptionsQuery.isError && !chatPreviewSettings
                     ? t('chatConfiguration.previewFailed')
-                    : chatPreviewSettings?.controls.effort.disabled_reason ?? t('chatConfiguration.unsupported', { model: chatModelLabel })
+                    : !chatThinkingSupported ? chatThinkingReason : t('chatConfiguration.noEffortLevels', { model: chatModelLabel })
                   : !chatThinkingEnabled ? t('chatConfiguration.effortThinkingOff') : undefined} />
               }
               data-testid="chat-effort"
@@ -1942,7 +1945,7 @@ export function AIRuntimeModelSettingsPanel({
             <p className={styles.help} role="status" data-testid="chat-sent-configuration">
                         {chatProfileDraft ? `${t('chatConfiguration.unsaved')} ` : ''}
               {workspaceChatSettings?.resolved
-                ? t('chatConfiguration.sent', chatSettingsLineValues(workspaceChatSettings.resolved, t('chatConfiguration.on'), t('chatConfiguration.off')))
+                ? t('chatConfiguration.sent', chatSettingsLineValues(workspaceChatSettings.resolved, t('chatConfiguration.on'), t('chatConfiguration.off'), t('chatConfiguration.providerDefault')))
                 : t('chatConfiguration.sentUnavailable')}
             </p>
             <SettingRow

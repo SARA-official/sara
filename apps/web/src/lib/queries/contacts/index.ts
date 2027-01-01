@@ -539,8 +539,8 @@ export function useContactsV2List(
     if (answered) setRefusal(null)
   }, [answered])
 
-  // Core moves the permission revision whenever a mailbox syncs. A list kept under a superseded
-  // scope can no longer be resolved by the pointer; drop it rather than keep it for 30 minutes.
+  // Core moves the permission revision when a mailbox is connected, blocked or removed. A list kept
+  // under a superseded scope can no longer be resolved by the pointer; drop it, not keep it 30 minutes.
   useEffect(() => {
     if (!scopeHash || !userId) return
     client.removeQueries({

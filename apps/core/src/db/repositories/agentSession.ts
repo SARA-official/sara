@@ -501,7 +501,7 @@ export async function lockAgentSessionStepRun(
     .select('id')
     .where('id', '=', owningSession)
   if (lease.sessionId) sessionQuery = sessionQuery.where('id', '=', lease.sessionId)
-  const session = await sessionQuery.forUpdate().executeTakeFirst()
+  const session = await sessionQuery.forNoKeyUpdate().executeTakeFirst()
   if (!session) return false
   let query = tenantSelect(scope, 'agent_session_run')
     .select('id')
@@ -513,7 +513,7 @@ export async function lockAgentSessionStepRun(
       .where('lease_owner', '=', lease.owner)
       .where('lease_generation', '=', lease.generation)
       .where('lease_expires_at', '>', now)
-  return Boolean(await query.forUpdate().executeTakeFirst())
+  return Boolean(await query.forNoKeyUpdate().executeTakeFirst())
 }
 
 export function getAgentStepDispatchIdentity(
@@ -645,7 +645,7 @@ export function lockAgentSessionForReadOnlyRecovery(scope: TenantScope, sessionI
       'next_recheck_at',
     ])
     .where('id', '=', sessionId)
-    .forUpdate()
+    .forNoKeyUpdate()
     .executeTakeFirst()
 }
 
@@ -653,7 +653,7 @@ export function lockAgentRunForReadOnlyRecovery(scope: TenantScope, runId: strin
   return tenantSelect(scope, 'agent_session_run')
     .select(['id', 'finished_at', 'lease_owner', 'lease_generation', 'lease_expires_at'])
     .where('id', '=', runId)
-    .forUpdate()
+    .forNoKeyUpdate()
     .executeTakeFirst()
 }
 
@@ -661,7 +661,7 @@ export function lockHistoricalOrphanSession(scope: TenantScope, sessionId: strin
   return tenantSelect(scope, 'agent_session')
     .select(['id', 'active_run_id'])
     .where('id', '=', sessionId)
-    .forUpdate()
+    .forNoKeyUpdate()
     .skipLocked()
     .executeTakeFirst()
 }
@@ -681,7 +681,7 @@ export function lockHistoricalOrphanRun(scope: TenantScope, sessionId: string, r
     .where('finished_at', 'is', null)
     .where('lease_expires_at', 'is', null)
     .where('updated_at', '<', sql<Date>`statement_timestamp() - interval '30 days'`)
-    .forUpdate()
+    .forNoKeyUpdate()
     .skipLocked()
     .executeTakeFirst()
 }
@@ -823,7 +823,7 @@ export function lockAgentSession(scope: TenantScope, sessionId: string) {
   return tenantSelect(scope, 'agent_session')
     .select(agentSessionColumns.detail)
     .where('id', '=', sessionId)
-    .forUpdate()
+    .forNoKeyUpdate()
     .executeTakeFirst()
 }
 
@@ -832,7 +832,7 @@ export function lockAgentSessionRun(scope: TenantScope, sessionId: string, runId
     .select(agentSessionRunColumns.detail)
     .where('session_id', '=', sessionId)
     .where('id', '=', runId)
-    .forUpdate()
+    .forNoKeyUpdate()
     .executeTakeFirst()
 }
 
@@ -883,7 +883,7 @@ export function lockSubprocessCancellationSession(scope: TenantScope, sessionId:
   return tenantSelect(scope, 'agent_session')
     .select(['id', 'tenant_id', 'agent_id', 'session_version', 'source_entity_type'])
     .where('id', '=', sessionId)
-    .forUpdate()
+    .forNoKeyUpdate()
     .executeTakeFirst()
 }
 
@@ -896,7 +896,7 @@ export function lockSubprocessCancellationRun(
     .select(['id', 'finished_at', 'lease_owner', 'lease_generation'])
     .where('session_id', '=', sessionId)
     .where('id', '=', runId)
-    .forUpdate()
+    .forNoKeyUpdate()
     .executeTakeFirst()
 }
 
@@ -944,7 +944,7 @@ export function lockSubprocessHumanCancellationSession(scope: TenantScope, sessi
   return tenantSelect(scope, 'agent_session')
     .select(['id', 'tenant_id', 'source_entity_type', 'source_entity_id', 'agent_id'])
     .where('id', '=', sessionId)
-    .forUpdate()
+    .forNoKeyUpdate()
     .executeTakeFirst()
 }
 
@@ -958,7 +958,7 @@ export function lockSubprocessChildSessionForHumanCancellation(
     .where('id', '=', childSessionId)
     .where('source_entity_type', '=', 'agent_subprocess_dispatch')
     .where('source_entity_id', '=', subprocessId)
-    .forUpdate()
+    .forNoKeyUpdate()
     .executeTakeFirst()
 }
 
@@ -973,7 +973,7 @@ export function lockActiveSubprocessChildRun(
     .where('finished_at', 'is', null)
     .orderBy('started_at', 'desc')
     .limit(1)
-    .forUpdate()
+    .forNoKeyUpdate()
   if (activeRunId) query = query.where('id', '=', activeRunId)
   return query.executeTakeFirst()
 }
@@ -989,7 +989,7 @@ function foregroundStepWriteGuard(lease: AgentStepRunLeaseIdentity, durabilityRe
           where tenant_id = ${lease.tenantId} and id = ${lease.runId}
         )
         ${lease.sessionId ? sql`and session.id = ${lease.sessionId}` : sql``}
-      for update of session
+      for no key update of session
     ), step_run_lock as materialized (
       select run.id, run.session_id
         ${durabilityReady ? sql`, run.lease_owner, run.lease_generation, run.lease_expires_at` : sql``}
@@ -998,7 +998,7 @@ function foregroundStepWriteGuard(lease: AgentStepRunLeaseIdentity, durabilityRe
       where run.tenant_id = ${lease.tenantId}
         and run.id = ${lease.runId}
         and run.finished_at is null
-      for update of run
+      for no key update of run
     ), step_live_run as materialized (
       select id, session_id from step_run_lock
       ${
@@ -1181,7 +1181,10 @@ export async function settleFencedAgentSessionStep(
     `.execute(scope.trx!)
 }
 
-/** Chat lifecycle locks retain the canonical turn -> session -> run acquisition order. */
+/**
+ * Chat lifecycle locks: message -> turn -> session -> run -> thread, all FOR NO KEY UPDATE.
+ * The order is explained at ChatTurnLifecycleService.lockSessionBeforeMessage.
+ */
 export function lifecycleLockChatSession(scope: TenantScope, sessionId: string, threadId: string) {
   return tenantSelect(scope, 'agent_session')
     .select(agentSessionColumns.detail)
@@ -1189,7 +1192,7 @@ export function lifecycleLockChatSession(scope: TenantScope, sessionId: string, 
     .where('session_type', '=', 'chat')
     .where('source_entity_type', '=', 'chat_thread')
     .where('source_entity_id', '=', threadId)
-    .forUpdate()
+    .forNoKeyUpdate()
     .executeTakeFirst()
 }
 
@@ -1205,7 +1208,7 @@ export function lifecycleRequireLockedSession(scope: TenantScope, sessionId: str
   return tenantSelect(scope, 'agent_session')
     .select(agentSessionColumns.detail)
     .where('id', '=', sessionId)
-    .forUpdate()
+    .forNoKeyUpdate()
     .executeTakeFirstOrThrow()
 }
 
@@ -1214,7 +1217,7 @@ export function lifecycleLockUnfinishedRun(scope: TenantScope, runId: string) {
     .select('id')
     .where('id', '=', runId)
     .where('finished_at', 'is', null)
-    .forUpdate()
+    .forNoKeyUpdate()
     .executeTakeFirst()
 }
 
@@ -1364,7 +1367,7 @@ export function lockUnfinishedRunForSessionCancellation(
     .where('finished_at', 'is', null)
     .orderBy('started_at', 'desc')
     .limit(1)
-    .forUpdate()
+    .forNoKeyUpdate()
   if (activeRunId) query = query.where('id', '=', activeRunId)
   return query.executeTakeFirst()
 }
@@ -1846,7 +1849,7 @@ export function lifecycleLockExpiredPreparationRun(
     .where('lease_generation', '>', 0)
     .where('executed_action_count', '=', 0)
     .where(sql<boolean>`lease_expires_at IS NOT NULL AND lease_expires_at <= clock_timestamp()`)
-    .forUpdate()
+    .forNoKeyUpdate()
     .executeTakeFirst()
 }
 
@@ -2034,7 +2037,7 @@ export function lifecycleLockExpiredTurnRun(
     .where('lease_generation', '=', lease.generation)
     .where('lease_generation', '>', 0)
     .where(sql<boolean>`lease_expires_at IS NOT NULL AND lease_expires_at <= clock_timestamp()`)
-    .forUpdate()
+    .forNoKeyUpdate()
     .executeTakeFirst()
 }
 
@@ -2146,7 +2149,7 @@ export function lockAgentSessionForTrigger(scope: TenantScope, sessionId: string
   return tenantSelect(scope, 'agent_session')
     .select(agentSessionColumns.detail)
     .where('id', '=', sessionId)
-    .forUpdate()
+    .forNoKeyUpdate()
     .executeTakeFirst()
 }
 
@@ -2217,7 +2220,7 @@ export function lockTaskSessionForDueTrigger(
     .where('source_entity_id', '=', taskId)
     .where('agent_id', '=', agentId)
     .where('agent_loop_version', '=', version)
-    .forUpdate()
+    .forNoKeyUpdate()
     .executeTakeFirst()
 }
 
@@ -2281,7 +2284,7 @@ export function lockSessionAskOwnerForSessionService(scope: TenantScope, session
   return tenantSelect(scope, 'agent_session')
     .select(['id', 'agent_loop_version'])
     .where('id', '=', sessionId)
-    .forUpdate()
+    .forNoKeyUpdate()
     .executeTakeFirstOrThrow()
 }
 
@@ -2461,7 +2464,7 @@ export function lifecycleClaimSession(
 
 export function lifecycleReadSessionStatus(scope: TenantScope, sessionId: string, lock: boolean) {
   let query = tenantSelect(scope, 'agent_session').select('status').where('id', '=', sessionId)
-  if (lock) query = query.forUpdate()
+  if (lock) query = query.forNoKeyUpdate()
   return query.executeTakeFirst()
 }
 
@@ -2479,7 +2482,7 @@ export function lifecycleLockRepairableSession(
       .where('status', '=', 'failed')
       .where('decision_state', '=', 'blocked')
       .where('lock_status', '=', 'idle')
-  return query.forUpdate().executeTakeFirst()
+  return query.forNoKeyUpdate().executeTakeFirst()
 }
 
 export function lifecycleUpdateLegacyRunUsage(
@@ -2513,7 +2516,7 @@ export function lockWorkGateAgentRun(scope: TenantScope, sessionId: string, runI
     .select(sql<boolean>`lease_expires_at > clock_timestamp()`.as('lease_current'))
     .where('session_id', '=', sessionId)
     .where('id', '=', runId)
-    .forUpdate()
+    .forNoKeyUpdate()
     .executeTakeFirst()
 }
 
@@ -2572,7 +2575,7 @@ export function lockWorkGateAgentSessionsPage(
   const query = tenantSelect(scope, 'agent_session')
     .select(agentSessionColumns.list)
     .where('id', 'in', ids)
-    .forUpdate()
+    .forNoKeyUpdate()
   return keysetPage({ query, key: 'id', after: page.after, size: page.size })
 }
 
@@ -2744,7 +2747,7 @@ export function lifecycleLockTakeoverRun(scope: TenantScope, runId: string) {
       ),
     ])
     .where('id', '=', runId)
-    .forUpdate()
+    .forNoKeyUpdate()
     .executeTakeFirst()
 }
 
@@ -3027,7 +3030,7 @@ export function findTaskSessionForSessionService(
     .where('source_entity_id', '=', taskId)
     .where('agent_id', '=', agentId)
     .where('agent_loop_version', '=', loopVersion)
-    .forUpdate()
+    .forNoKeyUpdate()
     .executeTakeFirst()
 }
 
@@ -4468,7 +4471,7 @@ export function loopLifecycleLockBackgroundChatAdmission(
       .where('session_version', '=', input.bootstrap.sessionVersion)
       .where('updated_at', '=', input.bootstrap.updatedAt)
       .where('active_run_id', 'is', null)
-  return query.forUpdate().executeTakeFirst()
+  return query.forNoKeyUpdate().executeTakeFirst()
 }
 
 export function loopLifecycleClaimRunPointer(
@@ -4681,7 +4684,7 @@ export function lockTaskSessionRecoveryAsk(scope: TenantScope, askId: string) {
     .innerJoin('agent_session as session', join => join.onRef('session.tenant_id', '=', 'ask.tenant_id').onRef('session.id', '=', 'ask.session_id'))
     .select(['ask.id', 'ask.session_id', 'ask.tool_call_id', 'ask.resume_payload', 'ask.surface_ref', 'ask.status',
       'session.source_entity_type', 'session.source_entity_id', 'session.agent_loop_version'])
-    .where('ask.id', '=', askId).forUpdate().executeTakeFirst()
+    .where('ask.id', '=', askId).forUpdate('ask').forNoKeyUpdate('session').executeTakeFirst()
 }
 
 export async function listTriggerCandidateTasksPage(
@@ -5129,7 +5132,7 @@ export function lockAddressedCommandSession(scope: TenantScope, input: { session
       ])
 
       .where('id', '=', input.sessionId)
-      .forUpdate()
+      .forNoKeyUpdate()
       .executeTakeFirst()
 }
 
@@ -5182,7 +5185,7 @@ export function lockCommandRunInputSession(scope: TenantScope, input: { sessionI
       .select(['id', 'status', 'active_run_id'])
 
       .where('id', '=', input.sessionId)
-      .forUpdate()
+      .forNoKeyUpdate()
       .executeTakeFirst()
 }
 
@@ -5198,7 +5201,7 @@ export function lockCommandRunInputLease(scope: TenantScope, input: { sessionId:
       input.leaseFence,
       input.now
     )
-      .forUpdate()
+      .forNoKeyUpdate()
       .executeTakeFirst()
 }
 
@@ -5238,7 +5241,7 @@ export function lockWakeTerminalSession(scope: TenantScope, input: { sessionId: 
     .select(['id', 'active_run_id', 'source_entity_type', 'source_entity_id'])
 
     .where('id', '=', input.sessionId)
-    .forUpdate()
+    .forNoKeyUpdate()
     .executeTakeFirst()
 }
 
@@ -5250,7 +5253,7 @@ export function lockWakeTerminalRun(scope: TenantScope, input: { sessionId: stri
 
     .where('session_id', '=', input.sessionId)
     .where('id', '=', input.runId)
-    .forUpdate()
+    .forNoKeyUpdate()
     .executeTakeFirst()
 }
 
@@ -5289,7 +5292,7 @@ export function lockWakeBoundarySession(scope: TenantScope, input: { sessionId: 
       ])
 
       .where('id', '=', input.sessionId)
-      .forUpdate()
+      .forNoKeyUpdate()
       .executeTakeFirst()
 }
 
@@ -5305,7 +5308,7 @@ export function lockWakeBoundaryRunLease(scope: TenantScope, input: { sessionId:
       input.leaseFence,
       input.now
     )
-      .forUpdate()
+      .forNoKeyUpdate()
       .executeTakeFirst()
 }
 
@@ -5341,7 +5344,7 @@ export function lockWakeAcknowledgementSession(scope: TenantScope, input: { sess
       ])
 
       .where('id', '=', input.sessionId)
-      .forUpdate()
+      .forNoKeyUpdate()
       .executeTakeFirst()
 }
 
@@ -5353,7 +5356,7 @@ export function lockWakeAcknowledgementRun(scope: TenantScope, input: { sessionI
 
       .where('session_id', '=', input.sessionId)
       .where('id', '=', input.runId)
-      .forUpdate()
+      .forNoKeyUpdate()
       .executeTakeFirst()
 }
 
@@ -5415,7 +5418,7 @@ export function lockWaitSiblingSessionVersion(scope: TenantScope, input: { sessi
       .select('session_version')
 
       .where('id', '=', input.sessionId)
-      .forUpdate()
+      .forNoKeyUpdate()
       .executeTakeFirst()
 }
 
@@ -5571,7 +5574,7 @@ export function lockRedirectTaskCommandSession(scope: TenantScope, input: { task
       .where('session.agent_loop_version', '=', 'canonical')
       .orderBy('session.updated_at', 'desc')
   if (input.excludedSessionIds?.length) query = query.where('session.id', 'not in', [...input.excludedSessionIds])
-  return query.forUpdate().executeTakeFirst()
+  return query.forNoKeyUpdate('session').forUpdate(['task', 'comment']).executeTakeFirst()
 }
 
 export function acknowledgeWakeSessionSchedule(scope: TenantScope, input: {
@@ -5781,12 +5784,12 @@ export function recordCanonicalAppliedDispatchRepair(scope: TenantScope, input: 
   return sql`with session_lock as materialized (
     select session.id from agent_session session
     where session.tenant_id = ${scope.tenantId} and session.id = ${input.sessionId}
-    for update of session
+    for no key update of session
   ), run_lock as materialized (
     select run.id, run.lease_owner, run.lease_generation, run.lease_expires_at
     from agent_session_run run inner join session_lock session on session.id = run.session_id
     where run.tenant_id = ${scope.tenantId} and run.id = ${input.runId}
-      and run.finished_at is null for update of run
+      and run.finished_at is null for no key update of run
   ), repaired_step as (
     update agent_session_step step set checkpoint_json = coalesce(step.checkpoint_json, '{}'::jsonb)
       || '{"canonical_dispatch_repaired_call":true}'::jsonb
@@ -5805,12 +5808,12 @@ export function writeCanonicalChatReplyCheckpoint(scope: TenantScope, input: { s
   return sql<{ id: string }>`/* chat_reply_checkpoint */ with session_lock as materialized (
     select session.id from agent_session session
     where session.tenant_id = ${scope.tenantId} and session.id = ${input.sessionId}
-    for update of session
+    for no key update of session
   ), run_lock as materialized (
     select run.id, run.lease_owner, run.lease_generation, run.lease_expires_at
     from agent_session_run run inner join session_lock session on session.id = run.session_id
     where run.tenant_id = ${scope.tenantId} and run.id = ${input.runId}
-      and run.finished_at is null for update of run
+      and run.finished_at is null for no key update of run
   ) update agent_session_step step set checkpoint_json = coalesce(step.checkpoint_json, '{}'::jsonb)
       || jsonb_build_object(${input.key}::text, ${JSON.stringify(input.value)}::jsonb)
     where step.tenant_id = ${scope.tenantId} and step.run_id = ${input.runId} and step.session_id = ${input.sessionId} and step.result_status = 'running'
@@ -6280,7 +6283,7 @@ export function getReplyCommittedRunState(scope: TenantScope, input: { runId: st
 
 export function lockSessionStateTransition(scope: TenantScope, sessionId: string) {
   return tenantSelect(scope, 'agent_session').select(['id', 'tenant_id', 'active_run_id', 'next_recheck_at'])
-    .where('id', '=', sessionId).forUpdate().executeTakeFirst()
+    .where('id', '=', sessionId).forNoKeyUpdate().executeTakeFirst()
 }
 
 export function writeSessionStateTransition(scope: TenantScope, sessionId: string,
@@ -6626,7 +6629,7 @@ export function lockBlockedSubprocessDeliveryParentSession(scope: TenantScope, i
       .select(agentSessionColumns.detail)
       
       .where('id', '=', input.sessionId)
-      .forUpdate()
+      .forNoKeyUpdate()
       .executeTakeFirst()
 }
 
@@ -6970,7 +6973,7 @@ export function lockArtifactCausativeRun(scope: TenantScope, input: { sessionId:
               
               .where('session_id', '=', input.sessionId)
               .where('id', '=', input.runId)
-              .forUpdate()
+              .forNoKeyUpdate()
               .executeTakeFirst()
 }
 
@@ -7098,7 +7101,7 @@ export function lockDelegationResultParentSession(scope: TenantScope, input: { s
     ])
     
     .where('id', '=', input.sessionId)
-    .forUpdate()
+    .forNoKeyUpdate()
     .executeTakeFirst()
 }
 
@@ -7119,7 +7122,7 @@ export function lockCoreChatFinalizerSession(scope: TenantScope, input: { sessio
       .select('id')
       
       .where('id', '=', input.sessionId)
-      .forUpdate()
+      .forNoKeyUpdate()
       .executeTakeFirst()
 }
 
@@ -7156,7 +7159,7 @@ export function lockDelegationAdmissionSession(scope: TenantScope, input: { sess
     ])
     
     .where('id', '=', input.sessionId)
-    .forUpdate()
+    .forNoKeyUpdate()
     .executeTakeFirst()
 }
 
@@ -7179,7 +7182,7 @@ export function lockDelegationAdmissionRun(scope: TenantScope, input: { sessionI
     
     .where('session_id', '=', input.sessionId)
     .where('id', '=', input.runId)
-    .forUpdate()
+    .forNoKeyUpdate()
     .executeTakeFirst()
 }
 
@@ -7211,7 +7214,7 @@ export function lockRuntimeWaitSession(scope: TenantScope, input: { sessionId: s
       ])
       
       .where('id', '=', input.sessionId)
-      .forUpdate()
+      .forNoKeyUpdate()
       .executeTakeFirstOrThrow()
 }
 
@@ -7223,7 +7226,7 @@ export function lockRuntimeWaitRun(scope: TenantScope, input: { sessionId: strin
       
       .where('session_id', '=', input.sessionId)
       .where('id', '=', input.runId)
-      .forUpdate()
+      .forNoKeyUpdate()
       .executeTakeFirstOrThrow()
 }
 
@@ -7290,7 +7293,7 @@ export function lockSharedWorkOriginSession(scope: TenantScope, input: { session
     ])
     
     .where('id', '=', input.sessionId)
-    .forUpdate()
+    .forNoKeyUpdate()
     .executeTakeFirst()
 }
 
@@ -7310,7 +7313,7 @@ export function lockSharedWorkOriginRun(scope: TenantScope, input: { sessionId: 
     
     .where('session_id', '=', input.sessionId)
     .where('id', '=', input.runId)
-    .forUpdate()
+    .forNoKeyUpdate()
     .executeTakeFirst()
 }
 
@@ -7337,7 +7340,7 @@ export function lockSharedWorkWakeSession(scope: TenantScope, input: { sessionId
     .select(['active_run_id'])
     
     .where('id', '=', input.sessionId)
-    .forUpdate()
+    .forNoKeyUpdate()
     .executeTakeFirst()
 }
 
@@ -7359,7 +7362,7 @@ export function lockSharedWorkCanonicalTaskSession(scope: TenantScope, input: { 
           .where('source_entity_id', '=', input.taskId)
           .where('agent_id', '=', input.employeeId)
           .where('agent_loop_version', '=', 'canonical')
-          .forUpdate()
+          .forNoKeyUpdate()
           .executeTakeFirst()
 }
 
@@ -7377,7 +7380,7 @@ export function lockEnsuredSharedWorkTaskSession(scope: TenantScope, input: { se
           ])
           
           .where('id', '=', input.sessionId)
-          .forUpdate()
+          .forNoKeyUpdate()
           .executeTakeFirst()
 }
 
@@ -7405,7 +7408,7 @@ export function lockSubprocessPendingInputSession(scope: TenantScope, input: { s
     .select(['id', 'agent_id', 'status', 'lock_status', 'session_version', 'active_run_id'])
     
     .where('id', '=', input.sessionId)
-    .forUpdate()
+    .forNoKeyUpdate()
     .executeTakeFirst()
 }
 
@@ -7422,7 +7425,7 @@ export function lockSubprocessPendingInputRun(scope: TenantScope, input: { sessi
     input.leaseFence,
     input.observedAt
   )
-    .forUpdate()
+    .forNoKeyUpdate()
     .executeTakeFirst()
 }
 
@@ -7514,7 +7517,7 @@ export function lockJournalFinalizerSession(scope: TenantScope, input: { session
       .select(['id', 'agent_id', 'active_run_id', 'source_entity_type', 'source_entity_id'])
       
       .where('id', '=', input.sessionId)
-      .forUpdate()
+      .forNoKeyUpdate()
       .executeTakeFirst()
 }
 
@@ -7616,7 +7619,7 @@ export function yieldRuntimeWaitSession(scope: TenantScope, input: { sessionId: 
 
 export function getProcedureRunToolSnapshot(scope: TenantScope, input: { runId: string; forUpdate?: boolean }) {
   let query = tenantSelect(scope, 'agent_session_run').select('tool_scope_snapshot_json').where('id', '=', input.runId)
-  if (input.forUpdate) query = query.forUpdate()
+  if (input.forUpdate) query = query.forNoKeyUpdate()
   return query.executeTakeFirst()
 }
 
@@ -8434,7 +8437,7 @@ export function lockWorkPlannerResearchChildSession(scope: TenantScope, input: {
         .select(agentSessionColumns.detail)
         
         .where('id', '=', input.sessionId)
-        .forUpdate()
+        .forNoKeyUpdate()
         .executeTakeFirst()
 }
 
@@ -8447,7 +8450,7 @@ export function lockWorkPlannerResearchChildRun(scope: TenantScope, input: { ses
         
         .where('session_id', '=', input.sessionId)
         .where('id', '=', input.runId)
-        .forUpdate()
+        .forNoKeyUpdate()
         .executeTakeFirst()
 }
 
@@ -9756,7 +9759,7 @@ export function listRecoveryPresentationSessionsPage(scope: TenantScope, page: A
  return keysetPage({ query: (scope.trx ?? resolveTenantConnection(scope.tenantId)).selectFrom(query.as('candidate_page')).select(['tenant_id', 'session_id', 'source_human_activity_at']), key: 'session_id', after: page.after, size: page.size })
 }
 
-export function listMessagesCancellableBrokerRunsPage(scope: TenantScope, threadId: string, page: AgentSessionPageInput = {}) {
+export function listMessagesCancellableBrokerRunsPage(scope: TenantScope, threadId: string, page: AgentSessionPageInput = {}, turnId?: string) {
   const query = (scope.trx ?? resolveTenantConnection(scope.tenantId))
     .selectFrom('tool_broker_run as broker').where('broker.tenant_id', '=', scope.tenantId)
     .innerJoin('agent_session_run as agent_run', (join) =>
@@ -9772,6 +9775,7 @@ export function listMessagesCancellableBrokerRunsPage(scope: TenantScope, thread
     .select(['broker.id'])
     .distinct()
     .where('turn.thread_id', '=', threadId)
+    .$if(Boolean(turnId), (scoped) => scoped.where('turn.id', '=', turnId!))
     .where('broker.status', 'not in', ['completed', 'partial', 'failed', 'cancelled', 'timed_out'])
 
  return keysetPage({ query: (scope.trx ?? resolveTenantConnection(scope.tenantId)).selectFrom(query.as('candidate_page')).select(['id']), key: 'id', after: page.after, size: page.size })
@@ -9949,7 +9953,9 @@ type RunningToolArtifactLookup = 'current' | 'history' | { sourceRunId: string; 
 
 export async function listRunningToolArtifactSourcesPage(scope: TenantScope,
   input: { runId: string; sessionId: string; threadId?: string | null; userId: string }, quote: string | readonly string[],
-  current: { createdAt: Date; startedAt: Date; stepIndex: number; sameRunOnly?: true; includeEarlierToolResults?: true; includeBudgetCutReads?: true }, lookup: RunningToolArtifactLookup,
+  current: { createdAt: Date; startedAt: Date; stepIndex: number; sameRunOnly?: true; includeEarlierToolResults?: true; includeBudgetCutReads?: true
+    /** Shortened reads of other kinds are not loaded; without it every shortened read is. */
+    budgetCutDomains?: readonly string[] }, lookup: RunningToolArtifactLookup,
   page: AgentSessionPageInput = {}) {
   const db = scope.trx ?? resolveTenantConnection(scope.tenantId)
   const selected = typeof lookup === 'object' ? lookup : undefined
@@ -10004,8 +10010,10 @@ export async function listRunningToolArtifactSourcesPage(scope: TenantScope,
       ? sql`CASE WHEN ${authoredTool} THEN ${completedByWriter} AND ${matchesJsonStrings(sql`step.input_json->'spec'`)}
           ELSE (position(${normalizeWhitespace(quote)} in ${normalizeWhitespace(resultText)})>0
             OR ${matchesJsonStrings(decodedResult)}) END`
-      : sql`(position(${quote} in ${resultText})>0
-          OR (${escapedQuoteRead} AND position(${JSON.stringify(quote).slice(1, -1)} in ${resultText})>0))`
+      // Materialize this step's text once: each mention of the expression would unpack the stored result again.
+      : sql`EXISTS (SELECT 1 FROM (SELECT ${resultText} AS body OFFSET 0) parsed
+          WHERE position(${quote} in parsed.body)>0
+            OR (${escapedQuoteRead} AND position(${JSON.stringify(quote).slice(1, -1)} in parsed.body)>0))`
     : sql`EXISTS (
         -- Materialize this step's text once, including when many references are still unresolved.
         SELECT 1 FROM (SELECT step.result_json->>'tool_result' AS body OFFSET 0) parsed
@@ -10026,6 +10034,8 @@ export async function listRunningToolArtifactSourcesPage(scope: TenantScope,
       AND step.created_at<=${current.createdAt} AND step.created_at>=run.started_at
       AND (${matchesQuote}
         ${current.includeBudgetCutReads ? sql`OR (step.tool_key IN ('workspace_read','read_source')
+          ${current.budgetCutDomains ? sql`AND coalesce(${stepArgs}->>'domain',${stepArgs}->>'source',${stepArgs}->>'object_type')
+            IN (${sql.join(current.budgetCutDomains)})` : sql``}
           AND step.result_json->'persistence'->>'reason'='step_result_budget_exceeded')` : sql``})
       AND coalesce(run.scope_kind,'')<>'chat_memory_pass'
       ${history ? sql`AND turn.tenant_id=${scope.tenantId}::uuid AND turn.thread_id=${input.threadId}::uuid
@@ -10572,13 +10582,13 @@ export function readResultReadyArtifactDetails(scope: TenantScope, userId: strin
     `.execute(db)
 }
 
-export function todayRunDependenciesAvailable(tenantId: string, runIds: readonly string[]): RawBuilder<boolean> {
-  return sql<boolean>`NOT EXISTS(SELECT 1 FROM unnest(${runIds}::uuid[]) wanted(id)
-      LEFT JOIN public.agent_session_run source ON source.tenant_id=l.tenant_id AND source.id=wanted.id
+export function unavailableTodayRuns(tenantId: string, userId: string, runIds: readonly string[]): RawBuilder<unknown> {
+  return sql`SELECT 'agent_session_run:' || wanted.id::text AS ref, 'background_run' AS reason FROM unnest(${runIds}::uuid[]) wanted(id)
+      LEFT JOIN public.agent_session_run source ON source.tenant_id=${tenantId}::uuid AND source.id=wanted.id
       LEFT JOIN public.agent_session session ON session.tenant_id=source.tenant_id AND session.id=source.session_id
         AND session.source_entity_type='chat_thread'
       LEFT JOIN public.chat_threads thread ON thread.tenant_id=session.tenant_id AND thread.id=session.source_entity_id
-        AND thread.owner_user_id=l.user_id AND thread.visibility='private' AND NOT thread.is_archived WHERE l.tenant_id=${tenantId}::uuid AND thread.id IS NULL)`
+        AND thread.owner_user_id=${userId}::uuid AND thread.visibility='private' AND NOT thread.is_archived WHERE thread.id IS NULL`
 }
 
 export async function listResearchContactFindingDetailsPage(scope: TenantScope, runId: string, findingKeys: readonly string[], page: AgentSessionPageInput = {}) {
@@ -11028,13 +11038,13 @@ export function getBrokerAgentRunLineage(scope: TenantScope, runId: string) {
   return tenantSelect(scope, 'agent_session_run').select('session_id').where('id', '=', runId).executeTakeFirst()
 }
 export function lockBrokerAgentSession(scope: TenantScope, sessionId: string) {
-  return tenantSelect(scope, 'agent_session').select('id').where('id', '=', sessionId).forUpdate().executeTakeFirst()
+  return tenantSelect(scope, 'agent_session').select('id').where('id', '=', sessionId).forNoKeyUpdate().executeTakeFirst()
 }
 export function lockBrokerAgentRunProvenance(scope: TenantScope, runId: string, includeProvenance: boolean) {
   const query = tenantSelect(scope, 'agent_session_run').where('id', '=', runId)
   return includeProvenance
-    ? query.select(['session_id', 'ingress_environment', 'ingress_release_sha', 'last_worker_environment', 'last_worker_release_sha']).forUpdate().executeTakeFirst()
-    : query.select('session_id').forUpdate().executeTakeFirst()
+    ? query.select(['session_id', 'ingress_environment', 'ingress_release_sha', 'last_worker_environment', 'last_worker_release_sha']).forNoKeyUpdate().executeTakeFirst()
+    : query.select('session_id').forNoKeyUpdate().executeTakeFirst()
 }
 
 export function getBrokerNewerSessionRun(scope: TenantScope, sessionId: string | null, excludedRunId: string, startedAt: Date) {
@@ -11829,7 +11839,7 @@ export function getChatSourceRun(scope: TenantScope, runId: string, sessionId?: 
 }
 export function lockMemoryPassJournalRun(scope: TenantScope, runId: string, mode: 'share' | 'update') {
   const query = tenantSelect(scope, 'agent_session_run').select(agentSessionRunColumns.detail).where('id', '=', runId)
-  return (mode === 'share' ? query.forShare() : query.forUpdate()).executeTakeFirstOrThrow()
+  return (mode === 'share' ? query.forShare() : query.forNoKeyUpdate()).executeTakeFirstOrThrow()
 }
 export function updateCurrentChatSession(scope: TenantScope, sessionId: string, runId: string,
   patch: Updateable<Database['agent_session']>) {
@@ -11979,7 +11989,7 @@ export function lockPresentationWakeSession(scope: TenantScope, sessionId: strin
   return db.selectFrom('agent_session')
       .select(['id', 'status', 'next_recheck_at', 'lock_status', 'active_run_id'])
       .where('tenant_id', '=', scope.tenantId).where('id', '=', sessionId)
-      .forUpdate().executeTakeFirst()
+      .forNoKeyUpdate().executeTakeFirst()
 }
 
 
@@ -12096,7 +12106,7 @@ export function lockPresentationRecoveryRun(scope: TenantScope, sessionId: strin
  let query=tenantSelect(scope,'agent_session_run').select(['id','finished_at','run_type','chat_turn_id'])
    .where('session_id','=',sessionId).where('run_type','=','heartbeat').where('chat_turn_id','is',null)
  if(runId)query=query.where('id','=',runId)
- return query.orderBy('started_at','desc').forUpdate().executeTakeFirst()
+ return query.orderBy('started_at','desc').forNoKeyUpdate().executeTakeFirst()
 }
 export function releasePresentationRecoverySession(scope: TenantScope, sessionId: string, patch: Pick<Updateable<Database['agent_session']>, 'status'|'lock_status'|'active_run_id'|'awaiting_input'|'next_recheck_at'|'updated_at'>) {
  return tenantUpdate(scope,'agent_session').set(patch).where('id','=',sessionId).execute()
@@ -12296,6 +12306,9 @@ export async function listAtomicChatDiscoveryPage(scope: TenantScope, input: {so
         turn.completed_at
         ${input.sourceCutoffAt ? sql`, turn.completed_at > ${input.sourceCutoffAt}::timestamptz AS after_cutoff` : sql``}
       FROM public.chat_turn AS turn
+      -- Under row security the cast may not be used as an index condition, so the job lookup read every job of
+      -- the lane for every turn. As a value of its own it finds the job by its source.
+      CROSS JOIN LATERAL (SELECT turn.id::text AS id OFFSET 0) AS turn_key
       INNER JOIN public.chat_threads AS thread
         ON thread.id = turn.thread_id
        AND thread.tenant_id = turn.tenant_id
@@ -12363,7 +12376,7 @@ export async function listAtomicChatDiscoveryPage(scope: TenantScope, input: {so
           FROM public.prepared_job AS job
           WHERE job.tenant_id = turn.tenant_id
             AND job.source_job_table = 'chat_turn'
-            AND job.source_job_id = turn.id::text
+            AND job.source_job_id = turn_key.id
             AND job.lane = 'prepared.atomic_unit'
             AND job.job_version = ${CHAT_ATOMIC_UNIT_MATERIALIZATION_PROFILE_ID}
             AND job.processing_revision = ${CHAT_ATOMIC_UNIT_PROCESSING_REVISION}
@@ -13751,7 +13764,7 @@ const source=sql<{ id: string; status: string; task_deleted: boolean }>`(
             and wait.kind = 'human_question' and wait.status = 'open'))
 
     order by session.id
-    for update of session
+    for no key update of session
   )`
 const query=db.selectFrom(source.as('ended')).selectAll()
 return keysetPage({query,key:'id',...page})

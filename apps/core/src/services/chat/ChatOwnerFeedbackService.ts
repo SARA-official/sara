@@ -381,7 +381,7 @@ export class ChatOwnerFeedbackService {
       .select('turn.id').where('turn.tenant_id', '=', scope.tenantId).where('turn.thread_id', '=', threadId)
       .where('turn.requested_by_user_id', '=', scope.userId).where('turn.status', 'in', ['queued', 'dispatching', 'running'])
       .where('message.message_key', '=', CHAT_OWNER_FEEDBACK_MESSAGE_KEY).where(feedbackTarget, '=', targetId)
-      .where(effectiveVerdict, '=', 'up').forUpdate('turn').execute()
+      .where(effectiveVerdict, '=', 'up').forNoKeyUpdate('turn').execute()
   }
 
   private async withdrawUp(scope: FeedbackScope, message: SavedFeedback, clickKey: string) {

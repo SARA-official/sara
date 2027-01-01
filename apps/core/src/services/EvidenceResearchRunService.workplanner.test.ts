@@ -254,6 +254,7 @@ describe('EvidenceResearchRunService WorkPlanner coverage mutation', () => {
                   selectAll: () => locked,
                   where: () => locked,
                   forUpdate: () => locked,
+                  forNoKeyUpdate: () => locked,
                   executeTakeFirstOrThrow: async () => row,
                 }
                 return locked
@@ -263,6 +264,7 @@ describe('EvidenceResearchRunService WorkPlanner coverage mutation', () => {
                 where: () => builder,
                 orderBy: () => builder,
                 forUpdate: () => builder,
+                forNoKeyUpdate: () => builder,
                 execute: async () => [
                   {
                     id: 'node-1',
@@ -580,6 +582,7 @@ describe('EvidenceResearchRunService WorkPlanner coverage mutation', () => {
                   where: () => builder,
                   orderBy: () => builder,
                   forUpdate: () => builder,
+                  forNoKeyUpdate: () => builder,
                   execute: async () => plannerNodes,
                   executeTakeFirst: async () => selected,
                   executeTakeFirstOrThrow: async () => selected,

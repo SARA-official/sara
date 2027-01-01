@@ -79,6 +79,10 @@ function fakeDb(messages: ChatRow[], email?: Record<string, unknown>) {
         writeLocks += 1
         return builder
       },
+      forNoKeyUpdate: () => {
+        writeLocks += 1
+        return builder
+      },
       executeTakeFirst: async () =>
         table === 'object_ref'
           ? objectRef

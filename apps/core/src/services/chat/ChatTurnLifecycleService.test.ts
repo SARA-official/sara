@@ -90,7 +90,7 @@ describe('waiting human Chat turns', () => {
     const [lock, ...writes] = queries
     expect(lock?.parameters).toEqual([TENANT_ID, THREAD_ID, 'user', 'queued', 'dispatching', TURN_ID])
     expect(lock?.sql).toContain('"turn"."active_run_id" is null')
-    expect(lock?.sql).toContain('for update of "turn"')
+    expect(lock?.sql).toContain('for no key update of "turn"')
     if (!stillWaiting) {
       expect(writes).toEqual([])
       return
@@ -232,7 +232,7 @@ function dispatchDatabase(options: {
       }
       if (statement.startsWith('select') && statement.includes('from "chat_turn"')) {
         if (statement.startsWith('select "id"') && query.parameters.includes(TURN_ID)) {
-          return { rows: statement.includes('for update') ? [turn] : [] }
+          return { rows: /for (no key )?update/.test(statement) ? [turn] : [] }
         }
         if (query.parameters.includes('background-turn') && !query.parameters.includes('dispatching')) return { rows: [backgroundTurn] }
         return { rows: query.parameters.includes('background')
@@ -296,7 +296,7 @@ describe('Chat dispatch after automatic completion', () => {
     })
     expect(fixture.session.active_run_id).toBeNull()
     const [lockedSession, finishedRun, backgroundTurn, release] = fixture.queries
-    expect(lockedSession!.sql).toContain('for update')
+    expect(lockedSession!.sql).toContain('for no key update')
     expect(lockedSession!.parameters).toEqual([TENANT_ID, SESSION_ID, 'chat', 'chat_thread', THREAD_ID])
     expect(finishedRun!.parameters).toEqual([TENANT_ID, SESSION_ID, RUN_ID])
     expect(backgroundTurn!.parameters).toEqual([TENANT_ID, THREAD_ID, SESSION_ID, RUN_ID, 'dispatching', 'running', 'background'])
@@ -621,6 +621,10 @@ function terminalFinalizationDatabase(input: {
           observation.forUpdate = true
           return builder
         },
+        forNoKeyUpdate: () => {
+          observation.forUpdate = true
+          return builder
+        },
         orderBy: () => builder,
         execute: async () =>
           table === 'agent_session_step'
@@ -852,6 +856,7 @@ function chatTurnReplayClaimDatabase(
         },
         orderBy: () => builder,
         forUpdate: () => builder,
+        forNoKeyUpdate: () => builder,
         execute: async () => selectedRows(table, wheres),
         executeTakeFirst: async () => selectedRows(table, wheres)[0],
       }
@@ -1816,6 +1821,7 @@ describe('ChatTurnLifecycleService invariants', () => {
           selectAll: () => builder,
           where: () => builder,
           forUpdate: () => builder,
+          forNoKeyUpdate: () => builder,
           executeTakeFirst: async () => (table === 'chat_turn' ? turn : undefined),
         }
         return builder
@@ -1913,6 +1919,7 @@ describe('ChatTurnLifecycleService invariants', () => {
           selectAll: () => builder,
           where: () => builder,
           forUpdate: () => builder,
+          forNoKeyUpdate: () => builder,
           orderBy: () => builder,
           execute: async () => [],
           executeTakeFirst: async () =>
@@ -2059,6 +2066,7 @@ describe('ChatTurnLifecycleService invariants', () => {
           selectAll: () => builder,
           where: () => builder,
           forUpdate: () => builder,
+          forNoKeyUpdate: () => builder,
           executeTakeFirst: async () => table === 'chat_turn' ? turn
             : table === 'evidence_research_run' ? research
               : table === 'agent_session_run' ? { id: RUN_ID, session_id: SESSION_ID, chat_turn_id: TURN_ID }

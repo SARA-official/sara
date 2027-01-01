@@ -1114,6 +1114,12 @@ export class ChatMemoryPassExecutor {
       const committedFallback=fallbackReceipt as Record<string,unknown>|null
       if (committedFallback?.status==='queued') console.info('[Chat memory pass fallback]',{
         run_id:runId,pass_job_id:job.id,...committedFallback})
+      if (failed?.status === 'permanent_error' && !flags.dry_run) await runWithDatabaseTenantContext(
+        { tenantId: input.tenantId, userId: source.requested_by_user_id, tenantRole: readerRole, isPlatformAdmin: false },
+        async () => (await import('../../ProviderKeyIssueNotifier')).notifyGivenUpOwnServerStep({ tenantId: input.tenantId,
+          actorUserId: source.requested_by_user_id, runId, workload: 'chat.memory_pass' }))
+        .catch(noticeError => console.error('[Chat memory pass notice failed]', { run_id: runId,
+          prepared_job_id: job.id, code: memoryPassFailureCode(noticeError) }))
       return result(failed?.status === 'permanent_error', { ...failed?.receipt, memory_pass_status: failed?.status ?? 'unknown' })
     }
   }

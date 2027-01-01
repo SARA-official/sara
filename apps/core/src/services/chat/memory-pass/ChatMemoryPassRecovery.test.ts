@@ -367,7 +367,7 @@ describe('governed admission with real compiled SQL and in-memory ledger port',(
     for(const [args] of m.ensure.mock.calls) expect(args).toMatchObject({
       idempotencyKey:`chat-memory-pass:recovery:${input.turnId}:1`,sourceJobId:input.turnId,
       metrics:{memory_pass:{recovery_attempt:1,recovery_of_job_id:id(9),model_resolution:'current_thread_profile',pass_run_id:first.run_id}}})
-    expect(queries.filter(q=>q.sql.endsWith('for update'))).toHaveLength(2)
+    expect(queries.filter(q=>q.sql.endsWith('for no key update'))).toHaveLength(2)
     expect(queries.every(q=>q.sql.startsWith('select'))).toBe(true)
     const withdrawal=queries.find(q=>q.sql.includes('from \"atomic_unit_trash\"'))!
     expect(withdrawal.sql).toContain('atomic_unit_evidence')

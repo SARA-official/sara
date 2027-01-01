@@ -184,7 +184,7 @@ describe('9.9 S5 private background approval claims', () => {
     let filters: Array<[unknown, unknown, unknown]> = []
     const writes = vi.fn()
     const query: any = {
-      selectAll: () => query, select: () => query, forUpdate: () => query,
+      selectAll: () => query, select: () => query, forUpdate: () => query, forNoKeyUpdate: () => query,
       where: (key: unknown, op: unknown, value: unknown) => { filters.push([key, op, value]); return query },
       executeTakeFirst: async () => filters.every(([key, op, value]) =>
         typeof key !== 'string' || op !== '=' || (row as Record<string, unknown>)[key] === value) ? row : undefined,

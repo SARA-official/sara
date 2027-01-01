@@ -2,6 +2,8 @@ import { sql, type Kysely } from 'kysely'
 import { z } from 'zod'
 import { getDatabase, type Database } from '../config/database'
 import type { ProviderModelCapability } from '../ai-runtime/capabilities/types'
+import { buildChatModelSelection, getCapabilityByModel, parseChatModelSelection } from '../ai-runtime/capabilities/modelRegistry'
+import { FOSS_CUSTOM_MODEL_CATALOG, FOSS_CUSTOM_PROVIDER_TYPE, FOSS_LOCAL_MODEL_CATALOG } from './FossLocalProviderPolicy'
 
 export type ModelCapability = 'sees_images' | 'tools' | 'context_window' | 'thinking'
 export type ModelCapabilityValue = boolean | number | 'unknown'
@@ -163,6 +165,10 @@ export async function hydrateObservedModelCapability(input: {
   )
   const anthropicThinking =
     thinking.value === true && input.capability.protocol === 'anthropic_messages'
+  // Only Ollama's native /api/show writes this evidence. Such a model thinks unless told not to, and Ollama's
+  // /v1 path takes reasoning_effort "none" for that: https://docs.ollama.com/api/openai-compatibility
+  const ollamaThinking = thinking.value === true && input.capability.protocol === 'openai_chat_completions' &&
+    /\/api\/show(?:[#&]|$)/.test(thinking.evidenceRef ?? '')
   return {
     observedSeesImages: typeof seesImages.value === 'boolean' ? seesImages.value : null,
     capability: {
@@ -175,8 +181,57 @@ export async function hydrateObservedModelCapability(input: {
         thinkingParamLocation: 'thinking' as const,
         supportedThinkingModes: ['enabled', 'disabled'],
       } : {}),
+      ...(ollamaThinking ? {
+        thinkingParamLocation: 'reasoning_effort_off' as const,
+        supportedThinkingModes: ['enabled', 'disabled'],
+      } : {}),
     },
   }
+}
+
+/**
+ * A selection that names a model on the operator's own server (FOSS local or custom endpoint) carries
+ * no registry facts. This is the one place that adds what was observed on that server, so chat, Today
+ * and chat settings see the same model. Every other model is returned unchanged.
+ */
+export async function withEndpointModelFacts(tenantId: string, capability: ProviderModelCapability,
+  db: Kysely<Database> = getDatabase()): Promise<ProviderModelCapability> {
+  if (process.env.SARA_DEPLOYMENT_MODE !== 'foss') return capability
+  const selected = parseChatModelSelection(capability.model)
+  if (selected?.provider !== 'openai' || selected.protocol !== 'openai_chat_completions') return capability
+  const keys = await db.selectFrom('tenant_api_keys').select(['id', 'auth_mode'])
+    .where('tenant_id', '=', tenantId).where('is_active', '=', true)
+    .where(eb => eb.or([eb('auth_mode', '=', 'none'), eb('provider_type', '=', FOSS_CUSTOM_PROVIDER_TYPE)])).execute()
+  const key = keys.find(row => buildChatModelSelection({ ...selected, credentialId: row.id }).selectionModel === capability.model)
+  if (!key) return capability
+  const provider = key.auth_mode === 'none' ? FOSS_LOCAL_MODEL_CATALOG : FOSS_CUSTOM_MODEL_CATALOG
+  const [{ capability: observed }, snapshot] = await Promise.all([
+    hydrateObservedModelCapability({ tenantId, capability, nativeModel: selected.nativeModel, provider }, db),
+    getModelCatalogSnapshot({ tenantId, provider, credentialId: key.id }, db),
+  ])
+  const window = observed.contextWindow
+  const maximum = snapshot?.models.find(model => model.id === selected.nativeModel)?.max_output_tokens ?? undefined
+  // Thinking is taken over only where the request can also switch it off.
+  return { ...capability,
+    ...(window ? { contextWindow: window, outputCeilingTokens: Math.min(window, maximum ?? window) } : {}),
+    ...(maximum ? { maxOutputTokens: maximum } : {}),
+    ...(observed.thinkingParamLocation === 'reasoning_effort_off' ? { supportsThinking: true,
+      thinkingParamLocation: observed.thinkingParamLocation, supportedThinkingModes: observed.supportedThinkingModes } : {}) }
+}
+
+/**
+ * The same facts for a call without a resolved profile: `reasoning_effort: "none"` for a thinking model on the
+ * operator's own Ollama server, else nothing. Only for a caller whose profile, stored choice or own purpose
+ * already says thinking off.
+ */
+export async function ownServerThinkingOff(tenantId: string, credentialId: string | null | undefined, model: string,
+  db: Kysely<Database> = getDatabase()): Promise<Record<string, unknown>> {
+  if (process.env.SARA_DEPLOYMENT_MODE !== 'foss' || !credentialId) return {}
+  const capability = getCapabilityByModel(buildChatModelSelection({ credentialId, provider: 'openai',
+    protocol: 'openai_chat_completions', nativeModel: model }).selectionModel)
+  if (!capability) return {}
+  const observed = await withEndpointModelFacts(tenantId, capability, db)
+  return observed.thinkingParamLocation === 'reasoning_effort_off' ? { reasoning_effort: 'none' } : {}
 }
 
 

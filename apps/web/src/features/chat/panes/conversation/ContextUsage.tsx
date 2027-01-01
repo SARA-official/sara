@@ -88,7 +88,8 @@ export function CompactionDetails({
                     {entry.note_status && entry.note_status !== 'written' && (
                       <p>{t(entry.note_status === 'sources_changed' ? 'compactionSourcesChanged'
                         : entry.note_status === 'unfinished' ? 'compactionNoteUnfinished'
-                        : entry.note_status === 'empty' ? 'compactionNoteEmpty' : 'compactionNoteFailed')}</p>
+                        : entry.note_status === 'empty' ? 'compactionNoteEmpty'
+                        : entry.note_status === 'not_asked' ? 'compactionNoteNotAsked' : 'compactionNoteFailed')}</p>
                     )}
                     <p>{t('compactionThreshold', {
                       effective: number(entry.effective_threshold_tokens),
@@ -107,7 +108,8 @@ export function CompactionDetails({
                     })}</p>
                     <p>{t('compactionReplacement', {
                       kind: entry.replacement_kind === 'pointers' ? t('compactionReplacementPointers')
-                        : entry.replacement_kind === 'full_compaction' ? t('compactionReplacementFull') : t('compactionNotReported'),
+                        : entry.replacement_kind === 'full_compaction' ? t('compactionReplacementFull')
+                        : entry.replacement_kind === 'none' ? t('compactionReplacementNone') : t('compactionNotReported'),
                     })}</p>
                     {entry.model_window_too_small === true && <p>{t('compactionModelWindowTooSmall')}</p>}
                     <p>

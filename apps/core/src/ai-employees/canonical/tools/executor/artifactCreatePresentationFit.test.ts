@@ -81,6 +81,7 @@ function fakeDb(): CanonicalAgentExecutorContext['db'] {
         selectAll: () => query,
         where: () => query,
         forUpdate: () => query,
+        forNoKeyUpdate: () => query,
         executeTakeFirst: async () => ({
           id: TURN_ID,
           tenant_id: TENANT_ID,
@@ -498,6 +499,7 @@ function dbWithFitRevisionHistory(priorRevisions: number): CanonicalAgentExecuto
     selectAll: () => query,
     where: () => query,
     forUpdate: () => query,
+    forNoKeyUpdate: () => query,
     execute: async () => rows,
     executeTakeFirst: async () => undefined,
   }

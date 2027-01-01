@@ -2,8 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { createModelReferenceEgress, resolveModelReferences } from '../../../toolbroker/ModelReferenceBroker'
 import type { ChatMessage } from '../../../ai-runtime/messages/chatTurnTypes'
 import type { CompactScope, Original } from './compactedTurns'
-import { compactToolText } from './compactProjection'
-import { conversationWords, liveBatches, newCompact, projectConversation, type Conversation } from './compactConversation'
+import { compactToolText, recentCompactPositions, recentTokens } from './compactProjection'
+import { carryForward, conversationWords, liveBatches, newCompact, projectConversation, type Conversation } from './compactConversation'
+import type { ChatHistory } from '../start/chatHistory'
 
 const scope: CompactScope = { tenantId: 'company', userId: 'person', sessionId: 'session',
   conversationId: 'thread', branch: 'session', sourceEntityType: 'chat_thread' }
@@ -273,4 +274,88 @@ it('drops the working note when anything it had seen is withdrawn, also a recent
   expect(shown(input => { input.all.find(row => row.messageId === 'q2')!.closed = true })).toBe(false)
   expect(shown(input => { input.all = input.all.filter(row => row.stepId !== 'recent') })).toBe(false)
   expect(shown(undefined, { ...cut, seen: { ...cut.seen!, withdrawn: true } })).toBe(false)
+})
+
+it('takes the form an earlier file or result was last sent in from the history turns of the request', () => {
+  const block = (name: string, scope: string) => '### `' + name + '` · text file · 34 kB · datei_1\n' + scope + '\n> Lime green.'
+  const cut = block('table.txt', 'Beginning of the stored text, characters 1 to 24000 of 33759. 9759 more are not shown here.')
+  const whole = block('notes.txt', 'Whole stored text, 11 characters, nothing is left to open.')
+  const turn = '## Evidence\n\n## Files attached to the current message\n\nStored text is evidence.\n\n' + cut + '\n\n' + whole +
+    '\n\nCite a file by the number in its heading.\n\n## Current user message\nHere are both.'
+  const call = { type: 'tool_calls', tool_calls: [{ tool_use_id: 'c1', tool: 'workspace_read', payload: {} }] }
+  const result = { type: 'tool_results', tool_results: [{ tool_use_id: 'c1', tool: 'workspace_read', result: 'two entries as sent' }] }
+  const messages: ChatMessage[] = [{ role: 'user', content: turn }, { role: 'assistant', content: JSON.stringify(call) },
+    { role: 'user', content: JSON.stringify(result) }, { role: 'assistant', content: 'OK.' }, { role: 'user', content: 'No text was kept of this turn.' }]
+  const history = { positions: new Map([['q1', 0], ['q2', 4]]), parts: { fileVersions: new Set(['v1', 'v2', 'v3']),
+    views: { turns: new Map([['q1', { sent: { files: { versions: ['v1', 'v2'] } } }]]) } } } as unknown as ChatHistory
+  const input = chat()
+  for (const [question, version] of [['q1', 'v1'], ['q1', 'v2'], ['q2', 'v3']])
+    add(input, 1, 'file', version + '.txt\nThe whole stored text.', { messageId: question, sourceRefs: ['asset_version:' + version] })
+  add(input, 1, 'tool_result', 'two entries as stored, in a longer form', { messageId: 'q1', runId: 'r1', callId: 'c1' })
+  carryForward(input.all, history, messages, 5, 'now')
+  expect(input.all.map(row => row.carried)).toEqual([cut, whole, null, 'two entries as sent'])
+  // Two reads of one call, sent as one result: the last step carries it while both are open.
+  const batch = { type: 'tool_calls', tool_calls: [{ tool_use_id: 'b', tool: 'workspace_read', payload: { reads: [{ domain: 'chat' }, { domain: 'board' }] } }] }
+  const answer = { type: 'tool_results', tool_results: [{ tool_use_id: 'b', tool: 'workspace_read', result: '# Read 1 of 2\n# Read 2 of 2' }] }
+  const sent: ChatMessage[] = [messages[0]!, { role: 'assistant', content: JSON.stringify(batch) }, { role: 'user', content: JSON.stringify(answer) }]
+  const reads = () => {
+    const both = chat()
+    for (const n of [0, 1]) add(both, 1, 'tool_result', 'stored read ' + n, { messageId: 'q1', runId: 'r1', callId: 'b/read/' + n })
+    return both.all
+  }
+  const both = reads()
+  carryForward(both, history, sent, 3, 'now')
+  expect(both.map(row => row.carried)).toEqual(['', '# Read 1 of 2\n# Read 2 of 2'])
+  const oneClosed = reads()
+  oneClosed[0]!.closed = true
+  carryForward(oneClosed, history, sent, 3, 'now')
+  expect(oneClosed.map(row => row.carried)).toEqual([undefined, undefined])
+  carryForward(input.all, history, messages, 5, '## Files attached to the message before\n\n' + whole.replace('datei_1', 'datei_7'))
+  expect(input.all.map(row => !!row.here)).toEqual([false, true, false, false])
+})
+
+it('never gives a file or result larger than it was last sent, names what it does not hold and keeps that byte for byte', () => {
+  const full = 'word '.repeat(7000) + 'THEEND'
+  const sent = '### `table.txt`\nBeginning of the stored text, characters 1 to 20 of 35006.\n> word word word word'
+  const input = chat()
+  add(input, 1, 'user', 'Here')
+  add(input, 1, 'file', 'table.txt · 35006 bytes\n' + full, { carried: sent, sourceRefs: ['asset_version:1'] })
+  add(input, 1, 'file', 'lost.txt · 35006 bytes\n' + full, { carried: null, sourceRefs: ['asset_version:2'] })
+  add(input, 1, 'file', 'here.txt · 35006 bytes\n' + full, { carried: sent.replace('table', 'here'), here: true, sourceRefs: ['asset_version:3'] })
+  add(input, 1, 'tool_result', 'status: success', { stepId: 'same', carried: 'status: success' })
+  add(input, 1, 'tool_result', full, { stepId: 'longer', carried: 'the short view' })
+  const cut = newCompact(scope, input)
+  const { history, present, recent } = projectConversation(input, cut)
+  const text = history[0]!.content
+  expect(text).not.toContain('THEEND')
+  expect(text).toContain(sent + '\n[The whole stored file opens at chat_read_result:before:part:2.]')
+  expect([...recent]).not.toContain(3)
+  expect([...recent]).not.toContain(4)
+  for (const place of [3, 4]) expect(text).toContain('chat_read_result:before:part:' + place)
+  expect(text).toContain('the short view')
+  // The reader still opens whatever was not held whole.
+  expect([...present]).toEqual([1, 5])
+  delete input.all[3]!.here
+  expect(projectConversation(input, cut).history[0]!.content).toBe(text)
+})
+
+it('sizes the recent part by the room the window leaves and keeps the 20,000 tokens of a large one', () => {
+  expect([recentTokens(800_000), recentTokens(46_000), recentTokens(10_000), recentTokens(-5)]).toEqual([20_000, 20_000, 2_000, 1])
+  const input = chat()
+  for (let n = 1; n <= 4; n++) add(input, n, 'tool_result', 'x'.repeat(8_000), { stepId: 's' + n })
+  const count = (text: string) => text.length
+  const chosen = (target?: number) => [...recentCompactPositions(input.all, count, target)].sort()
+  expect(chosen()).toEqual([2, 3, 4])
+  expect(chosen(17_000)).toEqual([3, 4])
+  expect(chosen(1)).toEqual([4])
+})
+
+it('keeps the same recent steps of a Chinese chat in a large window and counts them as tokens in a small one', () => {
+  const input = chat()
+  for (let n = 1; n <= 8; n++) add(input, n, 'tool_result', '会'.repeat(9_000), { stepId: 's' + n })
+  // Large window: 20,000 tokens by characters as ever, seven steps of 3,000.
+  expect(newCompact(scope, input, undefined, 800_000).recent).toHaveLength(7)
+  expect(newCompact(scope, input).recent).toHaveLength(7)
+  // A window that leaves 13,000 tokens for recent steps holds one step of 9,000 real characters, not four.
+  expect(newCompact(scope, input, undefined, 32_000).recent).toHaveLength(1)
 })

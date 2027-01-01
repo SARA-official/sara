@@ -26,7 +26,8 @@ export type ReasoningParamLocation = 'reasoning' | 'reasoning_effort' | 'none'
  * The spelling is the provider's own: Alibaba's is 'enable_thinking' (a
  * boolean), DeepSeek's and z.ai's is 'thinking' (an object).
  */
-export type ThinkingParamLocation = 'thinking' | 'enable_thinking' | 'none'
+/** `reasoning_effort_off`: a thinking model on an Ollama server, switched off with `reasoning_effort: "none"`. */
+export type ThinkingParamLocation = 'thinking' | 'enable_thinking' | 'reasoning_effort_off' | 'none'
 
 export type RuntimeSamplingParam =
   | 'temperature'
@@ -103,6 +104,8 @@ export interface ProviderModelCapability {
 
   supportsThinking: boolean
   thinkingParamLocation: ThinkingParamLocation
+  /** Own model server only: its observed window. No answer can be longer, whatever number a profile carries. */
+  outputCeilingTokens?: number
   supportedThinkingModes: string[]
 
   requiresReasoningReplayForToolCalls: boolean

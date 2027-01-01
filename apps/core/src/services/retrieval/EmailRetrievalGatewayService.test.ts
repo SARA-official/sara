@@ -5572,6 +5572,9 @@ describe('5.46 literal email text search', () => {
         expect(result.records.find(record => record.ref === `email_message:${spam.id}`)?.mail_labels).toEqual(['spam'])
         expect(f.queries.filter(query => query.sql.includes('german_stem'))).toHaveLength(1)
       } else expect(said).not.toContain('in two parts')
+      // Every word search says what it did not look for, since neither meaning nor a shorter form is searched.
+      expect(said).toContain('Meaning was not compared: a mail that has only a shorter form (the singular of a searched plural) or other wording is not among these.')
+      expect(said).toContain('open a conversation with read_mode=thread')
       expect(f.embedding).not.toHaveBeenCalled()
       expect(f.semantic).not.toHaveBeenCalled()
     } finally { await f.close() }

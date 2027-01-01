@@ -1,5 +1,5 @@
 import { calendarOccurrenceRows } from '../calendarOccurrenceRows'
-import { todayRunDependenciesAvailable } from '../../db/repositories/agentSession'
+import { unavailableTodayRuns } from '../../db/repositories/agentSession'
 import {captureLogolytics,timeLogolytics} from '../../observability/logolytics'
 import {BResultService} from '../BResultService'
 import {SystemCSettingsService} from './SystemCSettings'
@@ -31,9 +31,9 @@ import {SystemCInputBuilder,keepSystemCHandles,systemCStableJson,type SystemCPac
 import {generateSystemC,loadSystemCOwnerPrefix,systemCMessages} from './SystemCPrompt'
 import {calendarEventActiveSql} from '../CalendarOwnerSettings'
 import {artifactSessionSourceRefs} from '../../artifacts/readerLineage'
-import { mailboxProcessingSourcePredicate, mailboxReadSourcePredicate } from '../MailboxReadAccess'
+import { mailboxReadSourcePredicate } from '../MailboxReadAccess'
 import {guardSystemC,SYSTEM_C_SECTIONS} from './SystemCGuards'
-import {resolveSystemC,revalidateSystemC,systemCGreetingForDay,type SystemCLayer} from './SystemCResolve'
+import {resolveSystemC,revalidateSystemC,systemCGreetingForDay,type SystemCLayer,type SystemCResolvedMatter} from './SystemCResolve'
 
 type Trigger=TodayEditorialRun['trigger']
 type RoutineProfile=HolidayProfile&{working_hours?:{days?:number[];from?:string;to?:string}}
@@ -48,6 +48,10 @@ const refUuid=/^[a-z][a-z0-9_]*:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-
 // alone is the action target and the user-facing calendar link.
 function publicationRefs(source:SystemCInput['handle_map'][number]):string[] {
  return [source.ref,...source.source_refs,...(source.kind==='Kalenderserie'?source.original.occurrence_refs:[])]
+}
+function matterRefs(matter:SystemCResolvedMatter){
+ return [...matter.source_refs,...(matter.primary_refs??[]),...matter.items.flatMap(item=>[item.ref,...item.source_refs]),
+  ...(matter.proposed_effects??[]).flatMap(effect=>[effect.target_ref,...effect.source_refs,...effect.retained_refs])]
 }
 function objectRefsWithAliases(refs: string[]): string[] {
  return [...new Set(refs.flatMap(ref=>ref.startsWith('person:')||ref.startsWith('contact:')?
@@ -734,13 +738,13 @@ export class SystemCService {
   }
   return null
  }
- private async publicationSources(scope:LagebildScope,input:SystemCInput,run:TodayEditorialRun):Promise<{input:SystemCInput;contextOmissions:Map<string,{revision:string;refs:Set<string>}>}|null>{
-  const handles=[...input.packet.sources,...input.packet.knowledge].map(source=>source.source)
-  const refs=[...new Set(handles.flatMap(handle=>{const source=input.handle_map[handle];return source?publicationRefs(source):[]}))]
-  const objectRefs=objectRefsWithAliases(refs)
-  const ids=(kind:string)=>refs.filter(ref=>ref.startsWith(kind+':')&&refUuid.test(ref)).map(ref=>ref.split(':')[1]!)
-  const blocked=(await sql<{ref:string;reason:string}>`
-   SELECT r.object_type||':'||r.object_id::text ref,'object_scope' reason FROM public.object_ref r
+ /** Shared by the admission read and the atomic publication. Return the failing references, never their contents. */
+ private publicationDenials(scope:LagebildScope,refs:string[],bDependencies:string[],omitted:string[]=[]){
+  const objectRefs=objectRefsWithAliases([...refs,...omitted])
+  const ids=(kind:string,list=refs)=>list.filter(ref=>ref.startsWith(kind+':')&&refUuid.test(ref)).map(ref=>ref.split(':')[1]!)
+  const context=ids('calendar_event',omitted)
+  return sql<{ref:string;reason:string}>`
+   SELECT r.object_type||':'||r.object_id::text ref,CASE WHEN r.deleted_at IS NOT NULL THEN 'deleted' ELSE 'object_scope' END reason FROM public.object_ref r
     WHERE r.tenant_id=${scope.tenantId}::uuid AND (r.object_type||':'||r.object_id::text)=ANY(${objectRefs}::text[])
      AND (r.no_ai_usage OR r.deleted_at IS NOT NULL OR NOT coalesce(r.visibility_scope='tenant'
       OR(r.visibility_scope='scope' AND(r.owner_user_id=${scope.userId}::uuid OR r.creator_user_id=${scope.userId}::uuid)),false))
@@ -748,13 +752,32 @@ export class SystemCService {
     WHEN event.id IS NOT NULL AND event.deleted_at IS NULL AND NOT ${calendarEventActiveSql('event')} THEN 'calendar_disabled' ELSE 'calendar_source' END FROM unnest(${ids('calendar_event')}::uuid[]) requested(id)
     LEFT JOIN ${calendarOccurrenceRows(scope,{ids:ids('calendar_event')})} event ON event.tenant_id=${scope.tenantId}::uuid AND event.id=requested.id
     WHERE event.id IS NULL OR event.deleted_at IS NOT NULL OR event.user_id IS DISTINCT FROM ${scope.userId}::uuid OR NOT ${calendarEventActiveSql('event')}
-   UNION ALL SELECT 'email_message:'||requested.id::text,CASE WHEN mail.id IS NOT NULL AND mail.deleted_at IS NULL THEN 'mailbox_scope' ELSE 'mailbox_source' END FROM unnest(${ids('email_message')}::uuid[]) requested(id)
+   UNION ALL SELECT 'email_message:'||requested.id::text,CASE WHEN mail.deleted_at IS NOT NULL THEN 'deleted' WHEN mail.id IS NOT NULL THEN 'mailbox_scope' ELSE 'mailbox_source' END FROM unnest(${ids('email_message')}::uuid[]) requested(id)
     LEFT JOIN public.email_message mail ON mail.tenant_id=${scope.tenantId}::uuid AND mail.id=requested.id
-    WHERE mail.id IS NULL OR mail.deleted_at IS NOT NULL OR NOT ${mailboxProcessingSourcePredicate({tenantId:'mail.tenant_id',ownerUserId:'mail.user_id',sourceAccountId:'mail.source_account_id'}, scope.userId, true)}
-  `.execute(this.db)).rows
+    WHERE mail.id IS NULL OR mail.deleted_at IS NOT NULL OR NOT ${mailboxReadSourcePredicate({tenantId:'mail.tenant_id',ownerUserId:'mail.user_id',sourceAccountId:'mail.source_account_id'}, scope.userId, true)}
+   UNION ALL SELECT 'calendar_event:'||wanted.id::text,'calendar_context' FROM unnest(${context}::uuid[]) wanted(id)
+    LEFT JOIN ${calendarOccurrenceRows(scope,{ids:context})} event ON event.tenant_id=${scope.tenantId}::uuid AND event.id=wanted.id
+    WHERE event.id IS NULL OR event.user_id IS DISTINCT FROM ${scope.userId}::uuid OR event.deleted_at IS NOT NULL
+   UNION ALL SELECT 'chat_thread:'||wanted.id::text,'background_thread' FROM unnest(${ids('chat_thread',bDependencies)}::uuid[]) wanted(id)
+    LEFT JOIN public.chat_threads source ON source.tenant_id=${scope.tenantId}::uuid AND source.id=wanted.id
+      AND source.owner_user_id=${scope.userId}::uuid AND source.visibility='private' AND NOT source.is_archived WHERE source.id IS NULL
+   UNION ALL ${unavailableTodayRuns(scope.tenantId,scope.userId,ids('agent_session_run',bDependencies))}
+   UNION ALL SELECT 'artifact_instance:'||wanted.id::text,'background_document' FROM unnest(${ids('artifact_instance',bDependencies)}::uuid[]) wanted(id)
+    LEFT JOIN public.artifact_instance source ON source.tenant_id=${scope.tenantId}::uuid AND source.id=wanted.id
+      AND source.owner_user_id=${scope.userId}::uuid AND source.deleted_at IS NULL WHERE source.id IS NULL
+   UNION ALL SELECT 'asset:'||wanted.id::text,'background_asset' FROM unnest(${ids('asset',bDependencies)}::uuid[]) wanted(id)
+    LEFT JOIN public.assets source ON source.tenant_id=${scope.tenantId}::uuid AND source.id=wanted.id AND source.owner_id=${scope.userId}::uuid
+      AND source.deleted_at IS NULL AND source.status<>'deleted' AND NOT source.no_ai_usage WHERE source.id IS NULL`
+ }
+ private async publicationSources(scope:LagebildScope,input:SystemCInput,run:TodayEditorialRun,original:SystemCInput=input){
+  const handles=[...input.packet.sources,...input.packet.knowledge].map(source=>source.source)
+  const sources=[...handles.map(handle=>input.handle_map[handle]),...[...original.packet.sources,...original.packet.knowledge]
+   .map(row=>original.handle_map[row.source])].filter(Boolean)
+  const retained=[...(input.owner_retained_matters??[]),...(original.owner_retained_matters??[])].flatMap(matterRefs)
+  const refs=[...new Set([...sources.flatMap(publicationRefs),...retained])]
+  const blocked=(await this.publicationDenials(scope,refs,[]).execute(this.db)).rows
   const contextOmissions=new Map<string,{revision:string;refs:Set<string>}>()
-  if(!blocked.length)return {input,contextOmissions}
-  if(blocked.some(row=>['object_scope','calendar_scope','mailbox_scope'].includes(row.reason)))return null
+  if(!blocked.length)return {input,contextOmissions,blocked}
   const disabled=new Set(blocked.filter(row=>row.reason==='calendar_disabled').map(row=>row.ref))
   const documents=handles.map(handle=>input.handle_map[handle]).filter(source=>source?.kind==='B-Ergebnis'
    && /^b_result:[0-9a-f-]{36}$/i.test(source.ref)&&/^artifact_revision:[0-9a-f-]{36}$/i.test(source.original.source_ref??''))
@@ -781,13 +804,10 @@ export class SystemCService {
   }
   const projected=this.withoutPublicationContext(input,contextOmissions)
   if(contextOmissions.size)run.limitations.push(`B_RESULT_READER_CONTEXT_EXCLUDED: ${new Set([...contextOmissions.values()].flatMap(value=>[...value.refs])).size} disabled-calendar reader-context refs omitted from ${contextOmissions.size} independently readable B documents; document text and real source/subject checks unchanged; session reader context is not per-claim evidence. Disabled calendars remain unavailable.`)
-  const bad=new Set(blocked.map(row=>row.ref)),withheld=new Set(handles.filter(handle=>{
-   const source=projected.handle_map[handle];return source&&publicationRefs(source).some(ref=>bad.has(ref))
-  }))
-  run.limitations.push(`PUBLICATION_SOURCE_ADMISSION: ${withheld.size} catalogue sources withheld; ${new Set(blocked.filter(row=>['calendar_source','calendar_disabled'].includes(row.reason)).map(row=>row.ref)).size} calendar refs, ${new Set(blocked.filter(row=>row.reason==='mailbox_source').map(row=>row.ref)).size} mail refs, ${new Set(blocked.filter(row=>row.reason==='object_scope').map(row=>row.ref)).size} object-scope refs unavailable at publication. Originals retained; no source policy bypass.`)
-  return {input:{...projected,packet:{...projected.packet,sources:projected.packet.sources.filter(source=>!withheld.has(source.source)),
-   knowledge:projected.packet.knowledge.filter(source=>!withheld.has(source.source)),feedback:projected.packet.feedback.filter((row:any)=>!withheld.has(row.handle))},
-   owner_retained_matters:projected.owner_retained_matters?.filter(matter=>![...matter.source_refs,...matter.primary_refs].some(ref=>bad.has(ref)))},contextOmissions}
+  const bad=new Set(blocked.map(row=>row.ref)),count=(...reasons:string[])=>new Set(blocked.filter(row=>reasons.includes(row.reason)).map(row=>row.ref)).size
+  const withheld=handles.filter(handle=>{const source=projected.handle_map[handle];return source&&publicationRefs(source).some(ref=>bad.has(ref))}).length
+  run.limitations.push(`PUBLICATION_SOURCE_ADMISSION: ${withheld} catalogue sources withheld; ${count('calendar_source','calendar_disabled','calendar_scope')} calendar refs, ${count('mailbox_source','mailbox_scope')} mail refs, ${count('object_scope')} object-scope refs, ${count('deleted')} deleted refs unavailable at publication. Originals retained; no source policy bypass.`)
+  return {input:projected,contextOmissions,blocked}
  }
  /** Publication-local copies only: never rewrite the stored packet, document or original B sentence. */
  private withoutPublicationContext(input:SystemCInput,omissions:Map<string,{revision:string;refs:Set<string>}>):SystemCInput {
@@ -821,13 +841,12 @@ export class SystemCService {
   const packetBudget=systemCPacketBudget(await this.profile(scope))
   const rebuildStart=this.now().getTime()
   current=await timeLogolytics('sara.today.system_c.rebuild',()=>this.hooks.input?.(scope,now,original.packet.time_zone,packetBudget)
-   ??new SystemCInputBuilder(this.db).build(scope,now,original.packet.time_zone,packetBudget))
+   ??new SystemCInputBuilder(this.db,new Set(original.mail_read_refs)).build(scope,now,original.packet.time_zone,packetBudget))
   const rebuilt=this.now().getTime()
   phases.input_rebuild=Math.max(0,rebuilt-rebuildStart)
   stage='SOURCE_ADMISSION'
-  const admitted=await this.publicationSources(scope,current,run)
+  const admitted=await this.publicationSources(scope,current,run,original)
   phases.source_admission=Math.max(0,this.now().getTime()-rebuilt)
-  if(!admitted)return refused('SOURCE_SCOPE_OR_PRIVACY_CHANGED')
   current=admitted.input
   stage='SNAPSHOT_READ'
   const snapshots=await this.db.selectFrom('lagebild_section').select(['section','dirty_version','as_of','state',sql<string|null>`payload->'system_c'->>'editorial_built_at'`.as('editorial_built_at'),
@@ -839,7 +858,32 @@ export class SystemCService {
   if(today.state!=='ready')return refused('TODAY_NOT_READY')
   if(today.build_schema!==null&&today.build_schema!=='1')return refused('TODAY_SCHEMA_CHANGED')
   stage='OUTPUT_REVALIDATION'
-  const rebound=revalidateSystemC(this.withoutPublicationContext(original,admitted.contextOmissions),current,output)
+  const denied=new Map(admitted.blocked.map(row=>[row.ref,row.reason]))
+  const rebuiltInput=current
+  const initial=this.withoutPublicationContext(original,admitted.contextOmissions)
+  // A concurrent withdrawal invalidates only its dependents. Reproject the same answer and snapshot;
+  // each pass must remove a previously admitted reference. No new input build or model request.
+  for(;;){
+  const loss=(refs:string[])=>denied.size?objectRefsWithAliases(refs).map(ref=>denied.get(ref)).find(reason=>reason!==undefined):undefined
+  const blockedHandle=(h:number)=>rebuiltInput.handle_map[h]&&loss(publicationRefs(rebuiltInput.handle_map[h]))
+  const removed=new Map<string,string>()
+  const keep=(matter:SystemCResolvedMatter)=>{
+   const reason=loss(matterRefs(matter))
+   if(reason)removed.set(matter.matter_key,reason)
+   return !reason
+  }
+  for(const entry of original.owner_retained_matters??[])keep(entry)
+  current={...rebuiltInput,packet:{...rebuiltInput.packet,
+   sources:rebuiltInput.packet.sources.filter(row=>!blockedHandle(row.source)),
+   knowledge:rebuiltInput.packet.knowledge.filter(row=>!blockedHandle(row.source)),
+   feedback:rebuiltInput.packet.feedback.filter((row:any)=>!blockedHandle(row.handle))},
+   owner_retained_matters:rebuiltInput.owner_retained_matters?.filter(keep)}
+  const safeOutput={...output,matters:output.matters.filter(matter=>{
+   const reason=loss(matter.source_refs.flatMap(h=>initial.handle_map[h]?publicationRefs(initial.handle_map[h]):[]))
+   if(reason)removed.set(matter.matter_key,reason)
+   return !reason
+  })}
+  const rebound=revalidateSystemC(initial,current,safeOutput)
   const guarded=guardSystemC(JSON.stringify(rebound.editorial),'stop',current,true)
   if(!guarded.ok)return refused('REVALIDATED_OUTPUT_REJECTED',{dropped_matters:rebound.mattersDropped,
    guard_counts:Object.fromEntries([...new Set(guarded.events.map(event=>event.gate))].map(gate=>[gate,guarded.events.filter(event=>event.gate===gate).length]))})
@@ -870,6 +914,22 @@ export class SystemCService {
   }
   // Fingerprint the input that generated the edition. Revalidation can see facts the model never received.
   const layer=resolveSystemC({...current,input_hash:original.input_hash,content_hash:original.content_hash},guarded,this.now().toISOString(),previous,fallbackGreeting)!
+  // The previous layer, including its greeting and expired entries, may have supplied fallback prose.
+  for(const bucket of Object.values(layer.sections))bucket.matters=bucket.matters.filter(keep)
+  layer.history=layer.history.filter(entry=>!loss(entry.source_refs))
+  layer.calendar_judgments=layer.calendar_judgments.filter(entry=>!loss(entry.event_sources))
+  if(layer.greeting&&loss(layer.greeting.source_refs))layer.greeting=null
+  // A removed matter that a fresh answer entry replaces under the same key was not lost.
+  for(const bucket of Object.values(layer.sections))for(const matter of bucket.matters)removed.delete(matter.matter_key)
+  if(removed.size){
+   layer.covered_refs=[...new Set([...Object.values(layer.sections).flatMap(b=>b.matters.flatMap(m=>m.source_refs)),
+    ...layer.history.flatMap(entry=>entry.source_refs)])]
+   layer.withdrawn_sources=[...removed.values()].map(reason=>reason==='deleted'?'deleted':
+    reason==='object_scope'||reason==='mailbox_scope'||reason==='calendar_scope'?'access':'unavailable')
+  }
+  // A revised B result still exists: only its entry waits for the next edition, its raw rows stay.
+  const gone=[...denied].flatMap(([ref,reason])=>reason==='background_changed'?[]:[ref])
+  if(gone.length)layer.unavailable_refs=objectRefsWithAliases(gone)
   const currentKeys=new Set(guarded.editorial!.matters.map(matter=>matter.matter_key))
   for(const bucket of Object.values(layer.sections))for(const matter of bucket.matters)
    if(currentKeys.has(matter.matter_key))matter.editorial_run_id=run.id
@@ -879,12 +939,11 @@ export class SystemCService {
   const dependencies=[...new Set([...usedHandles.flatMap(handle=>{
    const source=current!.handle_map[handle];return source?publicationRefs(source):[]
   }),...layer.covered_refs,...(layer.greeting?.source_refs??[]),...layer.calendar_judgments.flatMap(j=>j.event_sources)])]
-  const omittedContextRefs=[...new Set([...admitted.contextOmissions.values()].flatMap(value=>[...value.refs]))]
+  const omittedContextRefs=[...new Set([...admitted.contextOmissions].flatMap(([ref,value])=>denied.has(ref)?[]:[...value.refs]))]
   const objectRefs=objectRefsWithAliases([...dependencies,...omittedContextRefs])
   const systemCSourceRefs=objectRefsWithAliases([
-   ...Object.values(current.handle_map).flatMap(publicationRefs),...objectRefs,
+   ...Object.values(current.handle_map).flatMap(source=>loss(publicationRefs(source))?[]:publicationRefs(source)),...objectRefs,
   ])
-  const ids=(kind:string)=>dependencies.filter(ref=>ref.startsWith(kind+':')&&refUuid.test(ref)).map(ref=>ref.split(':')[1]!)
   // Only real, retained section entries count as delivery; history/greeting alone never do.
   const placedRefs=new Set(Object.values(layer.sections).flatMap(section=>section.matters.flatMap(matter=>
    [...matter.source_refs,...matter.items.flatMap(item=>[item.ref,...item.source_refs])])))
@@ -892,10 +951,10 @@ export class SystemCService {
    && /^b_result:[0-9a-f-]{36}$/i.test(source.ref) && placedRefs.has(source.ref)).map(source=>[source.ref.split(':')[1]!,source]))
   const bIds=[...bSources.keys()].sort()
   const bDependencies=[...new Set([...bSources.values()].flatMap(source=>source.source_refs))]
-  const bDependencyIds=(kind:string)=>bDependencies.filter(ref=>ref.startsWith(kind+':')&&refUuid.test(ref)).map(ref=>ref.split(':')[1]!)
+  const unavailable=this.publicationDenials(scope,dependencies,bDependencies,omittedContextRefs)
   const pendingB=current.packet.sources.filter(source=>source.kind==='B-Ergebnis' && !placedRefs.has(current!.handle_map[source.source].ref)
    && ['neu','eingeordnet'].includes(current!.handle_map[source.source].original.state)).length
-  const dropped=rebound.mattersDropped+rebound.editorial.matters.length-guarded.editorial!.matters.length
+  const dropped=output.matters.length-safeOutput.matters.length+rebound.mattersDropped+rebound.editorial.matters.length-guarded.editorial!.matters.length
   const limitations=run.limitations.filter(value=>value!=='SNAPSHOT_CHANGED_OR_PRIVATE')
   if(!layer.greeting){
    const greetingGuards=run.guards.some(event=>event.gate==='G8')?run.guards:guarded.events
@@ -927,14 +986,17 @@ export class SystemCService {
    output_counts:Object.fromEntries(Object.entries(layer.sections).map(([key,value])=>[key,value.matters.length]))})
   const patch=JSON.stringify({system_c:layer,system_c_pending:null,system_c_source_refs:systemCSourceRefs})
   stage='ATOMIC_COMMIT'
+  const late:Array<{ref:string;reason:string}>=[]
   let commitRefusal='ATOMIC_PUBLICATION_FENCE_FAILED'
   let commitDetails:Record<string,unknown>={}
   const commit=async(db:Kysely<Database>):Promise<boolean>=>{
    const ledger=(await sql<{id:string;state:string;revision:string}>`SELECT id,state,revision FROM public.b_result
      WHERE tenant_id=${scope.tenantId}::uuid AND user_id=${scope.userId}::uuid AND id=ANY(${bIds}::uuid[])
      ORDER BY id FOR UPDATE`.execute(db)).rows
-   if(ledger.length!==bIds.length || ledger.some(row=>!['neu','eingeordnet','angezeigt','an_A_uebergeben'].includes(row.state)
-     || row.revision!==bSources.get(row.id)?.original.revision)){commitRefusal='B_RESULT_CHANGED_BEFORE_PUBLICATION';return false}
+   const validB=new Set(ledger.filter(row=>['neu','eingeordnet','angezeigt','an_A_uebergeben'].includes(row.state)
+     &&row.revision===bSources.get(row.id)?.original.revision).map(row=>row.id))
+   for(const id of bIds)if(!validB.has(id))late.push({ref:'b_result:'+id,reason:'background_changed'})
+   if(late.length)return false
    // Lock carrier rows only for the short commit. A failed comparison now names the real
    // carrier predicate; no unrelated timestamp drift is mistaken for a source/privacy failure.
    const lockedCalendar=await db.selectFrom('lagebild_section').select(['dirty_version','as_of'])
@@ -957,7 +1019,8 @@ export class SystemCService {
    if(!owner.rows.length){commitRefusal='RUN_OWNERSHIP_CHANGED';return false}
    if(localDay(this.now(),original.packet.time_zone)!==original.packet.date){commitRefusal='LOCAL_DAY_CHANGED';return false}
    commitDetails={carrier_rows_locked:true}
-   const result=await sql`WITH committed AS (
+   const result=await sql<{published:boolean;denials:Array<{ref:string;reason:string}>|null}>`WITH
+   denied AS MATERIALIZED (${unavailable}), committed AS (
    UPDATE public.lagebild_section l SET payload=l.payload||${patch}::jsonb
    WHERE l.tenant_id=${scope.tenantId}::uuid AND l.user_id=${scope.userId}::uuid AND l.section='today'
     AND jsonb_typeof(l.payload->'today'->'page')='object' AND l.state='ready'
@@ -970,45 +1033,24 @@ export class SystemCService {
     AND NOT EXISTS(SELECT 1 FROM public.today_system_c_run newer WHERE newer.tenant_id=l.tenant_id AND newer.user_id=l.user_id
      AND newer.id<>${run.id}::uuid AND newer.run->>'state'='ok' AND (newer.run->>'started_at')::timestamptz>=${run.started_at}::timestamptz)
     AND (l.payload->'system_c_run'->>'id' IS DISTINCT FROM ${run.id} OR l.payload->'system_c_run'->>'state' IS DISTINCT FROM 'ok')
-    AND NOT EXISTS(SELECT 1 FROM unnest(${bDependencyIds('chat_thread')}::uuid[]) wanted(id)
-      LEFT JOIN public.chat_threads source ON source.tenant_id=l.tenant_id AND source.id=wanted.id
-        AND source.owner_user_id=l.user_id AND source.visibility='private' AND NOT source.is_archived WHERE source.id IS NULL)
-    AND ${todayRunDependenciesAvailable(scope.tenantId, bDependencyIds('agent_session_run'))}
-    AND NOT EXISTS(SELECT 1 FROM unnest(${bDependencyIds('artifact_instance')}::uuid[]) wanted(id)
-      LEFT JOIN public.artifact_instance source ON source.tenant_id=l.tenant_id AND source.id=wanted.id
-        AND source.owner_user_id=l.user_id AND source.deleted_at IS NULL WHERE source.id IS NULL)
-    AND NOT EXISTS(SELECT 1 FROM unnest(${bDependencyIds('asset')}::uuid[]) wanted(id)
-      LEFT JOIN public.assets source ON source.tenant_id=l.tenant_id AND source.id=wanted.id AND source.owner_id=l.user_id
-        AND source.deleted_at IS NULL AND source.status<>'deleted' AND NOT source.no_ai_usage WHERE source.id IS NULL)
     AND NOT EXISTS(SELECT 1 FROM public.settings_mutation_event audit WHERE audit.tenant_id=l.tenant_id
      AND audit.actor_user_id=l.user_id AND audit.setting_key='briefing' AND audit.created_at>=${run.started_at}::timestamptz
      AND (audit.before_value->'sources' IS DISTINCT FROM audit.after_value->'sources'
       OR audit.before_value->'sections' IS DISTINCT FROM audit.after_value->'sections'
       OR audit.before_value->'test_data' IS DISTINCT FROM audit.after_value->'test_data'
       OR audit.before_value->'horizon_days' IS DISTINCT FROM audit.after_value->'horizon_days'))
-    AND NOT EXISTS(SELECT 1 FROM public.object_ref r WHERE r.tenant_id=l.tenant_id
-     AND (r.object_type||':'||r.object_id::text)=ANY(${objectRefs}::text[])
-     AND (r.no_ai_usage OR r.deleted_at IS NOT NULL OR NOT coalesce(r.visibility_scope='tenant'
-       OR (r.visibility_scope='scope' AND (r.owner_user_id=l.user_id OR r.creator_user_id=l.user_id)),false)))
-    AND NOT EXISTS(SELECT 1 FROM unnest(${omittedContextRefs.map(ref=>ref.split(':')[1]!)}::uuid[]) wanted(id)
-      LEFT JOIN ${calendarOccurrenceRows(scope,{ids:omittedContextRefs.map(ref=>ref.split(':')[1]!)})} context_event ON context_event.tenant_id=l.tenant_id AND context_event.id=wanted.id
-      WHERE context_event.id IS NULL OR context_event.user_id IS DISTINCT FROM l.user_id OR context_event.deleted_at IS NOT NULL)
-    AND NOT EXISTS(SELECT 1 FROM unnest(${ids('calendar_event')}::uuid[]) wanted(id)
-      LEFT JOIN ${calendarOccurrenceRows(scope,{ids:ids('calendar_event')})} event ON event.tenant_id=l.tenant_id AND event.id=wanted.id
-      WHERE event.id IS NULL OR event.deleted_at IS NOT NULL OR event.user_id IS DISTINCT FROM l.user_id OR NOT ${calendarEventActiveSql('event')})
-    AND NOT EXISTS(SELECT 1 FROM unnest(${ids('email_message')}::uuid[]) wanted(id)
-      LEFT JOIN public.email_message mail ON mail.tenant_id=l.tenant_id AND mail.id=wanted.id
-      WHERE mail.id IS NULL OR mail.deleted_at IS NOT NULL
-       -- A page already built may show the owner's stored mail while the sign-in is broken: reading, not processing.
-       -- A shared mailbox stays active-only; a removed archive and a deleted account stay closed.
-       OR NOT ${mailboxReadSourcePredicate({tenantId:'mail.tenant_id',ownerUserId:'mail.user_id',sourceAccountId:'mail.source_account_id'}, scope.userId)})
-   RETURNING id)
+    AND NOT EXISTS(SELECT 1 FROM denied)
+   RETURNING l.id), finished AS (
    UPDATE public.today_system_c_run SET output=${JSON.stringify(output)}::jsonb,
     run=${JSON.stringify(published)}::jsonb
    WHERE tenant_id=${scope.tenantId}::uuid AND user_id=${scope.userId}::uuid AND id=${run.id}::uuid
-    AND EXISTS(SELECT 1 FROM committed) RETURNING id
+    AND EXISTS(SELECT 1 FROM committed) RETURNING id)
+   SELECT EXISTS(SELECT 1 FROM finished) AS published,(SELECT jsonb_agg(denied) FROM denied) AS denials
   `.execute(db)
-   if(!result.rows.length)return false
+   if(!result.rows[0]?.published){
+    late.push(...result.rows[0]?.denials??[])
+    return false
+   }
    stage='B_RESULT_DELIVERY'
    const service=new BResultService(db)
    for(const row of ledger){
@@ -1040,11 +1082,21 @@ export class SystemCService {
    return result
   })
   if(committed)return published
+  if(late.length){
+   const before=denied.size
+   for(const row of late){
+    denied.set(row.ref,row.reason)
+    for(const [ref,info] of admitted.contextOmissions)if(info.refs.has(row.ref))denied.set(ref,row.reason)
+    for(const source of bSources.values())if(source.source_refs.includes(row.ref))denied.set(source.ref,row.reason)
+   }
+   if(denied.size>before)continue
+  }
   // This read is explicitly AFTER the failed statement, not proof of its MVCC/row-lock predicate.
   let observed_after:unknown=null
   try{observed_after=await this.db.selectFrom('lagebild_section').select(['section','dirty_version','as_of','state'])
    .where('tenant_id','=',scope.tenantId).where('user_id','=',scope.userId).where('section','in',['today','calendar']).execute()}catch{}
   return refused(commitRefusal,{selected_b_results:bIds.length,...commitDetails,observed_after,observation_semantics:'after_failed_statement_not_atomic_predicate_trace'})
+  }
   }catch(error){await refused('PUBLICATION_EXCEPTION',{stage});throw error}
  }
  private async patch(scope:LagebildScope,patch:Record<string,unknown>):Promise<boolean>{

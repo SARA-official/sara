@@ -98,6 +98,10 @@ function snapshotTransaction(
           lockRows = true
           return builder
         },
+        forNoKeyUpdate: () => {
+          lockRows = true
+          return builder
+        },
         execute: async () => {
           trace.push(`${table}${lockRows ? ' FOR UPDATE' : ''} ${JSON.stringify(filters)}`)
           return matchingRows()

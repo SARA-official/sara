@@ -1,6 +1,7 @@
 'use client'
 
 import { FilePickerPreview } from '@/design-system/patterns/FilePicker/FilePicker.preview'
+import { ProseTablePreview } from '@/design-system/patterns/ProseTable/ProseTable.preview'
 import { PreviewRowPreview } from '@/design-system/patterns/PreviewRow/PreviewRow.preview'
 
 import styles from './design-system-preview.module.css'
@@ -31,6 +32,12 @@ export function CanonHSections({ locale }: { locale: PreviewLocale }) {
             <h3>PreviewRow</h3>
           </div>
           <PreviewRowPreview locale={locale} />
+        </div>
+        <div className={styles.layoutSection} data-canon-h-section="ProseTable">
+          <div className={styles.sectionHeading}>
+            <h3>ProseTable</h3>
+          </div>
+          <ProseTablePreview locale={locale} />
         </div>
       </div>
     </>

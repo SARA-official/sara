@@ -30,6 +30,7 @@ import type { ChatOverrides } from '../ai-runtime/profiles/chatSettings'
 import { timeStepAwait } from '../ai-employees/canonical/runtime/stepTimings'
 import { getDefaultNewChatAgentLoopVersionId } from '../ai-employees/registry'
 import { OperationError } from '../utils/errors'
+import { markNothingWritten } from '../coreengine/idempotency/idempotencyStore'
 import { runWithDatabaseTenantContext } from './DatabaseTenantContext'
 import {
   chatToolProgressKey,
@@ -2448,7 +2449,7 @@ export class ChatService {
         if (options?.operationalNoticeKey) {
           await trx.selectFrom('chat_threads').select('id')
             .where('tenant_id', '=', tenantId).where('id', '=', threadId)
-            .forUpdate().executeTakeFirstOrThrow()
+            .forNoKeyUpdate().executeTakeFirstOrThrow()
           if (options.operationalNoticeDisclosure && !(await options.operationalNoticeDisclosure(trx))) {
             throw new OperationError('The retained report is no longer authorized.', 'OPERATIONAL_NOTICE_DISCLOSURE_FENCED', 409)
           }
@@ -2705,7 +2706,18 @@ export class ChatService {
     const insertMessage = (payload: Parameters<typeof writeMessage>[0]) => {
       const write = writeMessage(payload)
       return timeStepAwait('chat.message_transaction_ms', () =>
-        this.db.isTransaction ? write(this.db) : this.db.transaction().execute(write)
+        this.db.isTransaction ? write(this.db) : this.db.transaction().execute(async trx => {
+          try {
+            return await write(trx)
+          } catch (error) {
+            markNothingWritten(error)
+            throw error
+          }
+        }).catch(error => {
+          // A deadlock or serialization failure reported by COMMIT itself rolled back too.
+          if (error?.code === '40P01' || error?.code === '40001') markNothingWritten(error)
+          throw error
+        })
       )
     }
 

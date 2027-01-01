@@ -16,7 +16,7 @@ import { collectHistoryProof } from './previousMarks'
 import { priorRows, type HistoryProof } from './previousEvidence'
 import { getDatabaseTenantContext } from '../../../services/DatabaseTenantContext'
 import { isOwnWork } from '../../../services/MailboxReadAccess'
-import { chatHistory, chatHistoryAsAllowed, chatHistoryStillOpen, readHistoryNow, historyInFull, linesStillSame, refreshHistoryOriginals, stepsStillSame, withCheckedOriginals, withHistoryFiles, withoutMessages, type ChatHistory } from './chatHistory'
+import { answersStillSame, chatHistory, chatHistoryAsAllowed, chatHistoryStillOpen, readHistoryNow, historyInFull, linesStillSame, refreshHistoryOriginals, stepsStillSame, withCheckedOriginals, withHistoryFiles, withoutMessages, type ChatHistory } from './chatHistory'
 import { carryDisclosure, checkDisclosure } from './disclosure'
 import type { Original } from '../runtime/compactedTurns'
 import { currentStartForTurn, type StartReceipt } from './liveInput'
@@ -244,9 +244,13 @@ async function checkStart(db: Kysely<Database>, start: StartReceipt, disclosure:
     const shown = (disclosure === 'full' || !!prepared.history?.parts.originals?.length) && prepared.history
     // A conversation taken over as it was sent is loaded once something of it has changed. A step that no row alone
     // decides about is asked by itself, and changes nothing while the answer is the same.
-    let loading = false, askedAlone: Awaited<ReturnType<typeof stepsStillSame>> | undefined
+    let loading = false, askedAlone: Awaited<ReturnType<typeof stepsStillSame>> | undefined, answersAlone: Awaited<ReturnType<typeof answersStillSame>>
     if (shown && shown.parts.sent) {
-      loading = !quick || quick.rebind || quick.affected.size > 0 || quick.titles && shown.parts.lines.size > 0 && !await linesStillSame(db, key, shown)
+      loading = !quick || quick.rebind || quick.titles && shown.parts.lines.size > 0 && !await linesStillSame(db, key, shown)
+      if (!loading && quick!.affected.size) {
+        answersAlone = await answersStillSame(db, key, shown, quick!.affected, quick!.unchanged)
+        loading = !answersAlone
+      }
       if (!loading && quick!.results.size) {
         askedAlone = await stepsStillSame(db, key, shown, quick!.results)
         loading = !askedAlone
@@ -320,6 +324,7 @@ async function checkStart(db: Kysely<Database>, start: StartReceipt, disclosure:
         : reviewed ? Promise.resolve({ value: chatHistory({ ...history.parts,
         lines: reviewed.parts.lines, sourceDeleted: reviewed.parts.sourceDeleted },
         new Set([...history.closed, ...reviewed.closed]), history.render, history.selected, history.profile), proof: undefined })
+        : answersAlone ? Promise.resolve(answersAlone)
         : affected && !affected.size && (!history.parts.lines.size || !quick?.titles) ? Promise.resolve({ value: history, proof: undefined })
         : collectHistoryProof(() => chatHistoryAsAllowed(db, key, history, affected), quick?.unchanged)
       checked = allowed

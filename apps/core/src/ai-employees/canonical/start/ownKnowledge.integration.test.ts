@@ -1678,6 +1678,98 @@ describe.skipIf(!url)('a turn that saves something for the owner', () => {
       expect(text()).not.toContain('BOOKKEEPING')
     })
 
+    describe('an answer named from another chat', () => {
+      /** The other chat: an exchange before the named answer, the exchange that ends with it, and a turn that runs now. */
+      async function otherChat() {
+        const statement = says('fact', 'NAMEDFACT' + randomUUID().slice(0, 8)), before = await openTurn(statement)
+        const unit = await store('fact', before, statement)
+        await storePage(before, [])
+        const earlier = await finish(before, 'EARLIERTHERE'), named = await openTurn('Named there', before)
+        await storePage(named, [])
+        const answer = await finish(named, 'NAMEDTHERE'), running = await openTurn('Later there', named)
+        return { before, earlier, named, answer, running, unit }
+      }
+      const written = (at: Turn) => sql`UPDATE agent_session_run SET updated_at=clock_timestamp() WHERE id=${at.runId}::uuid`
+
+      it('counts for its versions what can withdraw it, and nothing of the turns after it', async () => {
+        const { disclosureQuery } = await import('../../../db/operations/chatDisclosureRows')
+        const { before, earlier, named, answer, running, unit } = await otherChat(), key = keyOf(await openTurn('Continue'))
+        const refs = ['chat_message:' + answer, 'atomic_unit:' + unit], id = named.threadId
+        const versions = () => inTenant(() => getDatabase().transaction().setIsolationLevel('repeatable read').setAccessMode('read only').execute(async tx =>
+          (await disclosureQuery(tx, key, { refs, steps: [], pages: [], unbound: [], history: [] }, ''))(tx)))
+        /** The parts that are different after a change. The change leaves the revision of the chat alone, so its own row has to show it. */
+        const moved = async (change: () => Promise<unknown>) => {
+          const was = await versions()
+          await change()
+          const now = await versions()
+          return (['source', 'messages', 'records', 'units'] as const).filter(part => JSON.stringify(was[part]) !== JSON.stringify(now[part]))
+        }
+        const message = (row: string, change: ReturnType<typeof sql>) => () => fixture(sql`UPDATE chat_messages SET ${change} WHERE id=${row}::uuid`)
+        const chat = (change: ReturnType<typeof sql>) => () => fixture(sql`UPDATE chat_threads SET ${change} WHERE id=${id}::uuid`)
+        expect((await versions()).units?.[refs[1]!]).toBeTruthy()
+
+        expect(await moved(() => fixture(written(running))), 'the run of a later turn').toEqual([])
+        expect(await moved(() => storePage(running, [])), 'a page of a later turn').toEqual([])
+        expect(await moved(() => fixture(sql`UPDATE chat_turn SET status='background' WHERE id=${running.turnId}::uuid`)), 'the state of a later turn').toEqual([])
+        await fixture(sql`UPDATE chat_turn SET status='running' WHERE id=${running.turnId}::uuid`)
+
+        const cases: [string, () => Promise<unknown>, string][] = [
+          // First, while everything it needs is still open.
+          ['its knowledge taken back in the later turn', () => change('knowledge_retract', unit, running), 'units'],
+          ['the answer corrected', message(answer, sql`content='CORRECTEDTHERE'`), 'messages'],
+          ['the answer superseded', message(answer, sql`superseded_by_message_id=${running.messageId}::uuid`), 'messages'],
+          ['the answer without AI', message(answer, sql`ai_context_enabled=false`), 'messages'],
+          ['the answer deleted', message(answer, sql`deleted_at=now()`), 'messages'],
+          ['its question deleted', message(named.messageId, sql`deleted_at=now()`), 'messages'],
+          ['the answer before it deleted', message(earlier, sql`deleted_at=now()`), 'messages'],
+          ['its turn changed', () => fixture(sql`UPDATE chat_turn SET terminal_reason='changed' WHERE id=${named.turnId}::uuid`), 'messages'],
+          ['its run changed', () => fixture(written(named)), 'messages'],
+          ['the run before it changed', () => fixture(written(before)), 'messages'],
+          ['a page before it changed', () => fixture(sql`UPDATE tool_broker_run SET completed_at=clock_timestamp() WHERE agent_session_run_id=${before.runId}::uuid`), 'messages'],
+          ['NoAI on the answer', () => close('chat_message', answer), 'messages'],
+          ['NoAI on its question', () => close('chat_message', named.messageId), 'messages'],
+          ['NoAI on the chat', () => close('chat_thread', id), 'messages'],
+          ['the chat archived', chat(sql`is_archived=true`), 'messages'],
+          ['the chat shared', chat(sql`visibility='tenant'`), 'messages'],
+          ['the chat of somebody else', chat(sql`owner_user_id=${colleagueId}::uuid`), 'messages'],
+          ['the role of the member', () => fixture(sql`UPDATE user_roles SET role=role WHERE tenant_id=${tenantId}::uuid AND user_id=${userId}::uuid`), 'source'],
+        ]
+        for (const [name, change, part] of cases) expect(await moved(change), name).toContain(part)
+        await fixture(sql`UPDATE user_profiles SET is_active=false WHERE tenant_id=${tenantId}::uuid AND user_id=${userId}::uuid`)
+        try { expect(await moved(() => fixture(sql`UPDATE user_profiles SET is_active=true WHERE tenant_id=${tenantId}::uuid AND user_id=${userId}::uuid`)), 'the membership').toContain('source') }
+        finally { await fixture(sql`UPDATE user_profiles SET is_active=true WHERE tenant_id=${tenantId}::uuid AND user_id=${userId}::uuid`) }
+
+        await fixture(sql`UPDATE chat_threads SET owner_user_id=${userId}::uuid, visibility='private', is_archived=false WHERE id=${id}::uuid`)
+        // Without its own turn nothing says up to where it was read, so every turn of that chat counts.
+        expect(await moved(() => fixture(sql`UPDATE chat_turn SET final_message_id=NULL WHERE id=${named.turnId}::uuid`)), 'the answer loses its turn').toContain('messages')
+        expect(await moved(() => fixture(written(running))), 'a later run beside an answer without a turn').toContain('messages')
+        expect(await moved(() => fixture(sql`DELETE FROM chat_threads WHERE id=${id}::uuid`)), 'the chat deleted').toContain('messages')
+      }, 90_000)
+
+      it('reads nothing again while a later turn runs there, and lets the answer go when it is withdrawn', async () => {
+        const { revalidateStart } = await import('./liveDispatch')
+        const { loadCurrentChatInput } = await import('./currentInput')
+        const { answer, running } = await otherChat(), first = await openTurn('Read it')
+        await storeStep(first, 1, 'workspace_read', { records: [{ ref: 'chat_message:' + answer, title: 'NAMEDTHERE' }] })
+        await finish(first, 'Read')
+        const at = await openTurn('Continue', first), key = keyOf(at), db = getDatabase()
+        const receipt = { key, prepared: await inTenant(() => loadCurrentChatInput(db, key)) }, before = receipt.prepared.history!
+        const text = () => receipt.prepared.history!.turns.map(row => row.content).join('\n')
+        expect(text()).toContain('NAMEDTHERE')
+        await inTenant(() => revalidateStart(db, receipt))
+        const readers = vi.spyOn(await import('../runtime/chatCompactionLookup'), 'compactTurnOriginals')
+        try {
+          await fixture(written(running))
+          await inTenant(() => revalidateStart(db, receipt))
+          expect(readers).not.toHaveBeenCalled()
+          expect(receipt.prepared.history).toBe(before)
+        } finally { readers.mockRestore() }
+        await fixture(sql`UPDATE chat_messages SET deleted_at=now() WHERE id=${answer}::uuid`)
+        await inTenant(() => revalidateStart(db, receipt))
+        expect(text()).not.toContain('NAMEDTHERE')
+      })
+    })
+
     it('reads for a start only the rows it has not read yet, and holds the same versions as one full read', async () => {
       const { disclosureQuery, basis } = await import('../../../db/operations/chatDisclosureRows')
       const first = await openTurn('Read them'), names: string[] = [], entries: string[] = []
@@ -1693,20 +1785,91 @@ describe.skipIf(!url)('a turn that saves something for the owner', () => {
       }
       await finish(first, 'Read')
       const at = await openTurn('Continue', first), key = keyOf(at)
-      const keys = (refs: string[]) => ({ refs, steps: [], pages: [], unbound: [], history: [first.messageId] })
+      const read1 = await storeStep(first, 1, 'workspace_read', { records: [] }), read2 = await storeStep(first, 2, 'workspace_read', { records: [] }), read3 = await storeStep(first, 3, 'workspace_read', { records: [] })
+      const keys = (refs: string[], steps: string[]) => ({ refs, steps, pages: [], unbound: [], history: [first.messageId] })
       const all = [...names, ...entries], every = (n: number, rest: number) => all.filter((_, index) => index % n !== rest)
       await inTenant(() => getDatabase().transaction().setIsolationLevel('repeatable read').setAccessMode('read only').execute(async tx => {
-        const read = async (refs: string[], known?: Parameters<typeof disclosureQuery>[4]) => (await disclosureQuery(tx, key, keys(refs), '', known))(tx)
+        const read = async (refs: string[], steps: string[] = [], known?: Parameters<typeof disclosureQuery>[4]) => (await disclosureQuery(tx, key, keys(refs, steps), '', known))(tx)
         // More names than before, fewer, others, the same, and none in common.
         for (const [before, now] of [[every(2, 0), all], [all, every(2, 0)], [every(3, 0), every(3, 1)], [all, all], [names, entries], [entries, names]] as const) {
-          const live = await read(before), whole = await read(now), merged = await read(now, { refs: new Set(before), steps: new Set(), live })
+          const live = await read(before, [read1, read2]), whole = await read(now, [read2, read3]), merged = await read(now, [read2, read3], { refs: new Set(before), steps: new Set([read1, read2]), live })
           const { records, units, steps, ...rest } = merged, { records: allRecords, units: allUnits, steps: allSteps, ...allRest } = whole
           expect(rest).toEqual(allRest)
-          expect(steps ?? {}).toEqual(allSteps ?? {})
+          expect(steps).toEqual(allSteps)
+          expect(Object.keys(steps!).sort()).toEqual([read2, read3].sort())
           for (const ref of now) expect([ref, records?.[ref], units?.[ref]]).toEqual([ref, allRecords?.[ref], allUnits?.[ref]])
         }
         expect(Object.keys((await read(all)).units ?? {})).toHaveLength(3)
+        // What is still unread changes the values, never the text: the plan of the first read serves the others of the turn.
+        const text = async (refs: string[], known?: Parameters<typeof disclosureQuery>[4]) => { let sent = ''
+          await (await disclosureQuery(tx, key, keys(refs, [read1]), '', known))({ isTransaction: false, executeQuery: async (query: { sql: string }) => { sent = query.sql; return { rows: [{ counters: [] }] } } } as never)
+          return sent }
+        expect(await text(all, { refs: new Set(all.slice(1)), steps: new Set([read1]), live: await read(all) })).toBe(await text(all))
+        expect(await text([names[0]!])).not.toBe(await text(all))
       }))
+    }, 90_000)
+
+    it('makes no plan for a check that is thrown away, and goes to a connection that has the plan', async () => {
+      const { disclosureQuery } = await import('../../../db/operations/chatDisclosureRows')
+      const first = await openTurn('Read it'), key = keyOf(await openTurn('Continue', first)), db = getDatabase()
+      const asked = { refs: ['contact:' + randomUUID(), 'hat:' + randomUUID()], steps: [], pages: [], unbound: [], history: [] }
+      const read = await disclosureQuery(db, key, asked, '')
+      let text = ''
+      await read({ isTransaction: false, executeQuery: async (query: { sql: string }) => { text = query.sql; return { rows: [{ counters: [] }] } } } as never)
+      /** Over all free connections, as in a running Core, where several can have the plan. */
+      const plans = async () => {
+        const rows = (await inTenant(() => Promise.all(Array.from({ length: 10 }, () => sql<{ pid: number; has: number; kept: number; made: number }>`
+          SELECT pg_backend_pid() AS pid, count(*)::int AS has, coalesce(sum(generic_plans),0)::int AS kept, coalesce(sum(custom_plans),0)::int AS made, pg_sleep(0.1)
+          FROM pg_prepared_statements WHERE statement=${text}`.execute(db))))).flatMap(result => result.rows)
+        const each = [...new Map(rows.map(row => [row.pid, row])).values()], sum = (name: 'has' | 'kept' | 'made') => each.reduce((total, row) => total + row[name], 0)
+        return { has: sum('has'), kept: sum('kept'), made: sum('made') }
+      }
+      await inTenant(() => read(db))
+      const before = await plans()
+      expect(before.has).toBeGreaterThan(0)
+      for (const times of [1, 2, 3]) {
+        await inTenant(() => read(db))
+        // No connection learned the statement anew, and none made a plan for one use.
+        expect(await plans()).toEqual({ has: before.has, kept: before.kept + times, made: before.made })
+      }
+    })
+
+    it('gives an entry a new version for its own program only, also when that can no longer be resolved', async () => {
+      const { disclosureQuery } = await import('../../../db/operations/chatDisclosureRows')
+      const { persistChatProgramMemoryEvidence } = await import('../runtime/chatMemoryPassWire')
+      const asked = await openTurn('Compute it'), entries: { ref: string; program: string }[] = []
+      for (const [index, colour] of ['ROSTROT', 'NACHTBLAU', 'MOOSGRUEN'].entries()) {
+        const statement = says('fact', colour), unit = await store('fact', await openTurn(statement), statement)
+        const turn = await openTurn('Program ' + index), program = await storeStep(turn, 1, 'code.run', { result: 'RESULT' })
+        await persistChatProgramMemoryEvidence(admin!, { tenantId, stepId: program, generation: 1, evidence: {
+          sessionId: turn.sessionId, turnId: turn.turnId, sourceMessageId: turn.messageId, reads: [], sources: { ...nothing, sourceRefs: [] }, result: 'RESULT' } })
+        const reply = await finish(turn, 'Computed'), run = randomUUID()
+        // The last one names its reply in capital letters.
+        const lineage = { thread_id: turn.threadId, session_id: turn.sessionId, steps: [{ step_id: program, reply_id: index === 2 ? reply.toUpperCase() : reply }] }
+        await fixture(sql`UPDATE chat_turn SET terminal_reason='assistant_reply_persisted' WHERE id=${turn.turnId}`,
+          sql`INSERT INTO object_ref(id,tenant_id,object_type,object_id,source_hash) VALUES (${run},${tenantId},'chat_run',${turn.runId},${hash()})`,
+          sql`INSERT INTO atomic_unit_evidence SELECT (jsonb_populate_record(e, jsonb_build_object('id',gen_random_uuid(),'evidence_object_ref_id',${run}::uuid,'canonical_address_hash','\\x'||${hash()}::text,
+            'policy_snapshot_json',coalesce(e.policy_snapshot_json,'{}'::jsonb)||jsonb_build_object('chat_program',${JSON.stringify(lineage)}::jsonb)))).* FROM atomic_unit_evidence e WHERE e.unit_id=${unit} LIMIT 1`)
+        entries.push({ ref: 'atomic_unit:' + unit, program })
+      }
+      await finish(asked, 'Yes')
+      const key = keyOf(await openTurn('Continue', asked)), refs = entries.map(row => row.ref)
+      const versions = (named: string[]) => inTenant(() => getDatabase().transaction().setIsolationLevel('repeatable read').setAccessMode('read only').execute(async tx =>
+        (await (await disclosureQuery(tx, key, { refs: named, steps: [], pages: [], unbound: [], history: [] }, ''))(tx)).units!))
+      const changed = async (change: ReturnType<typeof sql>) => {
+        const before = await versions(refs)
+        await fixture(change)
+        const after = await versions(refs)
+        // Alone an entry has the same version as beside the others.
+        for (const ref of refs) expect((await versions([ref]))[ref], ref).toBe(after[ref])
+        return refs.map(ref => before[ref] !== after[ref])
+      }
+      expect(Object.keys(await versions(refs)).sort()).toEqual([...refs].sort())
+      const evidence = (program: string) => sql`UPDATE agent_session_context_block SET metadata=metadata||'{"changed":true}'::jsonb WHERE id=${program} AND tenant_id=${tenantId}`
+      expect(await changed(evidence(entries[0]!.program))).toEqual([true, false, false])
+      expect(await changed(evidence(entries[2]!.program))).toEqual([false, false, true])
+      expect(await changed(sql`UPDATE agent_session_step SET result_status='error' WHERE id=${entries[1]!.program}`)).toEqual([false, true, false])
+      expect(await changed(sql`UPDATE agent_session_step SET result_status='error' WHERE id=${entries[2]!.program}`)).toEqual([false, false, true])
     }, 90_000)
 
     it('says again only the result of the last answer that the conversation does not hold, under its own number', async () => {
@@ -1834,6 +1997,26 @@ describe.skipIf(!url)('a turn that saves something for the owner', () => {
         await lose('chat_message', first.messageId)
         await inTenant(() => revalidateStart(db, receipt))
         expect(text()).not.toMatch(/TAKENOVER|Read them/)
+      })
+
+      it.each(losses)('withdraws a source between two turns from the kept part and from the last exchange, which is read beside the comparison: %s', async (_, lose) => {
+        const [both, stays] = [randomUUID(), randomUUID()], first = await openTurn('Read them')
+        for (const [id, name] of [[both, 'LOSTSOURCE'], [stays, 'KEPTSOURCE']]) await exec(sql`INSERT INTO contact(id,tenant_id,first_name,last_name) VALUES (${id},${tenantId},${name},'Contact')`)
+        await storeStep(first, 1, 'workspace_read', { records: [{ ref: 'contact:' + both, title: 'INKEPTPART' }] })
+        await storeStep(first, 2, 'workspace_read', { records: [{ ref: 'contact:' + stays, title: 'STAYSINKEPTPART' }] })
+        await finish(first, 'Read')
+        const second = await openTurn('Read it again', first)
+        await storeStep(second, 1, 'workspace_read', { records: [{ ref: 'contact:' + both, title: 'INLASTEXCHANGE' }] })
+        await storeStep(second, 2, 'workspace_read', { records: [{ ref: 'contact:' + stays, title: 'STAYSINLASTEXCHANGE' }] })
+        expect(await endWithProof(second, 'Second')).toBeDefined()
+        const third = await openTurn('And now', second), before = await nextStart(third)
+        expect(before.taken).toBe(true)
+        for (const word of ['INKEPTPART', 'INLASTEXCHANGE', 'STAYSINKEPTPART', 'STAYSINLASTEXCHANGE']) expect(before.text).toContain(word)
+        await lose('contact', both)
+        const after = await nextStart(third)
+        expect(after.taken).toBe(false)
+        expect(after.text.replaceAll('STAYSINKEPTPART', '').replaceAll('STAYSINLASTEXCHANGE', '')).not.toMatch(/INKEPTPART|INLASTEXCHANGE/)
+        for (const word of ['STAYSINKEPTPART', 'STAYSINLASTEXCHANGE']) expect(after.text).toContain(word)
       })
 
       it.each(losses)('carries earlier answers, and drops one with its source, a quoted answer or its own message: %s', async (_, lose) => {

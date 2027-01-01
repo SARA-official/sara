@@ -164,11 +164,11 @@ export function createChatKnowledgeReader(db: Kysely<Database>, binding: Binding
       prior = { ...position, request }
     }
     if (!current && input.readMode === 'changes_digest') return readOverview(input as ChangesInput)
-    // One page as large as the response allows, up to the count SARA asked for. Pages of eight cost a whole
-    // broker run each, and the last one was often read only to find that it no longer fits.
-    // Forty is the largest first page; the ordered selection can continue beyond it.
+    // One page as large as the response allows, up to the count SARA asked for. Every further page costs a whole
+    // broker run. With a smaller largest page the broker read the next page at once and mostly had to put it
+    // aside because both together did not fit the response.
     const fits = current ? input.resultFits : undefined
-    const wanted = names ? Infinity : Math.min(current ? input.requestedCount ?? (fits ? 40 : 8) : 8, fits ? 40 : 8)
+    const wanted = names ? Infinity : fits ? input.requestedCount ?? Infinity : Math.min(current ? input.requestedCount ?? 8 : 8, 8)
     const kept: { selection?: { named?: NamePage[] } } = {}
     for (let size = wanted; ; ) {
       const order = current ? search(size, kept, names) : newsOrder(db, input as ChangesInput, size, prior, (_, value) => { newsPosition = value })

@@ -132,60 +132,94 @@ async function fixture(test:(f:any)=>Promise<void>){
   }
   const content={greeting:{text:'Guten Morgen, Alex. Deine Unterlagen für die Anmeldung sind vorbereitet. Du kannst die aktuelle Übersicht in Ruhe prüfen. 🙂',source_refs:[1]},calendar_judgments:[],history:[],matters:[{matter_key:'registration',section:'important',title:'Anmeldung prüfen',summary:'Die Unterlagen liegen bereit und die Anmeldung ist noch offen. Die aktuelle Übersicht enthält die nächsten Schritte.',why_shown:'Die Anmeldung steht für diese Woche an.',expected_action:'review',action_text:'Prüfe die vorbereiteten Unterlagen.',deadline:null,urgency:'normal',importance:'normal',source_refs:[1],items:[{source_ref:1,role:null}],options:[]}]}
   let model:any=async()=>({final_text:JSON.stringify(content),stop_reason:'final'})
-  const hooks:any={now:()=>now,load:()=>0,profile:async()=>({profile:{is_enabled:true,provider:'tokenplan',model:'tokenplan/deepseek-v4.1-flash-1017',runtime_flags:{schedule},thinking_enabled:true,reasoning_effort:'medium',thinking_config:{},max_tokens:393216}}),routine:async()=>routine,input,prefix:async()=>'',model:async(...args:any[])=>{modelCalls++;return model(...args)},usage:async()=>({attempts:1,tokens:{input:10,output:10,cache:7,fresh:13,total:20},cost_usd:0.01}),dayCost:async()=>({cost:0,unknown:0})}
+  const defaultModel=model
+  const hooks:any={now:()=>now,load:()=>0,profile:async()=>({profile:{is_enabled:true,provider:'tokenplan',model:'tokenplan/deepseek-v4.1-flash-1017',runtime_flags:{schedule},thinking_enabled:true,reasoning_effort:'medium',thinking_config:{},max_tokens:393216}}),routine:async()=>routine,input,prefix:async()=>'',model:Object.assign(async(...args:any[])=>{modelCalls++;return model(...args)},{original:defaultModel}),usage:async()=>({attempts:1,tokens:{input:10,output:10,cache:7,fresh:13,total:20},cost_usd:0.01}),dayCost:async()=>({cost:0,unknown:0})}
   const service=new SystemCService(trx as any,hooks)
   await runWithDatabaseTenantContext(scope,()=>test({scope,trx,service,hooks,setNow:(d:Date)=>{now=d},advance:(ms:number)=>{now=new Date(now.getTime()+ms)},changeInput:()=>{revision+='changed'},setModel:(fn:any)=>{model=fn},modelCalls:()=>modelCalls}))
   // Isolated dummy data only; each fixture is retained only until the managed database is discarded.
  })
 }
 
-// The last publication condition alone: the mail passes admission, then changes before the commit.
+// Two matters, one of which rests on a stored mail that changes after the model has answered.
 describe.skipIf(!url)('System C publication over a stored mail',()=>{
- it.each([
-  ['sign-in failed','own','ok'],['paused','own','ok'],['revoked','own','ok'],
-  ['mail deleted','own','refused'],['archive removed','own','refused'],['account deleted','own','refused'],
-  ['share withdrawn','shared','refused'],['shared account failed','shared','refused'],
- ] as const)('%s (%s mailbox): %s',async(change,owner,expected)=>fixture(async f=>{
-  const {tenantId,userId}=f.scope,accountId=randomUUID(),mailId=randomUUID(),holder=owner==='own'?userId:randomUUID()
-  await sql`RESET ROLE`.execute(f.trx)
-  if(owner==='shared')await sql`INSERT INTO auth.users(id,email) VALUES(${holder}::uuid,${`${holder}@example.test`})`.execute(f.trx)
-  for(const id of new Set([userId,holder]))await sql`INSERT INTO public.user_profiles(id,user_id,email,tenant_id)
-    VALUES(${id}::uuid,${id}::uuid,${`${id}@example.test`},${tenantId}::uuid) ON CONFLICT DO NOTHING`.execute(f.trx)
-  await sql`INSERT INTO public.integration_account(id,tenant_id,user_id,provider,provider_account_id,account_email,account_label,status)
-    VALUES(${accountId}::uuid,${tenantId}::uuid,${holder}::uuid,'imap',${accountId},'box@example.test','Box','active')`.execute(f.trx)
-  await sql`INSERT INTO public.email_message(id,tenant_id,user_id,source_provider,source_account_id,source_object_id,subject)
-    VALUES(${mailId}::uuid,${tenantId}::uuid,${holder}::uuid,'imap',${accountId}::uuid,${mailId},'Anmeldung')`.execute(f.trx)
-  if(owner==='shared')await sql`INSERT INTO public.tenant_settings(tenant_id,key,value)
-    VALUES(${tenantId}::uuid,'mailbox_read_grants',${JSON.stringify({owners:{[holder]:[userId]}})}::jsonb)
-    ON CONFLICT (tenant_id,key) DO UPDATE SET value=EXCLUDED.value`.execute(f.trx)
-  await sql`SET LOCAL ROLE sara_app`.execute(f.trx)
-  const capture=f.hooks.input
-  f.hooks.input=async(...args:any[])=>{
-   const input:SystemCInput=await capture(...args)
-   input.handle_map[1]={...input.handle_map[1]!,ref:'email_message:'+mailId,source_refs:['email_message:'+mailId]}
-   return input
-  }
-  const admit=f.service['publicationSources'].bind(f.service)
-  f.service['publicationSources']=async(...args:any[])=>{
-   const admitted=await admit(...args)
+ it.each(['during the model call','after admission'].flatMap(when=>([
+  ['sign-in failed','own','kept'],['paused','own','kept'],['revoked','own','kept'],
+  ['mail deleted','own','removed'],['marked NoAI','own','removed'],['archive removed','own','removed'],['account deleted','own','removed'],
+  ['share withdrawn','shared','removed'],['shared account failed','shared','removed'],
+ ] as const).map(row=>[...row,when] as const)))('%s (%s mailbox): %s, %s',async(change,owner,expected,when)=>fixture(async f=>{
+  const {tenantId,userId}=f.scope
+  const {mailId,accountId}=await storedMail(f,owner==='own'?userId:randomUUID(),'active')
+  const apply=async()=>{
    await sql`RESET ROLE`.execute(f.trx)
    if(change==='mail deleted')await sql`UPDATE public.email_message SET deleted_at=now() WHERE id=${mailId}::uuid`.execute(f.trx)
+   else if(change==='marked NoAI')await sql`INSERT INTO public.object_ref(tenant_id,object_type,object_id,source_hash,no_ai_usage)
+     VALUES(${tenantId}::uuid,'email_message',${mailId}::uuid,${mailId},true)
+     ON CONFLICT (tenant_id,object_type,object_id) DO UPDATE SET no_ai_usage=true`.execute(f.trx)
    else if(change==='archive removed')await sql`UPDATE public.integration_account SET capabilities='{"mail_archive":{}}'::jsonb WHERE id=${accountId}::uuid`.execute(f.trx)
    else if(change==='account deleted')await sql`UPDATE public.integration_account SET deleted_at=now() WHERE id=${accountId}::uuid`.execute(f.trx)
    else if(change==='share withdrawn')await sql`DELETE FROM public.tenant_settings WHERE tenant_id=${tenantId}::uuid AND key='mailbox_read_grants'`.execute(f.trx)
    else await sql`UPDATE public.integration_account SET status=${change==='paused'?'paused':change==='revoked'?'revoked':'error'} WHERE id=${accountId}::uuid`.execute(f.trx)
    await sql`SET LOCAL ROLE sara_app`.execute(f.trx)
-   return admitted
   }
-  const run=await f.service.run(f.scope)
-  const page=(await sql<any>`SELECT payload->'system_c' AS layer FROM public.lagebild_section
-    WHERE tenant_id=${tenantId}::uuid AND user_id=${userId}::uuid AND section='today'`.execute(f.trx)).rows[0]
-  // Refused means the mail does not appear: nothing is published, or the page goes out without it.
-  if(expected==='ok'){expect(run.state).toBe('ok');expect(page.layer.sections.important.matters).toHaveLength(1)
-   expect(JSON.stringify(page.layer)).toContain(mailId)}
-  else expect(JSON.stringify(page.layer)).not.toContain(mailId)
+  const capture=f.hooks.input
+  f.hooks.input=async(...args:any[])=>{
+   const input:SystemCInput=await capture(...args)
+   input.handle_map[1]={...input.handle_map[1]!,ref:'email_message:'+mailId,source_refs:['email_message:'+mailId]}
+   input.handle_map[2]={...input.handle_map[1]!,ref:'notification:two',source_refs:[],title:'Raum buchen'}
+   input.packet.sources.push({source:2,kind:'Today-Info',title:'Raum buchen',at:null,summary:'Der Raum ist noch nicht gebucht.'})
+   return input
+  }
+  const answer=f.hooks.model
+  f.setModel(async()=>{
+   const result=JSON.parse((await answer.original()).final_text)
+   result.greeting.source_refs=[2]
+   result.matters.push({...result.matters[0],matter_key:'room',title:'Raum buchen',summary:'Der Raum ist noch nicht gebucht.',source_refs:[2],items:[{source_ref:2,role:null}]})
+   if(when==='during the model call')await apply()
+   return {final_text:JSON.stringify(result),stop_reason:'final'}
+  })
+  if(when==='after admission'){
+   const admit=f.service['publicationSources'].bind(f.service)
+   let applied=false
+   f.service['publicationSources']=async(...args:any[])=>{
+    const admitted=await admit(...args)
+    if(!applied){applied=true;await apply()}
+    return admitted
+   }
+  }
+  let run=await f.service.run(f.scope)
+  if(change==='marked NoAI'){
+   // A privacy change makes the database clear the saved page. It is rebuilt, then the stored answer is published.
+   expect(run.state).toBe('deferred')
+   await sql`UPDATE public.lagebild_section SET state='ready',as_of=${clock()},payload=coalesce(payload,'{}'::jsonb)||'{"today":{"page":{"items":[]}}}'::jsonb
+     WHERE tenant_id=${tenantId}::uuid AND user_id=${userId}::uuid AND section='today'`.execute(f.trx)
+   run=await f.service.republish(f.scope,run.id)
+  }
+  expect(run.state,JSON.stringify(run.limitations)).toBe('ok')
+  const layer=(await sql<any>`SELECT payload->'system_c' AS layer FROM public.lagebild_section
+    WHERE tenant_id=${tenantId}::uuid AND user_id=${userId}::uuid AND section='today'`.execute(f.trx)).rows[0].layer
+  expect(layer.sections.important.matters.map((row:any)=>row.matter_key).sort()).toEqual(expected==='kept'?['registration','room']:['room'])
+  expect(layer.withdrawn_sources?.length??0).toBe(expected==='kept'?0:1)
+  if(expected==='removed')expect(JSON.stringify(layer.sections)).not.toContain(mailId)
+  expect(f.modelCalls()).toBe(1)
  }))
 })
+
+async function storedMail(f:any,holder:string,status:string){
+ const {tenantId,userId}=f.scope,accountId=randomUUID(),mailId=randomUUID()
+ await sql`RESET ROLE`.execute(f.trx)
+ if(holder!==userId)await sql`INSERT INTO auth.users(id,email) VALUES(${holder}::uuid,${`${holder}@example.test`})`.execute(f.trx)
+ for(const id of new Set([userId,holder]))await sql`INSERT INTO public.user_profiles(id,user_id,email,tenant_id)
+   VALUES(${id}::uuid,${id}::uuid,${`${id}@example.test`},${tenantId}::uuid) ON CONFLICT DO NOTHING`.execute(f.trx)
+ await sql`INSERT INTO public.integration_account(id,tenant_id,user_id,provider,provider_account_id,account_email,account_label,status)
+   VALUES(${accountId}::uuid,${tenantId}::uuid,${holder}::uuid,'imap',${accountId},'box@example.test','Box',${status})`.execute(f.trx)
+ await sql`INSERT INTO public.email_message(id,tenant_id,user_id,source_provider,source_account_id,source_object_id,subject)
+   VALUES(${mailId}::uuid,${tenantId}::uuid,${holder}::uuid,'imap',${accountId}::uuid,${mailId},'Anmeldung')`.execute(f.trx)
+ if(holder!==userId)await sql`INSERT INTO public.tenant_settings(tenant_id,key,value)
+   VALUES(${tenantId}::uuid,'mailbox_read_grants',${JSON.stringify({owners:{[holder]:[userId]}})}::jsonb)
+   ON CONFLICT (tenant_id,key) DO UPDATE SET value=EXCLUDED.value`.execute(f.trx)
+ await sql`SET LOCAL ROLE sara_app`.execute(f.trx)
+ return {accountId,mailId}
+}
 
 async function tokenAttempt(f:any,attempt:{at:Date; trace?:string; maxOutput?:number; outcome?:'succeeded'|'failed'|'timed_out'; http?:number; total?:number}){
  const id=randomUUID()

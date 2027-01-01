@@ -10,7 +10,8 @@ import { resolveRuntimeProfile } from '../../../ai-runtime/RuntimeProfileResolve
 import { rebindResolvedProfileToModel } from '../../../ai-runtime/gateway/adapterFeatureFlags'
 import type { NativeToolTurnResult } from '../../../ai-runtime/messages/chatTurnTypes'
 import { FOSS_CUSTOM_MODEL_CATALOG, FOSS_LOCAL_MODEL_CATALOG } from '../../../services/FossLocalProviderPolicy'
-import { getModelCapability } from '../../../services/ModelCapabilityService'
+import { getModelCapability, withEndpointModelFacts } from '../../../services/ModelCapabilityService'
+import { getCapabilityByModel } from '../../../ai-runtime/capabilities/modelRegistry'
 import { createAIService } from '../../../services/AIService'
 import { resolveRunSettings } from '../sources/shared/runSettings'
 import { chatCompactPolicy, knownContextWindowTokens } from '../runtime/contextBudget'
@@ -31,7 +32,11 @@ export async function bindChatModel(input: AgentLoopRunInput) {
     TenantEffectiveAISettingsResolver.forDatabase(db).resolveAIRuntimeSettings(tenantId),
   ])
   const { choice, transport } = binding
-  const profile = choice ? rebindResolvedProfileToModel({ profile: base, model: choice }) : base
+  // The message's own model, with what was observed on its server, before its thinking fields are bound to it.
+  const picked = choice ? getCapabilityByModel(choice) : null
+  const observed = picked ? await withEndpointModelFacts(tenantId, picked, db) : null
+  const profile = choice
+    ? rebindResolvedProfileToModel({ profile: base, model: choice, ...(observed ? { capability: observed } : {}) }) : base
   if (!profile) throw new Error('CHAT_SELECTED_MODEL_PROFILE_UNAVAILABLE')
   const ai = createAIService({
     tenantId, actorUserId: requestedByUserId, workload: runtimeKey, runtimeKey,

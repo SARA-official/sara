@@ -135,7 +135,8 @@ function readReferences(step: HistoryStep, referenceStore?: CanonicalAgentToolRe
 }
 
 function refusal(code: string, reason: string, message: string, stale_objects?: unknown[]) {
-  return JSON.stringify({ status: 'rejected', error_code: code, reason, message,
+  // Our own sentence from our own rows. A write result keeps it, it says what to read first (writeResult.ts).
+  return JSON.stringify({ status: 'rejected', error_code: code, reason, message, detected: { argument_refusal: true },
     executed: false, ...(stale_objects ? { stale_objects } : {}) })
 }
 

@@ -94,6 +94,12 @@ export class OpenAIChatCompletionsAdapter implements AIProviderAdapter {
     if ((capability.provider === 'qwen' || (capability.provider === 'tokenplan' && capability.nativeModel?.startsWith('qwen'))) && capability.thinkingParamLocation === 'enable_thinking') {
       params.preserve_thinking = Boolean(runtime.thinking_enabled)
     }
+    // A thinking model on the operator's own Ollama server: off has to be said, on sends nothing and keeps
+    // the model's own default.
+    if (capability.thinkingParamLocation === 'reasoning_effort_off' &&
+      !runtime.thinking_enabled && !runtime.reasoning_enabled) {
+      params.reasoning_effort = 'none'
+    }
     // The thinking budget, where the model declares one and the profile sets a number. An empty
     // field sends nothing: the provider's own default applies, SARA adds no budget of its own.
     Object.assign(

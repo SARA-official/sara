@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
 // The real dispatcher runs; only the mail readers are doubles, so the test observes what a reader
 // is asked and what the session records.
@@ -76,10 +76,15 @@ vi.mock('./emailTools', () => ({
 
 vi.mock('./preparedObjectTools', () => ({
   executeCanonicalAgentPreparedObjectTool: async (ctx: any) =>
-    ctx.input.toolName.startsWith('prepared_') ? harness.derivedResult : null,
+    // The prepared-object readers under their current names (renamed from prepared_*, 8180e08215).
+    /^(known_item_|item_facts_read$|document_facts_read$|item_relationships_read$)/.test(ctx.input.toolName)
+      ? harness.derivedResult
+      : null,
 }))
 
-vi.mock('./toolBrokerTools', () => ({
+vi.mock('./toolBrokerTools', async (importOriginal) => ({
+  // The dispatcher also asks this module for the pinned connection reads; the real one answers.
+  ...(await importOriginal<typeof import('./toolBrokerTools')>()),
   executeCanonicalAgentToolBrokerTool: async (ctx: any) => {
     if (ctx.input.toolName === 'workspace_read') return harness.derivedResult
     if (ctx.input.toolName !== 'connected_system_read') return null
@@ -97,6 +102,7 @@ vi.mock('./subprocessTools', () => ({
 }))
 
 import { executeCanonicalAgentTool, type CanonicalAgentExecutorInput } from '.'
+import { applyExecutionToolErrorContract } from './executionToolErrors'
 import {
   hydrateSessionPrincipalMailRead,
   labelPrincipalMailDerivedPayload,
@@ -109,6 +115,7 @@ import {
   LABELLED_OUTPUT_FIELDS,
   withPrincipalMailOutputAudit,
 } from './principalMailExposure'
+import { identified, keysetCandidates, rawStatements, subqueryOf } from '../../../../tests/repository-double'
 import { hydrateReferenceStore, serializeReferenceStore } from './references'
 import { createCanonicalAgentToolReferenceStore } from '../../runtime/loopPromptCompaction'
 import { enforceCanonicalAgentStepResultPersistenceBudget } from '../../runtime/toolResultBudget'
@@ -121,17 +128,43 @@ const TASK_ID = '40000000-0000-4000-8000-000000000001'
 const MESSAGE_ID = '50000000-0000-4000-8000-000000000001'
 const RESULT_ID = '60000000-0000-4000-8000-000000000001'
 const SESSION_ID = '70000000-0000-4000-8000-000000000001'
+const RUN_ID = '71000000-0000-4000-8000-000000000001'
 const LABEL = "Contains content from Owner Name's mail."
 const NOT_OWNER = 'Mail access only on runs started by the task owner.'
 const DIFFERENT_USER =
   "Mail access unavailable: this session already contains another workspace user's mail."
 
 const lookups: Array<{ table: string; where: unknown[] }> = []
+/** Raw statements the fixture had no answer for (reset and checked per test). */
+const unanswered: string[] = []
 /** Rows the dispatcher's database answers with during a session (reset per test). */
 let sessionRows: Record<string, unknown> = {}
 function fakeDb(rows: Record<string, unknown> = {}): any {
+  // The session history is read marked steps first, page by page.
+  const history = () =>
+    identified(
+      [...(Array.isArray(rows.agent_session_step) ? (rows.agent_session_step as any[]) : [])].sort(
+        (left, right) => Number(right.has_principal_mail_read) - Number(left.has_principal_mail_read)
+      )
+    )
   return {
-    selectFrom(table: string) {
+    isTransaction: true,
+    ...rawStatements(({ sql, parameters }) => {
+      // A task write first reads the task's current version.
+      if (sql.includes('SELECT to_jsonb(record) AS row FROM "task" record'))
+        return [{ row: { id: TASK_ID, updated_at: '2026-09-25T12:00:00.000Z' } }]
+      // Admission first asks whether this session descends from a background (proactive) one.
+      if (sql.includes('AS needs_ancestry')) return [{ needs_ancestry: false }]
+      // The dispatcher journals a refused or repaired call against its run before it answers.
+      if (sql.includes('insert into public.tool_argument_repair_log'))
+        return parameters.includes(RUN_ID) && parameters.includes(TENANT_ID)
+          ? [{ id: parameters[0] }]
+          : []
+      if (sql.includes('update public.tool_argument_repair_log')) return []
+      return null
+    }, unanswered),
+    selectFrom(table: any) {
+      if (typeof table !== 'string') return keysetCandidates(history())
       const query: any = new Proxy(
         {},
         {
@@ -160,7 +193,11 @@ function fakeDb(rows: Record<string, unknown> = {}): any {
                   : rows[table]
               }
             if (key === 'execute')
-              return async () => (Array.isArray(rows[table]) ? rows[table] : [])
+              return async () => {
+                if (table === 'agent_session_step') return history()
+                return Array.isArray(rows[table]) ? rows[table] : []
+              }
+            if (key === 'as') return () => subqueryOf(table)
             if (key === 'then') return undefined
             return () => query
           },
@@ -186,7 +223,7 @@ function session(
         toolName: toolName as any,
         payload,
         referenceStore: shared.referenceStore,
-        runtime: { sessionId: SESSION_ID, runId: 'run', ...runtime } as any,
+        runtime: { sessionId: SESSION_ID, runId: RUN_ID, ...runtime } as any,
       }
       const result = await executeCanonicalAgentTool(input, fakeDb(sessionRows))
       shared.referenceStore = input.referenceStore
@@ -255,7 +292,11 @@ beforeEach(() => {
   harness.taskCoreEngineCalls = []
   sessionRows = {}
   lookups.length = 0
+  unanswered.length = 0
 })
+
+// A refusal must come from the barrier, never from a statement the fixture could not answer.
+afterEach(() => expect(unanswered).toEqual([]))
 
 describe('recording that the session read its principal mail', () => {
   it('marks the session when a mail reader returned content, naming the acting user', async () => {
@@ -941,6 +982,7 @@ describe('the record is session-scoped', () => {
     const store = createCanonicalAgentToolReferenceStore()
     await hydrateSessionPrincipalMailRead({
       db: {
+        isTransaction: true,
         selectFrom: () => {
           throw new Error('down')
         },
@@ -1052,7 +1094,11 @@ describe('using mail the session already holds', () => {
   it.each(['insufficient', 'missing'])('does not turn an %s current lookup into ownership or DIFFERENT_USER', async kind => {
     const store = createCanonicalAgentToolReferenceStore()
     store.principalMailRead = { authUserId: null }
-    harness.mailResult = kind === 'insufficient' ? '{"status":"insufficient"}' : '{"error_code":"NOT_FOUND","message":"not currently readable"}'
+    // A reader's refusal leaves the dispatcher in the canonical error contract (0b516182d3), so the
+    // double answers in the form that contract leaves unchanged.
+    const inContract = (result: string) => applyExecutionToolErrorContract('email_message_read', result)
+    harness.mailResult = kind === 'insufficient' ? '{"status":"insufficient"}'
+      : inContract(inContract('{"error_code":"NOT_FOUND","message":"not currently readable"}'))
     const later = session(OWNER_AUTH_ID, { mailAccessCheck: async () => null }, store)
     expect(await later.run('email_message_read', { message_id: MESSAGE_ID })).toBe(harness.mailResult)
     expect(store.principalMailRead?.authUserId).toBeNull()

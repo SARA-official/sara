@@ -15,7 +15,7 @@ import type { Database } from '../../config/database'
 import { OperationError } from '../../utils/errors'
 import type { RuntimeProfileLike } from '../../ai-runtime/profiles/types'
 import { CHAT_SETTING_PROFILE_KEY } from '../../ai-runtime/workloads/catalog'
-import { hydrateObservedModelCapability } from '../../services/ModelCapabilityService'
+import { hydrateObservedModelCapability, withEndpointModelFacts } from '../../services/ModelCapabilityService'
 import { parseChatModelSelection, resolveWireModelAlias } from '../../ai-runtime/capabilities/modelRegistry'
 import {
   buildChatSettings, chatOverridesSchema, nativeEffortEntries, storedChatEffort,
@@ -207,8 +207,11 @@ export async function resolveChatSettings(input: {
   // distinguish a thread's direct credential from the workspace Token Plan.
   let capability = getCapabilityByModel(model)
   if (!capability) throw new OperationError('Das gewählte Chat-Modell ist nicht verfügbar.', 'CHAT_MODEL_UNAVAILABLE', 400)
-  capability = (await hydrateObservedModelCapability({ tenantId: input.tenantId, provider: capability.provider,
-    nativeModel: capability.nativeModel ?? capability.model, capability })).capability
+  // A model on the operator's own server has its facts under that server's catalog, not under 'openai'.
+  const ownServer = await withEndpointModelFacts(input.tenantId, capability)
+  capability = ownServer !== capability ? ownServer
+    : (await hydrateObservedModelCapability({ tenantId: input.tenantId, provider: capability.provider,
+        nativeModel: capability.nativeModel ?? capability.model, capability })).capability
   const thinking = overrides.thinking ?? selection?.thinking ??
     (!thinkingCanBeSwitchedOff(capability) ||
       (capability.supportsThinking ? profile.thinking_enabled : profile.reasoning_enabled) ? 'on' : 'off')

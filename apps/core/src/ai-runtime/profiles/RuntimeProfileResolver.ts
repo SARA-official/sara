@@ -16,6 +16,7 @@ import {
   RuntimeProfileValidationError,
 } from './RuntimeProfileService'
 import { resolveLegacyAgentRuntimeProfile } from './legacyAgentModelConfigAdapter'
+import { withEndpointModelFacts } from '../../services/ModelCapabilityService'
 import type {
   ResolvedRuntimeProfile,
   DisabledRuntimeProfile,
@@ -216,15 +217,23 @@ export class RuntimeProfileResolver {
   }
 
   async resolve(input: RuntimeProfileResolveInput): Promise<ResolvedRuntimeProfile> {
-    return this.readResolution('resolve', input, observe => this.resolveUncached(input, observe))
+    return this.withObservedFacts(input.tenantId,
+      await this.readResolution('resolve', input, observe => this.resolveUncached(input, observe)))
+  }
+
+  /** Read after the profile cache: a later observation on the operator's own server needs no profile change. */
+  private async withObservedFacts(tenantId: string, resolved: ResolvedRuntimeProfile): Promise<ResolvedRuntimeProfile> {
+    const capability = await withEndpointModelFacts(tenantId, resolved.capability, this.db)
+    return capability === resolved.capability ? resolved : { ...resolved, capability }
   }
 
   /** The setting stored for exactly this key, or null. Nothing is inherited. */
   async resolveBound(input: RuntimeProfileResolveInput): Promise<ResolvedRuntimeProfile | null> {
-    return this.readResolution('bound', input, async observe => {
+    const bound = await this.readResolution('bound', input, async observe => {
       if (this.options.initializeDefaults !== false) await this.service.ensureTenantDefaults(input.tenantId)
       return this.resolveFromBindings(input, [], [], false, false, observe)
     })
+    return bound && this.withObservedFacts(input.tenantId, bound)
   }
 
   /** A setting that is read by the key of its profile, such as the chat's (`setting_profile_key`). */
@@ -233,7 +242,8 @@ export class RuntimeProfileResolver {
     const stored = await this.readEnabledProfile(input.tenantId, input.profileKey)
     if (!stored) throw new RuntimeProfileNotConfiguredError(input.profileKey)
     const step = { step: `profile:${input.profileKey}`, matched: true, reason: 'Read by profile key.' }
-    return this.resolvedFrom(stored, { source: 'stored_profile', resolution_trace: [step] })
+    return this.withObservedFacts(input.tenantId,
+      this.resolvedFrom(stored, { source: 'stored_profile', resolution_trace: [step] }))
   }
 
   private async readEnabledProfile(tenantId: string, profileKey: string): Promise<RuntimeProfile | null> {

@@ -798,6 +798,7 @@ export function ComposerPalette({
             type="button"
             className={styles.segment}
             aria-pressed={segment === activeSegment}
+            aria-describedby={segment !== 'custom' && !presetAvailable(segment) ? `${cardId}-${segment}` : undefined}
             disabled={segment !== 'custom' && !presetAvailable(segment)}
             onClick={() => chooseSegment(segment)}
           >
@@ -805,6 +806,12 @@ export function ComposerPalette({
           </button>
         ))}
       </div>
+      {/* A greyed choice says why. An empty list is still loading, so nothing is claimed about it. */}
+      {SEGMENTS.map((segment) => segment !== 'custom' && enginePresets.length > 0 && !presetAvailable(segment) ? (
+        <p key={segment} id={`${cardId}-${segment}`} className={styles.cardHint}>
+          {t('composer.palette.engine.unavailable', { preset: t(SEGMENT_LABEL_KEYS[segment]) })}
+        </p>
+      ) : null)}
       {/* Chevron rule (owner): the chevron shows the state AFTER the tap. Collapsed it points down
           (tap opens the card), expanded it points up (tap folds it). */}
       <button

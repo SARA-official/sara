@@ -487,6 +487,35 @@ describe('chat profile of a workspace from before it existed', () => {
   })
 })
 
+describe('"Fast" preset seeding', () => {
+  const off = { thinking_enabled: false, reasoning_enabled: false, reasoning_effort: null, thinking_config: {} }
+  const own = { ...scopedProfile('tenant-a', 'saved-chat', 'default.fast_chat'), provider: 'qwen', model: 'qwen3.8-max',
+    protocol: 'openai_chat_completions', thinking_enabled: true, thinking_config: { thinking_budget: 4096 } }
+
+  it('gives a new workspace its chat model without thinking', async () => {
+    const service = new RuntimeProfileService(inMemoryProfileDatabase([], []) as never)
+    await service.ensureTenantDefaults('tenant-a')
+    expect(await service.getProfileByKey('tenant-a', 'chat_preset.fast')).toMatchObject({
+      provider: 'tokenplan', model: 'tokenplan/deepseek-v4.1-flash-1214', ...off })
+    expect(await service.getProfileByKey('tenant-a', 'chat_preset.deep')).toBeNull()
+  })
+
+  it('copies the chat model a workspace already has, without its thinking', async () => {
+    const service = new RuntimeProfileService(inMemoryProfileDatabase([own], []) as never)
+    await service.ensureTenantDefaults('tenant-a')
+    expect(await service.getProfileByKey('tenant-a', 'chat_preset.fast')).toMatchObject({
+      provider: 'qwen', model: 'qwen3.8-max', ...off })
+  })
+
+  it('never touches an existing row', async () => {
+    const saved = { ...scopedProfile('tenant-a', 'saved-fast', 'chat_preset.fast'), provider: 'qwen', model: 'qwen3.8-flash',
+      protocol: 'openai_chat_completions', thinking_enabled: true }
+    const service = new RuntimeProfileService(inMemoryProfileDatabase([own, saved], []) as never)
+    await service.ensureTenantDefaults('tenant-a')
+    expect(await service.getProfileByKey('tenant-a', 'chat_preset.fast')).toEqual(saved)
+  })
+})
+
 describe('System C default seeding', () => {
   it('seeds and binds the measured 1214 medium JSON profile without changing an existing B profile', async () => {
     const existing = { ...scopedProfile('tenant-a', 'saved-b', 'lagebild.hint_judgment'),

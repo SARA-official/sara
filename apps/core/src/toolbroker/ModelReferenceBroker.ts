@@ -163,7 +163,11 @@ export function resolveModelReferences<T>(value: T, store: ModelReferenceState, 
       // Resolve only an exact issued binding; the lexer never grants authority.
       const binding = store.modelReferences?.get(token.handle)
       if (!binding || !sameTurn(binding, scope)) throw new ModelReferenceUnavailableError()
-      restored += strings.slice(end, token.start) + binding.value
+      // A sign can stand for a typed reference. Written behind that same type, as our texts ask for person:<uuid>
+      // ("person:broker_person_3"), it is one reference and not two.
+      const before = strings.slice(end, token.start), type = /^[a-z][a-z0-9_]*:/i.exec(binding.value)?.[0]
+      const typedTwice = type !== undefined && before.endsWith(type) && !/[a-z0-9_:]/i.test(before.at(-type.length - 1) ?? '')
+      restored += (typedTwice ? before.slice(0, -type.length) : before) + binding.value
       end = token.end
     }
     return restored + strings.slice(end)

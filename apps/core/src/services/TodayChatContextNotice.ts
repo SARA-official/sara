@@ -60,7 +60,7 @@ export class TodayChatContextNotice {
       const thread = await db.selectFrom('chat_threads').select(['id', 'last_agent_session_id'])
         .where('tenant_id', '=', scope.tenantId).where('id', '=', threadId)
         .where('owner_user_id', '=', scope.userId).where('visibility', '=', 'private')
-        .where('is_archived', '=', false).forUpdate().executeTakeFirst()
+        .where('is_archived', '=', false).forNoKeyUpdate().executeTakeFirst()
       if (!thread) return false
       // Hold the published layer stable while the canonical display projection reads it.
       const layer = (await sql<{ published_at: string | null }>`

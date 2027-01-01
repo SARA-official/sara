@@ -248,6 +248,10 @@ describe('EvidenceResearchStore metadata projection', () => {
         lockedTables.push(selectedTable)
         return query
       },
+      forNoKeyUpdate: () => {
+        lockedTables.push(selectedTable)
+        return query
+      },
       executeTakeFirst: async () =>
         selectedTable === 'workplanner_run'
           ? { id: 'planner-run-1', status: 'running' }
@@ -312,6 +316,7 @@ describe('EvidenceResearchStore metadata projection', () => {
         return query
       },
       forUpdate: () => query,
+      forNoKeyUpdate: () => query,
       executeTakeFirst: async () => {
         if (selectedTable === 'workplanner_run') {
           return { id: 'planner-run-1', status: 'running' }
@@ -365,6 +370,7 @@ describe('EvidenceResearchStore metadata projection', () => {
       select: () => query,
       where: () => query,
       forUpdate: () => query,
+      forNoKeyUpdate: () => query,
       executeTakeFirst: async () =>
         selectedTable === 'workplanner_run'
           ? { id: 'planner-run-1', status: 'running' }
@@ -427,6 +433,10 @@ describe('EvidenceResearchStore metadata projection', () => {
       select: () => transactionQuery,
       where: () => transactionQuery,
       forUpdate: () => {
+        lockedTables.push(selectedTable)
+        return transactionQuery
+      },
+      forNoKeyUpdate: () => {
         lockedTables.push(selectedTable)
         return transactionQuery
       },
@@ -551,6 +561,7 @@ describe('EvidenceResearchStore metadata projection', () => {
           return query
         },
         forUpdate: () => query,
+        forNoKeyUpdate: () => query,
         executeTakeFirst: async () =>
           selectedTable === 'workplanner_run'
             ? { id: 'planner-run-1', status: 'running' }
@@ -699,7 +710,8 @@ describe('EvidenceResearchStore WorkPlanner lifecycle projection', () => {
 it.each(['failed', 'cancel_requested', 'cancelled'])('prevents a late interim from reviving a %s planner', async (status) => {
   const writes: unknown[] = []
   const query: any = { selectFrom: () => query, select: () => query, where: () => query,
-    forUpdate: () => query, executeTakeFirst: async () => ({ id: 'planner', status }),
+    forUpdate: () => query,
+    forNoKeyUpdate: () => query, executeTakeFirst: async () => ({ id: 'planner', status }),
     orderBy: () => query, limit: () => query, execute: async () => [],
     updateTable: () => { writes.push('update'); return query } }
   const db: any = { selectFrom: () => query, transaction: () => ({ execute: (fn: any) => fn(query) }) }
@@ -797,6 +809,7 @@ describe('EvidenceResearchStore persisted revision counters', () => {
         const query: any = {
           select: () => query, where: () => query, groupBy: () => query,
           forUpdate: () => { events.push(`lock:${table}`); return query },
+          forNoKeyUpdate: () => { events.push(`lock:${table}`); return query },
           executeTakeFirst: async () => table === 'workplanner_run' ? { id: 'planner-1', status: 'running' }
             : table === 'workplanner_node' ? { id: 'node-1' }
             : table === 'evidence_research_run' ? { id: 'run-1', workplanner_run_id: 'planner-1', input_json: {},

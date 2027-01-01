@@ -6,6 +6,8 @@ import { createHash } from 'node:crypto'
 import type { Kysely } from 'kysely'
 import type { Database } from '../../../config/database'
 import { executeReadOnlyDatabaseTransaction } from '../../../config/database-query-access'
+import { leaveConnectionWithPlan, onConnectionWithPlan } from '../../../config/tenant-context-pool'
+import { DISCLOSURE_PLAN } from '../../../db/operations/chatDisclosureRows'
 import { databaseHasFreeCapacity } from '../../../config/database-runtime'
 import { readChatSource, type ChatSourceKey } from '../../../db/operations/chatSource'
 import { readChatInstructions } from '../../../db/operations/chatInstructions'
@@ -36,9 +38,12 @@ export async function loadCurrentChatInput(db: Kysely<Database>, key: ChatSource
   // Neither read uses the other's result. A borrowed transaction has one connection and keeps the order.
   const [capabilities, snapshot] = db.isTransaction
     ? [await permissions(), await readCurrentInput(db, binding, assigned, knownRevision, undefined, held)] as const
-    : await Promise.all([permissions(), executeReadOnlyDatabaseTransaction(db, trx =>
-        withRegisteredReadSnapshot(trx, () => readCurrentInput(trx, binding, assigned, knownRevision,
-          read => readBesideSnapshot(db, trx, read, () => databaseHasFreeCapacity(db)), held)), 'repeatable read')])
+    // The versions of the sources are read twice: by the comparison beside this transaction, and last by the transaction
+    // itself. Both take a connection that has the plan, and everything else of the start leaves such a connection free.
+    : await leaveConnectionWithPlan(DISCLOSURE_PLAN, () => Promise.all([permissions(), onConnectionWithPlan(DISCLOSURE_PLAN, undefined,
+        () => executeReadOnlyDatabaseTransaction(db, trx => leaveConnectionWithPlan(DISCLOSURE_PLAN, () =>
+          withRegisteredReadSnapshot(trx, () => readCurrentInput(trx, binding, assigned, knownRevision,
+            read => readBesideSnapshot(db, trx, read, () => databaseHasFreeCapacity(db)), held))), 'repeatable read'))]))
   const { source, instructions, toolScope } = snapshot
   const tools = await timeStepAwait('start.tools', () => readCurrentTools(db, source, capabilities, toolScope))
   const history = !!source.feedback || !tools.onboarding && !tools.proactive && tools.toolNames.includes('workspace_read')
@@ -144,7 +149,8 @@ async function readCurrentInput(db: Kysely<Database>, key: ChatSourceKey, assign
   // Start history before the previous answer. The latter can use the completed traversal for its quotes.
   const readHistory = (reader: Kysely<Database>) => collectHistoryProof(() => readChatHistoryParts(reader, key, beside, held,
     !!source.selectedAnswerId || !!source.feedback))
-  const reading = toolScope.proactive ? undefined : await beside?.(readHistory)
+  // Each part goes to the free connection that has the plan of its largest statement. Over the turns its others are there too.
+  const reading = toolScope.proactive ? undefined : await onConnectionWithPlan('chat_history_receipts_v1', undefined, () => beside?.(readHistory))
   const history = async () => (await reading?.take())?.value ?? await readHistory(db)
   // The thread is bound. Its history does not have to wait for the preceding answer.
   const read = await priorTurn?.take().catch(async error => {
@@ -163,7 +169,7 @@ async function readCurrentInput(db: Kysely<Database>, key: ChatSourceKey, assign
     () => previousEvidence(reader, key, answerId!, source.selectedAnswerId === answerId ? 'history' : 'changes',
       async () => proof ?? (await reading?.take())?.value.proof))
   const pending = listed ? await beside?.(reader => readChatRecords(reader, key)) : undefined
-  const checking = needPrevious && reading ? await beside?.(prior) : undefined
+  const checking = needPrevious && reading ? await onConnectionWithPlan('chat_answer_receipts_v1', undefined, () => beside?.(prior)) : undefined
   const timing = listed ? await beside?.(notices) : undefined
   let since = '', ratedRun: Awaited<ReturnType<typeof readRatedRun>> = undefined
   let parts: Awaited<ReturnType<typeof readChatHistoryParts>> | undefined

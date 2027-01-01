@@ -70,6 +70,7 @@ import {
   completedWriteInterruptionNotice,
   loadStoppedChatSteps,
   runFailedSemanticFields,
+  runStoppedSemanticFields,
   runFailureCode,
   preparationFailedSemanticFields,
   type ChatPreparationFailureNotice,
@@ -449,7 +450,7 @@ export async function lockChatKnowledgeMessage(db: DbExecutor, input: {
     .where('session_id', '=', a.sessionId).where('event_type', '=', CHAT_KNOWLEDGE_PENDING)
     .where(sql<boolean>`event_payload ->> 'continuation_run_id' = ${a.runId}`).forUpdate().executeTakeFirst()
   await db.selectFrom('chat_threads').select('id').where('tenant_id', '=', input.tenantId)
-    .where('id', '=', input.threadId).forUpdate().executeTakeFirst()
+    .where('id', '=', input.threadId).forNoKeyUpdate().executeTakeFirst()
   if (!marker) return null
   const scope = marker.event_payload as Record<string, any>
   if (scope.output_message_id && scope.thread_id === input.threadId) return { marker, scope, existingMessageId: String(scope.output_message_id), details: null as string | null, sourceOrigins: [] as unknown[] }
@@ -1204,18 +1205,33 @@ export class ChatTurnLifecycleService {
     turnId: string
     reason: 'cancelled_by_user' | 'cancelled_by_tenant_admin'
     adminAuditContext?: MutationContext
+    /** The reader pressed Stop, so the chat says it. A message taken back from the queue says nothing. */
+    stopped?: boolean
   }): Promise<boolean> {
     return this.db.transaction().execute(async trx => {
       // The worker claims under the same row lock. Once it owns the run, the ordinary Stop
       // action owns cancellation and this request cannot touch a different turn.
       const turn = await this.waitingHumanTurns(trx, input.tenantId, input.threadId)
         .selectAll('turn').where('turn.id', '=', input.turnId)
-        .forUpdate('turn').executeTakeFirst()
+        .forNoKeyUpdate('turn').executeTakeFirst()
       if (!turn) return false
 
       await this.withdrawLockedTurn(trx, turn, input.reason, input.adminAuditContext)
+      if (input.stopped) await this.sayStoppedBeforeRun(trx, turn)
       return true
     })
+  }
+
+  /**
+   * The line of a turn that was stopped before a run began. The turn keeps no final message, so what waited for its
+   * answer still reaches the next turn (preparedReceiptCandidate).
+   */
+  private async sayStoppedBeforeRun(trx: DbExecutor, turn: ChatTurnRecord) {
+    const notice = await insertChatSemanticNotice(trx, {
+      threadId: turn.thread_id, turnId: turn.id, sessionId: turn.agent_session_id, runId: null, content: null,
+      fields: runStoppedSemanticFields(null),
+    })
+    if (!notice) throw new Error('CHAT_STOPPED_NOTICE_MISSING')
   }
 
   /** The click and its withdrawal share the source transaction. Never stop a different turn or synthesize a reply. */
@@ -1223,7 +1239,7 @@ export class ChatTurnLifecycleService {
     const turn = await trx.selectFrom('chat_turn').selectAll()
       .where('tenant_id', '=', input.tenantId).where('thread_id', '=', input.threadId)
       .where('requested_by_user_id', '=', input.userId).where('user_message_id', '=', input.messageId)
-      .forUpdate().executeTakeFirst()
+      .forNoKeyUpdate().executeTakeFirst()
     const pending = turn && !turn.final_message_id && ['queued', 'dispatching', 'running'].includes(turn.status)
     if (pending) await this.withdrawLockedTurn(trx, turn, 'owner_feedback_withdrawn')
     return { turnId: turn?.id ?? null, dispatch: pending ? turn.agent_session_id : null }
@@ -1352,7 +1368,7 @@ export class ChatTurnLifecycleService {
         .where('tenant_id', '=', input.tenantId).where('thread_id', '=', input.threadId)
         .where('id', '=', input.turnId).where('agent_session_id', '=', input.sessionId)
         .where(excludeExternalAgentSession('chat_turn'))
-        .forUpdate().executeTakeFirst()
+        .forNoKeyUpdate().executeTakeFirst()
       if (!turn) return false
       const retryKey = `chat:preparation-retry:${turn.id}`
       const marker = await trx.selectFrom('agent_session_pending_event').select('event_payload')
@@ -1453,6 +1469,7 @@ export class ChatTurnLifecycleService {
         .where('cancel_requested_at', 'is', null)
       if (input.turnId) query = query.where('id', '=', input.turnId)
       const turn = await query.orderBy('created_at', 'asc').orderBy('id', 'asc')
+        // FOR UPDATE with SKIP LOCKED: a turn whose run is being inserted still has an owner.
         .limit(1).forUpdate().skipLocked().executeTakeFirst()
       if (!turn) return false
       const session = await withLifecycleRepositoryScope(trx, input.tenantId, scope => lifecycleAgentSessions.lifecycleLockChatSession(scope, input.sessionId, input.threadId))
@@ -1584,7 +1601,7 @@ export class ChatTurnLifecycleService {
           const current = await trx.selectFrom('chat_turn').select('id')
             .where('tenant_id', '=', params.tenantId).where('id', '=', reserved.id)
             .where('status', '=', 'dispatching').where('cancel_requested_at', 'is', null)
-            .forUpdate().executeTakeFirst()
+            .forNoKeyUpdate().executeTakeFirst()
           if (!current) return false
           await trx
             .insertInto('agent_session_pending_event')
@@ -1848,6 +1865,18 @@ export class ChatTurnLifecycleService {
     return { turn, queueJobId, executionMode: 'request', jobData }
   }
 
+  /**
+   * The one order for the rows of a chat, listed in scripts/architecture/lock-order.json:
+   *   user message -> chat_turn -> agent_session -> agent_session_run -> chat_threads.
+   * The thread comes last because every written chat_messages row updates it (transcript trigger),
+   * so a transaction that needs the session takes it here, before its first message write.
+   * These rows are locked FOR NO KEY UPDATE: an insert that only refers to one of them by foreign
+   * key then never waits, which is what let the next message and a starting run deadlock.
+   */
+  private lockSessionBeforeMessage(trx: DbExecutor, tenantId: string, sessionId: string) {
+    return withLifecycleRepositoryScope(trx, tenantId, scope => lifecycleAgentSessions.lockAgentSession(scope, sessionId))
+  }
+
   private async markThreadProcessing(params: {
     tenantId: string
     threadId: string
@@ -1956,7 +1985,7 @@ export class ChatTurnLifecycleService {
           .where('tenant_id', '=', params.tenantId)
           .where('id', '=', params.turnId)
           .where(excludeExternalAgentSession('chat_turn'))
-          .forUpdate()
+          .forNoKeyUpdate()
           .executeTakeFirst()
 
         if (!turn) return { kind: 'missing', turn: null }
@@ -2235,7 +2264,7 @@ export class ChatTurnLifecycleService {
         .selectAll()
         .where('tenant_id', '=', input.tenantId)
         .where('id', '=', input.turnId)
-        .forUpdate()
+        .forNoKeyUpdate()
         .executeTakeFirst()
       if (!turn) throw new Error(`Chat turn ${input.turnId} was not found.`)
       if (turn.final_message_id || isTerminal(turn.status)) return turn
@@ -2372,7 +2401,7 @@ export class ChatTurnLifecycleService {
         .where('tenant_id', '=', input.tenantId)
         .where('id', '=', input.turnId)
         .where(excludeExternalAgentSession('chat_turn'))
-        .forUpdate()
+        .forNoKeyUpdate()
         .executeTakeFirst()
       if (!turn) return { kind: 'missing' as const, turn: null, shouldDispatch: false }
       if (turn.final_message_id || isTerminal(turn.status)) {
@@ -2925,7 +2954,7 @@ export class ChatTurnLifecycleService {
         .selectAll()
         .where('tenant_id', '=', input.tenantId)
         .where('id', '=', input.turnId)
-        .forUpdate()
+        .forNoKeyUpdate()
         .executeTakeFirst()
       if (!turn) return { kind: 'missing' as const, message: null, turn: null }
       const researchReport = input.researchReport
@@ -2942,30 +2971,33 @@ export class ChatTurnLifecycleService {
       if (researchReport?.kind === 'closing' && turn.status === 'failed' && !reportClosingFailureRepair) {
         return { kind: 'stale' as const, message: null, turn }
       }
-      const insertAssistantMessage = (messageInput: {
+      const insertAssistantMessage = async (messageInput: {
         id: string
         runId: string | null
         chatTurnId: string | null
         createdAt: Date
         messageParams?: Record<string, import('@sara/contracts').ApiErrorParam>
-      }) => trx.insertInto('chat_messages').values({
-        id: messageInput.id,
-        thread_id: turn.thread_id,
-        role: 'assistant',
-        content: input.content,
-        reasoning_content: null,
-        used_snippets: jsonbArray([]),
-        sources: jsonbArray(input.sources),
-        agent_session_id: input.sessionId,
-        agent_session_run_id: messageInput.runId,
-        chat_turn_id: messageInput.chatTurnId,
-        ...(messageInput.messageParams ? {
-          semantic_type: 'plain' as const,
-          message_key: null,
-        } : {}),
-        message_params: withChatSender(messageInput.messageParams, { class: 'self' }),
-        created_at: messageInput.createdAt,
-      }).returningAll().executeTakeFirstOrThrow()
+      }) => {
+        await this.lockSessionBeforeMessage(trx, input.tenantId, input.sessionId)
+        return trx.insertInto('chat_messages').values({
+          id: messageInput.id,
+          thread_id: turn.thread_id,
+          role: 'assistant',
+          content: input.content,
+          reasoning_content: null,
+          used_snippets: jsonbArray([]),
+          sources: jsonbArray(input.sources),
+          agent_session_id: input.sessionId,
+          agent_session_run_id: messageInput.runId,
+          chat_turn_id: messageInput.chatTurnId,
+          ...(messageInput.messageParams ? {
+            semantic_type: 'plain' as const,
+            message_key: null,
+          } : {}),
+          message_params: withChatSender(messageInput.messageParams, { class: 'self' }),
+          created_at: messageInput.createdAt,
+        }).returningAll().executeTakeFirstOrThrow()
+      }
       let reportMessageId: string | null = null
       let reportMessageParams: Record<string, import('@sara/contracts').ApiErrorParam> | null = null
       if (researchReport) {
@@ -3098,6 +3130,8 @@ export class ChatTurnLifecycleService {
               failedDeliveryRun.decision_state_before === 'background_result_ready')
           if (isBackgroundDeliveryFailure) {
             const now = new Date()
+            await this.lockSessionBeforeMessage(trx, input.tenantId, input.sessionId)
+            await withLifecycleRepositoryScope(trx, input.tenantId, scope => lifecycleAgentSessions.lockAgentSessionRun(scope, input.sessionId, failedDeliveryRun.id))
             const repairedMessage = await trx
               .updateTable('chat_messages')
               .set({
@@ -3369,7 +3403,7 @@ export class ChatTurnLifecycleService {
         .selectAll()
         .where('tenant_id', '=', input.tenantId)
         .where('id', '=', input.turnId)
-        .forUpdate()
+        .forNoKeyUpdate()
         .executeTakeFirst()
       if (!turn) return { kind: 'missing', turn: null, queueJobId: null }
       if (turn.status === 'cancelled') {
@@ -3471,7 +3505,7 @@ export class ChatTurnLifecycleService {
       const turn = await trx.selectFrom('chat_turn').selectAll()
         .where('tenant_id', '=', input.tenantId).where('thread_id', '=', input.threadId)
         .where('id', '=', input.turnId).where('agent_session_id', '=', input.sessionId)
-        .forUpdate().executeTakeFirst()
+        .forNoKeyUpdate().executeTakeFirst()
       if (turn?.cancel_requested_at || turn?.status === 'cancelled') return { status: 'cancelled' } as const
       if (!turn?.requested_by_user_id || turn.status !== 'running' ||
           turn.active_run_id !== input.runId || turn.final_message_id) return { status: 'stale' } as const
@@ -3810,7 +3844,7 @@ export class ChatTurnLifecycleService {
           and (prior.created_at, prior.id) <= (chat_turn.created_at, chat_turn.id))`.as('focus_number'))
         .where('tenant_id', '=', input.tenantId)
         .where('id', '=', input.turnId)
-        .forUpdate()
+        .forNoKeyUpdate()
         .executeTakeFirst())
 
       if (!turn) return { kind: 'missing', message: null, turn: null }
@@ -3906,10 +3940,11 @@ export class ChatTurnLifecycleService {
         step_index: number
         started_at: Date | null
       } | null = null
+      const session = await timeStepAwait('writer.finalize.session_lock_ms', () =>
+        this.lockSessionBeforeMessage(trx, input.tenantId, input.sessionId))
       if (authority) {
         const { assertChatRunCommitLease } =
           await import('../../ai-employees/canonical/runtime/loopLifecycle')
-        const session = await timeStepAwait('writer.finalize.session_lock_ms', () => withLifecycleRepositoryScope(trx, input.tenantId, scope => lifecycleAgentSessions.lockAgentSession(scope, input.sessionId)))
         if (!session || session.active_run_id !== input.runId) {
           throw new Error('CHAT_RUN_COMMIT_SESSION_MISMATCH')
         }
@@ -4580,7 +4615,7 @@ export class ChatTurnLifecycleService {
         .selectAll()
         .where('tenant_id', '=', input.tenantId)
         .where('id', '=', resolvedTurn.id)
-        .forUpdate()
+        .forNoKeyUpdate()
         .executeTakeFirst()
       if (!turn) return { kind: 'missing', message: null, turn: null }
       if (input.stallFence) {
@@ -4705,6 +4740,8 @@ export class ChatTurnLifecycleService {
           : input.preparationFailure ? preparationFailedSemanticFields(input.preparationFailure)
           : runFailedSemanticFields(copyReason, input.limit)
         )
+      // Before the counters lock the run: a step write takes the session, then the run.
+      if (sessionId) await this.lockSessionBeforeMessage(trx, input.tenantId, sessionId)
       const runCounters = runId
         ? await readTerminalRunCounters(trx, { tenantId: input.tenantId, runId })
         : null
@@ -4891,7 +4928,7 @@ export class ChatTurnLifecycleService {
     if (input.deadlineAt !== null && (!Number.isFinite(input.deadlineAt.getTime()) || input.deadlineAt.getTime() <= Date.now())) return null
     return this.db.transaction().execute(async trx => {
       const turn = await trx.selectFrom('chat_turn').selectAll().where('tenant_id', '=', input.tenantId)
-        .where('id', '=', input.turnId).forUpdate().executeTakeFirst()
+        .where('id', '=', input.turnId).forNoKeyUpdate().executeTakeFirst()
       if (!turn || turn.status !== 'running' || turn.final_message_id || turn.cancel_requested_at ||
           turn.agent_session_id !== input.sessionId || turn.active_run_id !== input.runId) return null
       // The supplement runs after the answer. Keep today's window (run start to its deadline) but
@@ -5045,18 +5082,25 @@ export class ChatTurnLifecycleService {
     reason?: string
     activeOnly?: boolean
     preparation?: { turnId: string; count: number }
+    /** Stops this one turn of the chat, if it still runs or waits, and no other. */
+    turnId?: string
+    adminAuditContext?: MutationContext
     /** Runs as soon as the turns are stopped and before their interim answer is written, which takes seconds. */
-    afterStop?: (cancelledTurnIds: string[]) => Promise<void>
+    afterStop?: (cancelledTurnIds: string[], stoppedTurns: ChatTurnRecord[]) => Promise<void>
   }): Promise<{ cancelledTurnIds: string[] }> {
-    if (!input.preparation) await this.discardKnowledgeSupplements({ tenantId: input.tenantId, threadId: input.threadId, reason: 'cancelled_by_user' })
+    // One turn alone keeps what it left behind when it had already finished: nothing is discarded before it is stopped.
+    if (!input.preparation && !input.turnId) await this.discardKnowledgeSupplements({ tenantId: input.tenantId, threadId: input.threadId, reason: 'cancelled_by_user' })
     const now = new Date()
     const snapshots: Array<{ turn: ChatTurnRecord; steps?: Awaited<ReturnType<typeof loadStoppedChatSteps>> }> = []
     const result = await this.db.transaction().execute(async (trx) => {
       let turnQuery = trx.selectFrom('chat_turn').selectAll()
         .where('tenant_id', '=', input.tenantId).where('thread_id', '=', input.threadId)
         .where('status', 'in', ['queued', 'dispatching', 'running', 'background'])
-        .forUpdate()
+      // The preparation watchdog asks below whether a run exists. FOR UPDATE waits for one that is just
+      // being inserted (its foreign key holds this turn), so the question sees it.
+      turnQuery = input.preparation ? turnQuery.forUpdate() : turnQuery.forNoKeyUpdate()
       if (input.activeOnly) turnQuery = turnQuery.where('active_run_id', 'is not', null)
+      if (input.turnId) turnQuery = turnQuery.where('id', '=', input.turnId)
       if (input.preparation) turnQuery = turnQuery.where('id', '=', input.preparation.turnId)
         .where('active_run_id', 'is', null).where('final_message_id', 'is', null)
         .where('cancel_requested_at', 'is', null).where('status', 'in', ['dispatching', 'running'])
@@ -5088,6 +5132,9 @@ export class ChatTurnLifecycleService {
           if (!notice) throw new Error('CHAT_PREPARATION_NOTICE_MISSING')
           await trx.updateTable('chat_turn').set({ final_message_id: notice.id })
             .where('tenant_id', '=', input.tenantId).where('id', '=', turn.id).execute()
+        } else if (!turn.active_run_id && !turn.final_message_id) {
+          // No interim answer can follow. The reader's open stream cannot be relied on for the line, because Stop closes it.
+          await this.sayStoppedBeforeRun(trx, turn)
         }
       }
 
@@ -5108,21 +5155,48 @@ export class ChatTurnLifecycleService {
           turns.map((turn) => turn.id)
         )
         .execute()
+      if (input.adminAuditContext) for (const turn of turns) {
+        await auditLogService.logMutation(trx, input.adminAuditContext, {
+          action: 'update', entityType: 'chat_turn', entityId: turn.id,
+          parentEntityType: 'chat_thread', parentEntityId: turn.thread_id,
+          revisions: [{ tableName: 'chat_turn', recordPk: turn.id, op: 'U', before: { ...turn },
+            after: { ...turn, status: 'cancelled', terminal_reason: input.reason ?? 'cancelled_by_user',
+              active_run_id: null, cancel_requested_at: now, completed_at: now, updated_at: now } }],
+        })
+      }
 
       return { cancelledTurnIds: turns.map((turn) => turn.id) }
     })
     // Terminal turns cannot begin another marker. This final exact-scope pass closes the
     // race where begin inserted after the initial discard but main completed before Stop locked it.
-    if (!input.preparation) await this.discardKnowledgeSupplements({ tenantId: input.tenantId, threadId: input.threadId, reason: 'cancelled_by_user' })
+    if (!input.preparation && (!input.turnId || result.cancelledTurnIds.length)) await this.discardKnowledgeSupplements({
+      tenantId: input.tenantId, threadId: input.threadId, turnId: input.turnId, reason: 'cancelled_by_user' })
     // The next message may start its own run while the interim answer is written. Nothing for the whole chat runs after this.
     const failures: unknown[] = []
-    await input.afterStop?.(result.cancelledTurnIds).catch(error => { failures.push(error) })
+    await input.afterStop?.(result.cancelledTurnIds, snapshots.map(snapshot => snapshot.turn)).catch(error => { failures.push(error) })
     for (const { turn, steps } of snapshots) {
       const candidate = steps && await collectStoppedChatReply(this.db, {
         tenantId: input.tenantId, threadId: input.threadId, userMessageId: turn.user_message_id,
         runId: turn.active_run_id!, userId: turn.requested_by_user_id, cancelledAt: now,
       }, input.reason ?? 'cancelled_by_user', steps).catch(() => null)
       if (!candidate) {
+        // Nothing was done yet that an interim answer could tell. The chat still says that the run was stopped.
+        if (steps) await this.db.transaction().execute(async (trx) => {
+          const stopped = await trx.selectFrom('chat_turn').select('final_message_id')
+            .where('tenant_id', '=', input.tenantId).where('id', '=', turn.id)
+            .where('status', '=', 'cancelled').where('cancel_requested_at', '=', now)
+            .forNoKeyUpdate().executeTakeFirst()
+          if (!stopped || stopped.final_message_id) return
+          const notice = await insertChatSemanticNotice(trx, {
+            threadId: turn.thread_id, turnId: turn.id, sessionId: turn.agent_session_id, runId: turn.active_run_id, content: null,
+            fields: runStoppedSemanticFields(turn.active_run_id),
+          })
+          if (!notice) return
+          await trx.updateTable('chat_turn').set({ final_message_id: notice.id })
+            .where('tenant_id', '=', input.tenantId).where('id', '=', turn.id).execute()
+          await supersedeBackgroundHandoff({ db: trx, threadId: turn.thread_id, turnId: turn.id,
+            runId: turn.active_run_id, supersedingMessageId: notice.id })
+        })
         await this.dispatchChatRetrievalArrival(turn)
         continue
       }
@@ -5130,7 +5204,7 @@ export class ChatTurnLifecycleService {
         const stopped = await trx.selectFrom('chat_turn').selectAll()
           .where('tenant_id', '=', input.tenantId).where('id', '=', turn.id)
           .where('status', '=', 'cancelled').where('cancel_requested_at', '=', now)
-          .forUpdate().executeTakeFirst()
+          .forNoKeyUpdate().executeTakeFirst()
         if (!stopped || stopped.final_message_id) return
         const reply = candidate.revalidateDisclosure && !await candidate.revalidateDisclosure(this.db)
           ? candidate.disclosureFailure : candidate
@@ -5236,7 +5310,7 @@ export class ChatTurnLifecycleService {
             WHERE wake.tenant_id=chat_turn.tenant_id AND wake.session_id=chat_turn.agent_session_id
               AND wake.event_type='proactive.wakeup' AND wake.processed_at IS NULL
               AND wake.event_payload->>'chat_turn_id'=chat_turn.id::text)`)
-          .forUpdate().skipLocked().executeTakeFirst()
+          .forNoKeyUpdate().skipLocked().executeTakeFirst()
         if (wakeTurn && await verifiedProactiveWake(trx, params.tenantId, params.threadId,
           wakeTurn.user_message_id, wakeTurn.requested_by_user_id)) return wakeTurn
       }
@@ -5285,7 +5359,7 @@ export class ChatTurnLifecycleService {
         .orderBy(plannerQuestionTurnSource('chat_turn'), 'asc')
         .orderBy('created_at', 'asc')
         .orderBy('id', 'asc')
-        .forUpdate()
+        .forNoKeyUpdate()
         .skipLocked()
         .executeTakeFirst()
       if (!turn) return null

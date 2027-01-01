@@ -313,7 +313,7 @@ export async function aiRuntimeProfileRoutes(fastify: FastifyInstance): Promise<
       const tenantId = requireTenantId(request, reply)
       if (!tenantId) return
       const profiles = await service.listProfiles(tenantId)
-      return reply.send({ data: profiles.map((profile) => service.enrichProfile(profile)) })
+      return reply.send({ data: await service.enrichObservedProfiles(profiles) })
     }
   )
 
@@ -331,7 +331,7 @@ export async function aiRuntimeProfileRoutes(fastify: FastifyInstance): Promise<
           toRuntimeProfileInput(body),
           buildRuntimeProfileMutationAuditContext(request, 'ai_runtime_profile_create')
         )
-        return reply.status(201).send({ data: service.enrichProfile(profile) })
+        return reply.status(201).send({ data: (await service.enrichObservedProfiles([profile]))[0] })
       } catch (error) {
         if (error instanceof z.ZodError) {
           return sendZodError(reply, error)
@@ -360,7 +360,7 @@ export async function aiRuntimeProfileRoutes(fastify: FastifyInstance): Promise<
           .status(404)
           .send({ error: { code: 'NOT_FOUND', message: 'Profile not found' } })
       }
-      return reply.send({ data: service.enrichProfile(profile) })
+      return reply.send({ data: (await service.enrichObservedProfiles([profile]))[0] })
     }
   )
 
@@ -382,7 +382,7 @@ export async function aiRuntimeProfileRoutes(fastify: FastifyInstance): Promise<
           body,
           buildRuntimeProfileMutationAuditContext(request, 'ai_runtime_profile_update')
         )
-        return reply.send({ data: service.enrichProfile(profile) })
+        return reply.send({ data: (await service.enrichObservedProfiles([profile]))[0] })
       } catch (error) {
         if (error instanceof z.ZodError) {
           return sendZodError(reply, error)

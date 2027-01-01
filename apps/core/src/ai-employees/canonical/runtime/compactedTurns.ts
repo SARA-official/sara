@@ -22,6 +22,11 @@ export type Original = CompactionOriginalPosition & { position: number; at: stri
   /** The kind of read that was asked, in the words of our own tool form. Never the text of the question or an address. */
   asked?: string
   sourceNotice?: string
+  /** An earlier file or result in the words the conversation last sent it in. For a file `null` says that the conversation
+   * never held its text. Display only: content, rights and the reader stay with the stored original. */
+  carried?: string | null
+  /** A file whose text stands with the current message of this request. It is not given a second time. */
+  here?: boolean
   /** The call as SARA made it. Only an open, whole step may show it. */
   call?: import('./storedCall').StoredCall
   /** The arguments of this call quoted a record that was withdrawn since. The stored provider view must not be used. */

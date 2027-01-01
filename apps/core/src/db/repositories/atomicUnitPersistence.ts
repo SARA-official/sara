@@ -1013,7 +1013,25 @@ export class AtomicUnitRepository implements Omit<
         new KyselyAtomicUnitTransaction(transaction, this.runtimeReaders, this.payloadCodec)
       )
     }
-    return this.db.isTransaction ? execute(this.db) : this.db.transaction().execute(execute)
+    const outer = this.db
+    if (!outer.isTransaction) return outer.transaction().execute(execute)
+    // SET LOCAL holds until the transaction ends. The caller keeps its own limits after this write.
+    const { rows: [caller] } = await sql<{ lock_timeout: string; statement_timeout: string }>`
+      SELECT current_setting('lock_timeout') AS lock_timeout, current_setting('statement_timeout') AS statement_timeout
+    `.execute(outer)
+    const restore = () => sql`SELECT set_config('lock_timeout', ${caller?.lock_timeout}, true),
+      set_config('statement_timeout', ${caller?.statement_timeout}, true)`.execute(outer)
+    let result: T
+    try {
+      result = await execute(outer)
+    } catch (error) {
+      // After a database error the transaction takes no statement; its rollback, also to a savepoint,
+      // brings the caller's limits back by itself. A refusal of our own leaves the transaction usable.
+      if (!isDatabaseError(error)) await restore()
+      throw error
+    }
+    await restore()
+    return result
   }
 
   async readCurrentContextPage(
@@ -3708,6 +3726,15 @@ function hashHex(value: unknown): string {
 
 function sameImmutablePayload(left: unknown, right: unknown): boolean {
   return canonicalJson(left) === canonicalJson(right)
+}
+
+/** The server's own errors carry a severity, also when another error wraps them. */
+function isDatabaseError(error: unknown): boolean {
+  for (let cause = error as { severity?: unknown; cause?: unknown } | undefined; cause;
+    cause = cause.cause as typeof cause) {
+    if (typeof cause.severity === 'string') return true
+  }
+  return false
 }
 
 function currentAtomicTenantId(): string {

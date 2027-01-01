@@ -247,7 +247,7 @@ describe('session fetch count through useChatSend (the fixed hook)', () => {
     const { result } = renderHook(() => useChatSend({ threadId: 'thread-1', tenantScopeId: 'tenant-1',
       session, history: [], enginePresetKey: null, isOffline: false, isTurnInFlight: false,
       persistedMessage: null, streamThreadId: null, streamPhase: 'idle', onThreadCreated: vi.fn(),
-      onProvisionalThreadDeleted: vi.fn(), onSendFailed: vi.fn() }), { wrapper })
+      onProvisionalThreadDeleted: vi.fn(), stopSentMessage: vi.fn(async () => false), onSendFailed: vi.fn() }), { wrapper })
     act(() => { result.current.send('Hello', [], [], onAccepted) })
     await streamStarted
     expect(onAccepted).not.toHaveBeenCalled()
@@ -288,7 +288,7 @@ describe('session fetch count through useChatSend (the fixed hook)', () => {
           streamThreadId: null,
           streamPhase: 'idle',
           onThreadCreated,
-          onProvisionalThreadDeleted: vi.fn(),
+          onProvisionalThreadDeleted: vi.fn(), stopSentMessage: vi.fn(async () => false),
           onSendFailed: vi.fn(),
         }),
       { wrapper }
@@ -368,7 +368,7 @@ it('refreshes the preview only while the captured actor tenant and workspace sti
     ({ actorUserId, tenantScopeId }) => useChatSend({ threadId: 'thread-1', actorUserId, tenantScopeId,
       session, history: [], enginePresetKey: null, isOffline: false, isTurnInFlight: false,
       persistedMessage: null, streamThreadId: null, streamPhase: 'idle', onThreadCreated: vi.fn(),
-      onProvisionalThreadDeleted: vi.fn(), onSendFailed: vi.fn() }),
+      onProvisionalThreadDeleted: vi.fn(), stopSentMessage: vi.fn(async () => false), onSendFailed: vi.fn() }),
     { wrapper, initialProps: { actorUserId: 'reader', tenantScopeId: 'tenant-1' } },
   )
   act(() => { result.current.send('Hello') })
@@ -422,7 +422,7 @@ describe('10.93 send acknowledgement', () => {
             onThreadCreated(id, tenantId)
             setCurrentThreadId(id)
           },
-          onProvisionalThreadDeleted: vi.fn(), onSendFailed, onUploadsReturned, onSendAccepted,
+          onProvisionalThreadDeleted: vi.fn(), stopSentMessage: vi.fn(async () => false), onSendFailed, onUploadsReturned, onSendAccepted,
         })
       }, { wrapper, initialProps: { tenantScopeId: 'tenant-1' } }),
       onThreadCreated, onSendFailed, onUploadsReturned, onSendAccepted,

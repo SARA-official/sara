@@ -263,8 +263,23 @@ function withNamedPlan(args: any[]): any[] {
   if (!shape || !NAMED_PLAN_SHAPES.has(shape)) return args
   // One shape can have several SQL texts (optional clauses, IN lists), and pg rejects a name that
   // is reused for another text. Postgres compares only the first 63 characters of a name.
-  const textHash = createHash('sha256').update(config.text).digest('hex').slice(0, 12)
-  return [{ ...config, name: `${shape.slice(0, 50)}_${textHash}`, values: values ?? config.values }]
+  return [{ ...config, name: planName(shape, config.text), values: values ?? config.values }]
+}
+const planName = (shape: string, text: string) => `${shape.slice(0, 50)}_${createHash('sha256').update(text).digest('hex').slice(0, 12)}`
+
+/** A plan lives on the connection that made it. Of the free connections the one that has it is taken, so a large statement
+ * is not planned again on the next one. It is only a wish: any other connection gives the same answer. */
+const wantedPlan = new AsyncLocalStorage<{ shape: string; text?: string; leave?: boolean }>()
+export const onConnectionWithPlan = <T>(shape: string, text: string | undefined, run: () => T): T => wantedPlan.run({ shape, text }, run)
+/** For work that holds its connection while others beside it run the statement: it takes one without the plan and leaves the other free. */
+export const leaveConnectionWithPlan = <T>(shape: string, run: () => T): T => wantedPlan.run({ shape, leave: true }, run)
+export function takeConnectionWithPlan(idle: { client: { connection?: { parsedStatements?: Record<string, unknown> } } }[] | undefined, wanted = wantedPlan.getStore()) {
+  if (!wanted || !Array.isArray(idle) || idle.length < 2) return
+  const names = idle.map(item => Object.keys(item.client.connection?.parsedStatements ?? {})), exact = wanted.text && planName(wanted.shape, wanted.text)
+  const at = exact ? names.findLastIndex(list => list.includes(exact)) : -1
+  const found = at >= 0 ? at : names.findLastIndex(list => list.some(name => name.startsWith(wanted.shape + '_')) !== !!wanted.leave)
+  // pg hands out the last one.
+  if (found >= 0) idle.push(...idle.splice(found, 1))
 }
 
 function contextValue(value: string | null | undefined): string {
@@ -682,7 +697,9 @@ function patchTenantContextClient(client: TenantContextPgClient): void {
       if (context && planned !== args && planned[0].name.startsWith('chat_disclosure_rows_v1_')) context.generic = true
       if (context && !canShareRoundTrip(client, planned[0], planned[1], context.generic)) {
         await applyTenantContext(client, originalQuery, context)
-        return await originalQuery(...planned)
+        // The setting for the kept plan ends with its own round trip. Now that the context statement is known here, it goes
+        // with the statement. Otherwise the first use of a connection would make a plan that nobody keeps.
+        if (!context.generic || !canShareRoundTrip(client, planned[0], planned[1], true)) return await originalQuery(...planned)
       }
       // The wrapper below `originalQuery` reads the calling context, so send in a microtask.
       await undefined
@@ -819,6 +836,7 @@ export function installTenantContextPoolHardening(pool: pg.Pool, options: Tenant
         callback(error, client, release)
       }
     }
+    takeConnectionWithPlan((pool as unknown as { _idle?: Parameters<typeof takeConnectionWithPlan>[0] })._idle)
     const result = (originalConnect as (...args: any[]) => any)(...args)
     if (pool.waitingCount > 0 && pool.idleCount === 0 && !pressureTimer) {
       // Ignore queues that drain immediately; report only sustained pressure.

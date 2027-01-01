@@ -191,6 +191,7 @@ export const EN_COMPOSER_MESSAGES = {
       fast: 'Fast',
       deep: 'Deep',
       custom: 'Custom',
+      unavailable: '{preset} has no usable model in this workspace.',
     },
     configuration: {
       thinking: 'Thinking',
@@ -305,6 +306,7 @@ export const DE_COMPOSER_MESSAGES = {
       auto: 'Auto',
       fast: 'Schnell',
       deep: 'Gründlich',
+      unavailable: 'Für {preset} ist in diesem Arbeitsbereich kein nutzbares Modell eingerichtet.',
       modelLine: 'Modell {code}',
       noModel: 'Kein Modell festgelegt',
       pickModel: 'Modell wählen',

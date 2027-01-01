@@ -1606,3 +1606,10 @@ describe('5.46 observed literal email continuation forms', () => {
     }
   })
 })
+
+it('decodes JSON text in a field with two object forms, and the other fields of the call with it', () => {
+  const input = { domain: 'calendar', read_mode: 'range', answer_contract: 'list',
+    time_range: '{"start":"2026-12-31T00:00:00+01:00","end":"2027-01-01T00:00:00+01:00"}', filters: '{"intent":"overview"}' }
+  expect(normalizeToolArguments('workspace_read', input, workspaceReadSingleSchema, [], [], { readOnly: true })).toMatchObject({
+    time_range: { start: '2026-12-31T00:00:00+01:00', end: '2027-01-01T00:00:00+01:00' }, filters: { intent: 'overview' } })
+})

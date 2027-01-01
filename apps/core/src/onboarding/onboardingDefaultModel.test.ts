@@ -41,13 +41,13 @@ beforeEach(() => {
   store.updates.mockClear()
   store.keys = { qwen: { id: 'mine' } }
   store.catalog = [offered('mine')]
-  store.profiles = Object.fromEntries(['default.fast_chat', 'chat_preset.auto'].map(key => [key, { id: key, profile_key: key, ...seed }]))
+  store.profiles = Object.fromEntries(['default.fast_chat', 'chat_preset.auto', 'chat_preset.fast'].map(key => [key, { id: key, profile_key: key, ...seed }]))
 })
 
 describe('the model chosen in setup', () => {
   it('becomes the model for chat and for background work', async () => {
     await setOnboardingDefaultModel(choice)
-    expect(models()).toEqual(['qwen3.8-max', 'qwen3.8-max'])
+    expect(models()).toEqual(['qwen3.8-max', 'qwen3.8-max', 'qwen3.8-max'])
     expect(store.updates).toHaveBeenCalledWith('default.fast_chat', expect.objectContaining({ provider: 'qwen' }),
       { actorUserId: 'u', requestId: 'op', reason: 'onboarding_first_workspace_model' })
     store.updates.mockClear()
@@ -55,19 +55,25 @@ describe('the model chosen in setup', () => {
     expect(store.updates).not.toHaveBeenCalled()
   })
 
+  it('keeps "Fast" without thinking when a thinking level is chosen', async () => {
+    await setOnboardingDefaultModel({ ...choice, effort: 'medium' })
+    expect(store.profiles['chat_preset.auto']).toMatchObject({ model: 'qwen3.8-max', thinking_enabled: true })
+    expect(store.profiles['chat_preset.fast']).toMatchObject({ model: 'qwen3.8-max', thinking_enabled: false, reasoning_enabled: false })
+  })
+
   it('replaces the supplied model of a new hosted workspace, also when both run through the same new connection', async () => {
     await setUnchosenDefaultModel(choice)
-    expect(models()).toEqual(['qwen3.8-max', 'qwen3.8-max'])
+    expect(models()).toEqual(['qwen3.8-max', 'qwen3.8-max', 'qwen3.8-max'])
     resetToSeed()
     store.keys.tokenplan = { id: 'mine' }
     await setUnchosenDefaultModel(choice)
-    expect(models()).toEqual(['qwen3.8-max', 'qwen3.8-max'])
+    expect(models()).toEqual(['qwen3.8-max', 'qwen3.8-max', 'qwen3.8-max'])
   })
 
   it('follows a new choice after a failed try', async () => {
     for (const profile of Object.values(store.profiles)) Object.assign(profile, { provider: 'qwen', model: 'qwen3.8-flash' })
     await setUnchosenDefaultModel({ ...choice, previousModelId: 'qwen3.8-flash' })
-    expect(models()).toEqual(['qwen3.8-max', 'qwen3.8-max'])
+    expect(models()).toEqual(['qwen3.8-max', 'qwen3.8-max', 'qwen3.8-max'])
   })
 
   it('leaves a chosen model and a model that already answers alone', async () => {

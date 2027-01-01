@@ -7,6 +7,7 @@ import { testResolvedProfile } from '../../ai-runtime/testHelpers'
 
 vi.mock('../ModelCapabilityService', () => ({
   hydrateObservedModelCapability: async ({ capability }: { capability: unknown }) => ({ capability, observedSeesImages: null }),
+  withEndpointModelFacts: async (_tenantId: string, capability: unknown) => capability,
 }))
 
 // Saved 4.18 TEST receipt: 056f0709... used this credential-bound selection, but stored a wire retry ID.

@@ -838,7 +838,7 @@ export class KyselyChatAtomicUnitCanonicalSourceReader implements ChatAtomicUnit
       .selectAll()
       .where('tenant_id', '=', input.tenantId)
       .where('id', '=', input.turnId)
-      .forUpdate()
+      .forNoKeyUpdate()
       .executeTakeFirst()
 
     const messageQuery = (id: string) => agentSessionRepository.knowledgeWriteChatMessageQuery(
@@ -1043,12 +1043,16 @@ export class KyselyChatAtomicUnitCanonicalSourceReader implements ChatAtomicUnit
   ): Promise<CanonicalChatAtomicUnitSource | null> {
     const message = await this.db.selectFrom('chat_messages').selectAll()
       .where('id', '=', input.messageId).where(sql<boolean>`chat_messages.deleted_at IS NULL`)
-      .$if(lockRows, query => query.forUpdate()).executeTakeFirst()
+      // Read only, so FOR NO KEY UPDATE: a turn that refers to the message by foreign key does not wait.
+      .$if(lockRows, query => query.forNoKeyUpdate()).executeTakeFirst()
     if (!message) return null
     const checkThread = lockRows ? memoryPassThreadCheck(this.db) : undefined
+    // The thread is only read here, so FOR SHARE: archiving, unsharing and handing over still wait. It must
+    // not be stronger. The reference written next takes the tenant's knowledge revision row, which a memory
+    // write holds while it checks the same thread FOR SHARE (scripts/architecture/lock-order.json).
     const thread = await this.db.selectFrom('chat_threads').selectAll()
       .where('tenant_id', '=', input.tenantId).where('id', '=', message.thread_id)
-      .$if(lockRows, query => checkThread ? query.forKeyShare() : query.forUpdate()).executeTakeFirst()
+      .$if(lockRows, query => checkThread ? query.forKeyShare() : query.forShare()).executeTakeFirst()
     if (thread) checkThread?.(thread)
     if (input.recoverTopicSearchSource && !(await this.db.selectFrom('chat_messages as message')
       .innerJoin('chat_threads as thread', 'thread.id', 'message.thread_id')

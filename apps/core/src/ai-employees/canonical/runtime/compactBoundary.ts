@@ -9,14 +9,21 @@ import { WHOLE_CONVERSATION } from '../start/firstInput'
 import { compactedTurnReader, type CompactScope } from './compactedTurns'
 import { authorizedTail, newCompact, openStartRefs, projectConversation, type CompactCut, type CompactTurn, type Conversation } from './compactConversation'
 import { savedCompact, withCompactInput, type CompactInputCount } from './compactInput'
-import { writeCompactNote, type CompactNote } from './compactNote'
+import { noteWouldTimeOut, writeCompactNote, type CompactNote, type NoteTimeout } from './compactNote'
 import { compactToolText } from './compactProjection'
 import { persistCompactionBlock } from './loopPromptCompaction'
 import { restoreIssuedReferences } from '../../../toolbroker/ModelReferenceBroker'
+import { estimateCompactionTokens } from './contextBudget'
 import { dispatchNeutralizedServerEnvelopes } from './serverEnvelopeNeutralization'
 
 type Dispatch = Parameters<typeof dispatchNeutralizedServerEnvelopes>
 type BoundModel = Awaited<ReturnType<typeof bindChatModel>>
+
+const size = (messages: NativeToolTurnInput['messages']) =>
+  estimateCompactionTokens(JSON.stringify(messages.map(message => message.content)))
+const pictured = (messages: NativeToolTurnInput['messages']) => messages.filter(message => message.imageInput).length
+/** One receipt per run says that its compaction was not sent, also over many rounds. */
+const notSent = new WeakSet<object>()
 
 /** With the trigger off only an earlier compact matters. A turn cannot get a new one, so it asks once, also in many rounds. */
 const existing = new WeakMap<object, ReturnType<typeof savedCompact>>()
@@ -87,11 +94,14 @@ export async function dispatchMainRequest(model: BoundModel, constants: ToolBrok
   if (unavailable) return send(withoutCut())
   const actual = restored ? apply(restored, prior!, expectedGeneration) : request
   const generation = expectedGeneration + 1
-  let pending: { before: CompactInputCount; cut: CompactCut; reason: CompactNote['reason'] | 'sources_changed'; reads: number } | undefined
+  let pending: { before: CompactInputCount; cut: CompactCut; reason: CompactNote['reason'] | 'sources_changed'; reads: number
+    noteTimeout?: NoteTimeout } | undefined
   return withCompactInput(model, db, actual, send, async (before, inspectNote) => {
     const chat = source ?? await load()
     if (!chat) return unavailable ? withoutCut() : undefined
-    const cut = newCompact(scope, chat, prior)
+    const policy = model.compactPolicy!
+    const cut = newCompact(scope, chat, prior, policy.effectivePromptTriggerTokens -
+      estimateCompactionTokens(request.systemPrompt + JSON.stringify(request.tools)))
     const { originals, recent } = projectConversation(chat, cut)
     const shorter = originals.filter(row => !recent.has(row.position) && (row.kind === 'tool_result' || row.kind === 'file'))
     // Crossing the threshold with only the same irreducible words and recent batch cannot free another result.
@@ -100,14 +110,53 @@ export async function dispatchMainRequest(model: BoundModel, constants: ToolBrok
       const covered = new Set(prior.keys.filter((_, i) => !prior.recent.includes(i + 1)))
       if (shorter.every(row => covered.has(cut.keys[row.position - 1]!))) return
     }
-    let note: CompactNote | undefined
+    /** A compaction that is not smaller than the request it would replace is not sent. The request stays as it was
+     * and the run keeps a receipt: no new generation, no cut. */
+    const grows = async () => {
+      const next = projectConversation(chat, host.mechanical ? { ...cut, note: null } : cut).messages, all = pictured(actual.messages)
+      // The compacted history is words only: a picture that leaves with it counts at the average of the pictures counted.
+      const dropped = all ? Math.round((before.imageTokens ?? 0) * (all - pictured(next)) / all) : 0
+      const replaced = size(actual.messages), compacted = size(next) - dropped
+      if (compacted < replaced) return false
+      if (!notSent.has(run)) {
+        await request.beforeSend?.()
+        const after = before.inputTokens + compacted - replaced
+        await persistCompactionBlock({ db, blockId: randomUUID(), sessionId: scope.sessionId, tenantId: scope.tenantId,
+          generation: 0, expectedGeneration, receiptOnly: true, content: 'A compaction that would not have been smaller was not sent.',
+          intervention: { runId: run.id, reason: 'transcript_budget', sizeBefore: before.inputTokens, sizeAfter: after },
+          metadata: { schema: CANONICAL_AGENT_CHAT_COMPACTION_CHECKPOINT_SCHEMA, origin_run_id: run.id,
+            token_count_before_compaction: { source: 'estimate', inputTokens: before.inputTokens },
+            context_budget_report: { outcome: 'not_sent', count_method: before.source,
+              configured_threshold_tokens: policy.compressionTriggerTokens, effective_threshold_tokens: policy.effectivePromptTriggerTokens,
+              model_window_too_small: before.inputTokens > policy.contextWindowTokens },
+          } })
+        notSent.add(run)
+      }
+      return true
+    }
+    cut.note = null
+    // Without a note first: a note is not asked for a compaction that could not be sent.
+    if (await grows()) return
+    let note: CompactNote | undefined, noteTimeout = saved?.noteTimeout
     if (!host.mechanical) {
-      host.progress?.(true)
-      try {
-        const messages = !prior && chat.all.some(row => row.runId === chat.runId && (row.closed || row.disclosure))
-          ? [...request.messages.slice(0, request.messages.length - chat.tail.length), ...authorizedTail(chat)] : actual.messages
-        note = await writeCompactNote({ chatCompletionWithTools: send }, { ...actual, messages, beforeSend: checked(chat) }, inspectNote)
-      } finally { host.progress?.(false) }
+      const messages = !prior && chat.all.some(row => row.runId === chat.runId && (row.closed || row.disclosure))
+        ? [...request.messages.slice(0, request.messages.length - chat.tail.length), ...authorizedTail(chat)] : actual.messages
+      const asked = size(messages)
+      if (noteWouldTimeOut(noteTimeout, model.modelId, asked)) note = { note: null, reason: 'not_asked' }
+      else {
+        host.progress?.(true)
+        // The note is not streamed: without its own signal nothing would notice a stop before the model has answered.
+        const watch = host.watchStop?.()
+        try {
+          note = await writeCompactNote({ chatCompletionWithTools: send }, { ...actual, messages, beforeSend: checked(chat) }, inspectNote,
+            watch?.signal)
+        } finally {
+          watch?.release()
+          host.progress?.(false)
+        }
+        // A written note shows that the model answers again. Another failure says nothing about its time.
+        noteTimeout = note.note ? undefined : note.timedOut ? { model: model.modelId, size: asked } : noteTimeout
+      }
     }
     // A broker_ sign holds for this turn only. The stored note names what it stood for, and every later request gives that
     // its own sign, which opens.
@@ -115,11 +164,12 @@ export async function dispatchMainRequest(model: BoundModel, constants: ToolBrok
       tenantId: scope.tenantId, actorId: scope.userId, sessionId: scope.sessionId })) : null
     // The previous note was carried into this one. What it had seen stays bound, too.
     if (cut.note && cut.seen) cut.seen.refs = await openStartRefs(db, scope, [...new Set([...cut.seen.refs, ...prior?.note ? prior.seen?.refs ?? [] : []])])
-    pending = { before, cut, reason: note ? note.reason : 'sources_changed', reads: shorter.length }
+    if (cut.note && await grows()) return
+    pending = { before, cut, reason: note ? note.reason : 'sources_changed', reads: shorter.length, noteTimeout }
     return apply(chat, cut, generation)
   }, async after => {
     if (!pending) return
-    const { before, cut, reason, reads } = pending
+    const { before, cut, reason, reads, noteTimeout } = pending
     await request.beforeSend?.()
     await source!.verify()
     const policy = model.compactPolicy!
@@ -128,6 +178,7 @@ export async function dispatchMainRequest(model: BoundModel, constants: ToolBrok
       intervention: { runId: run.id, reason: 'transcript_budget', sizeBefore: before.inputTokens, sizeAfter: after.inputTokens },
       metadata: {
         schema: CANONICAL_AGENT_CHAT_COMPACTION_CHECKPOINT_SCHEMA, compact_view: cut, origin_run_id: run.id,
+        ...(noteTimeout && { note_timeout: noteTimeout }),
         read_summary_kind: cut.note ? 'model_written' : 'read_reference', original_bodies_retained: true,
         compacted_read_count: reads, compacted_source_count: reads, compacted_message_count: cut.keys.length,
         token_count_before_compaction: { source: 'estimate', inputTokens: before.inputTokens },

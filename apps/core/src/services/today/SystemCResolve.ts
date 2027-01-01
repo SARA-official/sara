@@ -6,6 +6,8 @@ import {earliestTodayCardDate} from './TodayCardDate'
 export interface SystemCResolvedSource {handle:number;ref:string;href:string|null;title:string;kind:string;at:string|null;source_refs:string[];artifact_ref?:string}
 export type SystemCResolvedMatter=Omit<TodayEditorialMatter,'effects'|'items'|'source_refs'|'primary_source'|'context_sources'|'deadline_evidence'|'deadline_uncertain'|'subscription_evidence'>&{decision_origin?:NonNullable<SystemCHandle['decision_origin']>;proposed_effects?:ProposedEffect[];source_refs:string[];source_handles:number[];primary_refs:string[];editorial_run_id?:string;entry_revision?:string;source_bindings?:SystemCSourceBinding[];owner_peer_keys?:string[];items:Array<SystemCResolvedSource&{role:string|null}>;category_label:string;card_date_at?:string|null}
 export interface SystemCLayer {
+  unavailable_refs?:string[]
+  withdrawn_sources?:Array<'deleted'|'access'|'unavailable'>
   version:1;input_hash:string;content_hash?:string;editorial_built_at:string;local_day?:string;time_zone?:string;
   greeting:{text:string;intro?:string;source_refs:string[];reused_from?:string}|null;
   sections:Record<TodayEditorialSection,{editorial_built_at:string;input_hash:string;matters:SystemCResolvedMatter[]}>;

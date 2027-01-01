@@ -247,6 +247,7 @@ describe('pipeline warning recovery', () => {
       expect.stringContaining('SARA-Aufgaben: 5 Fehler'),
     ])
     expect(JSON.stringify(findings.map(({ title, body }) => ({ title, body })))).not.toMatch(/Agent run|manual|heartbeat|evidence_research|Company Setup|raw_internal_key|Warnschwelle/)
+    expect(findings[0]?.translations?.en.body).toContain('Manually started tasks: 5 errors in the last 24 hours')
     expect(PIPELINE_THRESHOLDS.failure_count_24h).toBe(5)
   })
 })

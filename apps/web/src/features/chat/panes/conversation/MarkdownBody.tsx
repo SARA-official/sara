@@ -20,6 +20,9 @@
 import ReactMarkdown, { type Components } from 'react-markdown'
 import { memo, useMemo } from 'react'
 
+import { proseTable, proseTableContentClass } from '@/design-system/patterns/ProseTable'
+import { cn } from '@/design-system/utilities/cn'
+
 import type { ChatSourceView } from '../../model/read-model'
 import { CitationLink, citationNumberOf, citedSources, ownNumbers, remarkCitations } from './citations'
 
@@ -301,27 +304,22 @@ interface Cited {
   dress: (components: Components) => Components
 }
 
-// Keep the natural word width of short labels. Longer values can share the remaining space.
-function cellContentClass(value: string) {
-  return value.length > 12 ? `${styles.cellContent} ${styles.longContent}` : styles.cellContent
-}
-
 function MarkdownTable({ table, images, cited }: MarkdownTableProps) {
   const plain = images === 'alt' ? altCellComponents : cellComponents
   const components = cited ? cited.dress(plain) : plain
   return (
-    <div className={styles.tableScroller}>
-      <table className={styles.table}>
+    <div className={cn(proseTable.tableScroller, styles.tableScroller)}>
+      <table className={proseTable.table}>
         <thead>
           <tr>
             {table.headers.map((header, cellIndex) => (
               <th
                 key={`head-${cellIndex}`}
                 scope="col"
-                className={styles.tableHeadCell}
+                className={proseTable.tableHeadCell}
                 style={{ textAlign: table.alignments[cellIndex] }}
               >
-                <div className={cellContentClass(header)}>
+                <div className={proseTableContentClass(header)}>
                   <ReactMarkdown components={components} remarkPlugins={cited?.plugins}>{header}</ReactMarkdown>
                 </div>
               </th>
@@ -335,16 +333,16 @@ function MarkdownTable({ table, images, cited }: MarkdownTableProps) {
             return (
               <tr
                 key={`row-${rowIndex}`}
-                className={attention ? styles.tableRowAttention : undefined}
+                className={attention ? proseTable.tableRowAttention : undefined}
                 data-tone={attention ? 'attention' : undefined}
               >
                 {row.map((cell, cellIndex) => (
                   <td
                     key={`cell-${rowIndex}-${cellIndex}`}
-                    className={styles.tableCell}
+                    className={proseTable.tableCell}
                     style={{ textAlign: table.alignments[cellIndex] }}
                   >
-                    <div className={cellContentClass(cell)}>
+                    <div className={proseTableContentClass(cell)}>
                       <ReactMarkdown components={components} remarkPlugins={cited?.plugins}>{cell}</ReactMarkdown>
                     </div>
                   </td>

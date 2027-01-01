@@ -213,7 +213,11 @@ export function TodayScreen({ page, bootstrap, mailPreview = null, initialRail, 
     }).format(date)))
     return vienna(edition) !== vienna(now) || part(edition) !== part(now)
   }, [data.editorial_greeting_reused_at, nowIso])
+  const unavailable = data.withdrawn_sources ?? []
+  const withdrawalNote = unavailable.length ? t('stand.lostSources', { count: unavailable.length }) : undefined
+  const summaryLines = editorialHead ? (editorialHead.intro ? [editorialHead.intro] : []) : data.summary
   const greetingStandNote = [
+    ...unavailable.map((reason, index) => t(`stand.source_${reason}`, { number: index + 1 })),
     !editorialHead?.intro ? t('stand.introUnavailable') : undefined,
     deferredNote,
   ].filter(Boolean).join(' ') || undefined
@@ -537,9 +541,9 @@ export function TodayScreen({ page, bootstrap, mailPreview = null, initialRail, 
                       : data.greeting.name
                         ? t(`greeting.${data.greeting.part}`, { name: data.greeting.name })
                         : t(`greetingUnnamed.${data.greeting.part}`)}</h1>
-                    {(editorialHead ? (editorialHead.intro ? [editorialHead.intro] : []) : data.summary).map((line) => (
+                    {(summaryLines.length ? summaryLines : withdrawalNote ? [''] : []).map((line, index) => (
                       <p key={line} className={styles.summary}>
-                        {line}
+                        {line}{index === 0 && withdrawalNote ? (line ? ' ' : '') + withdrawalNote : null}
                       </p>
                     ))}
                     {unread === 'awaiting' ? (

@@ -62,6 +62,7 @@ import { CHAT_UPLOAD_ACCEPT } from '@/lib/chat-upload'
 import { canOpenProcessSettings, getChatFileLimitBytes } from '@/lib/chat-upload-limits'
 import {
   cancelActiveChatRun,
+  stopSentChatMessage,
   ChatApiRequestError,
   chatQueryKeys,
   rateChatMessage,
@@ -1469,21 +1470,30 @@ export function ChatScreen({
       ? [{ key: preset.preset, modelCode: preset.selection.model, selection: preset.selection }] : []),
     [enginePresetsQuery.data]
   )
-  const activeEnginePresetKey = enginePresets.find((preset) =>
+  const matchingPresets = enginePresets.filter((preset) =>
     preset.selection.model === activeModelCode && preset.selection.thinking === activeThinking &&
-    preset.selection.effort === activeEffort)?.key ?? null
+    preset.selection.effort === activeEffort)
+  // A new workspace's Auto and Fast name the same settings. Auto stores no selection of its own,
+  // so a stored one that matches both was picked as the other.
+  const activeEnginePresetKey = ((Object.keys(currentOverrides).length
+    ? matchingPresets.find((preset) => preset.key !== 'auto') : undefined) ?? matchingPresets[0])?.key ?? null
   const thinkingLoadFailed = thinkingOptionsQuery.isError && !chatSettings
   const configurationControl: ComposerChatConfiguration = {
     thinking: activeThinking,
     thinkingValues: chatSettings?.controls.thinking.values ?? [],
     thinkingDisabled: !chatSettings?.controls.thinking.enabled,
     thinkingReason: thinkingLoadFailed ? t('composer.palette.configuration.loadFailed')
-      : chatSettings?.controls.thinking.disabled_reason ?? null,
+      // Core says which values exist; the sentence is the interface's, in the reader's language.
+      : !chatSettings || chatSettings.controls.thinking.enabled ? null
+        : t(chatSettings.controls.thinking.values.includes('on')
+          ? 'composer.palette.configuration.thinkingAlwaysOn' : 'composer.palette.configuration.thinkingUnsupported',
+        { model: chatSettings.resolved?.model_label ?? activeModelLabel ?? '' }),
     effort: activeEffort,
     effortOptions: chatSettings?.controls.effort.options ?? [],
     effortDisabled: activeThinking === 'off' || !chatSettings?.controls.effort.options.length,
     effortReason: activeThinking === 'off' ? t('composer.palette.configuration.effortThinkingOff')
-      : activeThinking !== effectiveChatSelection?.thinking ? null : chatSettings?.controls.effort.disabled_reason ?? null,
+      : activeThinking !== effectiveChatSelection?.thinking || !chatSettings || chatSettings.controls.effort.options.length ? null
+        : t('composer.palette.configuration.effortNoLevels', { model: chatSettings.resolved?.model_label ?? activeModelLabel ?? '' }),
     detail: configurationLine,
     modelLabel: activeModelLabel,
     saving: updateChatThread.isPending || thinkingOptionsQuery.isFetching,
@@ -1929,7 +1939,29 @@ export function ChatScreen({
     () => [...uploadChips, ...assetPickChips],
     [assetPickChips, uploadChips]
   )
+  /** Stop for a message Core had not confirmed yet: the same outcome as the ordinary Stop, for its turn only. */
+  const stopSentMessage = useCallback(async (sentThreadId: string, messageRequestKey: string) => {
+    const isVisible = () => visibleConversationIdRef.current === sentThreadId
+    try {
+      const outcome = await stopSentChatMessage(sentThreadId, messageRequestKey)
+      if (outcome.message_accepted) {
+        // The next message waits for this answer, so the open stream can only be the stopped turn's.
+        if (outcome.cancelled && session.getState().threadId === sentThreadId) session.cancel()
+        if (isVisible()) {
+          setScreenEventKey(outcome.cancelled ? 'chat.events.cancelSucceeded' : 'chat.events.cancelNoActiveRun')
+        }
+      }
+      return outcome.message_accepted
+    } catch (error) {
+      if (isVisible()) setScreenEventKey('chat.events.cancelFailed')
+      throw error
+    } finally {
+      void queryClient.invalidateQueries({ queryKey: chatQueryKeys.thread(sentThreadId) }).catch(() => undefined)
+    }
+  }, [queryClient, session])
+
   const sendController = useChatSend({
+    stopSentMessage,
     companionPage: isCompanion ? companionPage : undefined,
     actorUserId: user?.id ?? null,
     threadId,

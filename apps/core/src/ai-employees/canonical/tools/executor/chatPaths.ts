@@ -57,7 +57,8 @@ export function rememberChatPaths(store: CanonicalAgentToolReferenceStore, input
   if (!key || !object(page) || !object(page.read_adapter_meta) || !object(page.provenance) ||
       !Array.isArray(page.provenance.source_refs) || !Array.isArray(page.records)) return
   const shape = page.read_adapter_meta.query_shape
-  if (shape !== 'chat.run_summary' && shape !== 'chat.topic_search' && shape !== 'chat.transcript' && shape !== 'chat.thread_recency') return
+  if (shape !== 'chat.run_summary' && shape !== 'chat.topic_search' && shape !== 'chat.transcript' &&
+      shape !== 'chat.thread_recency' && shape !== 'chat.transcript_count') return
   const bound = new Set(page.provenance.source_refs)
   const { add } = issuedPaths(store, key)
   for (const record of page.records) {

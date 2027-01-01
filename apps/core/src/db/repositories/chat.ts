@@ -47,7 +47,7 @@ export function getSourceTurnForMessage(scope: TenantScope, input: { threadId: s
 export function lockHandoffTurn(scope: TenantScope, input: { threadId: string; turnId: string }) {
   return tenantSelect(scope, 'chat_turn')
     .select(['final_message_id', 'status', 'cancel_requested_at', 'agent_session_id', 'active_run_id'])
-    .where('thread_id', '=', input.threadId).where('id', '=', input.turnId).forUpdate().executeTakeFirst()
+    .where('thread_id', '=', input.threadId).where('id', '=', input.turnId).forNoKeyUpdate().executeTakeFirst()
 }
 
 export function getChatTurn(scope: TenantScope, turnId: string) {

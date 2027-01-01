@@ -53,7 +53,8 @@ vi.mock('../../ai-runtime/capabilities', () => ({
   getCapabilityByModel: mocks.getCapability,
   getProviderModelCapability: mocks.getProviderCapability,
 }))
-vi.mock('../ModelCapabilityService', () => ({ hydrateObservedModelCapability: mocks.hydrateCapability }))
+vi.mock('../ModelCapabilityService', () => ({ hydrateObservedModelCapability: mocks.hydrateCapability,
+  withEndpointModelFacts: async (_tenantId: string, capability: unknown) => capability }))
 vi.mock('../../ai-runtime/messages', () => ({
   fromCanonicalAgentMessages: (messages: unknown[]) => { mocks.convert(messages); return { value: messages } },
   validateCanonicalMessages: mocks.validate,

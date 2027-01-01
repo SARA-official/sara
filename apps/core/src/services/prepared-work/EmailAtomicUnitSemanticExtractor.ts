@@ -75,6 +75,7 @@ import {
   PREPARED_WORK_PROVIDER_KEY_WAITING_REASON,
   preparedWorkProviderKeyIssue,
 } from './PreparedWorkBudgetHold'
+import { ownServerThinkingOff } from '../ModelCapabilityService'
 
 const WORKLOAD = 'knowledge.generation' as const
 const SERVICE_PRINCIPAL = 'prepared-email-materialization'
@@ -736,6 +737,7 @@ export class OpenAIEmailAtomicUnitProvider implements EmailAtomicUnitProviderInv
         onProviderAttemptSettled: attemptId => { settledAttemptId = attemptId },
       }),
     })
+    const ownServer = await ownServerThinkingOff(input.tenantId, input.runtime.credentialId, input.runtime.model, this.db)
     const response = await unwrapAIBudgetExceededError(
       client.chat.completions.create({
         model: input.runtime.model,
@@ -749,6 +751,7 @@ export class OpenAIEmailAtomicUnitProvider implements EmailAtomicUnitProviderInv
           provider: input.runtime.providerName,
           model: input.runtime.model,
         }),
+        ...ownServer,
         messages: [
           { role: 'system', content: input.systemPrompt },
           { role: 'user', content: input.userPrompt },

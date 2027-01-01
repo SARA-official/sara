@@ -256,7 +256,9 @@ async function readCurrentChatMessage(
           AND membership.role IN ('admin', 'user')
       )`
     )
-  if (input.lockForWrite) query = query.forUpdate('message')
+  // A reader of the message: FOR NO KEY UPDATE keeps every change and delete of it waiting, and lets a
+  // foreign key check of the turn that names it pass (scripts/architecture/lock-order.json).
+  if (input.lockForWrite) query = query.forNoKeyUpdate('message')
   const message = await query.executeTakeFirst()
   if (
     !message ||

@@ -123,7 +123,7 @@ function makeDb() {
       'selectAll',
       'where',
       'whereRef',
-      'forUpdate',
+      'forUpdate', 'forNoKeyUpdate',
       'orderBy',
       'limit',
       'offset',

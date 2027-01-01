@@ -174,6 +174,11 @@ function fakeCardDb(
           afterLock?.()
           return query
         },
+        forNoKeyUpdate: () => {
+          expect(inTransaction).toBe(true)
+          afterLock?.()
+          return query
+        },
         executeTakeFirst: async () => {
           if (technicalFailure === 'select') throw new Error('turn lookup failed')
           expect(filters).toContainEqual(['tenant_id', TENANT_ID])

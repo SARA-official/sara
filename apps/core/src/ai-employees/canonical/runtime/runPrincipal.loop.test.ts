@@ -1007,7 +1007,7 @@ function fakeDb(): any {
               condition
                 ? callback(builder(op, table, locked, toolScopeRefresh))
                 : builder(op, table, locked, toolScopeRefresh)
-          if (prop === 'forUpdate') return () => builder(op, table, true, toolScopeRefresh)
+          if ((prop === 'forUpdate' || prop === 'forNoKeyUpdate')) return () => builder(op, table, true, toolScopeRefresh)
           if (prop === 'then') return undefined
           return (..._args: unknown[]) => builder(op, table, locked, toolScopeRefresh)
         },

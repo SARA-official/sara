@@ -20,6 +20,7 @@ import { createProgramCursors } from '../sdk/sdkHost'
 import { resolveNowInReads } from '../sdk/chatReads'
 import { bindAnswerPaths } from '../tools/executor/chatPaths'
 import { createMailPaths } from './mailWave'
+import { rememberEarlierMailRead } from '../tools/executor/principalMailExposure'
 import { LATEST_MAIL, latestMailCall } from './latestMail'
 import { CHAT_PROGRAM } from '../sdk/chatProgram'
 import { answerIdentity } from './model'
@@ -59,6 +60,7 @@ export function createChatBroker(start: ChatStart, active: ActiveChat, openRecor
   turn.readOrderedKnowledge = costs.whileReading(
     createChatKnowledgeReader(db, { tenantId, actorId, runId, userText: start.input.userText }, search))
   const referenceStore = createCanonicalAgentToolReferenceStore()
+  rememberEarlierMailRead(referenceStore, start.originals, actorId)
   bindAnswerPaths(referenceStore, { tenantId, userId: actorId, runtime: { runId } }, threadId,
     start.exchange?.answer?.id, start.selection?.answer.id)
   // Bind only rechecked originals from this session. A title in a previous message is not a grant.

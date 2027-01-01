@@ -152,7 +152,9 @@ export async function admitStoppedChatSteps<T extends Step>(db: Kysely<Database>
 
   /** Null means the stored row cannot prove what it shows. */
   const evidenceOf = (step: Step): ChatSdkReadEvidence | 'none' | null => {
-    if (step.tool_key === 'code.run') return programs.get(step.id ?? '') ?? null
+    // A program that was still running has no result yet, so there is nothing it could show.
+    const nothingYet = step.status === 'running' && !Object.keys(object(step.result_json)).length
+    if (step.tool_key === 'code.run') return programs.get(step.id ?? '') ?? (nothingYet ? 'none' : null)
     const stored = object(step.result_json)
     const result = Object.hasOwn(stored, 'tool_result') ? stored.tool_result : stored
     try {

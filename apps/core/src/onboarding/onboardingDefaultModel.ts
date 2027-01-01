@@ -1,7 +1,8 @@
 import { isDeepStrictEqual } from 'node:util'
 import { getCapabilityByModel } from '../ai-runtime/capabilities'
+import { thinkingCanBeSwitchedOff, THINKING_OFF } from '../ai-runtime/capabilities/thinkingLevel'
 import { chatThinkingFields } from '../ai-runtime/profiles/chatSettings'
-import { carriesSeededModel, RuntimeProfileService } from '../ai-runtime/profiles/RuntimeProfileService'
+import { carriesSeededModel, CHAT_FAST_PROFILE_KEY, RuntimeProfileService } from '../ai-runtime/profiles/RuntimeProfileService'
 import { CHAT_SETTING_PROFILE_KEY } from '../ai-runtime/workloads/catalog'
 import { listTenantCatalogModels } from '../services/ApiKeyService'
 import { hydrateObservedModelCapability } from '../services/ModelCapabilityService'
@@ -19,8 +20,8 @@ type DefaultModelChoice = {
 }
 
 // The first is behind `global.default` and `canonical_agent.chat`: background work, routines, and whether
-// chat can run at all. The second is what a message uses.
-const PROFILE_KEYS = ['default.fast_chat', CHAT_SETTING_PROFILE_KEY] as const
+// chat can run at all. The second is what a message uses. The third is "Fast": the same model without thinking.
+const PROFILE_KEYS = ['default.fast_chat', CHAT_SETTING_PROFILE_KEY, CHAT_FAST_PROFILE_KEY] as const
 
 function unavailable(message: string) {
   return new OperationError(message, 'ONBOARDING_MODEL_UNAVAILABLE', 409)
@@ -44,12 +45,14 @@ export async function setOnboardingDefaultModel(choice: DefaultModelChoice, keys
     tenantId, provider: catalogModel.catalog_provider, nativeModel: catalogModel.id, capability: baseCapability,
   })
   const service = new RuntimeProfileService()
-  const thinkingOff = { thinking_enabled: false, reasoning_enabled: false, reasoning_effort: null, thinking_config: {} }
-  const update = {
-    model: modelId, provider: capability.provider, protocol: capability.protocol,
-    ...(effort ? chatThinkingFields({ fields: thinkingOff, capability, thinking: 'on', effort }) : thinkingOff),
+  const binding = { model: modelId, provider: capability.provider, protocol: capability.protocol }
+  const chosen = {
+    ...binding,
+    ...(effort ? chatThinkingFields({ fields: THINKING_OFF, capability, thinking: 'on', effort }) : THINKING_OFF),
   }
+  const fast = thinkingCanBeSwitchedOff(capability) ? { ...binding, ...THINKING_OFF } : chosen
   for (const key of keys) {
+    const update = key === CHAT_FAST_PROFILE_KEY ? fast : chosen
     const profile = await service.getProfileByKey(tenantId, key)
     if (!profile) throw unavailable('The workspace chat profile is unavailable.')
     if (Object.entries(update).every(([field, value]) => isDeepStrictEqual(profile[field as keyof typeof update], value))) continue

@@ -163,7 +163,7 @@ describe('fallback correction with a stale selected target',()=>{
         if(table==='agent_session_run')return {id:s.runId}
         return rows[table]
       }
-      const q:any={select:()=>q,selectAll:()=>q,distinct:()=>q,innerJoin:()=>q,orderBy:()=>q,forShare:()=>q,forUpdate:()=>q,
+      const q:any={select:()=>q,selectAll:()=>q,distinct:()=>q,innerJoin:()=>q,orderBy:()=>q,forShare:()=>q,forUpdate:()=>q, forNoKeyUpdate: ()=>q,
         where:(key:string,_op:unknown,value:unknown)=>{filters.push([key,value]);return q},
         executeTakeFirst:async()=>one(),execute:async()=>table==='chat_messages'?messages.slice(0,2):[]}
       return q

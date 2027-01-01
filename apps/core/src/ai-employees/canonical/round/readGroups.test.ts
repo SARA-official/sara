@@ -30,6 +30,15 @@ it('leaves refusals, authority fields, broken groups and ordinary calls as they 
         ({ ...raw, arguments: { reads } }))]) expect(openedReadGroup(original as never)).toBe(original)
 })
 
+it('opens a group whose German quote was closed with a straight one, with every character unchanged', () => {
+  const reads = [{ domain: 'email', read_mode: 'list', answer_contract: 'list', status_message: 'Ich lese „TEST Reihe" von 2028.' },
+    { domain: 'email', read_mode: 'list', answer_contract: 'list', direction: 'inbound' }]
+  const written = JSON.stringify(reads).replace('Reihe\\"', 'Reihe"')
+  expect(() => JSON.parse(written)).toThrow()
+  const opened = openedReadGroup({ id: 'outer', name: 'workspace_read', arguments: { reads: written } })
+  expect(expandWorkspaceReadCalls([{ ...opened, payload: opened.arguments }]).map(call => call.payload)).toEqual(reads)
+})
+
 it('opens each knowledge detail as its own read and preserves conflicting selectors for refusal', () => {
   const read = { domain: 'knowledge', read_mode: 'detail', answer_contract: 'research' }
   const record_refs = ['Atomic unit 5', 'Atomic unit 6', 'Atomic unit 7']

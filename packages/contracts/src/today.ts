@@ -261,6 +261,7 @@ export const todayBriefPageSchema = z.object({
   editorial_greeting_reused_at: z.string().datetime({offset:true}).optional(),
   /** Separate C introduction; absent in legacy editions. Never derive this by cutting the greeting. */
   editorial_intro: z.string().optional(),
+  withdrawn_sources: z.array(z.enum(['deleted', 'access', 'unavailable'])).optional(),
   summary: z.array(z.string()), day: todayBriefDaySchema, items: z.array(todayBriefItemSchema),
   atHand: z.object({ resume: todayBriefResumeSchema, recent: z.array(todayBriefRecentSchema),
     tasks: z.object({ total: z.number(), items: z.array(todayBriefTaskSchema) }), priorities: z.array(todayBriefPrioritySchema),

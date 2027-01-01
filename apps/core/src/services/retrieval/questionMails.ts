@@ -73,7 +73,7 @@ function scoreWords(rows: readonly (QuestionMail & { held: string[] })[], words:
 }
 
 export type TermMail = QuestionMail & { subject: string | null; from_email_norm: string | null; from_name: string | null; match_subject: boolean; match_sender: boolean
-  match_phrase: boolean; full_word: boolean; spam: boolean; hit_kinds: string[]; matched_terms: number[] }
+  match_phrase: boolean; full_word: boolean; spam: boolean; hit_kinds: string[]; matched_terms: number[]; forms: string[]; named: string[]; automatic: boolean }
 /** The mails that hold search terms, named by the one mail search that the mail lists of the user ask too: parts of words, whole
  * words and recipients. One statement names them, checks the rights and reads what their order needs. No text is read here. */
 export async function mailsByTerms(trx: Transaction<Database>, scope: Pick<Scope, 'where' | 'effectiveAt'>, input: EmailSearchInput & {
@@ -85,10 +85,10 @@ export async function mailsByTerms(trx: Transaction<Database>, scope: Pick<Scope
   const alone = input.forms || input.phrase === input.words
   const { rows } = await sql<TermMail>`WITH hit AS MATERIALIZED (${hits}), word_mail AS ${input.forms ? sql`MATERIALIZED (${wholeWordMails(input.tenantId, sql`ARRAY(SELECT id FROM hit)`, input.phrase, input.forms)})`
     : stands(input.words)}${alone ? sql`` : sql`, phrase_mail AS ${stands(input.phrase)}`}
-    SELECT mail.*,hit.hit_kinds,hit.matched_terms,mail.id IN (SELECT id FROM word_mail) AS full_word,
+    SELECT mail.*,hit.hit_kinds,hit.matched_terms,hit.forms,hit.named,mail.id IN (SELECT id FROM word_mail) AS full_word,
       ${alone ? sql`false` : sql`mail.id IN (SELECT id FROM phrase_mail)`} AS match_phrase
     FROM hit CROSS JOIN LATERAL (SELECT em.id,em.body_hash,em.updated_at,${scope.effectiveAt} AS effective_at,NULL::text AS noise_level,NULL::float8 AS score,em.subject,em.from_email_norm,em.from_name,
-      ${input.subjectMatch} AS match_subject,${input.senderMatch} AS match_sender,${emailRecognizedAsSpam('em')} AS spam
+      ${input.subjectMatch} AS match_subject,${input.senderMatch} AS match_sender,${emailRecognizedAsSpam('em')} AS spam,em.is_auto_generated AS automatic
       -- Each hit is looked up once by its key. As a join, the planner compared every hit with every mail.
       FROM public.email_message em WHERE em.id=hit.id AND ${scope.where} OFFSET 0) mail`.execute(trx)
   // One word is its own phrase. It is looked up once.

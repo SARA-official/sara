@@ -1118,7 +1118,7 @@ export async function userRoutes(fastify: FastifyInstance) {
           (profile) => profile.profile_key === 'default.fast_chat'
         )
         runtimeProfiles = {
-          default_fast_chat: globalDefault ? runtimeService.enrichProfile(globalDefault) : null,
+          default_fast_chat: globalDefault ? (await runtimeService.enrichObservedProfiles([globalDefault]))[0] : null,
         }
       } catch (profileError) {
         fastify.log.warn({ profileError }, 'Failed to load runtime profile summary')

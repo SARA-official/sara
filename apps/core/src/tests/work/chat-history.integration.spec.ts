@@ -13,7 +13,7 @@ import type { NativeToolTurnResult } from '../../ai-runtime/messages/chatTurnTyp
 const model = vi.hoisted(() => {
   process.env.AGENT_RUNTIME_DURABILITY_ENABLED ??= 'true'
   process.env.SARA_RUNTIME_ENVIRONMENT ??= 'dev'
-  return { latest: undefined as NativeToolTurnInput | undefined, rounds: undefined as undefined | Iterator<object>, shown: [] as string[], bodies: [] as string[],
+  return { latest: undefined as NativeToolTurnInput | undefined, rounds: undefined as undefined | Iterator<object>, during: undefined as undefined | (() => Promise<void>), shown: [] as string[], bodies: [] as string[],
     turns: [] as { role: string; content: string }[][], selected: 'chat-model:v1:deepseek:deepseek_chat_completions:tLDnI965-vfsdjRMRjHQGia-YxYkk9oPGLHq8B0j04A:ZGVlcHNlZWstZmxhc2g' }
 })
 vi.mock('../../ai-employees/canonical/round/model', () => ({
@@ -24,6 +24,7 @@ vi.mock('../../ai-employees/canonical/round/model', () => ({
       model.latest = { ...request, messages: [...request.messages] }
       model.shown.push(request.messages.map(message => String(message.content)).join('\n'))
       model.turns.push(request.messages.map(message => ({ role: message.role, content: String(message.content) })))
+      await model.during?.()
       const { value: round, done } = model.rounds!.next()
       if (done) throw new Error('NO_ROUND_LEFT')
       return { content: '', toolCalls: [], stopReason: 'stop', ...round } as unknown as NativeToolTurnResult
@@ -40,6 +41,7 @@ vi.mock('../../routes/chat/chatEnginePresets', async original => {
 })
 
 import { renderCompactHistory } from '../../ai-employees/canonical/runtime/compactProjection'
+import { threadPath, UNKNOWN_CHAT_PATH } from '../../ai-employees/canonical/tools/executor/chatPaths'
 import { runCanonicalTurn } from '../../ai-employees/canonical/runtime/coordinator'
 import { closeDatabase, getDatabase } from '../../config/database'
 import { readChatHistory } from '../../db/operations/chatHistory'
@@ -48,6 +50,7 @@ import { messageRoutes } from '../../routes/chat/messages'
 import { threadRoutes } from '../../routes/chat/threads'
 import { chatAdmissionService } from '../../services/chat/ChatAdmissionService'
 import { chatTurnLifecycleService } from '../../services/chat/ChatTurnLifecycleService'
+import { persistChatSemanticNotice, runStoppedSemanticFields } from '../../services/chat/chatSemanticMessages'
 import { runWithDatabaseTenantContext } from '../../services/DatabaseTenantContext'
 import { policyService } from '../../services/PolicyService'
 import { admin, insert, newApp, newTenant, type Person, type Tenant } from './work-fixture'
@@ -385,4 +388,240 @@ it('is done with the whole chat before the interim answer of a stopped turn, so 
   expect(await turns()).toEqual([{ message: first.id, status: 'cancelled' }, { message: next!.id, status: 'queued' }])
   const { rows } = await admin.query(`SELECT processed_at FROM agent_session_pending_event WHERE dedupe_key=$1`, [`chat:user_message:${thread}:${next!.id}`])
   expect(rows).toEqual([{ processed_at: null }])
+})
+
+it('says in the chat that a run was stopped when nothing had been done yet', async () => {
+  const thread = await open(alpha)
+  model.during = async () => {
+    model.during = undefined
+    await http.call(alpha, 'POST', `/api/chat/threads/${thread}/cancel-active`, {}, 200)
+  }
+  const stopped = await ask(alpha, thread, 'Warte', says('Zu spät.'))
+  expect(stopped.turn).toMatchObject({ status: 'cancelled', final_message_id: expect.any(String) })
+  const { rows } = await admin.query(`SELECT id, message_key FROM chat_messages WHERE thread_id = $1 AND role <> 'user'`, [thread])
+  expect(rows).toEqual([{ id: stopped.turn.final_message_id, message_key: 'chat.runtime.stopped' }])
+})
+
+it('says it for every message that was stopped before its run began, once each, also if the open stream says it too', async () => {
+  const thread = await open(alpha)
+  for (const [at, text] of ['Erstens', 'Zweitens'].entries()) {
+    const message = await http.call<{ id: string }>(alpha, 'POST', `/api/chat/threads/${thread}/messages`, { content: text }, 201)
+    await http.call(alpha, 'POST', `/api/chat/threads/${thread}/cancel-active`, {}, 200)
+    const { rows: [turn] } = await admin.query('SELECT * FROM chat_turn WHERE user_message_id = $1', [message.id])
+    // No final message: an approval that waited for this answer is still handed to the next turn.
+    expect(turn).toMatchObject({ status: 'cancelled', active_run_id: null, final_message_id: null })
+    await as(alpha, () => persistChatSemanticNotice({ db: getDatabase(), threadId: thread, sessionId: turn.agent_session_id,
+      runId: null, turnId: turn.id, fields: runStoppedSemanticFields(null) }))
+    const { rows } = await admin.query(`SELECT chat_turn_id, message_key FROM chat_messages WHERE thread_id = $1 AND role <> 'user' ORDER BY created_at`, [thread])
+    expect(rows).toHaveLength(at + 1)
+    expect(rows[at]).toEqual({ chat_turn_id: turn.id, message_key: 'chat.runtime.stopped' })
+  }
+})
+
+/** A message as the browser sends it, under the Idempotency-Key that names it for Stop. */
+async function send(who: Person, thread: string, content: string, key: string = randomUUID()) {
+  const message = await http.call<{ id: string }>({ ...who, headers: { ...who.headers, 'idempotency-key': key } },
+    'POST', `/api/chat/threads/${thread}/messages`, { content }, 201)
+  return { id: message.id, key }
+}
+type Stopped = { cancelled: boolean; message_accepted: boolean; run_id: string | null; cancelled_chat_turn_ids: string[] }
+const stopByKey = <T = Stopped>(who: Person, thread: string, key: string, expected = 200) =>
+  http.call<T>(who, 'POST', `/api/chat/threads/${thread}/cancel-active`, { message_request_key: key }, expected)
+const turnsOf = async (thread: string) => (await admin.query(
+  'SELECT id, user_message_id AS message, status FROM chat_turn WHERE thread_id=$1 ORDER BY created_at,id', [thread])).rows
+const written = async (thread: string) => (await admin.query(
+  `SELECT content, message_key FROM chat_messages WHERE thread_id=$1 AND role <> 'user' ORDER BY created_at,id`, [thread])).rows
+const nothingStopped = { ok: true, cancelled: false, cancelled_chat_turn_ids: [] }
+
+it('stops the running turn of a message named by its key, once, and changes nothing on a repeat', async () => {
+  const thread = await open(alpha)
+  const first = await send(alpha, thread, 'Warte')
+  let answers: Stopped[] = []
+  model.during = async () => {
+    model.during = undefined
+    answers = await Promise.all([stopByKey(alpha, thread, first.key), stopByKey(alpha, thread, first.key)])
+  }
+  await answer(alpha, thread, says('Zu spät.'))
+  const [turn] = await turnsOf(thread)
+  expect(turn).toMatchObject({ message: first.id, status: 'cancelled' })
+  expect(answers.map(one => one.message_accepted)).toEqual([true, true])
+  expect(answers.filter(one => one.cancelled)).toEqual([expect.objectContaining({ cancelled_chat_turn_ids: [turn.id], run_id: expect.any(String) })])
+  const { rows: runs } = await admin.query('SELECT stop_reason, finished_at FROM agent_session_run WHERE chat_turn_id=$1', [turn.id])
+  expect(runs).toEqual([{ stop_reason: 'cancelled_by_user', finished_at: expect.any(Date) }])
+  const line = [{ content: null, message_key: 'chat.runtime.stopped' }]
+  expect(await written(thread)).toEqual(line)
+  expect(await stopByKey(alpha, thread, first.key)).toMatchObject({ ...nothingStopped, message_accepted: true })
+  expect(await written(thread)).toEqual(line)
+})
+
+it('stops the old turn by its key while a newer message is already there, which then gets its answer', async () => {
+  const thread = await open(alpha)
+  const first = await send(alpha, thread, 'Schreib sehr lange')
+  let next!: { id: string }, stopped!: Stopped
+  const dispatch = vi.mocked(chatTurnLifecycleService.dispatchNext)
+  model.during = async () => {
+    model.during = undefined
+    next = await send(alpha, thread, 'Was ist 17 plus 25?')
+    dispatch.mockClear()
+    stopped = await stopByKey(alpha, thread, first.key)
+  }
+  await answer(alpha, thread, says('Zu spät.'))
+  const [old] = await turnsOf(thread)
+  expect(stopped).toMatchObject({ cancelled: true, message_accepted: true, cancelled_chat_turn_ids: [old.id] })
+  expect(dispatch).toHaveBeenCalledWith(expect.objectContaining({ tenantId: alpha.tenantId, threadId: thread, startRequestExecution: true }))
+  const second = await answer(alpha, thread, says('42'))
+  expect(second.status, second.start).toBe('completed')
+  expect(second.stored.content).toContain('42')
+  expect(await turnsOf(thread)).toMatchObject([{ message: first.id, status: 'cancelled' }, { message: next.id, status: 'completed' }])
+})
+
+it('stops a waiting turn by its key and lets the running one go on', async () => {
+  const thread = await open(alpha)
+  const first = await send(alpha, thread, 'Erstens')
+  let waiting!: { id: string; key: string }, stopped!: Stopped
+  model.during = async () => {
+    model.during = undefined
+    waiting = await send(alpha, thread, 'Zweitens')
+    stopped = await stopByKey(alpha, thread, waiting.key)
+  }
+  const run = await answer(alpha, thread, says('Erste Antwort.'))
+  expect(run.status, run.start).toBe('completed')
+  const turns = await turnsOf(thread)
+  expect(turns).toMatchObject([{ message: first.id, status: 'completed' }, { message: waiting.id, status: 'cancelled' }])
+  expect(stopped).toMatchObject({ cancelled: true, message_accepted: true, cancelled_chat_turn_ids: [turns[1].id] })
+  expect(await written(thread)).toEqual([{ content: null, message_key: 'chat.runtime.stopped' },
+    { content: expect.stringContaining('Erste Antwort.'), message_key: null }])
+})
+
+it('keeps a finished answer and a later turn, and finds nothing under an unknown key', async () => {
+  const thread = await open(alpha)
+  const first = await send(alpha, thread, 'Erstens')
+  await answer(alpha, thread, says('Fertig.'))
+  const later = await send(alpha, thread, 'Zweitens')
+  const before = [await turnsOf(thread), await written(thread)]
+  expect(await stopByKey(alpha, thread, first.key)).toMatchObject({ ...nothingStopped, message_accepted: true })
+  expect(await stopByKey(alpha, thread, randomUUID())).toMatchObject({ ...nothingStopped, message_accepted: false })
+  expect([await turnsOf(thread), await written(thread)]).toEqual(before)
+  expect(before[0]).toMatchObject([{ message: first.id, status: 'completed' }, { message: later.id, status: 'queued' }])
+})
+
+it('finds nothing under the key of another member or of another chat', async () => {
+  const theirs = await open(alpha.member)
+  const member = await send(alpha.member, theirs, 'Fremd')
+  const own = await open(alpha)
+  const mine = await send(alpha, own, 'Mein')
+  const unknown = { ...nothingStopped, message_accepted: false }
+  expect(await stopByKey(alpha, own, member.key)).toMatchObject(unknown)
+  expect(await stopByKey(alpha, await open(alpha), mine.key)).toMatchObject(unknown)
+  // The owner of the workspace is its admin. A key still names only a message the caller sent.
+  const foreign = await http.app.inject({ method: 'POST', url: `/api/chat/threads/${theirs}/cancel-active`,
+    payload: { message_request_key: member.key }, headers: alpha.headers })
+  console.log('ADMIN_WITH_FOREIGN_KEY', foreign.statusCode, foreign.body)
+  expect(foreign.statusCode === 404 || foreign.json().message_accepted === false, foreign.body).toBe(true)
+  await stopByKey(alpha.member, own, mine.key, 404)
+  expect(await turnsOf(theirs)).toMatchObject([{ message: member.id, status: 'queued' }])
+  expect(await turnsOf(own)).toMatchObject([{ message: mine.id, status: 'queued' }])
+  expect(await stopByKey(alpha.member, theirs, member.key)).toMatchObject({ cancelled: true, message_accepted: true })
+})
+
+it('waits for a message that is still being accepted, and says when it does not know', async () => {
+  const thread = await open(alpha)
+  const key = randomUUID()
+  let entered!: () => void, release!: () => void
+  const admitting = new Promise<void>(resolve => { entered = resolve })
+  const held = new Promise<void>(resolve => { release = resolve })
+  const create = chatTurnLifecycleService.createOrGet.bind(chatTurnLifecycleService)
+  const holding = vi.spyOn(chatTurnLifecycleService, 'createOrGet')
+    .mockImplementationOnce(async (...input) => { entered(); await held; return create(...input) })
+  try {
+    const posting = send(alpha, thread, 'Noch unterwegs', key)
+    await admitting
+    expect(await turnsOf(thread)).toEqual([])
+    vi.stubEnv('SARA_CHAT_TEST_TIMEOUT_OVERRIDE_ENABLED', '1')
+    const impatient = { ...alpha, headers: { ...alpha.headers, 'x-sara-chat-test-timeout-ms': '50' } }
+    expect(await stopByKey<{ error: { code: string } }>(impatient, thread, key, 503))
+      .toMatchObject({ error: { code: 'CHAT_SEND_OUTCOME_UNKNOWN' } })
+    let answered = false
+    const stopping = stopByKey(alpha, thread, key).then(result => { answered = true; return result })
+    await new Promise(resolve => setTimeout(resolve, 1_500))
+    expect(answered).toBe(false)
+    release()
+    const message = await posting
+    const result = await stopping
+    const [turn] = await turnsOf(thread)
+    expect(turn).toMatchObject({ message: message.id, status: 'cancelled' })
+    expect(result).toMatchObject({ cancelled: true, message_accepted: true, cancelled_chat_turn_ids: [turn.id] })
+  } finally { release(); holding.mockRestore(); vi.unstubAllEnvs() }
+})
+
+it('refuses a message key together with a waiting turn, and a key that cannot be one', async () => {
+  const thread = await open(alpha)
+  const first = await send(alpha, thread, 'Erstens')
+  const url = `/api/chat/threads/${thread}/cancel-active`
+  await http.refused(alpha, 'POST', url, { message_request_key: first.key, waiting_turn_id: randomUUID() }, 400)
+  await http.refused(alpha, 'POST', url, { message_request_key: 'kurz' }, 400)
+  expect(await turnsOf(thread)).toMatchObject([{ message: first.id, status: 'queued' }])
+})
+
+/** A stored chat of one message, with the path the reader gives it. */
+async function stored(who: Person, title: string, said: string, minute: number) {
+  const at = new Date(Date.UTC(2026, 0, 5, 8, minute, 0, 123))
+  const thread = await insert('chat_threads', { tenant_id: who.tenantId, owner_user_id: who.userId, title, visibility: 'private', created_at: at })
+  await insert('chat_messages', { thread_id: thread.id, role: 'user', content: said })
+  return { id: thread.id, path: threadPath({ created_at: at.toISOString() })! }
+}
+const transcript = (record_ref: string, answer_contract = 'list') => ({ domain: 'chat', read_mode: 'transcript', answer_contract, record_ref })
+const added = (shown: string[], round: number) => shown[round]!.slice(shown[round - 1]!.length)
+const refusals = (text: string) => text.split(UNKNOWN_CHAT_PATH.slice(0, 45)).length - 1
+
+it('opens every chat path a program result showed, and no other', async () => {
+  const about = 'Zum Lektorat der Website sprachen wir über Korrekturen, Absätze und Überschriften. '.repeat(30)
+  // One page holds 50 conversations. With these titles and passages it is larger than a direct answer.
+  const title = ' über Korrekturen, Absätze, Überschriften und die Reihenfolge der Seiten auf der Website'.repeat(2)
+  for (let n = 10; n < 80; n++) await stored(alpha, `Lektorat Notiz ${n}${title}`, `${about}Marke-${n}-Ende`, n)
+  const unseen = await stored(alpha, 'Einkauf', 'Marke-Unseen-Ende', 100)
+  const theirs = await stored(alpha.member, 'Lektorat fremd', `${about}Marke-Fremd-Ende`, 101)
+  const thread = await open(alpha)
+  let paths: [string, string][] = [], cited: string[] = []
+  const turn = await ask(alpha, thread, 'Suche alte Chats', function* () {
+    yield calls('sara_code_mode', { source: `const hits = await sara.data.query({ entity: 'chat', filter: [{ field: 'text', comparison: 'text', value: 'Lektorat' }], page: { size: 100 } })
+return { page_chars: JSON.stringify({ ...hits, items: undefined, source: undefined }).length, items: hits.items.map(c => ({ title: c.title, ref: c.ref })) }` })
+    paths = [...model.shown.at(-1)!.matchAll(/`Lektorat Notiz (\d\d)[^`]*` · record_ref `(Chat [^`]+ Vienna)`/g)].map(found => [found[1]!, found[2]!])
+    // A conversation that is not opened below, so that only the program page can give it its number and card.
+    cited = [...model.shown.at(-1)!.matchAll(/### \[(\d+)\] `Lektorat Notiz (\d\d)/g)].find(found => found[2] === paths[5]![0])?.slice(1) ?? []
+    const message = /record_ref `(Chat [^`]+ \/ [^`]+ Vienna)`/.exec(model.shown.at(-1)!)?.[1]
+    yield calls('workspace_read', { reads: [transcript(paths[0]![1]), transcript(message!), transcript(unseen.path), transcript(theirs.path)] })
+    yield { content: `Gelesen [${cited[0]}].` }
+  })
+  // The page the program received is larger than one direct answer may be (65,536 bytes). The host adds an id to
+  // each record, under 3,000 characters in all, so the margin keeps the reader's own page above the limit too.
+  const { rows: [program] } = await admin.query(`SELECT result_json::text AS result FROM agent_session_step WHERE tool_key = 'code.run' ORDER BY created_at DESC LIMIT 1`)
+  const size = Number(/page_chars\D+(\d+)/.exec(program.result)?.[1])
+  expect(size).toBeGreaterThan(68_600)
+  // Every conversation of that page has a number, and the answer gets the card of the one it cites, no other.
+  expect(turn.shown[1]).not.toMatch(/### `Lektorat Notiz/)
+  const { rows: [answered] } = await admin.query(`SELECT sources FROM chat_messages WHERE thread_id = $1 AND role = 'assistant'`, [thread])
+  console.log('PROGRAM_PAGE', size, 'numbered headings', (turn.shown[1]!.match(/### \[\d+\] `Lektorat Notiz/g) ?? []).length, 'cards', answered.sources?.length)
+  expect(answered.sources).toEqual([expect.objectContaining({ title: expect.stringContaining(`Lektorat Notiz ${cited[1]} `), citation_number: Number(cited[0]) })])
+  expect(paths.length).toBeGreaterThan(40)
+  const opened = added(turn.shown, 2)
+  expect(opened).toContain(`Marke-${paths[0]![0]}-Ende`)
+  expect(refusals(opened)).toBe(2)
+  expect(opened).not.toContain('Marke-Unseen-Ende')
+  expect(turn.shown.join('\n')).not.toContain('Marke-Fremd-Ende')
+  // Today's behaviour one turn later, for the report: does a path the conversation still shows open without a new search?
+  const later = await ask(alpha, thread, 'Öffne noch einen', read(transcript(paths[1]![1])))
+  console.log('EARLIER_TURN_PATH', added(later.shown, 1).includes(`Marke-${paths[1]![0]}-Ende`) ? 'opened' : 'refused')
+})
+
+it('opens the path that the message count of one chat showed', async () => {
+  const counted = await stored(alpha, 'Zaehlprobe', 'Marke-Zaehl-Ende', 105)
+  const thread = await open(alpha)
+  const turn = await ask(alpha, thread, 'Wie viele Nachrichten?', function* () {
+    yield calls('workspace_read', { reads: [transcript(`chat_thread:${counted.id}`, 'aggregate')] })
+    const path = /record_ref `(Chat [^`]+ Vienna)`/.exec(model.shown.at(-1)!.slice(model.shown[0]!.length))?.[1]
+    yield calls('workspace_read', { reads: [transcript(path!)] })
+    yield { content: 'Gelesen.' }
+  })
+  expect(added(turn.shown, 2)).toContain('Marke-Zaehl-Ende')
 })

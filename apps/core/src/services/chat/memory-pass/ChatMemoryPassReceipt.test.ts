@@ -51,7 +51,7 @@ function fixture(status:string,updatedAt:Date,result:unknown, previousResults: u
      }
      return q
     },
-    innerJoin: () => q, orderBy: () => q, forUpdate: () => q,
+    innerJoin: () => q, orderBy: () => q, forUpdate: () => q, forNoKeyUpdate: () => q,
     clearOrderBy: () => q, clearLimit: () => q, clearOffset: () => q, limit: () => q,
     executeTakeFirst: async () => {
      if (table === 'prepared_job as job') {

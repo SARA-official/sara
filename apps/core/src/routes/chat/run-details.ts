@@ -616,7 +616,7 @@ export async function chatRunDetailsRoutes(fastify: FastifyInstance) {
       }
       const replacementKind = reason === 'read_reference_projection' || reason === 'read_notes_projection'
         ? 'pointers' : budget.replacement_kind === 'full_compaction' || budget.outcome === 'full_compaction'
-          ? 'full_compaction' : null
+          ? 'full_compaction' : budget.outcome === 'not_sent' ? 'none' : null
       return { event_id: event.id, occurred_at: event.occurred_at ?? event.created_at,
         checkpoint_id: checkpoint?.id ?? null, generation: checkpoint?.generation ?? null,
         message_count: number(checkpoint?.message_count),
@@ -631,7 +631,7 @@ export async function chatRunDetailsRoutes(fastify: FastifyInstance) {
         trigger_cached_input_tokens: triggerSource === 'provider' ? boundedTriggerCount(trigger.cachedInputTokens) : null,
         trigger_new_input_tokens: triggerSource === 'provider' ? boundedTriggerCount(trigger.newInputTokens) : null,
         replacement_kind: replacementKind,
-        note_status: ['failed', 'empty', 'unfinished', 'written', 'sources_changed'].includes(String(budget.note_status))
+        note_status: ['failed', 'empty', 'unfinished', 'written', 'sources_changed', 'not_asked'].includes(String(budget.note_status))
           ? string(budget.note_status) : null,
         model_window_too_small: boolean(budget.model_window_too_small),
         // No existing authorized pre-generation original reader: do not invent a link to a

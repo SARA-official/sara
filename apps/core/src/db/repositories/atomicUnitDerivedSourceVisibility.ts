@@ -137,7 +137,10 @@ export async function readWithheldDerivedChatNoteIds(
   return new Set(rows.rows.map(row => row.id))
 }
 
-export function withheldNoteIdsSql(notes: RawBuilder<unknown>) {
+export function withheldNoteIdsSql(notes: RawBuilder<unknown>,
+  /** What the surrounding statement has read already: the sources of these notes (unit_id, ref_id), and the hidden entries. Every
+   * further mention of a knowledge table plans its row rules once more. */
+  read?: { links: RawBuilder<unknown>; hidden: RawBuilder<unknown> }) {
   // Read each requested thread prefix once. Explicit sources have no time bound
   // and do not require a visible thread or even a visible message.
   return sql`WITH note AS MATERIALIZED (
@@ -162,14 +165,14 @@ export function withheldNoteIdsSql(notes: RawBuilder<unknown>) {
         (r.no_ai_usage OR r.deleted_at IS NOT NULL OR m.deleted_at IS NOT NULL
           OR m.superseded_by_message_id IS NOT NULL OR m.ai_context_enabled = false)
       FROM note n
-      CROSS JOIN LATERAL (
+      ${read ? sql`JOIN (${read.links}) link ON link.unit_id = n.id` : sql`CROSS JOIN LATERAL (
         SELECT s.source_object_ref_id AS ref_id FROM public.atomic_unit_derivation_source s
         WHERE s.tenant_id = n.tenant_id AND s.workspace_key = n.workspace_key AND s.unit_id = n.id
         UNION ALL
         SELECT e.evidence_object_ref_id FROM public.atomic_unit_evidence e
         WHERE e.tenant_id = n.tenant_id AND e.workspace_key = n.workspace_key AND e.unit_id = n.id
         OFFSET 0
-      ) link
+      ) link`}
       JOIN public.object_ref r ON r.tenant_id = n.tenant_id AND r.id = link.ref_id
       LEFT JOIN public.chat_messages m ON r.object_type = 'chat_message' AND m.id = r.object_id
     ), relevant AS (
@@ -177,29 +180,35 @@ export function withheldNoteIdsSql(notes: RawBuilder<unknown>) {
     ), markers AS MATERIALIZED (
       SELECT h.tenant_id, h.workspace_key, array_agg(h.unit_id) AS ids
       FROM (SELECT DISTINCT tenant_id, workspace_key FROM relevant) k
-      JOIN public.atomic_unit_sara_hidden_v1 h
+      JOIN ${read ? sql`(${read.hidden})` : sql`public.atomic_unit_sara_hidden_v1`} h
         ON h.tenant_id = k.tenant_id AND h.workspace_key = k.workspace_key
       GROUP BY h.tenant_id, h.workspace_key
     ), hidden_ref AS MATERIALIZED (
       -- A sole hidden unit exempts itself. With two distinct hidden units every
       -- note has a hidden sibling. Repeated links from one unit are equivalent.
-      SELECT k.ref_id, CASE WHEN count(DISTINCT link.unit_id) = 1
+      SELECT link.ref_id, CASE WHEN count(DISTINCT link.unit_id) = 1
         THEN min(link.unit_id::text)::uuid END AS except_unit
-      FROM relevant k JOIN markers m USING (tenant_id, workspace_key)
-      -- Keep the reverse reference index. IS TRUE makes membership a filter
-      -- on its hits, not thousands of index probes per reference. PostgreSQL
-      -- can discard non-markers before the parent check. RLS stays in force.
+      FROM markers m
+      -- Keep the reverse reference index and probe it once with all references.
+      -- A probe per reference restarted the row security subplans thousands of
+      -- times. IS TRUE makes membership a filter on the index hits, not an index
+      -- probe per marker. PostgreSQL can discard non-markers before the parent
+      -- check. RLS stays in force.
       CROSS JOIN LATERAL (
-        SELECT s.unit_id FROM public.atomic_unit_derivation_source s
-        WHERE s.tenant_id = k.tenant_id AND s.workspace_key = k.workspace_key AND s.source_object_ref_id = k.ref_id
+        SELECT s.source_object_ref_id AS ref_id, s.unit_id FROM public.atomic_unit_derivation_source s
+        WHERE s.tenant_id = m.tenant_id AND s.workspace_key = m.workspace_key
+          AND s.source_object_ref_id = ANY(ARRAY(SELECT k.ref_id FROM relevant k
+            WHERE k.tenant_id = m.tenant_id AND k.workspace_key = m.workspace_key))
           AND (s.unit_id = ANY(m.ids)) IS TRUE
         UNION ALL
-        SELECT e.unit_id FROM public.atomic_unit_evidence e
-        WHERE e.tenant_id = k.tenant_id AND e.workspace_key = k.workspace_key AND e.evidence_object_ref_id = k.ref_id
+        SELECT e.evidence_object_ref_id, e.unit_id FROM public.atomic_unit_evidence e
+        WHERE e.tenant_id = m.tenant_id AND e.workspace_key = m.workspace_key
+          AND e.evidence_object_ref_id = ANY(ARRAY(SELECT k.ref_id FROM relevant k
+            WHERE k.tenant_id = m.tenant_id AND k.workspace_key = m.workspace_key))
           AND (e.unit_id = ANY(m.ids)) IS TRUE
         OFFSET 0
       ) link
-      GROUP BY k.ref_id
+      GROUP BY link.ref_id
     ), denied AS MATERIALIZED (
       SELECT e.note_id, e.thread_id, e.created_at, CASE WHEN e.blocked THEN NULL ELSE h.except_unit END AS except_unit
       FROM effective e LEFT JOIN hidden_ref h ON h.ref_id = e.ref_id

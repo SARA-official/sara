@@ -4,6 +4,26 @@ import type { CoreEngineResult, CoreEngineSource, CoreGate, ResolvedCoreContext 
 import { CORE_ENGINE_SCHEMA_HASH, CORE_ENGINE_SCHEMA_VERSION } from '../schemaMetadata'
 import { normalizeCoreEngineResult } from '../resultContract'
 
+const rolledBack = new WeakSet<object>()
+
+/**
+ * For the writer of a command's only write: its transaction was rolled back, so nothing happened.
+ * Such an attempt stays in the journal but gives up its key; the same key then runs the command again
+ * instead of answering with the old failure for good.
+ */
+export function markNothingWritten(error: unknown): void {
+  if (error && typeof error === 'object') rolledBack.add(error)
+}
+
+/** True only for the error of a write known to be rolled back. A lost or replayed answer is not. */
+export function wroteNothing(error: unknown): boolean {
+  return Boolean(error && typeof error === 'object' && rolledBack.has(error))
+}
+
+export function keptIdempotencyKey(error: unknown, idempotencyKey: string | null): string | null {
+  return wroteNothing(error) ? null : idempotencyKey
+}
+
 interface ActionLogState {
   id: string
   trace_id: string

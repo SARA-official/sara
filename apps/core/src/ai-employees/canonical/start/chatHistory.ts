@@ -1,4 +1,6 @@
 import type { BesideSnapshot } from '../../../db/operations/chatMemoryInstructions'
+import { DISCLOSURE_PLAN } from '../../../db/operations/chatDisclosureRows'
+import { onConnectionWithPlan } from '../../../config/tenant-context-pool'
 import { removedLines } from '../runtime/chatCompactionLookup'
 import { readContractWords, withoutTakenArguments } from '../runtime/withdrawnHistory'
 import { readInDatabaseTransaction } from '../../../config/database-query-access'
@@ -14,12 +16,12 @@ import type { ChatSourceKey } from '../../../db/operations/chatSource'
 import { recordMoment } from '../runtime/knowledgePresentation'
 import { senderName } from './instructionMarkdown'
 import { disclosureReader } from '../../../db/operations/chatSource'
-import { knownSources, type KnownSources, type SourceDecision } from './carriedProof'
+import { canStand, knownSources, standsAsProved, type KnownSources, type SourceDecision } from './carriedProof'
 import { lostWord, readKeptConversation, stepsToAsk, type SentConversation } from './sentConversation'
 import type { Original } from '../runtime/compactedTurns'
 import { membershipRole } from './previousReader'
 import type { HistoryProof } from './previousEvidence'
-import { collectHistoryProof, collectingSourceDeleted, markedAnswer, noteKnownAnswers, takeOverAnswers, unmarkSources } from './previousMarks'
+import { adoptProof, collectHistoryProof, collectingSourceDeleted, markedAnswer, noteKnownAnswers, takeOverAnswers, unmarkSources } from './previousMarks'
 import { unansweredLines } from './sinceAnswer'
 
 const CLOSED_QUESTION = 'Message withheld. It is not shown to you: deleted or closed to AI. Do not guess its words.'
@@ -91,28 +93,35 @@ export async function readChatHistoryParts(db: Kysely<Database>, key: ChatSource
   const reader = disclosureReader(key) ? await membershipRole(db, key.tenantId, key.actorId) : undefined
   const sent = reader ? await readKeptConversation(db, key) : undefined
   const stored: StoredConversation = { steps: [], checkpoints: [], held }
-  const since = !whole && sent && { since: sent.proof.message }
-  // The new exchange does not wait for the comparison of what stood before it.
-  const reading = since ? await beside?.(tx => readChatHistory(tx, key, true, stored, since)) : undefined
-  let known: KnownSources | undefined, asked: Original[] | undefined
-  try {
-    known = sent && await knownSources(db, key, reader, sent.proof)
-    if (since && known) asked = stepsToAsk(sent, known)
-    if (asked?.length && !await stillSame(db, key, sent!, asked, known!)) asked = undefined
-  } catch (error) {
-    await reading?.take().catch(() => undefined)
-    throw error
-  }
-  const next = since ? (await reading?.take())?.value ?? (asked && await readChatHistory(db, key, true, stored, since)) : undefined
-  if (asked && next?.length && next[0]!.role === 'user') {
-    const parts = await readExchanges(db, key, next, stored, held, known, beside, sent!)
-    // A withdrawal in the new exchange also decides what the older calls may still show.
-    const refused = new Set(parts.refused.map(ref => ref.slice('chat_message:'.length))), closed = new Set(sent!.closed)
-    const same = sent!.rows.every(row => refused.has(row.id) === closed.has(row.id)) &&
-      sent!.rows.every(row => parts.sourceDeleted.has(row.id) === sent!.deleted.has(row.id))
-    // Words of a result that is withheld in the new exchange cannot stand in a call written before it.
-    if (same && (!sent!.intact || next.every(row => row.open) && !parts.refused.length)) return parts
-  }
+  let known: KnownSources | undefined
+  if (sent && !whole && canStand(key, reader, sent.proof)) {
+    // The new exchange does not wait for the comparison of what stood before it. It is read as if everything still stood,
+    // and used only when the comparison finds exactly that: then no decision it took over has changed.
+    const comparing = await onConnectionWithPlan(DISCLOSURE_PLAN, undefined, () => beside?.(tx => knownSources(tx, key, reader, sent.proof)))
+    const exchange = () => collectHistoryProof(async () => {
+      const next = await readChatHistory(db, key, true, stored, { since: sent.proof.message })
+      return next.length && next[0]!.role === 'user' ? { next, parts: await readExchanges(db, key, next, stored, held, standsAsProved(sent.proof), beside, sent) } : undefined
+    })
+    const read = comparing && await exchange().then(value => ({ value }), (error: unknown) => ({ error }))
+    known = comparing ? (await comparing.take())?.value ?? await knownSources(db, key, reader, sent.proof) : await knownSources(db, key, reader, sent.proof)
+    const asked = known && stepsToAsk(sent, known)
+    if (asked && (!asked.length || await stillSame(db, key, sent, asked, known!))) {
+      const found = read ?? { value: await exchange() }
+      if ('error' in found) throw found.error
+      if (found.value.value) {
+        const { next, parts } = found.value.value
+        // A withdrawal in the new exchange also decides what the older calls may still show.
+        const refused = new Set(parts.refused.map(ref => ref.slice('chat_message:'.length))), closed = new Set(sent.closed)
+        const same = sent.rows.every(row => refused.has(row.id) === closed.has(row.id)) &&
+          sent.rows.every(row => parts.sourceDeleted.has(row.id) === sent.deleted.has(row.id))
+        // Words of a result that is withheld in the new exchange cannot stand in a call written before it.
+        if (same && (!sent.intact || next.every(row => row.open) && !parts.refused.length)) {
+          adoptProof(found.value)
+          return { ...parts, known }
+        }
+      }
+    }
+  } else if (sent) known = await knownSources(db, key, reader, sent.proof)
   const all: StoredConversation = { steps: [], checkpoints: [], held }
   return readExchanges(db, key, await readChatHistory(db, key, true, all), all, held, known, beside)
 }
@@ -279,6 +288,12 @@ export function stepsStillSame(db: Kysely<Database>, key: ChatSourceKey, history
     const { value, all: proof } = await collectHistoryProof(() => historySteps(tx, key, stored, rows, new Set(ids), undefined, history.parts.sent?.signs))
     return sameDecisions(asked, value.originals) ? { proof, originals: value.originals } : undefined
   }, 'repeatable read')
+}
+
+/** The same for its answers that rest on a source no row decides about. Nothing when one of them is refused now. */
+export async function answersStillSame(db: Kysely<Database>, key: ChatSourceKey, history: ChatHistory, ids: ReadonlySet<string>, unchanged?: ReadonlyMap<string, string>) {
+  const { value: { value: refused, sourceDeleted }, proof } = await collectHistoryProof(() => checkShown(db, key, history.parts.rows.filter(row => ids.has(row.id)), history.closed), unchanged)
+  return !refused.length && [...ids].every(id => sourceDeleted.has(id) === history.parts.sourceDeleted.has(id)) ? { value: history, proof } : undefined
 }
 
 /** The same conversation from its stored steps, when something of it was withdrawn or its files changed. Nothing is

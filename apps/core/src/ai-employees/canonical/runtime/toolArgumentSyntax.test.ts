@@ -121,6 +121,14 @@ describe('canonical syntax repair admission', () => {
       operation: 'arithmetic', expression: '1+2', private_read_notes: null,
     })
   })
+  it('repairs a carrier that also sends the activity line the offer does not list', () => {
+    const payload = { operation: 'data.change', arguments: { entity: 'task', fields: { title: 'TEST „Betreff" offen' } }, status_message: 'TEST activity' }
+    const raw = JSON.stringify(payload).replace('Betreff\\"', 'Betreff"')
+    const tools = fixedChatToolSchemas().filter(tool => tool.name === 'execute')
+    const [actual] = repairCanonicalToolArgumentSyntax([{ ...call(raw), name: 'execute' }], tools)
+    expect(actual?.validationError).toBeUndefined()
+    expect(actual?.arguments).toEqual(payload)
+  })
   it('binds an actual tenant/run/step and logs a receipt without source text', async () => {
     const execute = vi.fn(async () => undefined), where = vi.fn(), set = vi.fn()
     const chain = { set, where, execute }; set.mockReturnValue(chain); where.mockReturnValue(chain)

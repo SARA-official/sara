@@ -828,6 +828,7 @@ describe('the footer says which engine answers: Auto / Fast / Deep / Custom', ()
     fireEvent.click(buttons[1]!)
     expect(onSelectEnginePreset).toHaveBeenCalledWith('fast')
     expect(buttons[2]).toBeDisabled()
+    expect(buttons[2]).toHaveAccessibleDescription(/no usable model|kein nutzbares Modell/)
   })
 
   it('shows Custom when the selection equals no preset, with model, thinking and effort', () => {

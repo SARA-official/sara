@@ -20,6 +20,7 @@ vi.mock('../../ai-employees/canonical/sharedVoice', async () => {
   return { ...actual, loadSourceTurnOwnerPrompt: titleRuntime.owner }
 })
 import { beforeEach, describe, expect, it, vi } from 'vitest'
+import type { RawBuilder } from 'kysely'
 import {
   buildTitlePrompt,
   chatThreadTitleService,
@@ -241,30 +242,55 @@ describe('title prompt verified context consumer', () => {
     } finally { vi.clearAllTimers(); vi.useRealTimers() }
   })
 
-  it('sends a model no message that is hidden from SARA, and none that is hidden before a repeat', async () => {
-    const row = (id: string, role: string, content: string, ai_context_enabled = true) =>
-      ({ id, thread_id: 'thread-a', role, content, ai_context_enabled, deleted_at: null, superseded_by_message_id: null })
-    const rows = [row('message-a', 'user', storedTitle), row('message-b', 'assistant', 'TEST hidden', false), row('message-c', 'user', 'TEST open')]
+  type Row = Record<string, unknown>
+  const row = (id: string, role: string, content: string, overrides: Row = {}): Row => ({ id, thread_id: 'thread-a', role,
+    content, semantic_type: 'plain', ai_context_enabled: true, deleted_at: null, superseded_by_message_id: null, ...overrides })
+
+  /** One `where` of a message query as a test on a row. A filter this cannot read fails the test instead of passing rows. */
+  function rowFilter([column, operation, value]: unknown[]): (item: Row) => boolean {
+    if (column === 'READABLE_BY_CHAT') {
+      return item => item.ai_context_enabled === true && item.deleted_at === null && item.superseded_by_message_id === null
+    }
+    if (typeof column !== 'string') {
+      const text = (column as RawBuilder<boolean>).toOperationNode().sqlFragments.join('?')
+      const excluded = /^chat_messages\.semantic_type IS DISTINCT FROM '(\w+)'$/.exec(text)
+      if (excluded) return item => item.semantic_type !== excluded[1]
+      throw new Error(`Unread title filter: ${text}`)
+    }
+    if (operation === '=' || operation === 'is') return item => item[column] === value
+    // A subquery instead of a list names the owned thread; ownership has its own test above.
+    if (operation === 'in') return item => !Array.isArray(value) || value.includes(item[column])
+    throw new Error(`Unread title filter: ${column} ${String(operation)}`)
+  }
+
+  function useMessageRows(rows: Row[]) {
     const others = titleRuntime.selectFrom.getMockImplementation()!
     titleRuntime.selectFrom.mockImplementation((table: string) => {
       if (table !== 'chat_messages') return others(table)
-      const filters: [string, string, unknown][] = []
-      const query: Record<string, unknown> = { where: (...filter: [string, string, unknown]) => {
-        filters.push(filter[0] === 'READABLE_BY_CHAT' ? ['ai_context_enabled', '=', true] : filter); return query },
-        execute: async () => rows.filter(item => filters.every(([column, operation, value]) => {
-          const actual = item[column as keyof typeof item]
-          return Array.isArray(value) ? value.includes(actual) : ['=', 'is'].includes(operation) ? actual === value : true
-        })) }
+      const filters: ((item: Row) => boolean)[] = []
+      const query: Record<string, unknown> = {
+        where: (...filter: unknown[]) => { filters.push(rowFilter(filter)); return query },
+        execute: async () => rows.filter(item => filters.every(matches => matches(item))),
+      }
       for (const name of ['select', 'orderBy', 'limit']) query[name] = () => query
       return query
     })
+  }
+
+  async function useTitleModel(sourceMessageId: string) {
     const { testResolvedProfile } = await import('../../ai-runtime/testHelpers')
     titleRuntime.context.mockResolvedValue({ user_language: {}, temporal_context: {}, workspace_identity_block: '' })
     titleRuntime.resolve.mockResolvedValue({ execution: { provider: 'openai', provider_name: 'qwen', model: 'm' }, metadata: { runtime_key: 'chat.title' } })
     titleRuntime.profile.mockResolvedValue(testResolvedProfile({ model: 'm' }))
-    titleRuntime.owner.mockResolvedValue({ ownerPrefix: '', sourceMessage: storedTitle, sourceRef: 'context_block:owner-a', sourceMessageId: 'message-c' })
+    titleRuntime.owner.mockResolvedValue({ ownerPrefix: '', sourceMessage: storedTitle, sourceRef: 'context_block:owner-a', sourceMessageId })
     titleRuntime.create.mockResolvedValue({ chatCompletionWithTools: titleRuntime.completion })
     titleRuntime.completion.mockResolvedValue({ content: 'Buchhaltung organisieren' })
+  }
+
+  it('sends a model no message that is hidden from SARA, and none that is hidden before a repeat', async () => {
+    const rows = [row('message-a', 'user', storedTitle), row('message-b', 'assistant', 'TEST hidden', { ai_context_enabled: false }), row('message-c', 'user', 'TEST open')]
+    useMessageRows(rows)
+    await useTitleModel('message-c')
     await chatThreadTitleService.generateTitle('thread-a', 'tenant-a', 'auth-a')
     const sent = JSON.stringify(titleRuntime.completion.mock.calls[0][0])
     expect(sent).toContain('TEST open')
@@ -280,5 +306,20 @@ describe('title prompt verified context consumer', () => {
     titleRuntime.completion.mockClear()
     expect(await chatThreadTitleService.generateTitle('thread-a', 'tenant-a', 'auth-a')).toEqual({ title: storedTitle, updated: false })
     expect(titleRuntime.completion).not.toHaveBeenCalled()
+  })
+
+  it('sends a model no failure notice as part of the exchange', async () => {
+    useMessageRows([
+      row('message-a', 'user', storedTitle),
+      row('message-b', 'assistant', 'TEST failure notice', { semantic_type: 'error_notice' }),
+      row('message-c', 'assistant', 'TEST answer'),
+      row('message-d', 'user', 'TEST open'),
+    ])
+    await useTitleModel('message-d')
+    await chatThreadTitleService.generateTitle('thread-a', 'tenant-a', 'auth-a')
+    const sent = JSON.stringify(titleRuntime.completion.mock.calls[0][0])
+    expect(sent).toContain('TEST answer')
+    expect(sent).toContain('TEST open')
+    expect(sent).not.toContain('TEST failure notice')
   })
 })
