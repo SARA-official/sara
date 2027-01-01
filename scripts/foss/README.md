@@ -421,3 +421,27 @@ The invitation cipher uses `extensions.pgp_sym_encrypt(text, text)` and `extensi
 
 After the owner handoff, an operator who wants to enable invited registration can restore signup on the private GoTrue upstream. The gateway continues to deny direct public signup. The existing Core registration path validates the invitation before reaching the upstream.
 
+## Known limitations
+
+The most important ones are in the [main README](../../README.md#known-limitations). These are the others.
+
+### Models on your own machine
+
+- With a small model on your own machine, SARA did not finish the written overview on Today in my tests. I have not tried a larger local model yet.
+- With one model on your own machine, background work can hold up the chat, because both wait for the same model.
+- On a computer without a graphics card, a local model can need more than three minutes before an answer starts. SARA then ends the reply with an error. In my last test with a small model on four processor cores, most replies ended that way.
+
+### Long chats and search
+
+- Condensing long chats is new and has not run in daily use yet. SARA can then miss a detail from the early part. Only older files and tool results get shorter, your messages and SARA's answers do not. A very long chat of text alone does not get smaller: when it fills the whole window, the answer fails. With a local model, condensing can hold up the chat for up to two minutes.
+- Until your mails are ready for search by meaning, SARA can miss a mail. A mail search for an exact word also finds its regular forms in English and German, such as “carton” for “cartons”. It misses irregular ones, such as “bought” for “buy”.
+- A copied chat starts more slowly than a new one, and a long chat can start a few seconds later. A search in old chats sometimes finds only exact words and can then take more than ten seconds.
+
+### Smaller gaps
+
+- If a protected scratchpad entry prevents you from deleting a chat, you can archive the chat instead.
+- The media library does not generate first-page thumbnails for PDFs. Reading text in photos requires an image model.
+- If your model server is offline, a failed chat can leave only your question visible. Check the connection under Settings, Integrations, AI & search.
+- Some older screens mix English and German. Timeline can show event codes. The board marks sections that lack project data.
+- Some Activity, Runtime and settings panels can show permission notices or unavailable data, depending on your role.
+- Not every test runs here. Some belong to files that stay in my private repository, others follow a part of the chat that is being rebuilt.

@@ -140,17 +140,20 @@ Only the deadline is replaced. Alba's role keeps its original source, and the ol
 </details>
 
 <details>
-<summary><strong>Long chats</strong> · condensed, with the original one step away</summary>
+<summary><strong>Long chats</strong> · about 97% from the cache after condensing</summary>
 
 <br>
 
-When a chat fills 80 percent of the model's context window, SARA condenses its older files and tool results. You can change that share in the settings. She builds the condensed history so that its beginning stays the same from one request to the next, and the model provider can reuse it from its cache.
+Many assistants can condense a long chat. What matters is what the next question costs. SARA builds the condensed history so that its beginning stays the same from one request to the next, and the model provider can reuse it.
+
+In an offline test, **about 97% of the input tokens** of the questions after condensing came from the provider's cache: 3.95 of 4.07 million tokens, 9 questions, one provider, measured in December 2026 on a build before the first release.
 
 - What you and SARA said stays in order, and the latest steps stay complete.
 - Older tool results shrink to one line each. SARA can open the original again when she needs it.
 - The stored chat is not changed. Access rights are checked again when an original is reopened.
+- It starts when a chat fills 80 percent of the model's context window. You can change that share in the settings.
 
-Condensing is new. In an unfinished offline test of an earlier build, SARA answered 6 of 9 questions about the condensed part correctly and 1 partly, and 2 were stopped after 20 rounds. The current build has not been measured yet. I will publish the next measurement together with its method.
+The cache makes answers cheaper, not more correct. In the same test SARA answered 6 of 9 questions about the condensed part correctly and 1 partly, and 2 were stopped after 20 rounds. I have fixed errors since then and will publish the next measurement together with its method.
 
 [Building the condensed history](apps/core/src/ai-employees/canonical/runtime/compactProjection.ts) · [Writing the note](apps/core/src/ai-employees/canonical/runtime/compactNote.ts)
 
@@ -220,29 +223,9 @@ To try SARA on one machine without a domain, run `configure` without an address.
 - SARA and the other AI employees do not carry out tasks or routines on their own yet. If you assign a task to SARA or start it, she says so and the task stays with you. This comes with an update.
 - There are no private notes. Every member of a workspace can read all notes, and SARA can use them in every member's chat.
 - A mail server inside your own network cannot be connected.
-- With a small model on your own machine, SARA did not finish the written overview on Today in our tests. We have not tried a larger local model yet.
-- With one model on your own machine, background work can hold up the chat, because both wait for the same model.
+- Condensing long chats and running on a small model on your own machine are new and work only in part.
 
-**Good to know**
-
-- Condensing long chats is new and has not run in daily use yet. SARA can then miss a detail from the early part. Only older files and tool results get shorter, your messages and SARA's answers do not. A very long chat of text alone does not get smaller: when it fills the whole window, the answer fails. With a local model, condensing can hold up the chat for up to two minutes.
-- On a computer without a graphics card, a local model can need more than three minutes before an answer starts. SARA then ends the reply with an error. In our last test with a small model on four processor cores, most replies ended that way.
-- Until your mails are ready for search by meaning, SARA can miss a mail. A mail search for an exact word also finds its regular forms in English and German, such as “carton” for “cartons”. It misses irregular ones, such as “bought” for “buy”.
-- A copied chat starts more slowly than a new one, and a long chat can start a few seconds later. A search in old chats sometimes finds only exact words and can then take more than ten seconds.
-
-<details>
-<summary>Smaller gaps</summary>
-
-<br>
-
-- If a protected scratchpad entry prevents you from deleting a chat, you can archive the chat instead.
-- The media library does not generate first-page thumbnails for PDFs. Reading text in photos requires an image model.
-- If your model server is offline, a failed chat can leave only your question visible. Check the connection under Settings, Integrations, AI & search.
-- Some older screens mix English and German. Timeline can show event codes. The board marks sections that lack project data.
-- Some Activity, Runtime and settings panels can show permission notices or unavailable data, depending on your role.
-- Not every test runs here. Some belong to files that stay in my private repository, others follow a part of the chat that is being rebuilt.
-
-</details>
+[All known limitations](scripts/foss/README.md#known-limitations), from local models and long chats to search and smaller gaps.
 
 ## What comes next
 

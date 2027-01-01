@@ -4,9 +4,9 @@ Bug reports and small fixes are welcome. For anything larger, please open an iss
 
 ## How this repository works
 
-SARA is developed in a private repository. This one is an export of it, and each update arrives here as one commit. We take accepted changes over into the private repository, and they come back with the next update. That is why a pull request is closed instead of merged. We name you in the commit.
+SARA is developed in a private repository. This one is an export of it, and each update arrives here as one commit. I take accepted changes over into the private repository, and they come back with the next update. That is why a pull request is closed instead of merged. I name you in the commit.
 
-The export replaces the names of people and companies in tests with invented ones, removes references to our internal task numbers, and leaves out a few old pages.
+The export replaces the names of people and companies in tests with invented ones, removes references to my internal task numbers, and leaves out a few old pages.
 
 ## Checks
 
@@ -17,7 +17,7 @@ pnpm -C apps/web exec vitest run <file>
 pnpm -C apps/core exec vitest run <file>
 ```
 
-The workflow in `.github/workflows/check.yml` runs a small set of these. Please run the tests next to the code you change. A type check of `apps/web` or `apps/core` reports errors we already know.
+The workflow in `.github/workflows/check.yml` runs a small set of these. Please run the tests next to the code you change. A type check of `apps/web` or `apps/core` reports errors I already know.
 
 - Texts for users go into `apps/web/messages/en` and `apps/web/messages/de`.
 - Database changes are new files in `database/migrations`. Existing ones are never changed.
