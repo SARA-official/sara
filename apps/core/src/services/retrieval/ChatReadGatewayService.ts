@@ -1,5 +1,5 @@
 import { collectingSourceDeleted, markedAnswer, noteSourceDeleted } from '../../ai-employees/canonical/start/previousMarks'
-import { chatTopicConversations } from './chatTopicPage'
+import { chatPassage, chatTopicReading } from './chatTopicPage'
 import { deliveredMailKey, resumedMailNotes, type DeliveredMail } from '../read-adapters/EmailReadCursor'
 import { chatReadPages, type ChatTopicOrder, type ChatRecencyOrder, type ChatRankedMessage } from './ChatReadPages'
 import { getChatTurnSnapshotScope } from '../chat/ChatTurnSnapshot'
@@ -82,6 +82,10 @@ const MIN_CONVERSATION_MESSAGES = 2
  */
 const MAX_TRANSCRIPT_MESSAGES = 30
 const MAX_MESSAGE_EXCERPT_CHARS = 300
+const NAMED_LINE_EXCERPT_CHARS = 100
+// What is added around a page before it is handed over: the envelope of the read and the readable times of its passages,
+// and per conversation in one line its source reference (twice) and readable times.
+const NAMED_ENVELOPE_BYTES = 16_384, NAMED_LINE_EXTRA_BYTES = 320
 /**
  * Characters of original text on one page: one message by its exact path, or a short conversation.
  * Same page size as sara.asset.text.read. Measured 2026-12-24: 16,277 of 16,318 messages fit, and
@@ -1166,35 +1170,45 @@ export class ChatReadGatewayService {
       })).digest('hex')
       return { population, semantic, ranked, testThreads }
     }
+    // The words of a question are counted by conversation, so each word match has to say which of them it holds.
+    const words = wordsOnly.words
+    const held = async (trx: Kysely<Database>, ranked: readonly RankedRow[]) => {
+      const ids = words.all && words.terms.length > 1 ? ranked.filter(row => row.word_score != null).map(row => row.message_id) : []
+      if (!ids.length) return
+      const { rows } = await sql<{ id: string; held: boolean[] }>`SELECT m.id, ARRAY[${sql.join(words.terms.map(term =>
+          sql`m.search_tsv @@ websearch_to_tsquery('simple',public.unaccent(${term}))`))}] AS held
+        FROM public.chat_messages m WHERE m.id=ANY(${ids}::uuid[])`.execute(trx)
+      return new Map(rows.map(row => [row.id, row.held]))
+    }
     const settle = async (trx: Kysely<Database>, order: ChatTopicOrder) => {
       // Any new message changes the ranking. The conversations already delivered are known, so the page continues behind
       // them. Without that record the token needs its own ranking.
       const delivered = token ? input.deliveredChats : undefined
       const marks = new Set<string>()
       const withheld = (ids: string[]) => withheldAnswers(trx, input.tenantId, input.ownerUserId, ids, marks)
-      const { page: walked, ...walk } = await chatTopicConversations(order.ranked, (delivered ? 0 : signed.offset) + count, withheld,
-        delivered ? id => delivered.has(deliveredMailKey({ ref: `chat_thread:${id}` })) : undefined)
-      const before = delivered ? [] : walked.slice(0, signed.offset), conversations = walked.slice(before.length)
+      const skip = (id: string) => delivered?.has(deliveredMailKey({ ref: `chat_thread:${id}` })) ?? false
+      const read = await chatTopicReading(order.ranked, { count, offset: delivered ? 0 : signed.offset, skip, withheld,
+        words: await held(trx, order.ranked), later: id => order.testThreads.has(id) })
       // The place of a page also depends on which answers before it may be shown.
-      const revisionAt = (shown: number) => createHash('sha256').update(JSON.stringify([order.population, walk.skipped,
-        [...before, ...conversations].slice(0, shown).map(({ row }) => row.message_id)])).digest('hex')
-      if (!delivered && token && (issued !== revisionAt(signed.offset) || before.length < signed.offset))
+      const revisionAt = (shown: number) => createHash('sha256').update(JSON.stringify([order.population, read.skipped,
+        [...read.before, ...read.page, ...read.named].slice(0, shown).map(({ row }) => row.message_id)])).digest('hex')
+      if (!delivered && token && (issued !== revisionAt(signed.offset) || read.before.length < signed.offset))
         throw readCursorStaleError('continuation_token', 'revision_changed')
-      const position = { offset: delivered ? walk.skipped : signed.offset }
-      const changes = delivered ? resumedMailNotes({ gone: delivered.size - walk.skipped,
-        ahead: conversations.filter(({ at }) => at < walk.lastSkipped).length }, 'conversation') : []
-      const ranked = conversations.map(({ row }) => row)
-      const loaded = new Map((await load(trx, ranked)).map(row => [row.id, row]))
-      const page = ranked.map(row => {
+      const position = { offset: delivered ? read.skipped : signed.offset }
+      const changes = delivered ? resumedMailNotes({ gone: delivered.size - read.skipped, ahead: read.ahead }, 'conversation') : []
+      const chosen = [...read.page, ...read.named]
+      const loaded = new Map((await load(trx, chosen.map(({ row }) => row))).map(row => [row.id, row]))
+      const withFacts = (hits: typeof chosen) => hits.map(({ row }) => {
         const facts = loaded.get(row.id)
         if (!facts) throw new Error('CHAT_TOPIC_PAGE_SOURCE_UNAVAILABLE')
         return { ...facts, ...row, sourceDeleted: marks.has(row.message_id) }
       })
-      const testBehind = walk.behindIds.filter(id => order.testThreads.has(id)).length
-      return { order, position, page, walk, changes, testBehind, refs: new Map(conversations.map(({ row, refs }) => [row.id, refs])),
-        revisionAt: (shown: number) => revisionAt(before.length + shown), senderCutoff: await readChatSenderCutoff(trx) }
+      return { order, position, page: withFacts(read.page), named: withFacts(read.named), read, changes,
+        refs: new Map(chosen.map(({ row, refs }) => [row.id, refs])),
+        shownBefore: new Set([...read.before.map(({ row }) => row.id), ...[...read.groups.keys()].filter(skip)]),
+        revisionAt: (shown: number) => revisionAt(read.before.length + shown), senderCutoff: await readChatSenderCutoff(trx) }
     }
-    const { order, position, page, walk, changes, testBehind, refs, revisionAt, senderCutoff } = await (async () => {
+    const { order, position, page, named, read, changes, refs, shownBefore, revisionAt, senderCutoff } = await (async () => {
       // Declared read only, so a slow search takes one turn connection and not the turn's only write slot.
       const wordPage = () => this.db.transaction().setIsolationLevel('repeatable read').setAccessMode('read only').execute(async trx => {
         await this.applyChatReadTransactionSettings(trx)
@@ -1262,47 +1276,81 @@ export class ChatReadGatewayService {
         return wordPage()
       }
     })()
-    const total = position.offset + page.length + walk.behind
+    const total = read.total
     const scored = order.ranked.filter(row => row.semantic_score !== null).length
     if (semanticTimedOut) limitations.push(
       'Semantic ranking of past chats did not finish inside its time budget; these matches come from the completed word search over authorized messages. Meaning-based matches may be missing; this does not prove that a conversation never happened. Name matched conversations with title and date. A new search tries the semantic ranking again.')
     input.signal?.throwIfAborted()
-    const threads = page.map(row => {
-      const start = row.matching_chunk ? Math.max(0,row.content.indexOf(row.matching_chunk)) : 0
-      const excerpt = cutText(row.content, start, start + MAX_MESSAGE_EXCERPT_CHARS)
+    const matched = (row: typeof page[number], width: number) => {
+      // Around the searched words where the message holds them, else around the passage that matched by meaning.
+      const { start, text } = chatPassage(row.content, row.word_score == null ? [] : words.terms, row.matching_chunk, width)
       const thread = threadPreview(row,row.message_count)
-      const matchedTestMaterial = thread.test_material || isTestMessage(row, false)
       const { speaker, speaker_note } = chatSpeaker({
         role: row.role, created_at: row.message_created_at, message_params: row.message_params,
       }, senderCutoff)
-      return { ...thread, ...(originTurnId && row.id === turn?.threadId ? { current_conversation: true } : {}),
+      return { thread, start, facts: { ...(originTurnId && row.id === turn?.threadId ? { current_conversation: true } : {}),
         matched_message_ref: `chat_message:${row.message_id}`,
-        matched_message_refs: refs.get(row.id)!,
-        matched_message_at: safeIso(row.message_created_at), matched_role: row.role,
-        matched_speaker: speaker,
-        ...(speaker_note ? { matched_speaker_note: speaker_note } : {}),
-        matching_excerpt: markedAnswer(excerpt, row.sourceDeleted), excerpt_start: start,
+        matched_message_at: safeIso(row.message_created_at),
+        matching_excerpt: markedAnswer(text, row.sourceDeleted),
         ...(row.sourceDeleted && { source_deleted: true }),
-        excerpt_truncated: start > 0 || start+excerpt.length < row.content.length,
+        excerpt_truncated: start > 0 || start+text.length < row.content.length },
+        speaker: { matched_role: row.role, matched_speaker: speaker, ...(speaker_note ? { matched_speaker_note: speaker_note } : {}) } }
+    }
+    const threads = page.map(row => {
+      const { thread, start, facts, speaker } = matched(row, MAX_MESSAGE_EXCERPT_CHARS)
+      const matchedTestMaterial = thread.test_material || isTestMessage(row, false)
+      return { ...thread, ...facts, ...speaker, excerpt_start: start,
+        matched_message_refs: refs.get(row.id)!,
         ...(matchedTestMaterial ? { matched_test_material: true, test_material_note: TEST_MATERIAL_NOTE } as const : {}),
         relevance: { word_match: Number(row.word_score ?? 0)>0, semantic_indexed: row.semantic_score !== null,
           ranking_score: Number(row.ranking_score), interpretation: 'ranking_only_not_factual_confidence' },
         source_detail: { domain: 'chat', read_mode: 'transcript', record_ref: `chat_thread:${row.id}` } }
     })
-    const buildResult = (delivered: number) => {
-      const deliveredThreads = threads.slice(0, delivered)
-      const nextOffset = position.offset + delivered
-      const left = page.length - delivered + walk.behind, hasMore = left > 0
+    // A conversation named in one line carries what its line says and what opens it. The message stays named, so that a
+    // later read of this result still knows whose words it holds.
+    const lines = named.map(row => {
+      const { thread: { current_mode: _mode, context: _context, is_archived, test_material_note: _note, ...thread }, facts, speaker } = matched(row, NAMED_LINE_EXCERPT_CHARS)
+      const { matched_message_at: _at, excerpt_truncated: _cut, ...said } = facts
+      return { ...thread, ...(is_archived ? { is_archived } : {}), ...said, matched_speaker: speaker.matched_speaker,
+        ...('matched_speaker_note' in speaker ? { matched_speaker_note: speaker.matched_speaker_note } : {}), named_only: true as const,
+        ...(thread.test_material || isTestMessage(row, false) ? { matched_test_material: true as const } : {}) } as unknown as typeof threads[number]
+    })
+    // A listed term of several words needs all of them, the listed terms are alternatives.
+    const quoted = (term: string) => '\u201C' + term + '\u201D'
+    const listed = words.terms.map(quoted).join(', ')
+    const sought = words.all && words.terms.length > 1 ? 'all of the words ' + listed
+      : words.terms.length > 1 ? 'all words of at least one of the terms ' + listed
+      : /\s/.test(words.terms[0]!.trim()) ? 'all words of ' + listed : 'the word ' + listed
+    const own = [...read.complete].filter(id => !order.testThreads.has(id)).length, tests = read.complete.size - own
+    const asWritten = 'as written (another form of a word, such as a plural or a compound, does not count)'
+    const counts = (shown: ReadonlySet<string>) => {
+      const open = [...read.complete].filter(id => !shown.has(id)), openTests = open.filter(id => order.testThreads.has(id)).length
+      const next = 'Repeat the same read with page next to reach them, yours come first.'
+      // A number is called complete only where every conversation behind it was checked.
+      const count = !read.counted.own
+        ? `Incomplete count: at least ${own} of your conversations contain ${sought} ${asWritten}; they are too many to check at once. ${next}`
+        : !read.complete.size && read.counted.later ? `Complete count: no conversation contains ${sought} as written.`
+          : (read.counted.later ? `Complete count: ${own} of your conversations and ${tests} test conversations contain ${sought} ${asWritten}. `
+            : `Complete count: ${own} of your conversations contain ${sought} ${asWritten}. Test conversations come after yours and are not counted. `) +
+            (open.length ? `Not listed yet: ${open.length - openTests} of yours${read.counted.later ? ` and ${openTests} test conversations` : ''}. ${next}` : 'All of them are listed by now.')
+      return [count,
+        ...(total > read.complete.size ? [`Selection only: the other conversations were found by meaning${words.all && words.terms.length > 1 ? ' or hold only some of the words' : ''}; their number does not say how many exist.`] : [])]
+    }
+    const buildResult = (delivered: number, inLines = 0) => {
+      const deliveredThreads = [...threads.slice(0, delivered), ...lines.slice(0, inLines)]
+      const nextOffset = position.offset + delivered + inLines
+      const left = total - nextOffset, hasMore = left > 0
       // A byte-limited page can leave some of its already checked conversations for the next read.
-      const testLeft = testBehind + page.slice(delivered).filter(row => order.testThreads.has(row.id)).length
+      const shown = new Set([...shownBefore, ...page.slice(0, delivered).map(row => row.id), ...named.slice(0, inLines).map(row => row.id)])
+      const testLeft = [...order.testThreads].filter(id => !shown.has(id) && !read.gone.has(id)).length
       const onlyTests = order.testThreads.size > 0 && order.ranked.every(row => order.testThreads.has(row.id))
       return {
         executed_shape: 'chat.topic_search' as const,
         threads: deliveredThreads,
-        coverage: { returned_count: delivered, requested_count: count, has_more: hasMore,
+        coverage: { returned_count: delivered + inLines, requested_count: count, has_more: hasMore,
           predicate_exhausted: false, negative_claims_allowed: false, examined_count: total,
           shown_before: position.offset, omitted_count: left },
-        continuation_token: hasMore ? encodeReadOffsetCursor({ ...claims,revision: revisionAt(delivered),
+        continuation_token: hasMore ? encodeReadOffsetCursor({ ...claims,revision: revisionAt(delivered + inLines),
           position: { offset: nextOffset,character: order.semantic ? 0 : WORDS_ONLY_PAGE } }) : null,
         stage_timings: { embedding_ms: embeddingMs,
           embedding_scope_queue_ms: embeddingTimings.chat_topic_embedding_connection_scope_queue_ms ?? 0,
@@ -1310,8 +1358,8 @@ export class ChatReadGatewayService {
           semantic_used: semanticUsed ? 1 : 0,
           semantic_timed_out: semanticTimedOut ? 1 : 0,
           semantic_ms: semanticMs, word_ms: wordMs, degraded: semanticUsed ? 0 : 1 },
-        limitations: [...changes, ...limitations, CHAT_SPEAKER_LIMITATION,
-          ...(walk.hidden ? [`While this page was put together, ${walk.hidden} matching prior ${walk.hidden === 1 ? 'answer' : 'answers'} could not be verified and ${walk.hidden === 1 ? 'was' : 'were'} left out. That is not the number among all matches: only the conversations looked at for this page were checked. Do not infer their contents or absence.`] : []),
+        limitations: [...changes, ...counts(shown), ...limitations, CHAT_SPEAKER_LIMITATION,
+          ...(read.hidden ? [`While this page was put together, ${read.hidden} matching prior ${read.hidden === 1 ? 'answer' : 'answers'} could not be verified and ${read.hidden === 1 ? 'was' : 'were'} left out. That is not the number among all matches: only the conversations looked at for this page were checked. Do not infer their contents or absence.`] : []),
           ...(deliveredThreads.some(thread => thread.matched_test_material) ? [TEST_MATERIAL_LIMITATION] : []),
           ...(semanticUsed && ranking.semanticCandidateLimit ? [
             `Meaning-based search selects the best ${ranking.semanticCandidateLimit} source chunks after approximate binary-vector search over your authorized messages and exact re-ranking, plus ${input.inContext ? '' : 'prior indexed messages in the authorized source thread and '}all word matches. This is a relevance selection, not all conversations. examined_count counts only matching conversations in this selected set; missing matches never prove absence. Use word search or thread recency to enumerate conversations.`,
@@ -1331,6 +1379,16 @@ export class ChatReadGatewayService {
     while (delivered > 1 && Buffer.byteLength(JSON.stringify(result), 'utf8') + 8_192 > metadataMap.workspace_read.max_result_bytes) {
       delivered -= 1
       result = buildResult(delivered)
+    }
+    // As many one-line conversations as the same page still holds. The others are counted and come with page next.
+    if (delivered === threads.length) {
+      let room = metadataMap.workspace_read.max_result_bytes - NAMED_ENVELOPE_BYTES - Buffer.byteLength(JSON.stringify(result), 'utf8'), inLines = 0
+      for (const line of lines) {
+        room -= Buffer.byteLength(JSON.stringify(line), 'utf8') + NAMED_LINE_EXTRA_BYTES
+        if (room < 0) break
+        inLines++
+      }
+      if (inLines) result = buildResult(delivered, inLines)
     }
     return result
   }

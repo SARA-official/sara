@@ -330,7 +330,11 @@ const silent = new Set(['chat_message_create', 'memory_commit'])
 export const mayHaveChanged = (steps: readonly StoppedChatStep[]) =>
   steps.some(step => !silent.has(step.tool_key) && ['done', 'open'].includes(outcomeOf(step) ?? ''))
 
-export function whatHappened(steps: readonly StoppedChatStep[], copy: { language: 'de' | 'en'; askedApproval: string; changedRecord: string; carriedOut: string; notCarriedOut: string; unclear: string }): string {
+type ChangeCopy = { language: 'de' | 'en'; askedApproval: string; changedRecord: string }
+/** The changes of a turn by what became of them, named for the reader. Absent where there is nothing to name. */
+export type ToldChanges = { carriedOut?: string; notCarriedOut?: string; unclear?: string }
+
+export function changesByOutcome(steps: readonly StoppedChatStep[], copy: ChangeCopy): ToldChanges {
   type Try = { outcome: 'done' | 'failed' | 'open'; target: string; started: boolean }
   const tries = new Map<string, Try[]>()
   for (const [index, step] of steps.entries()) {
@@ -344,7 +348,7 @@ export function whatHappened(steps: readonly StoppedChatStep[], copy: { language
     tries.set(tool, [...tries.get(tool) ?? [], { outcome, target: targetOf(step),
       started: !notStarted.has(String(object((step as { error_json?: unknown }).error_json).code)) }])
   }
-  const line = (title: string, outcome: Try['outcome']) => {
+  const named = (outcome: Try['outcome']) => {
     const names = [...tries].flatMap(([tool, all]) => {
       // A failure is no news once the same target went through after it, or when the call never got to the work.
       const left = all.filter((item, index) => item.outcome === outcome && (outcome === 'done' ||
@@ -354,7 +358,13 @@ export function whatHappened(steps: readonly StoppedChatStep[], copy: { language
       const text = tool === 'request_user_approval' ? copy.askedApproval : tool === 'data.change' ? copy.changedRecord : (TOOL_DIRECTORY_TEXTS as Record<string, { en: string; de: string }>)[tool]![copy.language]
       return count ? [text + (count > 1 ? ` (${count}×)` : '')] : []
     })
-    return names.length ? [`${title} ${names.join(' · ')}`] : []
+    return names.join(' · ')
   }
-  return [...line(copy.carriedOut, 'done'), ...line(copy.notCarriedOut, 'failed'), ...line(copy.unclear, 'open')].join('\n')
+  const told = { carriedOut: named('done'), notCarriedOut: named('failed'), unclear: named('open') }
+  return Object.fromEntries(Object.entries(told).filter(([, names]) => names))
+}
+
+export function whatHappened(steps: readonly StoppedChatStep[], copy: ChangeCopy & Required<ToldChanges>): string {
+  const told = changesByOutcome(steps, copy)
+  return (['carriedOut', 'notCarriedOut', 'unclear'] as const).flatMap(kind => told[kind] ? [`${copy[kind]} ${told[kind]}`] : []).join('\n')
 }

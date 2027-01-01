@@ -217,8 +217,7 @@
       "stateStopped": "Stopped",
       "stateWorking": "Working",
       "stateWorkingSince": "Working · since {time}",
-      "stateReady": "Ready",
-      "logMissing": "Data missing"
+      "stateReady": "Ready"
     },
     "boardProperties": {
       "title": "Board properties",

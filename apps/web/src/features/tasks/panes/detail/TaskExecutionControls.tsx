@@ -115,10 +115,6 @@ export function TaskExecutionControls({ task, busy, onRunIdChange, scopeKey }: {
           </Button>
         </div>
       </div>
-      {/* NICHT VERDRAHTET: timestamped step lines ("10:02 Read the six award letters") need a
-          run-step narrative from Core (one short line per step with its time). Until it exists the
-          log part says so; "How it was done" below carries the run details that do exist. */}
-      <p className={styles.logMissing}>{t('logMissing')}</p>
       <p className={styles.message} role="status">
         {control.isPending ? t('updating')
           : run.isPending ? t('runPending')

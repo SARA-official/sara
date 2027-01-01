@@ -14,13 +14,20 @@ const model = vi.hoisted(() => {
   process.env.AGENT_RUNTIME_DURABILITY_ENABLED ??= 'true'
   process.env.SARA_RUNTIME_ENVIRONMENT ??= 'dev'
   return { latest: undefined as NativeToolTurnInput | undefined, rounds: undefined as undefined | Iterator<object>, during: undefined as undefined | (() => Promise<void>), shown: [] as string[], bodies: [] as string[],
-    turns: [] as { role: string; content: string }[][], selected: 'chat-model:v1:deepseek:deepseek_chat_completions:tLDnI965-vfsdjRMRjHQGia-YxYkk9oPGLHq8B0j04A:ZGVlcHNlZWstZmxhc2g' }
+    turns: [] as { role: string; content: string }[][],
+    /** Set to compact a long chat; `note` then writes the working note, and `notes` counts the calls for one. */
+    policy: undefined as undefined | object, note: undefined as undefined | ((request: NativeToolTurnInput) => Promise<object>), notes: 0, selected: 'chat-model:v1:deepseek:deepseek_chat_completions:tLDnI965-vfsdjRMRjHQGia-YxYkk9oPGLHq8B0j04A:ZGVlcHNlZWstZmxhc2g' }
 })
 vi.mock('../../ai-employees/canonical/round/model', () => ({
   answerIdentity: () => null,
-  bindChatModel: async () => ({ modelId: 'written-here', runtimeKey: 'canonical_agent.chat', seesImages: async () => true, ai: {
+  bindChatModel: async () => ({ modelId: 'written-here', runtimeKey: 'canonical_agent.chat', seesImages: async () => true, compactPolicy: model.policy, ai: {
     chatCompletionWithTools: async (request: NativeToolTurnInput): Promise<NativeToolTurnResult> => {
       await sendToClient(request)
+      if (request.runtimeContext?.metadata?.workload === 'chat.compact_note') {
+        model.bodies.pop()
+        model.notes++
+        return { content: '', toolCalls: [], stopReason: 'final', ...await model.note!(request) } as unknown as NativeToolTurnResult
+      }
       model.latest = { ...request, messages: [...request.messages] }
       model.shown.push(request.messages.map(message => String(message.content)).join('\n'))
       model.turns.push(request.messages.map(message => ({ role: message.role, content: String(message.content) })))
@@ -41,6 +48,7 @@ vi.mock('../../routes/chat/chatEnginePresets', async original => {
 })
 
 import { renderCompactHistory } from '../../ai-employees/canonical/runtime/compactProjection'
+import { chatCompactPolicy, estimateCompactionTokens } from '../../ai-employees/canonical/runtime/contextBudget'
 import { threadPath, UNKNOWN_CHAT_PATH } from '../../ai-employees/canonical/tools/executor/chatPaths'
 import { runCanonicalTurn } from '../../ai-employees/canonical/runtime/coordinator'
 import { closeDatabase, getDatabase } from '../../config/database'
@@ -68,6 +76,8 @@ async function sendToClient(input: NativeToolTurnInput) {
   const providerRequest = adapter.buildInitialRequest({ profile, messages, stream: true, runtime_context: context,
     tools: fromNativeToolDefinitions(input.tools), tool_mode: 'auto' })
   providerRequest.chatWire = input.chatWire
+  // As the service does: the request is looked at before it leaves.
+  await input.inspectMainInput?.(providerRequest)
   const client = new ProviderClientDispatcher({
     credentialResolver: { resolveCredentialForModel: async ({ tenantId, userId, model }) => ({
       source: 'operation_override', tenant_id: tenantId!, user_id: userId ?? null, provider: 'openai',
@@ -402,6 +412,32 @@ it('says in the chat that a run was stopped when nothing had been done yet', asy
   expect(rows).toEqual([{ id: stopped.turn.final_message_id, message_key: 'chat.runtime.stopped' }])
 })
 
+it('says the stop in one line of its own, and leaves the words of the model alone below it', async () => {
+  const thread = await open(alpha)
+  const words = 'Die erste Rechnung kommt von Kenji.'
+  model.during = async () => {
+    model.during = undefined
+    const { rows: [turn] } = await admin.query('SELECT id, agent_session_id, active_run_id, user_message_id FROM chat_turn WHERE thread_id = $1', [thread])
+    await admin.query(`INSERT INTO agent_session_progress_event (id, tenant_id, session_id, event_type, merge_key, event_payload)
+      VALUES (gen_random_uuid(), $1, $2, 'chat.progress', 'chat.reply.stream', $3)`,
+      [alpha.tenantId, turn.agent_session_id, JSON.stringify({ kind: 'reply_delta', tenant_id: alpha.tenantId, session_id: turn.agent_session_id, run_id: turn.active_run_id,
+        thread_id: thread, user_message_id: turn.user_message_id, chat_turn_id: turn.id, stream_id: randomUUID(), offset: 0, content: words })])
+    // The open stream of the reader can write the line first. It stays the only one.
+    await as(alpha, () => persistChatSemanticNotice({ db: getDatabase(), threadId: thread, sessionId: turn.agent_session_id,
+      runId: turn.active_run_id, turnId: turn.id, fields: runStoppedSemanticFields(turn.active_run_id) }))
+    await http.call(alpha, 'POST', `/api/chat/threads/${thread}/cancel-active`, {}, 200)
+  }
+  const { turn } = await ask(alpha, thread, 'Fasse die Rechnungen zusammen', says('Zu spät.'))
+  const { rows } = await admin.query(`SELECT id, role, content, message_key, message_params->>'reason' AS reason, superseded_by_message_id AS hidden
+    FROM chat_messages WHERE thread_id = $1 AND role <> 'user' ORDER BY created_at, id`, [thread])
+  expect(rows).toEqual([
+    { id: expect.any(String), role: 'system', content: null, message_key: 'chat.runtime.stopped', reason: 'cancelled_by_user', hidden: null },
+    { id: turn.final_message_id, role: 'assistant', content: words, message_key: null, reason: null, hidden: null }])
+  // She still knows that she was stopped, from the line of the server and not from her own words.
+  await ask(alpha, thread, 'Weiter', says('Gut.'))
+  expect(model.shown.at(-1)).toContain('the user stopped it')
+})
+
 it('says it for every message that was stopped before its run began, once each, also if the open stream says it too', async () => {
   const thread = await open(alpha)
   for (const [at, text] of ['Erstens', 'Zweitens'].entries()) {
@@ -624,4 +660,141 @@ it('opens the path that the message count of one chat showed', async () => {
     yield { content: 'Gelesen.' }
   })
   expect(added(turn.shown, 2)).toContain('Marke-Zaehl-Ende')
+})
+
+/** A text of about `chars` characters that begins with its own mark and holds it once. */
+const fileText = (mark: string, chars: number) => mark + '\n' + 'Die Lieferung von Mara an Noel folgt am Dienstag.\n'.repeat(Math.ceil(chars / 50))
+/** A message with one text file, as the browser sends it. */
+async function withFile(thread: string, question: string, name: string, text: string) {
+  const checksum = createHash('sha256').update(text).digest('hex')
+  const file = { mime: 'text/plain', size_bytes: Buffer.byteLength(text), status: 'ready' }
+  const asset = await insert('assets', { ...file, tenant_id: alpha.tenantId, owner_id: alpha.userId,
+    title: name, original_filename: name, read_only: false, no_ai_usage: false, current_version: 1 })
+  const version = await insert('asset_versions', { ...file, asset_id: asset.id, version_number: 1,
+    storage_bucket: 'assets', storage_path: randomUUID(), filename: name, checksum, created_by: alpha.userId })
+  await insert('asset_text', { asset_version_id: version.id, text_plain: text, text_source: 'unknown',
+    coverage_status: 'complete', content_hash: checksum, metadata_json: {} })
+  const message = await http.call<{ id: string }>(alpha, 'POST', `/api/chat/threads/${thread}/messages`, { content: question }, 201)
+  await insert('chat_message_attachments', { tenant_id: alpha.tenantId, message_id: message.id, type: 'asset',
+    ref_id: asset.id, asset_version_id: version.id, filename_snapshot: name, mime_snapshot: file.mime,
+    size_bytes_snapshot: file.size_bytes, display_order: 0 })
+}
+const times = (text: string, part: string) => text.split(part).length - 1
+
+it.each(['fails at the provider', 'is stopped while the model writes'])('keeps the file and the result of a turn that %s once, and continues its request', async how => {
+  const thread = await open(alpha)
+  await withFile(thread, 'Lies die Liste.', 'liste.txt', fileText('Marke-Liste', 600))
+  // The stop arrives while the second round is written, after the read.
+  let round = 0
+  model.during = how === 'fails at the provider' ? undefined : async () => {
+    if (++round < 2) return
+    model.during = undefined
+    await http.call(alpha, 'POST', `/api/chat/threads/${thread}/cancel-active`, {}, 200)
+  }
+  const first = await answer(alpha, thread, function* () {
+    yield calls('workspace_read', { reads: [{ domain: 'chat', read_mode: 'thread_recency', answer_contract: 'list' }] })
+    if (how === 'fails at the provider') throw new Error('CHAT_TEST_PROVIDER_GONE')
+    yield { content: 'Zu spät.' }
+  })
+  expect(first.turn.status).toBe(how === 'fails at the provider' ? 'failed' : 'cancelled')
+  const second = await ask(alpha, thread, 'Und?', says('Zweite Antwort.'))
+  const third = await ask(alpha, thread, 'Danke.', says('Gern.'))
+  expect([second.status, third.status], second.start).toEqual(['completed', 'completed'])
+  for (const [previous, next] of [[first, second], [second, third]] as const)
+    console.info('FAILED-TURN', assertContinued(previous.bodies.at(-1)!, next.bodies[0]!))
+  for (const turn of [first, second, third]) {
+    const body = turn.bodies.at(-1)!
+    expect(times(body, 'Marke-Liste')).toBe(1)
+    expect(JSON.parse(body).messages.filter((m: { role: string }) => m.role === 'tool')).toHaveLength(1)
+  }
+})
+
+it('keeps the file of a message that never ran with the turn that showed it', async () => {
+  const thread = await open(alpha)
+  await withFile(thread, 'Lies die Liste.', 'liste.txt', fileText('Marke-Vorher', 600))
+  await http.call(alpha, 'POST', `/api/chat/threads/${thread}/cancel-active`, {}, 200)
+  const second = await ask(alpha, thread, 'Und?', says('Zweite Antwort.'))
+  const third = await ask(alpha, thread, 'Danke.', says('Gern.'))
+  expect([second.status, third.status], second.start).toEqual(['completed', 'completed'])
+  expect(second.bodies[0]).toContain('## Files attached to the message before')
+  console.info('FAILED-TURN', assertContinued(second.bodies.at(-1)!, third.bodies[0]!))
+  for (const turn of [second, third]) expect(times(turn.bodies[0]!, 'Marke-Vorher')).toBe(1)
+})
+
+/** Two answered turns with a large file each. From the next turn on the chat is over its trigger. */
+async function longChat() {
+  const thread = await open(alpha)
+  await withFile(thread, 'Erste Liste', 'eins.txt', fileText('Marke-Eins', 12_000))
+  await answer(alpha, thread, says('Erste Antwort.'))
+  await withFile(thread, 'Zweite Liste', 'zwei.txt', fileText('Marke-Zwei', 12_000))
+  await answer(alpha, thread, says('Zweite Antwort.'))
+  model.policy = chatCompactPolicy({ runtimeFlags: { context_budget: { context_window_tokens: 2_000 } } })
+  model.notes = 0
+  await withFile(thread, 'Dritte Liste', 'drei.txt', fileText('Marke-Drei', 600))
+  return thread
+}
+const compactions = async (thread: string) => (await admin.query(`SELECT b.generation, b.metadata FROM agent_session_context_block b
+  JOIN agent_session s ON s.id = b.session_id WHERE s.source_entity_id = $1 AND b.block_type = 'conversation_compact' ORDER BY b.generation`, [thread])).rows
+const everything = ['Erste Liste', 'Erste Antwort.', 'Zweite Liste', 'Zweite Antwort.', 'Dritte Liste']
+
+it('ends a turn as stopped when the person presses Stop while the working note is written, and leaves nothing half done', async () => {
+  const thread = await longChat()
+  let ended = false
+  model.note = async request => {
+    await http.call(alpha, 'POST', `/api/chat/threads/${thread}/cancel-active`, {}, 200)
+    // As a provider call does, this one ends only with its signal.
+    await new Promise<never>((_, reject) => request.signal!.addEventListener('abort', () => { ended = true; reject(request.signal!.reason) }))
+    return {}
+  }
+  try {
+    const stopped = await answer(alpha, thread, says('Zu spät.'))
+    expect({ notes: model.notes, ended }).toEqual({ notes: 1, ended: true })
+    expect(stopped.turn.status).toBe('cancelled')
+    const lines = await written(thread)
+    expect(lines.filter(line => line.message_key === 'chat.runtime.stopped')).toHaveLength(1)
+    expect(lines).toHaveLength(3)
+    expect(await compactions(thread)).toEqual([])
+    const { rows: [session] } = await admin.query('SELECT compaction_generation FROM agent_session WHERE source_entity_id = $1', [thread])
+    expect(Number(session.compaction_generation)).toBe(0)
+    model.policy = undefined
+    const next = await ask(alpha, thread, 'Bist du noch da?', says('Ja.'))
+    expect(next.status, next.start).toBe('completed')
+    const body = next.bodies[0]!
+    for (const words of everything) expect(body).toContain(words)
+    for (const mark of ['Marke-Eins', 'Marke-Zwei', 'Marke-Drei']) expect(times(body, mark), mark).toBe(1)
+  } finally { model.policy = model.note = undefined }
+})
+
+// What the code promises (compactNote.ts): after a note that ran out of time, the same model is not asked again for a
+// request at least that large.
+it('answers when the working note runs out of time, and does not ask for one again for a larger request', async () => {
+  const thread = await longChat()
+  model.note = async () => { throw Object.assign(new Error('provider timeout'), { code: 'PROVIDER_TIMEOUT' }) }
+  try {
+    const third = await answer(alpha, thread, says('Dritte Antwort.'))
+    expect(third.status, third.start).toBe('completed')
+    expect(third.stored.content).toContain('Dritte Antwort.')
+    expect(model.notes).toBe(1)
+    const [first] = await compactions(thread)
+    expect(first).toMatchObject({ generation: 1, metadata: { note_timeout: { model: 'written-here', size: expect.any(Number) },
+      context_budget_report: { note_status: 'failed' } } })
+    // A question several times as large as everything the compaction above took out.
+    const fourth = await ask(alpha, thread, 'Vierte Frage. ' + 'Alba und Kenji prüfen die Lieferung. '.repeat(1_500), says('Vierte Antwort.'))
+    expect(fourth.status, fourth.start).toBe('completed')
+    expect(model.notes).toBe(1)
+    const stored = await compactions(thread)
+    expect(stored).toHaveLength(2)
+    expect(stored[1]).toMatchObject({ generation: 2, metadata: { note_timeout: first.metadata.note_timeout,
+      context_budget_report: { note_status: 'not_asked' } } })
+    const body = fourth.bodies[0]!
+    // Even what left after the compaction is larger than the request whose note ran out of time.
+    expect(estimateCompactionTokens(JSON.stringify(fourth.turns.map(turn => turn.content)))).toBeGreaterThanOrEqual(first.metadata.note_timeout.size)
+    for (const words of [...everything, 'Dritte Antwort.']) expect(body).toContain(words)
+    // A file is there in full at most once. One that left the request is named, with the way to it.
+    for (const [mark, name] of [['Marke-Eins', 'eins.txt'], ['Marke-Zwei', 'zwei.txt'], ['Marke-Drei', 'drei.txt']] as const) {
+      expect(times(body, mark), mark).toBeLessThanOrEqual(1)
+      expect(body, name).toContain(name)
+    }
+    expect(body).toContain('chat_read_result:')
+  } finally { model.policy = model.note = undefined }
 })

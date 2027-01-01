@@ -42,15 +42,6 @@
   gap: var(--sara-space-2);
 }
 
-.logMissing {
-  margin: 0;
-  padding-block-start: var(--sara-space-2);
-  border-block-start: var(--sara-border-width-hairline) solid hsl(var(--sara-color-border-quiet));
-  color: hsl(var(--sara-color-text-muted));
-  font-size: var(--sara-text-body-small-size);
-  line-height: var(--sara-text-body-small-line-height);
-}
-
 .message {
   margin: 0;
   color: hsl(var(--sara-color-text-secondary));

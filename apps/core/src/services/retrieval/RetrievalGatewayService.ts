@@ -456,6 +456,8 @@ export class PreparedRetrievalBranchProvider implements RetrievalGatewayBranchPr
         FROM (SELECT websearch_to_tsquery('simple',public.unaccent(term)) q,
             (ts_lexize('pg_catalog.german_stem',term)='{}' OR ts_lexize('pg_catalog.english_stem',term)='{}') IS TRUE AS function_word
           FROM regexp_split_to_table(${chatQuestionWordsAsOr(input.question)},' or ') AS terms(term)) queries)`
+    // What a conversation is counted by: every listed term is an alternative, the words of a question belong together.
+    const words = { terms: [...literalTerms], all: false }
     // The word stage always prepares first; state this once per read.
     if (!input.topicTerms?.length && input.semantic === false) {
       const searched = (await sql<{ term: string; function_word: boolean }>`SELECT term,
@@ -464,7 +466,13 @@ export class PreparedRetrievalBranchProvider implements RetrievalGatewayBranchPr
       // Function words alone are searched after all, so then only the short words are missing.
       const left = searched.every(word => word.function_word) ? [] : searched.filter(word => word.function_word).map(word => word.term)
       const short = [...new Set((input.question.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []).filter(word => word.length < 3))]
-      if (searched.length && searched[0]!.term !== input.question) left.push(...short)
+      if (searched.length && searched[0]!.term !== input.question) {
+        left.push(...short)
+        const content = searched.filter(word => !word.function_word)
+        // Said back in the spelling of the question.
+        const written = new Map((input.question.match(/[\p{L}\p{N}]+/gu) ?? []).map(word => [word.toLowerCase(), word]))
+        Object.assign(words, { terms: (content.length ? content : searched).map(word => written.get(word.term) ?? word.term), all: true })
+      }
       if (left.length) limitations.push(
         `Common function words of the question were not used as search words: ${left.join(', ')}. Use topic_terms to require an exact word.`)
     }
@@ -472,6 +480,7 @@ export class PreparedRetrievalBranchProvider implements RetrievalGatewayBranchPr
     // a stale first read nor a stricter multiword AND may decide membership.
     const semanticWordQuery = sql`(${wordQueryFor(literalTerms)} || ${wordsOnlyQuery})`
     return {
+      words,
       embeddingMs: Date.now() - startedAt,
       semanticAvailable: queryEmbedding !== null,
       semanticCandidateLimit: queryEmbedding?.provider === 'openai' && queryEmbedding.model === 'text-embedding-3-small'

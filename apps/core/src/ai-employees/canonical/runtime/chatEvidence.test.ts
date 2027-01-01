@@ -222,6 +222,23 @@ describe('chat originals in one authenticated turn', () => {
       'SARA · record_ref `Chat 2026-03-01 12:00:00.001 / 2026-03-01 12:02:00.001 Vienna`', '> **Short:** yes', '> ## Not a heading', '> - [1] not a source', '', 'Guest `` Eva `B` `` · record_ref `Chat 2026-03-01 12:00:00.001 / 2026-03-01 12:03:00.001 Vienna`', '> Me too'].join('\n'))
   })
 
+  it('says on top how many conversations hold the words, names the further ones in one line and writes the same passage once', () => {
+    const other = 'chat_thread:00000000-0000-4000-8000-000000000003', third = 'chat_thread:00000000-0000-4000-8000-000000000004'
+    const found = { ref, title: 'Mara', created_at: record.created_at, message_count: 5, matched_message_ref: message.ref, matched_message_refs: [message.ref],
+      matched_message_at: message.created_at, matched_speaker: 'sara', matching_excerpt: 'Lektorat for Mara.', relevance: { word_match: true } }
+    const twin = { ...found, ref: other, title: 'Inez' }
+    const line = { ref: third, title: 'Kenji', created_at: record.created_at, message_count: 2, named_only: true, matched_message_at: message.created_at,
+      matched_message_ref: message.ref, matched_speaker: 'owner', matching_excerpt: 'The website\nof Noel.' }
+    const refs = [ref, other, third], counts = ['Complete count: 3 of your conversations and 0 test conversations contain the word “Lektorat” as written. All of them are listed by now.',
+      'Selection only: the other conversations were found by meaning; their number does not say how many exist.']
+    const text = chatMarkdown({ records: [found, twin, line], provenance: { source_refs: refs }, coverage: { returned_count: 3, has_more: false },
+      read_adapter_meta: { query_shape: 'chat.topic_search', limitations: counts } }, false, Object.assign((_: string, at: string) => '[' + (refs.indexOf(at) + 1) + '] ', {}) as never)!
+    expect(text.split('\n').slice(1, 3)).toEqual(counts)
+    expect(text.match(/> Lektorat for Mara\./g)).toHaveLength(1)
+    expect(text).toContain('Same passage as in [1] above.')
+    expect(text).toMatch(/Further conversations that hold the words, one line each:\n\[3\] `Kenji` · 2 messages · record_ref `[^`]+` · User: `The website of Noel\.`/)
+  })
+
   it('states in one line what a search found, how it searched and what is left', () => {
     const hit = { ref, title: 'Changes', created_at: record.created_at, message_count: 5, matched_message_ref: message.ref, matched_message_refs: [message.ref, 'chat_message:2'],
       matched_message_at: message.created_at, matched_speaker: 'owner', matching_excerpt: 'Is it\ndone?', excerpt_truncated: true, relevance: { word_match: true }, current_conversation: true }

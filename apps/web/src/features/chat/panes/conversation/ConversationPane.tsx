@@ -57,7 +57,7 @@ import {
 import type { RateMessage } from './MessageActions'
 import { MessageTurn, type AnswerVersionNavigation, type AnswerVersionTarget } from './MessageTurn'
 import { RouterNotice, type RouterNoticeChoice } from './RouterNotice'
-import { runFailureTranslationParams, SemanticMessage } from './SemanticMessage'
+import { SemanticMessage, isRunEndLine, runFailureTranslationParams } from './SemanticMessage'
 import { JumpArrow } from './JumpArrow'
 import { QueuedNote, QueuedTurn } from './QueuedTurn'
 import { useAutoFollow, type ConversationReading, type OwnSend } from './use-auto-follow'
@@ -284,6 +284,12 @@ export interface ConversationPaneProps {
     hasFailed: boolean
     onLoad: (beforePrepend?: () => void) => void
   } | null
+}
+
+/** SARA's own words about a stopped run, as Core stores them directly after the stop line. */
+function isInterimReply(message: ChatMessageView | undefined): boolean {
+  return message?.role === 'assistant' &&
+    ['interim_reply', 'visible_stream_retained'].includes(String(message.messageParams.sara_writer))
 }
 
 export function ConversationPane({
@@ -964,6 +970,7 @@ export function ConversationPane({
           onOpenRun={onOpenRun}
           onOpenSource={onOpenSourcePeek}
           onSubmitResponseChoice={onSubmitResponseChoice}
+          interimBelow={isRunEndLine(message) && isInterimReply(messages[messages.findIndex(row => row.id === message.id) + 1])}
         />
         {threadJobs && threadJobs.length > 0 ? (
           <ThreadPresentationJobs

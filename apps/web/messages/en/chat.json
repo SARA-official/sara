@@ -670,6 +670,7 @@
     "aiBudgetExceededUnavailable": "AI budget reached. The current budget figures are unavailable — settings at",
     "aiBudgetSettings": "Settings › Workspace",
     "aiBudgetCommitments": "Amounts include incurred and reserved costs. Further costs may still be pending.",
+    "runEnded": "Run ended",
     "providerFailed": "{provider}{reason, select, unavailable { is currently unavailable, so please send the question again.} timeout { did not respond in time, so please send the question again.} connection { could not be reached because of a connection error, so please send the question again.} rate_limit { has reached its request limit, so please send the question again later.} quota { has reached its usage limit (check your provider quota or balance).} billing { could not process the request because of a billing issue (check your provider billing settings).} credentials { rejected the provider key (check the key in AI settings).} data_inspection_failed { rejected the content during its content inspection. Please adjust the request. The selected model is unchanged.} request_rejected { rejected the request as invalid.} tool_schema_rejected { rejected the request because a SARA tool has an invalid format, and resending it with this model will not help.} budget_unavailable { was not contacted because no usable workspace AI budget is available for this request (check the AI budget under Settings › Workspace).} price_unavailable { was not contacted because no price is configured for the model.} budget_exhausted { was not contacted because the current workspace AI budget does not cover this request (check the AI budget under Settings › Workspace).} other { could not complete the request.}}",
     "webSearchFailed": "{reason, select, credentials {Web search: invalid key ({provider})} quota {Web search: {provider} quota is exhausted.} billing {Web search: billing for {provider} needs attention.} rate_limit {Web search: {provider} has reached its request limit. Please try again later.} unavailable {Web search: {provider} is currently unavailable. Please try again shortly.} timeout {Web search: {provider} did not respond in time. Please try again shortly.} connection {Web search: the connection to {provider} failed. Please try again shortly.} other {Web search with {provider} failed. Please try again shortly.}}",
     "capabilityUnverified": "I could not verify {count, plural, one {one of my capabilities} other {# of my capabilities}} for this message ({capabilities}). I am keeping {count, plural, one {it} other {them}} available — if a lookup fails you will see the error rather than an answer that quietly worked around it.",
@@ -968,7 +969,18 @@
     "capabilityHandoff": "I'm starting a capability run for this. The request needs a safe, tested workflow rather than direct chat execution. I'll create a plan, test the required tools, and show progress in the run card.",
     "evidenceResearchHandoff": "I'm searching more thoroughly in the background …",
     "preparationAborted": "Preparation stopped after {count} checks",
-    "stopped": "This run was stopped before an answer was ready.",
+    "stopped": "Run stopped",
+    "stoppedInterim": "Partial result",
+    "stoppedFacts": {
+      "carriedOut": "Done ({count})",
+      "notCarriedOut": "Did not work ({count})",
+      "unclear": "Unclear whether done ({count})",
+      "note": {
+        "nothing_showable": "I can no longer show what I had collected. Please send the question again.",
+        "rest_not_showable": "I can no longer show what else I had collected.",
+        "access_unconfirmed": "I cannot show this answer because I cannot confirm the required access."
+      }
+    },
     "terminalStatus": "{statusKey, select, escalated {This run was escalated before an answer was ready.} blocked {This run was blocked before an answer was ready.} failed {This run ended before an answer was ready. Please send your message again.} other {This run ended before an answer was ready.}}",
     "proactiveWake": "Awakened",
     "proactiveWakeDetails": "Details"

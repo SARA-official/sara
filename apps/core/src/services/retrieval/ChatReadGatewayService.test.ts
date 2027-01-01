@@ -1790,7 +1790,8 @@ describe('ChatReadGatewayService.topicSearch semantic budget', () => {
     vi.spyOn(Date, 'now').mockImplementation(() => clock)
     const calls: Array<{ semantic?: boolean }> = []
     vi.spyOn(PreparedRetrievalBranchProvider.prototype, 'prepareChatQuestionRanking').mockImplementation(async input => ({
-      semanticCandidateLimit: 300, embeddingMs: input.semantic === false ? 0 : 1, semanticAvailable: input.semantic !== false && semanticAvailable, limitations: [], rankingIdentity: input.semantic === false ? 'words' : 'vector',
+      // A second word nobody wrote: no conversation holds all, so these paging cases page as the ranking does.
+      words: { terms: [input.question, 'Drachenfels'], all: true }, semanticCandidateLimit: 300, embeddingMs: input.semantic === false ? 0 : 1, semanticAvailable: input.semantic !== false && semanticAvailable, limitations: [], rankingIdentity: input.semantic === false ? 'words' : 'vector',
       query: (eligible: (predicate: unknown) => unknown, options: { semantic?: boolean } = {}) => {
         calls.push(options)
         return sql`SELECT * FROM (${eligible(sql`true`)}) e, (SELECT ${options.semantic === false ? 'WORDS_ONLY' : 'SEMANTIC'} AS marker) m` as never

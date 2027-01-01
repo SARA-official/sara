@@ -20,11 +20,11 @@
  * adding a heuristic to "improve" it would reintroduce the coupling this milestone removes.
  */
 
-import { useState, type ReactNode } from 'react'
-import { useTranslations } from 'next-intl'
+import { createContext, useContext, useState, type ReactNode } from 'react'
+import { useLocale, useTranslations } from 'next-intl'
 import Link from 'next/link'
 
-import { Avatar, Button, SaraIcon, type IconName } from '@/design-system'
+import { Avatar, Button, SaraIcon, StateNotice, type IconName } from '@/design-system'
 import { SARA_PORTRAIT_SRC } from '../../model/portrait'
 
 import { ArtifactCard, artifactCardActionLinkClassName } from '../../../artifacts/ArtifactCard'
@@ -33,6 +33,7 @@ import { readArtifactRevisionParams } from '../../../artifacts/artifactSemanticR
 import { isPlannerQuestionMessage, type SemanticMessagePresentation } from '../../model/semantic-message'
 import { chatMessageAuthorKind, type ChatMessageView, type ChatSourceView } from '../../model/read-model'
 import { toTranslationValues } from '../../model/translation-values'
+import { formatDisplayTime } from '@/i18n/formats'
 import {
   AudioPresentationCardActions,
   AudioPresentationCardDetails,
@@ -147,6 +148,132 @@ export interface SemanticMessageProps {
   onOpenRun: ((runId: string) => void) | null
   onOpenSource?: ((source: ChatSourceView) => void) | null
   onSubmitResponseChoice?: ((value: string) => void) | null
+  /** A stop line: SARA's words about the stopped run follow it. */
+  interimBelow?: boolean
+}
+
+/** Set by the turn where the line of an ended run has run details to open. */
+export const RunEndDetailsToggle = createContext<{ toggle: () => void; expanded: boolean } | null>(null)
+
+const STOPPED_LISTS = ['carriedOut', 'notCarriedOut', 'unclear'] as const
+const STOPPED_NOTES = ['nothing_showable', 'rest_not_showable', 'access_unconfirmed'] as const
+
+/** What Core knows about a stopped run. It stands under the stop line, never in SARA's answer. */
+function StoppedFacts({ params }: { params: ChatMessageView['messageParams'] }) {
+  const t = useTranslations('chat.runtime.stoppedFacts')
+  const note = STOPPED_NOTES.find((code) => code === params.note)
+  return (
+    <>
+      {STOPPED_LISTS.map((list) => {
+        const value = params[list]
+        if (typeof value !== 'string' || !value) return null
+        // Core joins the entries with " · " and writes repeats of one as "(3×)".
+        const entries = value.split(' · ')
+        const count = entries.reduce((sum, entry) => sum + Number(/\((\d+)×\)$/.exec(entry)?.[1] ?? 1), 0)
+        return (
+          <div key={list}>
+            <strong>{t(list, { count })}</strong>
+            {entries.map((entry) => <p key={entry}>{entry}</p>)}
+          </div>
+        )
+      })}
+      {note ? <p>{t(`note.${note}`)}</p> : null}
+    </>
+  )
+}
+
+/** The line of a run that ended: a stop, or a failure. It is the system speaking, not SARA. */
+export function isRunEndLine(message: ChatMessageView): boolean {
+  return message.semanticType === 'error_notice' ||
+    (message.semanticType === 'system_notice' && message.messageKey === 'chat.runtime.stopped')
+}
+
+/** Failures that ended a run, as opposed to a notice about one part of it. */
+const RUN_ENDED_KEYS: ReadonlySet<string> = new Set(['chat.notice.runFailed', 'chat.notice.runFailedWithLimit',
+  'chat.notice.providerFailed', 'chat.notice.preparationFailed'])
+
+/**
+ * A run that ended, as one line of the system (decided 2027-01-01): what happened, when, and whether SARA's words for
+ * it stand below. What the system knows about it stands under the line and is never part of an answer.
+ */
+function RunEndLine({ message, presentation, interimBelow = false }: {
+  message: ChatMessageView
+  presentation: SemanticMessagePresentation
+  interimBelow?: boolean
+}) {
+  const runDetails = useContext(RunEndDetailsToggle)
+  const t = useTranslations()
+  const locale = useLocale()
+  const time = message.createdAt ? formatDisplayTime(locale, message.createdAt) : null
+  const translated = presentation.body.kind === 'translated' ? presentation.body : null
+  const stopped = translated?.messageKey === 'chat.runtime.stopped'
+  // Completed work is an informational partial outcome, not a failure.
+  const quiet = stopped || (translated !== null &&
+    ['chat.notice.writeInterruptedTask', 'chat.notice.writeInterrupted'].includes(translated.messageKey))
+
+  let words: Array<string | null>
+  let details: ReactNode = null
+  let partialReply: string | null = null
+  if (translated && stopped) {
+    words = [t('chat.runtime.stopped'), time, interimBelow ? t('chat.runtime.stoppedInterim') : null]
+    if (STOPPED_LISTS.some((list) => translated.params[list]) || translated.params.note) {
+      details = <StoppedFacts params={translated.params} />
+    }
+  } else if (translated) {
+    const params = translated.messageKey === 'chat.notice.runFailed'
+      ? runFailureTranslationParams(message, translated.params)
+      : translated.params
+    const numericLimit = typeof params.limitValue === 'number' &&
+      Number.isFinite(params.limitValue) && params.limitValue > 0 &&
+      (params.reason === 'max_iterations'
+        ? params.limitUnit === 'steps'
+        : ['provider_timeout', 'runtime_timeout', 'stale_progress_timeout', 'queue_wait_timeout']
+          .includes(String(params.reason)) && params.limitUnit === 'seconds')
+    const messageKey = translated.messageKey === 'chat.notice.runFailed' && numericLimit
+      ? 'chat.notice.runFailedWithLimit'
+      : translated.messageKey
+    if (messageKey === 'chat.notice.providerFailed' && typeof params.partialReply === 'string') {
+      partialReply = params.partialReply
+    }
+    words = [RUN_ENDED_KEYS.has(messageKey) ? t('chat.notice.runEnded') : null, time,
+      t(messageKey, toTranslationValues(params))]
+    if (['chat.notice.aiBudgetExceeded', 'chat.notice.aiBudgetExceededUnavailable',
+      'chat.notice.aiTestBudgetExceeded', 'chat.notice.aiTestBudgetExceededUnavailable'].includes(messageKey)) {
+      details = (
+        <>
+          <p>
+            <Link href={messageKey === 'chat.notice.aiTestBudgetExceeded' || messageKey === 'chat.notice.aiTestBudgetExceededUnavailable'
+              ? '/settings/workspace#ai-test-budget-policy' : '/settings/workspace#ai-budget-policy'} className="underline underline-offset-2">
+              {t('chat.notice.aiBudgetSettings')}
+            </Link>
+          </p>
+          {['chat.notice.aiBudgetExceeded', 'chat.notice.aiTestBudgetExceeded'].includes(messageKey)
+            ? <p>{t('chat.notice.aiBudgetCommitments')}</p> : null}
+        </>
+      )
+    }
+  } else {
+    words = [time, presentation.body.kind === 'verbatim' ? presentation.body.content : '']
+  }
+
+  return (
+    <>
+      <StateNotice
+        kind={quiet ? 'stopped' : 'failed'}
+        message={words.filter(Boolean).join(' · ')}
+        details={details}
+        onSelect={runDetails?.toggle}
+        expanded={runDetails?.expanded}
+        data-tone={quiet ? 'quiet' : 'danger'}
+        data-renderer={quiet ? 'systemNotice' : 'errorNotice'}
+      />
+      {partialReply ? (
+        <div className={styles.assistantText}>
+          <MarkdownBody content={partialReply} density="chat-reply" />
+        </div>
+      ) : null}
+    </>
+  )
 }
 
 /** The body of one message, in whichever of the two forms the model resolved. */
@@ -158,46 +285,7 @@ function SemanticBody({
   const t = useTranslations()
 
   if (presentation.body.kind === 'translated') {
-    const params =
-      presentation.body.messageKey === 'chat.notice.runFailed'
-        ? runFailureTranslationParams(message, presentation.body.params)
-        : presentation.body.params
-    const numericLimit = typeof params.limitValue === 'number' &&
-      Number.isFinite(params.limitValue) && params.limitValue > 0 &&
-      (params.reason === 'max_iterations'
-        ? params.limitUnit === 'steps'
-        : ['provider_timeout', 'runtime_timeout', 'stale_progress_timeout', 'queue_wait_timeout']
-          .includes(String(params.reason)) && params.limitUnit === 'seconds')
-    const messageKey = presentation.body.messageKey === 'chat.notice.runFailed' && numericLimit
-      ? 'chat.notice.runFailedWithLimit'
-      : presentation.body.messageKey
-    const partialReply =
-      presentation.body.messageKey === 'chat.notice.providerFailed' &&
-      typeof params.partialReply === 'string'
-        ? params.partialReply
-        : null
-    return (
-      <>
-        <p className={styles.sentence}>
-          {t(messageKey, toTranslationValues(params))}
-          {['chat.notice.aiBudgetExceeded', 'chat.notice.aiBudgetExceededUnavailable',
-            'chat.notice.aiTestBudgetExceeded', 'chat.notice.aiTestBudgetExceededUnavailable'].includes(messageKey) ? (
-            <> <Link href={messageKey === 'chat.notice.aiTestBudgetExceeded' || messageKey === 'chat.notice.aiTestBudgetExceededUnavailable'
-              ? '/settings/workspace#ai-test-budget-policy' : '/settings/workspace#ai-budget-policy'} className="underline underline-offset-2">
-              {t('chat.notice.aiBudgetSettings')}
-            </Link>.</>
-          ) : null}
-        </p>
-        {['chat.notice.aiBudgetExceeded', 'chat.notice.aiTestBudgetExceeded'].includes(messageKey) ? (
-          <p className={styles.sentence}>{t('chat.notice.aiBudgetCommitments')}</p>
-        ) : null}
-        {partialReply ? (
-          <div className={styles.assistantText}>
-            <MarkdownBody content={partialReply} density="chat-reply" />
-          </div>
-        ) : null}
-      </>
-    )
+    return <p className={styles.sentence}>{t(presentation.body.messageKey, toTranslationValues(presentation.body.params))}</p>
   }
 
   if (isPlannerQuestionMessage(message)) {
@@ -315,6 +403,7 @@ export function SemanticMessage({
   onOpenRun,
   onOpenSource,
   onSubmitResponseChoice,
+  interimBelow,
 }: SemanticMessageProps) {
   const t = useTranslations('chat')
   const body = <SemanticBody message={message} presentation={presentation} onOpenSource={onOpenSource} />
@@ -414,17 +503,8 @@ export function SemanticMessage({
       )
     }
 
-    case 'errorNotice': {
-      // Completed work is an informational partial outcome, including previously stored notices.
-      // Keep terminal semantics in the registry; only the two receipt-backed keys change style.
-      const completedWrite = presentation.body.kind === 'translated' &&
-        ['chat.notice.writeInterruptedTask', 'chat.notice.writeInterrupted'].includes(presentation.body.messageKey)
-      return (
-        <Notice rendererId={completedWrite ? 'systemNotice' : 'errorNotice'} tone={completedWrite ? 'quiet' : 'danger'}>
-          {body}
-        </Notice>
-      )
-    }
+    case 'errorNotice':
+      return <RunEndLine message={message} presentation={presentation} />
 
     case 'runtimeStatus': {
       // Core's typed terminal key ends the run. Do not infer state from translated prose.
@@ -443,6 +523,9 @@ export function SemanticMessage({
     }
 
     case 'systemNotice':
+      if (isRunEndLine(message)) {
+        return <RunEndLine message={message} presentation={presentation} interimBelow={interimBelow} />
+      }
       return (
         <Notice rendererId="systemNotice" tone="quiet">
           {body}

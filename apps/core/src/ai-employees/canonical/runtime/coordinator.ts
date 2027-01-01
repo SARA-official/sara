@@ -31,6 +31,7 @@ import { executeBatch } from '../round/operations'
 import { createQueuedSaves } from '../round/queuedSaves'
 import { assertTurnEvidenceCurrent, turnReadEvidence, type TurnEvidence } from '../sdk/sdkHost'
 import { makeToolCallBatchMessage, makeToolResultBatchMessage, queuedChatMemoryResult } from './loopToolSupport'
+import { RunLeaseLostError } from './RunLeaseService'
 import { latestMailCounts } from './mailCoverage'
 import { withStepTimings } from './stepTimings'
 import { repairCanonicalToolArgumentSyntax } from './toolArgumentSyntax'
@@ -68,6 +69,8 @@ async function executeChat(start: Awaited<ReturnType<typeof prepareChatStart>>,
   let saves: ReturnType<typeof createQueuedSaves> | undefined
   let step = 0
   let linesStored: () => Promise<void> = async () => {}
+  // Set once a request has left: a turn without an answer keeps what it sent, as an answered one does.
+  let keepSent: (() => Promise<void>) | undefined
   try {
     const citations = createCitationChoices(start.previous, start.records?.refs, start.key.threadId, {
       signs: start.signs, originals: start.originals, earlier: start.files?.earlier, authorized: start.records?.authorized,
@@ -138,6 +141,7 @@ async function executeChat(start: Awaited<ReturnType<typeof prepareChatStart>>,
         writtenUnder = start.foreignRuleChanges
         withdrawals = start.withdrawals
         shown = start.liveHistory
+        keepSent = saveMemory
       })
         .catch(async error => { await checked; throw error })
       await checked
@@ -295,6 +299,10 @@ async function executeChat(start: Awaited<ReturnType<typeof prepareChatStart>>,
   } catch (error) {
     // A failed or stopped turn keeps the lines shown so far, stored before the run is ended.
     await linesStored()
+    // Also what it sent, files and tool results included: the next request continues this one unchanged. Not after a
+    // refused source, and not when another worker has taken the run over.
+    if (!refused && !(active.signal.reason instanceof RunLeaseLostError)) await keepSent?.().catch(() =>
+      console.error('[sdk-chat] Sent request not kept', { runId: active.runId }))
     console.error('[sdk-chat] Turn failed', { runId: active.runId, error: error instanceof Error ? error.name : 'unknown',
       code: error instanceof Error && /^[A-Z0-9_]+$/.test(error.message) ? error.message : undefined })
     // No answer came. What the user asked to remember is saved all the same, unless the run was stopped.

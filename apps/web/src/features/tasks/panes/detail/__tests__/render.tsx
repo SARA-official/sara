@@ -952,7 +952,6 @@ const drawerPolishEn = {
       "stateWorking": "Working",
       "stateWorkingSince": "Working · since {time}",
       "stateReady": "Ready",
-      "logMissing": "Data missing"
     },
     "ready": {
       "title": "What is missing until Done",
@@ -1000,7 +999,6 @@ const drawerPolishDe = {
       "stateWorking": "Arbeitet",
       "stateWorkingSince": "Arbeitet · seit {time}",
       "stateReady": "Bereit",
-      "logMissing": "Daten fehlen"
     },
     "ready": {
       "title": "Was bis Erledigt fehlt",

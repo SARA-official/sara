@@ -241,7 +241,8 @@ describe('SemanticMessage dispatch', () => {
     const message = messageView({ semanticType: type, content: 'A stored body.' })
     const { container } = renderSemantic(message)
 
-    expect(screen.getByText('A stored body.')).toBeInTheDocument()
+    // The line of an ended run carries its time in front of the words.
+    expect(screen.getByText(/A stored body\./)).toBeInTheDocument()
 
     const rendererId = SEMANTIC_MESSAGE_RENDERERS[type]
     if (rendererId === 'prose') {
@@ -926,7 +927,7 @@ describe('SemanticMessage dispatch', () => {
       </NextIntlClientProvider>
     )
 
-    const notice = screen.getByText(text => text.startsWith(`${model} `) && text.includes(cause!))
+    const notice = screen.getByText(text => text.includes(`${model} `) && text.includes(cause!))
     expect(notice.textContent?.includes(resend)).toBe(reason === 'timeout')
     if (reason === 'tool_schema_rejected') expect(notice).not.toHaveTextContent(/Anfrage anpassen|adjust the request/)
     expect(container).not.toHaveTextContent('raw fallback text')

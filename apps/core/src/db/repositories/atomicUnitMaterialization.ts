@@ -292,6 +292,7 @@ export async function readActiveAtomicRelationHead(
 ) {
   return readKnowledge('head').select(materializationConnection(db, input.tenantId))
     .where('tenant_id', '=', input.tenantId)
+    .where('workspace_key', '=', TENANT_WORKSPACE_KEY)
     .where('current_unit_id', '=', input.unitId)
     .where('subject_object_ref_id', '=', input.subjectRefId)
     .where('primary_scope_object_ref_id', '=', input.primaryScopeRefId)

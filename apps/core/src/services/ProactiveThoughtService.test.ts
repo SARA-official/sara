@@ -38,7 +38,8 @@ function thought(n: number, originClass?: ProactiveThought['origin']['class'], s
 }
 
 function fixture(options: { message?: typeof source; threads?: Map<string, { title: string; category: string | null }>;
-  thoughts?: ProactiveThought[]; readableSource?: boolean; plannerBinding?: boolean } = {}) {
+  thoughts?: ProactiveThought[]; readableSource?: boolean; plannerBinding?: boolean
+  insertFailure?: () => Error | undefined } = {}) {
   const rows = [...(options.thoughts ?? [])]
   const queries: CompiledQuery[] = []
   const inserted: ProactiveThought[] = []
@@ -75,6 +76,8 @@ function fixture(options: { message?: typeof source; threads?: Map<string, { tit
     if (query.sql.includes('from "agent_session_pending_event"') && query.parameters.includes('proactive.topic'))
       return { rows: rows.map(event_payload => ({ id: id(100 + event_payload.n), event_payload })) }
     if (query.sql.startsWith('insert into "agent_session_pending_event"')) {
+      const failure = options.insertFailure?.()
+      if (failure) throw failure
       const payload = query.parameters.find(value => typeof value === 'object' && value && 'schema' in value) as ProactiveThought
       rows.push(payload)
       inserted.push(payload)
@@ -85,6 +88,24 @@ function fixture(options: { message?: typeof source; threads?: Map<string, { tit
     createIntrospector: db => new PostgresIntrospector(db), createQueryCompiler: () => new PostgresQueryCompiler() } })
   return { db, inserted, queries }
 }
+
+it.each([
+  { name: 'a statement limit', codes: ['57014'], saved: true },
+  { name: 'a lock limit', codes: ['55P03'], saved: true },
+  { name: 'the same limit twice', codes: ['57014', '57014'], saved: false },
+  { name: 'another database error', codes: ['23505'], saved: false },
+])('writes the thought once more only when a write limit cancels it ($name)', async ({ codes, saved }) => {
+  const pending = [...codes]
+  const { db, inserted } = fixture({ insertFailure: () => {
+    const code = pending.shift()
+    return code ? Object.assign(new Error('TEST write cancelled'), { code }) : undefined
+  } })
+  const provenance = { origin: { ...thought(1).origin, class: 'owner' as const, thread_category: null }, sources: [], sharedChat: false }
+  const result = new ProactiveThoughtService(db).save(scope, { title: 'TEST saved thought' }, provenance, run)
+  if (saved) await expect(result).resolves.toMatchObject({ topic: 'T1', outcome: 'executed' })
+  else await expect(result).rejects.toMatchObject({ code: codes.at(-1) })
+  expect(inserted).toHaveLength(saved ? 1 : 0)
+})
 
 it('round-trips an older thought without changing fragment offsets or promoting an unverified finding', () => {
   const stored = { thoughts: [{ statement: 'TEST: awaiting evidence.' }], ...thought(1), progress: null }

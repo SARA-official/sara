@@ -55,3 +55,11 @@ it.each([
   expect(result.record_ref).toMatch(/^chat_read_result:before:(part:9|list|search)$/)
   expect(workspaceReadSingleSchema.safeParse(result).success).toBe(true)
 })
+
+it('leaves a further page of a chat search without a question of its own, and the reader takes it', () => {
+  const next = { domain: 'chat', read_mode: 'topic_search', answer_contract: 'list', topic_terms: ['Mara Lektorat'], page: 'next' }
+  expect(unambiguousRead(next)).toEqual({ read: next, repairs: [] })
+  const result = normalizeToolArguments('workspace_read', next, workspaceReadSingleSchema, [], [], { readOnly: true }) as Record<string, unknown>
+  expect(result.question).toBeUndefined()
+  expect(workspaceReadSingleSchema.safeParse(result).success).toBe(true)
+})

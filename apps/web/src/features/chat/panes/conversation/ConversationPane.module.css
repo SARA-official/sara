@@ -5,6 +5,8 @@
   /* The avatar column of every row: message, waiting row and what hangs below them. */
   --chat-avatar-size: var(--sara-control-height-2xs);
   --chat-gutter: calc(var(--chat-avatar-size) + var(--sara-space-3));
+  /* The line of an ended run puts its glyph in this column, so its words start where the prose starts. */
+  --sara-notice-glyph-column: var(--chat-avatar-size);
   --chat-trailing: var(--chat-gutter);
   --sara-avatar-chat-size: var(--chat-avatar-size);
 

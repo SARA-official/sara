@@ -670,6 +670,7 @@
     "aiBudgetExceededUnavailable": "KI-Budget erreicht. Der aktuelle Budgetstand ist gerade nicht verfügbar — Einstellung unter",
     "aiBudgetSettings": "Einstellungen › Arbeitsbereich",
     "aiBudgetCommitments": "Die Beträge enthalten bereits angefallene und vorgemerkte Kosten. Weitere Kosten können noch offen sein.",
+    "runEnded": "Lauf abgebrochen",
     "providerFailed": "{provider}{reason, select, unavailable { ist gerade nicht verfügbar, bitte schick die Frage noch einmal.} timeout { hat nicht rechtzeitig geantwortet, bitte schick die Frage noch einmal.} connection { war wegen eines Verbindungsfehlers nicht erreichbar, bitte schick die Frage noch einmal.} rate_limit { hat das Anfragelimit erreicht, bitte schick die Frage später noch einmal.} quota { hat das Nutzungslimit erreicht (prüfe das Kontingent oder Guthaben beim Anbieter).} billing { konnte die Anfrage wegen eines Abrechnungsproblems nicht bearbeiten (prüfe die Abrechnung beim Anbieter).} credentials { hat den Anbieterschlüssel abgelehnt (prüfe den Schlüssel in den KI-Einstellungen).} data_inspection_failed { hat den Inhalt bei seiner Inhaltsprüfung abgelehnt. Bitte die Anfrage anpassen. Das gewählte Modell bleibt unverändert.} request_rejected { hat die Anfrage als fehlerhaft abgelehnt.} tool_schema_rejected { hat die Anfrage abgelehnt, weil ein Werkzeug von SARA ein ungültiges Format hat, und erneutes Senden mit diesem Modell hilft nicht.} budget_unavailable { wurde nicht kontaktiert, weil für diese Anfrage kein nutzbares KI-Budget des Arbeitsbereichs verfügbar ist (prüfe das KI-Budget unter Einstellungen › Arbeitsbereich).} price_unavailable { wurde nicht kontaktiert, weil für das Modell kein Preis hinterlegt ist.} budget_exhausted { wurde nicht kontaktiert, weil das aktuelle KI-Budget des Arbeitsbereichs für diese Anfrage nicht ausreicht (prüfe das KI-Budget unter Einstellungen › Arbeitsbereich).} other { konnte die Anfrage nicht abschließen.}}",
     "webSearchFailed": "{reason, select, credentials {Websuche: Schlüssel ungültig ({provider})} quota {Websuche: Das Kontingent für {provider} ist erschöpft.} billing {Websuche: Die Abrechnung bei {provider} muss geprüft werden.} rate_limit {Websuche: {provider} hat das Anfragelimit erreicht. Bitte später noch einmal versuchen.} unavailable {Websuche: {provider} ist gerade nicht verfügbar. Bitte gleich noch einmal versuchen.} timeout {Websuche: Zeitüberschreitung bei {provider}. Bitte gleich noch einmal versuchen.} connection {Websuche: Verbindung zu {provider} fehlgeschlagen. Bitte gleich noch einmal versuchen.} other {Websuche mit {provider} ist fehlgeschlagen. Bitte gleich noch einmal versuchen.}}",
     "capabilityUnverified": "Ich konnte {count, plural, one {eine meiner Fähigkeiten} other {# meiner Fähigkeiten}} für diese Nachricht nicht überprüfen ({capabilities}). Ich halte {count, plural, one {sie} other {sie}} verfügbar — falls eine Abfrage fehlschlägt, siehst du den Fehler statt einer Antwort, die den Ausfall stillschweigend umgeht.",
@@ -971,7 +972,18 @@
     "capabilityHandoff": "Ich starte dafür einen Capability Run. Die Anfrage braucht einen sicheren, getesteten Ablauf statt einer direkten Ausführung im Chat. Ich erstelle einen Plan, teste die nötigen Tools und zeige den Fortschritt in der Laufkarte.",
     "evidenceResearchHandoff": "Ich suche gründlicher im Hintergrund …",
     "preparationAborted": "Vorlauf abgebrochen, {count} Prüfaufrufe",
-    "stopped": "Dieser Lauf wurde gestoppt, bevor eine Antwort fertig war.",
+    "stopped": "Lauf gestoppt",
+    "stoppedInterim": "Zwischenstand",
+    "stoppedFacts": {
+      "carriedOut": "Ausgeführt ({count})",
+      "notCarriedOut": "Nicht geklappt ({count})",
+      "unclear": "Offen, ob ausgeführt ({count})",
+      "note": {
+        "nothing_showable": "Was ich bis dahin gesammelt hatte, kann ich nicht mehr zeigen. Schick die Frage bitte noch einmal.",
+        "rest_not_showable": "Was ich sonst gesammelt hatte, kann ich nicht mehr zeigen.",
+        "access_unconfirmed": "Ich kann diese Antwort gerade nicht anzeigen, weil ich den erforderlichen Zugriff nicht bestätigen kann."
+      }
+    },
     "terminalStatus": "{statusKey, select, escalated {Dieser Lauf wurde eskaliert, bevor eine Antwort fertig war.} blocked {Dieser Lauf wurde blockiert, bevor eine Antwort fertig war.} failed {Dieser Lauf endete, bevor eine Antwort fertig war. Bitte sende deine Nachricht erneut.} other {Dieser Lauf endete, bevor eine Antwort fertig war.}}",
     "proactiveWake": "Geweckt",
     "proactiveWakeDetails": "Details"

@@ -87,16 +87,18 @@ export async function attachFiles(start: ChatStart, { runId }: ActiveChat, { ref
     item.number = citations.headings(sources)(title, ref).trim()
   }
   const options = { sees: sees && await pictures.sees() }
-  // Only immutable file versions may contribute the saved text to a later request.
-  const text = attachedFilesMarkdown({ current, earlier: [], withheld: { current: files.withheld.current, earlier: 0 } }, options)
+  // Only immutable file versions may contribute the saved text to a later request. A file of the message before that is
+  // shown again stays with this turn, so the next request continues this one and holds it once.
+  const kept = [...current, ...before]
+  const text = attachedFilesMarkdown({ current, before, earlier: [], withheld: { current: files.withheld.current, earlier: 0 } }, options)
   let offset = 0
-  const spans = current.map((item): [number, number] => {
+  const spans = kept.map((item): [number, number] => {
     const block = fileBlock(item), first = text.indexOf(block, offset)
     offset = first + block.length
     return [first, offset]
   })
-  const original = text ? { text, spans, versions: current.map(item => item.file.versionId) } : undefined
-  const copied = current.flatMap(({ file, content }): [string, string, string][] => {
+  const original = text ? { text, spans, versions: kept.map(item => item.file.versionId) } : undefined
+  const copied = kept.flatMap(({ file, content }): [string, string, string][] => {
     if (!content || !('text' in content) || !content.copyVersion) return []
     const asset = content.copyOf?.find(ref => ref.startsWith('asset:'))
     return asset ? [[file.versionId, asset.slice(6), content.copyVersion]] : []

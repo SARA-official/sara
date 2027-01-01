@@ -27,7 +27,7 @@ import { getAtomicContextProfileContract } from './AtomicContextProfileContract'
 import { AtomicUnitStore, KyselyAtomicUnitPersistenceAdapter, TENANT_WORKSPACE_KEY } from './AtomicUnitStore'
 import { KnowledgeRetractionService } from './KnowledgeRetractionService'
 import { KnowledgeRunAuthorityError, type KnowledgeRunScope } from './KnowledgeRunAuthority'
-import { writeSaraConclusion } from './SaraConclusionWriter'
+import { prepareSaraConclusionQuote, prepareSaraConclusionQuotes, writeSaraConclusion } from './SaraConclusionWriter'
 
 type FixtureOrigin = 'owner' | 'mail' | 'wake' | 'owner_delegate'
 type Fixture = KnowledgeRunScope & { agentId: string; threadId: string; turnId: string; sourceMessageId: string }
@@ -398,6 +398,62 @@ describe('SARA conclusion in a live knowledge writer step', () => {
       .set(after === 'no_ai' ? { no_ai_usage: true } : { deleted_at: new Date() })
       .where('id', '=', assetId).execute())
     expect(await shown()).toBe(false)
+  })
+
+  it('answers all quotes of one call like one lookup each, and a withheld wake quote like one that stands nowhere', async () => {
+    const fixture = await seedRun('wake')
+    const inWake = 'TEST The wake carries a sentence nobody may read now.'
+    const inRead = 'TEST The parcel seal is checked at the desk.'
+    const earlier = 'TEST The courier signed the register yesterday.'
+    const nowhere = 'TEST No result of any read says this.'
+    const settings = { ...DEFAULT_SEMANTIC_MEMORY_SOURCE_SETTINGS,
+      learning: { ...DEFAULT_SEMANTIC_MEMORY_SOURCE_SETTINGS.learning, research_results: 'always' } }
+    await admin.insertInto('tenant_settings').values({ tenant_id: tenantId,
+      key: 'semantic_memory.sources.v1', value: settings } as never).execute()
+    // This wake event has no disclosable format: its stored text proves nothing now.
+    await admin.updateTable('chat_messages').set({ content: inWake }).where('id', '=', fixture.sourceMessageId).execute()
+    const writer = await admin.selectFrom('agent_session_step').select('created_at')
+      .where('id', '=', fixture.stepId).executeTakeFirstOrThrow()
+    const readAt = new Date(writer.created_at.getTime() - 500)
+    await admin.updateTable('agent_session_step').set({
+      tool_key: 'workspace_read', input_json: { domain: 'task' }, status: 'completed',
+      created_at: readAt, started_at: readAt, completed_at: readAt,
+      result_json: { tool_result: JSON.stringify({ result: { records: [{ text: inRead }] } }) },
+    }).where('run_id', '=', fixture.runId).where('step_index', '=', 1).execute()
+    await admin.updateTable('agent_session_step').set({ tool_key: 'my_topics', handler_kind: 'write' })
+      .where('tenant_id', '=', tenantId).where('id', '=', fixture.stepId).execute()
+    // An earlier completed turn of the same thread, read by an earlier run.
+    const messageId = randomUUID(), turnId = randomUUID(), runId = randomUUID(), readId = randomUUID()
+    const before = new Date(writer.created_at.getTime() - 60_000)
+    await admin.transaction().execute(async trx => {
+      await trx.insertInto('chat_messages').values({ id: messageId, thread_id: fixture.threadId,
+        agent_session_id: fixture.sessionId, role: 'user', content: 'TEST Earlier question.', created_at: before,
+        message_params: { sender: { class: 'owner' } } } as never).execute()
+      await trx.insertInto('chat_turn').values({ id: turnId, tenant_id: tenantId, thread_id: fixture.threadId,
+        agent_session_id: fixture.sessionId, agent_id: agentId, user_message_id: messageId,
+        requested_by_user_id: userId, status: 'completed' } as never).execute()
+      await trx.insertInto('agent_session_run').values({ id: runId, tenant_id: tenantId, session_id: fixture.sessionId,
+        run_type: 'chat', chat_turn_id: turnId, started_at: before, finished_at: new Date(before.getTime() + 2_000),
+      } as never).execute()
+      await trx.insertInto('agent_session_step').values({ id: readId, tenant_id: tenantId, session_id: fixture.sessionId,
+        run_id: runId, step_index: 1, tool_call_id: readId, tool_key: 'workspace_read', handler_kind: 'read',
+        input_json: { domain: 'task' }, status: 'completed', result_status: 'success', created_at: new Date(before.getTime() + 1_000),
+        started_at: before, completed_at: new Date(before.getTime() + 1_000),
+        result_json: { tool_result: JSON.stringify({ result: { records: [{ text: earlier }] } }) },
+      } as never).execute()
+    })
+    const quotes = [inWake, inRead, earlier, nowhere]
+    const plain = (prepared: Awaited<ReturnType<typeof prepareSaraConclusionQuote>> | undefined) => {
+      if (!prepared || 'error' in prepared) throw prepared?.error ?? new Error('TEST quote was not prepared')
+      return { read: prepared.read, runSources: prepared.runSources }
+    }
+    const together = await runAs(fixture, () => prepareSaraConclusionQuotes(db, fixture, quotes))
+    for (const quote of quotes)
+      expect(plain(together.get(quote))).toEqual(plain(await runAs(fixture, () => prepareSaraConclusionQuote(db, fixture, quote))))
+    expect(plain(together.get(inRead)).read).toMatchObject({ sourceQuote: inRead, artifact: { history: false } })
+    expect(plain(together.get(earlier)).read).toMatchObject({ stepId: readId, sourceQuote: earlier, artifact: { history: true, runId } })
+    expect(plain(together.get(nowhere)).read).toEqual({ reason: 'TOPIC_QUOTE_NOT_OBSERVED' })
+    expect(plain(together.get(inWake))).toEqual(plain(together.get(nowhere)))
   })
 
   it('leaves out only a document whose stored text lacks a word of the quote', async () => {

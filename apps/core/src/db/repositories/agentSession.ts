@@ -5698,11 +5698,12 @@ export function compactionOriginalQuery(scope: TenantScope, input: OriginalSelec
           AND withheld.object_type = 'chat_message' AND withheld.object_id = q.id AND ${withheldChatSource(input.userId)})`.as('question_open'),
       // Stopping an answer withdraws nothing. Its reads keep the ordinary source check and say that the answer was stopped.
       sql<boolean>`t.status = 'cancelled' OR t.cancel_requested_at IS NOT NULL`.as('stopped'),
+      // A turn that ended with a line of the system, as a stopped one does, has no answer that could be closed.
       sql<boolean>`(t.final_message_id IS NULL OR EXISTS (
         SELECT FROM chat_messages a WHERE a.id = t.final_message_id AND a.thread_id = t.thread_id AND a.chat_turn_id = t.id
-          AND a.role = 'assistant' AND a.ai_context_enabled AND a.deleted_at IS NULL AND a.superseded_by_message_id IS NULL
+          AND (a.role = 'system' OR a.role = 'assistant' AND a.ai_context_enabled AND a.deleted_at IS NULL AND a.superseded_by_message_id IS NULL
           AND NOT EXISTS (SELECT FROM object_ref withheld WHERE withheld.tenant_id = s.tenant_id
-            AND withheld.object_type = 'chat_message' AND withheld.object_id = a.id AND ${withheldChatSource(input.userId)})))`.as('active')])
+            AND withheld.object_type = 'chat_message' AND withheld.object_id = a.id AND ${withheldChatSource(input.userId)}))))`.as('active')])
 }
 
 function compactionOriginalSteps(scope: TenantScope, input: OriginalSelection) {
@@ -9951,16 +9952,17 @@ type RepositoryRunToolSourceRow = {
 }
 type RunningToolArtifactLookup = 'current' | 'history' | { sourceRunId: string; stepId: string }
 
-export async function listRunningToolArtifactSourcesPage(scope: TenantScope,
-  input: { runId: string; sessionId: string; threadId?: string | null; userId: string }, quote: string | readonly string[],
-  current: { createdAt: Date; startedAt: Date; stepIndex: number; sameRunOnly?: true; includeEarlierToolResults?: true; includeBudgetCutReads?: true
-    /** Shortened reads of other kinds are not loaded; without it every shortened read is. */
-    budgetCutDomains?: readonly string[] }, lookup: RunningToolArtifactLookup,
-  page: AgentSessionPageInput = {}) {
-  const db = scope.trx ?? resolveTenantConnection(scope.tenantId)
+type RunningToolArtifactSelection = { createdAt: Date; startedAt: Date; stepIndex: number; sameRunOnly?: true; includeEarlierToolResults?: true; includeBudgetCutReads?: true
+  /** Shortened reads of other kinds are not loaded; without it every shortened read is. */
+  budgetCutDomains?: readonly string[] }
+
+/** One admission rule for the tool reads of a run or its thread; the callers choose what they ask each result. */
+function runningToolArtifactSources(scope: TenantScope,
+  input: { runId: string; sessionId: string; threadId?: string | null; userId: string },
+  current: RunningToolArtifactSelection, lookup: RunningToolArtifactLookup, authoredSpec: boolean) {
   const selected = typeof lookup === 'object' ? lookup : undefined
   const history = lookup === 'history' || (selected !== undefined && selected.sourceRunId !== input.runId)
-  if (history && (current.sameRunOnly || !input.threadId)) return { rows: [], next: null }
+  if (history && (current.sameRunOnly || !input.threadId)) return null
   // The lateral boundaries keep the history lookup on thread -> turn -> run -> step indexes under RLS.
   const from = lookup === 'history' ? sql`
     FROM chat_turn turn
@@ -9992,7 +9994,7 @@ export async function listRunningToolArtifactSourcesPage(scope: TenantScope,
     ? sql`OR (${documentRead} AND ${completedByWriter})` : sql``
   const escapedQuoteRead = current.sameRunOnly || earlierToolResults ? sql`true`
     : sql`(step.tool_key='web_browse' ${current.includeBudgetCutReads ? sql`OR ${documentRead}` : sql``})`
-  const includeAuthoredSpec = !history && typeof quote === 'string'
+  const includeAuthoredSpec = !history && authoredSpec
   const resultText = sql`step.result_json->>'tool_result'`
   const normalizeWhitespace = (value: unknown) =>
     sql`regexp_replace((${value}) COLLATE "C", ${'\\s+'}, ' ', 'g')`
@@ -10000,28 +10002,36 @@ export async function listRunningToolArtifactSourcesPage(scope: TenantScope,
     WHEN jsonb_typeof(step.result_json->'tool_result') <> 'string' THEN step.result_json->'tool_result'
     WHEN pg_input_is_valid(${resultText}, 'jsonb') THEN (${resultText})::jsonb
   END`
-  const matchesJsonStrings = (value: unknown) => sql`EXISTS (
+  const matchesJsonStrings = (value: unknown, quote: string) => sql<boolean>`EXISTS (
     SELECT 1 FROM jsonb_path_query(${value}, 'strict $.** ? (@.type() == "string")') AS found(value)
     WHERE position(${normalizeWhitespace(quote)} in ${normalizeWhitespace(sql`found.value #>> '{}'`)})>0
   )`
   const authoredTool = sql`step.tool_key IN (${sql.join(runAuthoredArtifactTools)})`
-  const matchesQuote = typeof quote === 'string'
-    ? includeAuthoredSpec
-      ? sql`CASE WHEN ${authoredTool} THEN ${completedByWriter} AND ${matchesJsonStrings(sql`step.input_json->'spec'`)}
-          ELSE (position(${normalizeWhitespace(quote)} in ${normalizeWhitespace(resultText)})>0
-            OR ${matchesJsonStrings(decodedResult)}) END`
-      // Materialize this step's text once: each mention of the expression would unpack the stored result again.
-      : sql`EXISTS (SELECT 1 FROM (SELECT ${resultText} AS body OFFSET 0) parsed
-          WHERE position(${quote} in parsed.body)>0
-            OR (${escapedQuoteRead} AND position(${JSON.stringify(quote).slice(1, -1)} in parsed.body)>0))`
-    : sql`EXISTS (
-        -- Materialize this step's text once, including when many references are still unresolved.
-        SELECT 1 FROM (SELECT step.result_json->>'tool_result' AS body OFFSET 0) parsed
-        CROSS JOIN unnest(${quote}::text[]) AS requested(value)
-        WHERE position(requested.value in parsed.body)>0
-      )`
-  const candidates = sql<RepositoryRunToolSourceRow & { step_index: number; started_at: Date }>`(
-    SELECT step.id,step.tool_key,step.input_json,step.normalized_input_json,step.result_json,
+  const authored = (quote: string) => sql<boolean>`${completedByWriter} AND ${matchesJsonStrings(sql`step.input_json->'spec'`, quote)}`
+  const observed = (quote: string) => sql<boolean>`(position(${normalizeWhitespace(quote)} in ${normalizeWhitespace(resultText)})>0
+            OR ${matchesJsonStrings(decodedResult, quote)})`
+  const stored = (quote: string) => sql<boolean>`position(${quote} in parsed.body)>0
+            OR (${escapedQuoteRead} AND position(${JSON.stringify(quote).slice(1, -1)} in parsed.body)>0)`
+  // Materialize this step's text once: each mention of the expression would unpack the stored result again.
+  const parsedResult = sql`(SELECT ${resultText} AS body OFFSET 0) parsed`
+  const matchesQuote = (quote: string) => includeAuthoredSpec
+    ? sql<boolean>`CASE WHEN ${authoredTool} THEN ${authored(quote)}
+          ELSE ${observed(quote)} END`
+    : sql<boolean>`EXISTS (SELECT 1 FROM ${parsedResult}
+          WHERE ${stored(quote)})`
+  const quoteFlags = (quotes: readonly string[]) => {
+    const array = (flags: readonly unknown[]) => sql`ARRAY[${sql.join(flags)}]::boolean[]`
+    const text = sql`(SELECT ${array(quotes.map(stored))} FROM ${parsedResult})`
+    return includeAuthoredSpec
+      ? sql`CASE WHEN ${authoredTool} THEN ${array(quotes.map(authored))} ELSE ${array(quotes.map(observed))} END`
+      : text
+  }
+  const budgetCutRead = current.includeBudgetCutReads ? sql<boolean>`(step.tool_key IN ('workspace_read','read_source')
+          ${current.budgetCutDomains ? sql`AND coalesce(${stepArgs}->>'domain',${stepArgs}->>'source',${stepArgs}->>'object_type')
+            IN (${sql.join(current.budgetCutDomains)})` : sql``}
+          AND step.result_json->'persistence'->>'reason'='step_result_budget_exceeded')` : undefined
+  const rows = (columns: unknown, condition: unknown) => sql`
+    SELECT step.id,step.tool_key,step.input_json,step.normalized_input_json,${columns},
       step.created_at,step.step_index,run.started_at,run.id AS run_id,run.session_id,session.agent_id,
       turn.id AS turn_id,turn.thread_id,turn.user_message_id,turn.final_message_id,message.role AS message_role
     ${from}
@@ -10032,11 +10042,7 @@ export async function listRunningToolArtifactSourcesPage(scope: TenantScope,
       ${earlierToolResults ? sql`AND step.tool_key IS NOT NULL` : sql`AND step.tool_key IN (${sql.join(
         withLegacyToolNames(includeAuthoredSpec ? [...repositoryRunSourceReadTools, ...runAuthoredArtifactTools] : repositoryRunSourceReadTools))})`}
       AND step.created_at<=${current.createdAt} AND step.created_at>=run.started_at
-      AND (${matchesQuote}
-        ${current.includeBudgetCutReads ? sql`OR (step.tool_key IN ('workspace_read','read_source')
-          ${current.budgetCutDomains ? sql`AND coalesce(${stepArgs}->>'domain',${stepArgs}->>'source',${stepArgs}->>'object_type')
-            IN (${sql.join(current.budgetCutDomains)})` : sql``}
-          AND step.result_json->'persistence'->>'reason'='step_result_budget_exceeded')` : sql``})
+      ${condition}
       AND coalesce(run.scope_kind,'')<>'chat_memory_pass'
       ${history ? sql`AND turn.tenant_id=${scope.tenantId}::uuid AND turn.thread_id=${input.threadId}::uuid
         AND run.id<>${input.runId}::uuid AND run.started_at<=${current.startedAt}
@@ -10057,12 +10063,69 @@ export async function listRunningToolArtifactSourcesPage(scope: TenantScope,
           OR (withheld.object_type='chat_message' AND withheld.object_id=message.id)
           OR (withheld.object_type='chat_thread' AND withheld.object_id=turn.thread_id))
         AND (withheld.no_ai_usage OR withheld.deleted_at IS NOT NULL OR withheld.visibility_scope IN ('restricted','audit_only')))
-      ${selected ? sql`AND step.run_id=${selected.sourceRunId}::uuid AND step.id=${selected.stepId}::uuid FOR SHARE OF step` : sql``}
+      ${selected ? sql`AND step.run_id=${selected.sourceRunId}::uuid AND step.id=${selected.stepId}::uuid FOR SHARE OF step` : sql``}`
+  // Newest first across the thread; inside the run, in the order the steps were called.
+  const order = history ? [{ column: 'started_at', direction: 'desc' as const }, { column: 'created_at', direction: 'desc' as const }, 'id' as const]
+    : ['step_index' as const, { column: 'created_at', direction: 'desc' as const }, 'id' as const]
+  return { rows, matchesQuote, quoteFlags, budgetCutRead, history, order }
+}
+
+export async function listRunningToolArtifactSourcesPage(scope: TenantScope,
+  input: { runId: string; sessionId: string; threadId?: string | null; userId: string }, quote: string | readonly string[],
+  current: RunningToolArtifactSelection, lookup: RunningToolArtifactLookup,
+  page: AgentSessionPageInput = {}) {
+  const db = scope.trx ?? resolveTenantConnection(scope.tenantId)
+  const sources = runningToolArtifactSources(scope, input, current, lookup, typeof quote === 'string')
+  if (!sources) return { rows: [], next: null }
+  const matches = typeof quote === 'string' ? sources.matchesQuote(quote)
+    : sql`EXISTS (
+        -- Materialize this step's text once, including when many references are still unresolved.
+        SELECT 1 FROM (SELECT step.result_json->>'tool_result' AS body OFFSET 0) parsed
+        CROSS JOIN unnest(${quote}::text[]) AS requested(value)
+        WHERE position(requested.value in parsed.body)>0
+      )`
+  const candidates = sql<RepositoryRunToolSourceRow & { step_index: number; started_at: Date }>`(
+    ${sources.rows(sql`step.result_json`, sql`AND (${matches}
+        ${sources.budgetCutRead ? sql`OR ${sources.budgetCutRead}` : sql``})`)}
   )`.as('candidate')
   return keysetPage({ query: db.selectFrom(candidates).selectAll('candidate'),
-    key: history ? [{ column: 'started_at', direction: 'desc' }, { column: 'created_at', direction: 'desc' }, 'id']
-      : ['step_index', { column: 'created_at', direction: 'desc' }, 'id'],
-    after: page.after, size: page.size })
+    key: sources.order, after: page.after, size: page.size })
+}
+
+/** The same reads for all quotes of one call, asked in one pass over the stored results. No result is
+ * loaded here: each row says which of the quotes its result holds and whether it is a shortened read
+ * that every quote has to look into. The rows are complete and in the order of the paged read above. */
+export async function listFindingQuoteSourceCandidates(scope: TenantScope,
+  input: { runId: string; sessionId: string; threadId?: string | null; userId: string }, quotes: readonly string[],
+  current: RunningToolArtifactSelection, lookup: 'current' | 'history') {
+  const db = scope.trx ?? resolveTenantConnection(scope.tenantId)
+  const sources = runningToolArtifactSources(scope, input, current, lookup, true)
+  if (!sources || !quotes.length) return []
+  const columns = sql`${sources.quoteFlags(quotes)} AS quote_matches,
+      coalesce(${sources.budgetCutRead ?? sql`false`},false) AS budget_cut`
+  const { rows } = await sql<Omit<RepositoryRunToolSourceRow, 'result_json'> & {
+    step_index: number; started_at: Date; quote_matches: (boolean | null)[]; budget_cut: boolean
+  }>`
+    SELECT candidate.* FROM (${sources.rows(columns, sql``)} OFFSET 0) candidate
+    WHERE candidate.budget_cut OR true = ANY(candidate.quote_matches)
+    ORDER BY ${sources.history ? sql`candidate.started_at DESC NULLS LAST` : sql`candidate.step_index ASC NULLS LAST`},
+      candidate.created_at DESC NULLS LAST, candidate.id ASC
+  `.execute(db)
+  return rows
+}
+
+/** The stored results of reads the query above admitted: only what proves a quote, not their diagnostics. */
+export async function readFindingQuoteStepResults(scope: TenantScope, stepIds: readonly string[]) {
+  const db = scope.trx ?? resolveTenantConnection(scope.tenantId)
+  if (!stepIds.length) return new Map<string, Record<string, any> | null>()
+  const { rows } = await sql<{ id: string; result_json: Record<string, any> | null }>`
+    SELECT step.id, (SELECT jsonb_object_agg(field.key, field.value)
+        FROM jsonb_each(CASE WHEN jsonb_typeof(step.result_json)='object' THEN step.result_json END) field
+        WHERE field.key IN ('tool_result','persistence')) AS result_json
+    FROM agent_session_step step
+    WHERE step.tenant_id=${scope.tenantId}::uuid AND step.id=ANY(${stepIds}::uuid[])
+  `.execute(db)
+  return new Map(rows.map(row => [row.id, row.result_json]))
 }
 
 interface RepositoryOwnerTextObservation {

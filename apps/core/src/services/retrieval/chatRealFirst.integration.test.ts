@@ -48,24 +48,68 @@ describe.skipIf(!url)('own conversations before test material in the chat search
   })
   afterAll(async () => { vi.restoreAllMocks(); await admin?.destroy(); await closeDatabase() })
 
+  it('names every conversation with the word behind the first page, own ones first', async () => {
+    const page = await search('Lindwurm', { count: 2 })
+    expect(page.threads.map(thread => Boolean(thread.named_only))).toEqual([false, false, true, true, true, true])
+    expect(page.threads.map(thread => Boolean(thread.matched_test_material))).toEqual([false, false, false, true, true, true])
+    expect(page).toMatchObject({ continuation_token: null, coverage: { returned_count: 6, has_more: false } })
+    expect(page.limitations[0]).toContain('Complete count: 3 of your conversations and 3 test conversations contain the word')
+  })
+
+  // A second word nobody wrote leaves no conversation with all words, so the others wait for their own page.
   it('lists own conversations first and reaches every test conversation through the continuation', async () => {
-    const pages = [await search('Lindwurm', { count: 2 })]
-    while (pages.at(-1)!.continuation_token) pages.push(await search('Lindwurm', { count: 2, continuationToken: pages.at(-1)!.continuation_token! }))
+    const pages = [await search('Lindwurm Drachenfels', { count: 2 })]
+    while (pages.at(-1)!.continuation_token) pages.push(await search('Lindwurm Drachenfels', { count: 2, continuationToken: pages.at(-1)!.continuation_token! }))
     const threads = pages.flatMap(page => page.threads)
     // Both groups keep the order of the ranking, so only the groups are fixed here. Another user's chat is in neither.
     const names = threads.map(thread => name(thread.ref))
     expect(names.slice(0, 3).sort()).toEqual(['guest', 'own', 'secondOwn'])
     expect(names.slice(3).sort()).toEqual(['delegate', 'lane', 'titled'])
-    expect((await search('Lindwurm', { count: 10 })).threads.map(thread => name(thread.ref))).toEqual(names)
+    expect((await search('Lindwurm Drachenfels', { count: 10 })).threads.map(thread => name(thread.ref))).toEqual(names)
     expect(threads.map(thread => Boolean(thread.matched_test_material))).toEqual([false, false, false, true, true, true])
     const said = pages.map(page => page.limitations.find(line => line.includes('remaining conversations are test material'))?.split(' conversations')[0])
     expect(said).toEqual(['3 of the 4 remaining', '2 of the 2 remaining', undefined])
   })
 
+  it('goes on behind the one-line conversations also without a record of what was delivered', async () => {
+    const run = (query: ReturnType<typeof sql>) => query.execute(admin!)
+    // Four hold both words, two only one of them: those wait for the next page. They are long and old, so they rank last.
+    const one = 'Nachtigall ' + 'Beiwerk '.repeat(400)
+    for (const content of [...Array(4).fill('Nachtigall Brunnen'), one, one]) {
+      const thread = randomUUID()
+      await run(sql`INSERT INTO chat_threads(id,tenant_id,owner_user_id,title,visibility) VALUES (${thread}::uuid,${tenantId}::uuid,${owner}::uuid,'paging','private')`)
+      await run(sql`INSERT INTO chat_messages(id,thread_id,role,content,created_at) VALUES (${randomUUID()}::uuid,${thread}::uuid,'user',${content},${content === one ? '2026-02-01T10:00:00Z' : '2026-03-20T10:00:00Z'}::timestamptz)`)
+    }
+    const first = await search('Nachtigall Brunnen', { count: 2 })
+    expect(first.threads.map(thread => Boolean(thread.named_only))).toEqual([false, false, true, true])
+    expect(first).toMatchObject({ continuation_token: expect.any(String), coverage: { returned_count: 4, omitted_count: 2 } })
+    expect(first.limitations[0]).toMatch(/^Complete count: 4 of your conversations and 0 test conversations contain all of the words/)
+    const next = await search('Nachtigall Brunnen', { count: 2, continuationToken: first.continuation_token! })
+    expect(next).toMatchObject({ continuation_token: null, coverage: { returned_count: 2, shown_before: 4, omitted_count: 0 } })
+    expect(new Set([...first.threads, ...next.threads].map(thread => thread.ref)).size).toBe(6)
+  })
+
+  it('counts only conversations with all words, also when one without them ranks on the first page', async () => {
+    const run = (query: ReturnType<typeof sql>) => query.execute(admin!)
+    // The one with a single word is short and new and says it often, the four with both words are long and old.
+    for (const content of [...Array(4).fill('Uferweg Kiesgrube ' + 'Beiwerk '.repeat(400)), 'Uferweg Uferweg']) {
+      const thread = randomUUID()
+      await run(sql`INSERT INTO chat_threads(id,tenant_id,owner_user_id,title,visibility) VALUES (${thread}::uuid,${tenantId}::uuid,${owner}::uuid,'counting','private')`)
+      await run(sql`INSERT INTO chat_messages(id,thread_id,role,content,created_at) VALUES (${randomUUID()}::uuid,${thread}::uuid,'user',${content},${content === 'Uferweg Uferweg' ? '2026-03-20T10:00:00Z' : '2026-02-01T10:00:00Z'}::timestamptz)`)
+    }
+    for (const count of [1, 2, 10]) {
+      const page = await search('Uferweg Kiesgrube', { count })
+      expect(page.limitations[0]).toMatch(/^Complete count: 4 of your conversations and 0 test conversations contain all of the words/)
+      // A line of its own only for a conversation with both words. Every conversation stands on the page or is left for the next.
+      expect(page.coverage.returned_count + page.coverage.omitted_count).toBe(5)
+      expect(page.threads.filter(thread => thread.named_only).every(thread => /Uferweg Kiesgrube/.test(String(thread.matching_excerpt)))).toBe(true)
+    }
+  })
+
   it('keeps the order behind the conversations an earlier answer delivered', async () => {
-    const all = (await search('Lindwurm', { count: 10 })).threads.map(thread => thread.ref)
-    const first = await search('Lindwurm', { count: 2 })
-    const next = await search('Lindwurm', { count: 10, continuationToken: first.continuation_token!,
+    const all = (await search('Lindwurm Drachenfels', { count: 10 })).threads.map(thread => thread.ref)
+    const first = await search('Lindwurm Drachenfels', { count: 2 })
+    const next = await search('Lindwurm Drachenfels', { count: 10, continuationToken: first.continuation_token!,
       deliveredChats: new Set(first.threads.map(thread => deliveredMailKey(thread))) })
     expect(next.threads.map(thread => thread.ref)).toEqual(all.slice(2))
   })

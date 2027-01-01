@@ -250,15 +250,15 @@ it('dates the same contact pair separately for each mailbox, including partial g
     expect(graph.last_topic_vector_ref).not.toBe(SECRET)
   }
   expect(ids(await read(without, 'graph'))).not.toContain(sharedEdge.id)
-  // Contact knowledge uses active accounts, while /communication includes a retained paused one.
-  for (const [member, date] of [[owner, 20], [colleague, 10], [granted, 20], [without, null]] as const) {
+  // Contact knowledge follows the reading rule, too: the owner reads his own paused mailbox, a granted reader only the active one.
+  for (const [member, first, last] of [[owner, 2, 20], [colleague, 10, 10], [granted, 20, 20], [without, null, null]] as const) {
     const actor = { tenantId: tenant_id, userId: member.userId }
     const result = await runWithDatabaseTenantContext({ ...actor, tenantRole: 'user' },
       () => readContactRelationships(getDatabase(), { ...actor, contactId: a }))
     expect(result).not.toBeNull()
     const interactions = result!.records.filter(row => row.target_ref === `person:${b}`)
-    if (date === null) expect(interactions).toEqual([])
-    else expect(interactions).toMatchObject([{ first_interaction_at: day(date), last_interaction_at: day(date) }])
+    if (first === null) expect(interactions).toEqual([])
+    else expect(interactions).toMatchObject([{ first_interaction_at: day(first), last_interaction_at: day(last) }])
   }
 })
 

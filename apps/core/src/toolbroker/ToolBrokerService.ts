@@ -1209,7 +1209,7 @@ export class ToolBrokerService {
     const mcpContinuation = input.intent.capability_id === MCP_READ_CAPABILITY_ID && input.pageNext
     const restartChatRead = () => new ToolBrokerError({
       code: 'RESOURCE_UNAVAILABLE',
-      message: 'No matching paging state is available in this chat. Restart the same read from the first page without page next.',
+      message: 'No matching paging state is available in this chat. Restart the same read from the first page, with all its selectors and without page next; page next then continues it.',
       retryable: false,
     })
     // The existing canonical-agent byte budget owns paging. Other headless/API calls keep their contract.

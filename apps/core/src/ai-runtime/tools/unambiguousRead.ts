@@ -34,7 +34,8 @@ export function unambiguousRead(read: Read): { read: Read; repairs: ReadRepair[]
         !text(read.question) && read.topic_terms === undefined && !read.thread_ref && !read.record_ref)
       change('email_person_list', 'Without words to search for, all mails of the named person are listed.', { answer_contract: 'list' })
   }
-  if (read.domain === 'chat' && read.read_mode === 'topic_search' && !text(read.question) && terms(read))
+  // A further page states no question of its own: one made from the words would name another read than the first page.
+  if (read.domain === 'chat' && read.read_mode === 'topic_search' && !text(read.question) && terms(read) && read.page !== 'next')
     change('chat_search_question', 'The words in topic_terms were also taken as the question.', { question: (read.topic_terms as string[]).join(', ') })
   // The marker names the historical reader, never an authorization. An ordinary
   // knowledge question without the marker still belongs to knowledge search.

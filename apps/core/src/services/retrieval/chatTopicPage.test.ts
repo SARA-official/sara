@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { ChatRankedMessage } from './ChatReadPages'
-import { chatTopicConversations } from './chatTopicPage'
+import { chatPassage, chatTopicConversations, chatTopicReading, COUNTED_ANSWERS } from './chatTopicPage'
 
 const match = (thread: string, message: string, answer = false): ChatRankedMessage => ({ id: thread, message_id: message, review_answer: answer,
   transcript_revision: '1', message_created_at: '2026-12-29T18:00:00Z', word_score: 1, semantic_score: null, generation: null, ranking_score: 1, matching_chunk: null })
@@ -75,5 +75,71 @@ describe('the conversations of one page', () => {
     expect(asked).toEqual([])
     expect(result.page.map(({ row, refs }) => [row.id, refs])).toEqual([['a', ['chat_message:1', 'chat_message:3']], ['c', ['chat_message:4']]])
     expect(result).toMatchObject({ skipped: 1, lastSkipped: 1, behind: 0 })
+  })
+})
+
+describe('the reading order of a search', () => {
+  const meaning = Array.from({ length: 6 }, (_, index) => ({ ...match('m' + index, 'meaning' + index, true), word_score: null }))
+  // Of two words Mara holds both in two messages, Inez one, Kenji both in an answer that is closed, Noel both in the user's own.
+  const ranked = [...meaning, match('mara', 'mara-1', true), match('inez', 'inez-1', true), match('mara', 'mara-2'), match('kenji', 'kenji-1', true), match('noel', 'noel-1')]
+  const words = new Map([['mara-1', [true, false]], ['inez-1', [true, false]], ['mara-2', [false, true]], ['kenji-1', [true, true]], ['noel-1', [true, true]]])
+  const ids = (hits: { row: ChatRankedMessage }[]) => hits.map(({ row }) => row.id)
+
+  it('keeps the first page of the ranking, then names every conversation with all words and no closed one', async () => {
+    const { asked, check } = checker(new Set(['kenji-1']))
+    const read = await chatTopicReading(ranked, { count: 4, withheld: check, words })
+    expect(ids(read.page)).toEqual(['m0', 'm1', 'm2', 'm3'])
+    expect(ids(read.named)).toEqual(['mara', 'noel'])
+    expect([...read.complete]).toEqual(['mara', 'noel'])
+    // The closed one is in no number: ten conversations matched, nine may be read.
+    expect(read).toMatchObject({ total: 9, hidden: 1 })
+    expect(new Set(asked).size).toBe(asked.length)
+    expect(asked).toContain('kenji-1')
+    // Conversations behind the page that were found by meaning alone are not asked about.
+    expect(asked).not.toContain('meaning4')
+  })
+
+  it('goes on with the further conversations that hold the words, then with the others in their order', async () => {
+    const delivered = new Set(['m0', 'm1', 'm2', 'm3', 'mara'])
+    const read = await chatTopicReading(ranked, { count: 4, skip: id => delivered.has(id), withheld: checker(new Set(['kenji-1'])).check, words })
+    expect(ids(read.page)).toEqual(['noel', 'm4', 'm5', 'inez'])
+    expect(read).toMatchObject({ named: [], skipped: 5, ahead: 0, total: 9 })
+  })
+
+  it('calls a group counted only where one check holds all its answers, and still names further conversations', async () => {
+    const many = [...Array.from({ length: COUNTED_ANSWERS + 60 }, (_, index) => match('own' + index, 'o' + index, true)),
+      ...Array.from({ length: 20 }, (_, index) => match('test' + index, 'x' + index, true))]
+    const { asked, check } = checker(new Set(['o3']))
+    const read = await chatTopicReading(many, { count: 5, withheld: check, later: id => id.startsWith('test') })
+    expect(read.counted).toEqual({ own: false, later: false })
+    // The page and the conversations its lines can hold, never the whole word.
+    expect(asked.length).toBeLessThanOrEqual(45)
+    expect(read.named.length).toBeGreaterThanOrEqual(30)
+    expect(ids(read.named)).not.toContain('own3')
+    const few = await chatTopicReading(many.slice(-40), { count: 5, withheld: checker(new Set()).check, later: id => id.startsWith('test') })
+    expect(few).toMatchObject({ counted: { own: true, later: true } })
+  })
+
+  it('counts every word match where the searched terms are alternatives', async () => {
+    const read = await chatTopicReading(ranked, { count: 4, withheld: checker(new Set()).check })
+    expect(ids(read.named)).toEqual(['mara', 'inez', 'kenji', 'noel'])
+  })
+})
+
+describe('the passage of a hit', () => {
+  const content = 'Zuerst steht etwas anderes da. '.repeat(20) + 'Inez übernimmt das Lektorat der Website. ' + 'Danach folgt noch Text. '.repeat(20)
+
+  it('stands around the searched words, between words, and ignores accents', () => {
+    const { start, text } = chatPassage(content, ['lektorat', 'website'], null, 100)
+    expect(text).toContain('Lektorat der Website')
+    expect(text.length).toBeLessThanOrEqual(100)
+    expect(content[start - 1]).toBe(' ')
+    expect(content[start + text.length] ?? ' ').toBe(' ')
+    expect(chatPassage(content, ['ubernimmt'], null, 100).text).toContain('übernimmt')
+    expect(chatPassage('Die Lektorats-Seite.', ['lektorat'], null, 100)).toEqual({ start: 0, text: 'Die Lektorats-Seite.' })
+  })
+
+  it('starts between words also where only the meaning matched', () => {
+    expect(chatPassage(content, [], 'uerst steht', 100).text.startsWith('steht etwas')).toBe(true)
   })
 })

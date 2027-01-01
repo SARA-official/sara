@@ -265,17 +265,18 @@ describe.skipIf(!url)('the files of a chat message', () => {
       expect(later.first).not.toContain('bild.png')
     })
 
-  it('stay openable by their sign after the turn they came with failed', async () => {
+  it('stay in the turn they came with, once and openable by their sign, after that turn failed', async () => {
     const notes = await store('notizen.txt', 'text/plain', { text: 'Der Schlüssel hängt am Haken sieben.' })
     const failed = await say('Hier', [notes], function* () { throw new Error('provider down') })
     expect(failed.result.status).not.toBe('completed')
-    // The question right after shows the content again, every later one names the file and its sign.
+    // Every later request holds the content where it was sent, once, with its sign.
     const next = await say('Und?', [], undefined, failed.at)
-    expect(next.first).toContain('Der Schlüssel hängt am Haken sieben.')
+    expect(next.first.split('Der Schlüssel hängt am Haken sieben.')).toHaveLength(2)
+    expect(next.first).not.toContain('## Files attached to the message before')
     const later = await say('Welcher Haken?', [], function* () { yield read('datei_1'); yield answer }, failed.at)
     expect(later.result, later.first).toMatchObject({ status: 'completed' })
     expect(later.first).toMatch(/`notizen\.txt` · text file · [^\n]*datei_1/)
-    expect(later.first).toContain('To open a file: workspace_read')
+    expect(later.first.split('Der Schlüssel hängt am Haken sieben.')).toHaveLength(2)
     expect(later.requests[1]!.map(textIn).join('\n')).toContain('Der Schlüssel hängt am Haken sieben.')
   })
 

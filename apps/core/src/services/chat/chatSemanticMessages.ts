@@ -7,7 +7,7 @@ import { boundPlannerChatSessions } from './PlannerQuestionCarrier'
 import { getAgentSessionRun, getAgentSession, getChatSourceRun, agentSessionScope, getOwnerPromptSourceTurn, listStoppedChatStepsPage } from '../../db/repositories/agentSession'
 import { getPinnedDraftTurn, getSourceTurnForMessage, lockHandoffTurn } from '../../db/repositories/chat'
 import { buildStoppedChatEvidence, type StoppedChatEvidenceSnapshot } from './StoppedChatEvidence'
-import { admitStoppedChatSteps, failureCodesOf, valueWithoutInternalReferences, mayHaveChanged, whatHappened, withoutFailureCodes, withoutInternalReferences } from './stoppedChatSources'
+import { admitStoppedChatSteps, changesByOutcome, type ToldChanges, failureCodesOf, valueWithoutInternalReferences, mayHaveChanged, whatHappened, withoutFailureCodes, withoutInternalReferences } from './stoppedChatSources'
 import { sanitizeAssistantPresentationText } from '../../coreengine/presenter/sanitizeAssistantOutput'
 import { resolveContextBudgetPolicy, estimateProviderPromptTokens } from '../../ai-employees/canonical/runtime/contextBudget'
 import { requireRequestOutputLimit } from '../../ai-runtime/capabilities/outputLimit'
@@ -691,10 +691,15 @@ export async function loadChatSourceOmissions(
   return result
 }
 
+export type StoppedRunNote = 'nothing_showable' | 'rest_not_showable' | 'access_unconfirmed'
 type StoppedChatReply = { content: string; sources: unknown[]; usedSnippets: unknown[];
   messageParams?: Record<string, ApiErrorParam>; refusalNotice?: true;
   /** The answer was refused, or nothing may be shown. The text says so, it does not answer the turn. */
   unanswered?: true
+  /** The words of the model alone, null where it has none to show. `content` also holds sentences of the server. */
+  own?: string | null
+  /** What the server says where the model has nothing to show. */
+  note?: StoppedRunNote
   revalidateDisclosure?: (db: Kysely<Database>) => Promise<boolean>
   disclosureFailure?: StoppedChatReply
   sourceOmissions?: { stepId: string; omissions: ChatSourceOmission[] }
@@ -806,7 +811,8 @@ function retainedReplyReason(reason: string, cause: StoppedChatCause, language?:
 }
 
 function deniedStoppedChatReply(language?: string | null): StoppedChatReply {
-  return { content: chatReplyRetainedCopy(language).withheld, sources: [], usedSnippets: [], refusalNotice: true }
+  return { content: chatReplyRetainedCopy(language).withheld, sources: [], usedSnippets: [], refusalNotice: true,
+    own: null, note: 'access_unconfirmed' }
 }
 
 /** Bind journal text to its actual turn and recheck the original reader's current source rights. */
@@ -1136,7 +1142,7 @@ async function recoverVisibleChatStream(
     currentTurnResponseLanguageAuthority().fallback_language
 
   return {
-    content: interruptedChatReplyText(prefix, language), sources: [], usedSnippets: [],
+    content: interruptedChatReplyText(prefix, language), own: prefix, sources: [], usedSnippets: [],
     messageParams: { sara_writer: 'visible_stream_retained', sara_writer_source: `agent_session_run:${input.runId}` },
     revalidateDisclosure: async database => {
       try {
@@ -1164,6 +1170,15 @@ async function recoverVisibleChatStream(
 }
 
 const STOPPED_RECOVERY_INPUT_BUDGET_TOKENS = 29_999
+
+/** What a stopped turn changed, in the language of its question, for the line that says it was stopped. */
+export async function readStoppedRunChanges(db: Kysely<Database>, input: StoppedChatScope, steps: StoppedChatStep[]): Promise<ToldChanges> {
+  if (!Object.keys(changesByOutcome(steps, chatReplyRetainedCopy('de'))).length) return {}
+  const asked = await db.selectFrom('chat_messages').select(['content'])
+    .where('id', '=', input.userMessageId).where('thread_id', '=', input.threadId).executeTakeFirst()
+  return changesByOutcome(steps, chatReplyRetainedCopy(detectCurrentMessageLanguage(asked?.content ?? '') ??
+    (await loadCanonicalPromptPreferences(db, input.tenantId, input.userId).catch(() => undefined))?.user_language.primary_language))
+}
 
 /** Capture only work already collected when a turn stops. No retrieval is executed here. */
 /** A text that stands in for an answer always says what the turn really did, whoever wrote the rest of it. */
@@ -1226,7 +1241,8 @@ async function writeStoppedChatReply(
   const opening = retainedBackgroundResult || cause.providerFailure || reason === 'context_capacity' ? ''
     : `${copy.interim}: ${retainedReplyReason(reason, cause, language)}\n\n`
   const messageParams = { sara_writer: 'interim_reply', sara_writer_source: `agent_session_run:${input.runId}` }
-  const nothingShowable: StoppedChatReply = { content: opening + (mayHaveChanged(steps) ? copy.restNotShowable : copy.nothingShowable), sources: [], usedSnippets: [], messageParams, unanswered: true }
+  const nothingShowable: StoppedChatReply = { content: opening + (mayHaveChanged(steps) ? copy.restNotShowable : copy.nothingShowable), sources: [], usedSnippets: [], messageParams, unanswered: true,
+    own: null, note: mayHaveChanged(steps) ? 'rest_not_showable' : 'nothing_showable' }
   // The whole turn was built on the question, the instructions and the previous exchange.
   if (refusal === 'start') return nothingShowable
   // An answer is written from everything before it. One that was not sent is no evidence for another.
@@ -1347,7 +1363,7 @@ async function writeStoppedChatReply(
     : withoutFailureCodes(withoutInternalReferences(sanitizeAssistantPresentationText(reply.content ?? '', { language: language ?? undefined }).responseText),
       codes, () => copy.technicalFailure).trim()
   return content ? {
-    content: opening + (retainedBackgroundResult ? reply.content : content), sources: [], usedSnippets: [],
+    content: opening + (retainedBackgroundResult ? reply.content : content), own: content, sources: [], usedSnippets: [],
     ...(retainedBackgroundResult ? {} : { revalidateDisclosure: admitted.current, disclosureFailure: nothingShowable }),
     ...(refusal ? { unanswered: true as const } : {}),
     messageParams: {
@@ -2035,13 +2051,30 @@ export function backgroundHandoffSemanticFields(runId: string | null): ChatSeman
  * event that reports it today lives only for the length of the request, so a reload showed a turn
  * that simply stopped with nothing said about it.
  */
-export function runStoppedSemanticFields(runId: string | null): ChatSemanticMessageFields {
+export function runStoppedSemanticFields(runId: string | null, told: ToldChanges & { reason?: string; note?: StoppedRunNote } = {}): ChatSemanticMessageFields {
+  const { reason, note, carriedOut, notCarriedOut, unclear } = told
   return {
     semantic_type: 'system_notice',
     message_key: CHAT_MESSAGE_KEYS.stopped,
-    message_params: definedParams({ runId }),
+    message_params: definedParams({ runId, reason, note, carriedOut, notCarriedOut, unclear }),
     superseded_by_message_id: null,
   }
+}
+
+/**
+ * The one line that says a run was stopped, with all the server has to say about it. The stream of the reader may have
+ * written it already, then it is completed. The caller holds the turn, so no second one can follow.
+ */
+export async function writeStoppedRunLine(trx: ChatDb, turn: { id: string; thread_id: string; agent_session_id: string | null },
+  runId: string, at: Date, told: NonNullable<Parameters<typeof runStoppedSemanticFields>[1]>): Promise<{ id: string } | undefined> {
+  const fields = runStoppedSemanticFields(runId, told)
+  const line = await trx.selectFrom('chat_messages').select(['id', 'message_params'])
+    .where('thread_id', '=', turn.thread_id).where('chat_turn_id', '=', turn.id).where('role', '=', 'system')
+    .where('message_key', '=', fields.message_key).executeTakeFirst()
+  if (!line) return insertChatSemanticNotice(trx, { threadId: turn.thread_id, turnId: turn.id, sessionId: turn.agent_session_id,
+    runId, content: null, fields, createdAt: at })
+  return trx.updateTable('chat_messages').set({ created_at: at, message_params: { ...(line.message_params as object), ...fields.message_params } })
+    .where('id', '=', line.id).returning('id').executeTakeFirst()
 }
 
 /**
@@ -2262,6 +2295,7 @@ export function insertChatSemanticNotice(db: ChatDb, input: {
   runId: string | null
   turnId: string | null
   senderRole?: 'planner'
+  createdAt?: Date
 }) {
   return db.insertInto('chat_messages').values({
     id: randomUUID(),
@@ -2274,7 +2308,7 @@ export function insertChatSemanticNotice(db: ChatDb, input: {
     agent_session_id: input.sessionId,
     agent_session_run_id: input.runId,
     chat_turn_id: input.turnId,
-    created_at: new Date(),
+    created_at: input.createdAt ?? new Date(),
     ...input.fields,
     message_params: withChatSender(input.fields.message_params, {
       class: 'machine',

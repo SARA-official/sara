@@ -62,6 +62,67 @@
   animation: none;
 }
 
+/* A run that ended, in a transcript: no box. The glyph stands in the avatar column of the turns around it, the text
+   in their text column. `--sara-notice-glyph-column` is the width of that column where the host has avatars. */
+.ended {
+  --notice-column: var(--sara-notice-glyph-column, var(--sara-control-height-2xs));
+  align-items: stretch;
+}
+
+.ended .line {
+  align-items: flex-start;
+  gap: var(--sara-space-3);
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: var(--sara-text-body-large-size);
+  line-height: var(--sara-text-body-large-line-height);
+  text-align: start;
+}
+
+.ended button.line {
+  cursor: pointer;
+  border-radius: var(--sara-radius-xs);
+}
+
+.ended button.line:focus-visible {
+  outline: var(--sara-border-width-focus) solid hsl(var(--sara-color-border-focus));
+  outline-offset: var(--sara-border-width-focus);
+}
+
+.glyphColumn {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  inline-size: var(--notice-column);
+  block-size: var(--sara-text-body-large-line-height);
+}
+
+.details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sara-space-2);
+  padding-inline-start: calc(var(--notice-column) + var(--sara-space-3));
+  color: hsl(var(--sara-color-text-muted));
+  font-family: var(--sara-text-body-small-family);
+  font-size: var(--sara-text-body-large-size);
+  line-height: var(--sara-text-body-large-line-height);
+  overflow-wrap: anywhere;
+}
+
+.details p {
+  margin: 0;
+}
+
+.stopped .line {
+  color: hsl(var(--sara-color-text-muted));
+}
+
+.failed .line {
+  color: hsl(var(--sara-color-status-danger-text));
+}
+
 /* One colour per meaning. Loading reads as waiting; forbidden and error read as stopped; partial
    and filteredEmpty read as a gap between what was asked for and what came back. */
 .loading .glyph,

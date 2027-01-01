@@ -28,7 +28,7 @@ function who(speaker: unknown, note: unknown): string | undefined {
   return quote(speaker) + (said ? ' (' + quote(said) + ')' : '')
 }
 
-function topic(thread: Row) {
+function topic(thread: Row, sameAs?: string) {
   const match = messagePath(thread, thread.matched_message_at)
   const speaker = who(thread.matched_speaker, thread.matched_speaker_note)
   if (!match || typeof thread.matching_excerpt !== 'string' || !speaker ||
@@ -37,7 +37,8 @@ function topic(thread: Row) {
   return [[speaker, thread.matched_test_material === true && thread.test_material !== true && 'test material',
     'record_ref ' + literal(match), !thread.relevance.word_match && 'found by meaning',
     thread.excerpt_truncated === true ? 'passage around the match' : 'whole message'].filter(Boolean).join(' · '),
-    markedAnswer(quoted(answerBody(thread.matching_excerpt, thread.source_deleted === true)), thread.source_deleted === true),
+    sameAs ? 'Same passage as in ' + sameAs + ' above.'
+      : markedAnswer(quoted(answerBody(thread.matching_excerpt, thread.source_deleted === true)), thread.source_deleted === true),
     more > 0 && more + ' more matching ' + (more === 1 ? 'message' : 'messages') + ' in this conversation.'].filter(Boolean).join('\n')
 }
 
@@ -54,7 +55,7 @@ const messageRef = /^chat_message:[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i
 
 /** Pages of one search can show the same conversation with another passage. */
 function passages(threads: Row[]) {
-  const shown = threads.map(topic)
+  const shown = threads.map(thread => topic(thread))
   return shown.includes(undefined) ? undefined : [...new Set(shown)].join('\n')
 }
 
@@ -206,7 +207,11 @@ export function chatMarkdown(page: Row, sdk: boolean, cite?: CitationHeading, st
   // The broker keeps the last page's metadata. Earlier pages can have the same test count but a different total.
   const tests = /^\d+ of the \d+ remaining conversations are test material\./
   const lastTests = (parts.length ? list(meta.limitations) : [...notices]).find(note => tests.test(String(note)))
-  const said = [...new Set([...notices].filter(note => (!skipped.test(String(note)) || note === firstSkipped) &&
+  // How many conversations hold the searched words stands on top, from the latest page only.
+  const counting = /^(?:Complete count|Incomplete count|Selection only):/
+  const counts = (parts.length ? list(meta.limitations) : [...notices]).filter(note => counting.test(String(note)))
+    .map(note => sdk ? String(note).replace(/repeat the same read with page next/gi, 'repeat identical arguments with outer nextCursor="previous"') : String(note))
+  const said = [...new Set([...notices].filter(note => (!skipped.test(String(note)) || note === firstSkipped) && !counting.test(String(note)) &&
     (!tests.test(String(note)) || note === lastTests && more))
     .map(note => chatNote(note as string)).filter(Boolean)
     .map(note => sdk ? note.replace(/repeat the (?:same|identical) read with page next/gi, 'repeat identical arguments with outer nextCursor="previous"') : note))]
@@ -248,7 +253,9 @@ export function chatMarkdown(page: Row, sdk: boolean, cite?: CitationHeading, st
       ' · ' + total + ' visible messages · content not read · record_ref ' + literal(threadPath(row)!),
       ...said, DATA_ONLY].join('\n')
   }
-  const bodies = new Map([...threads].map(([ref, pages]) => [ref, recent ? '' : topics ? passages(pages) : conversation(pages)] as const))
+  const inOneLine = new Set([...threads].filter(([, pages]) => topics && pages.every(item => item.named_only === true)).map(([ref]) => ref))
+  if ([...inOneLine].some(ref => typeof threads.get(ref)![0]!.matching_excerpt !== 'string')) return
+  const bodies = new Map([...threads].map(([ref, pages]) => [ref, recent || inOneLine.has(ref) ? '' : topics ? passages(pages) : conversation(pages)] as const))
   const cut = [...bodies.values()].reduce((sum, body) => sum + (typeof body === 'object' ? body.cut : 0), 0)
   const next = more ? sdk ? 'for more repeat identical arguments with outer nextCursor="previous"' : 'more with page next' : undefined
   const scope = [topics || recent ? outOf(threads.size, counted.length ? Number(counted[0]![1]) : totalRead) + ' conversations shown' + (left ? ', ' + left + ' left' : '')
@@ -272,21 +279,41 @@ export function chatMarkdown(page: Row, sdk: boolean, cite?: CitationHeading, st
     ...(byMeaning ? ['The search by meaning compares only the closest passages, so a conversation can be missing.'] : []), DATA_ONLY]
   const fresh = notes.filter(note => !stated.has(note))
   const lines = [(recent ? '## Recent conversations · without their text' : topics ? '## Conversations found' : '## Conversation') + mode,
-    scope, ...(window ? [window] : []), ...fresh, ...(fresh.length < notes.length ? ['The notes stated once above apply to this read as well.'] : [])]
+    ...counts, scope, ...(window ? [window] : []), ...fresh, ...(fresh.length < notes.length ? ['The notes stated once above apply to this read as well.'] : [])]
+  // The same words in two conversations are written once. Both keep their own way to be opened.
+  const written = new Map<string, string>()
+  const sameAs = (item: Row, sign: string) => {
+    if (!topics || typeof item.matching_excerpt !== 'string' || item.source_deleted === true) return
+    const first = written.get(item.matching_excerpt)
+    if (!first) written.set(item.matching_excerpt, sign)
+    return first
+  }
+  const oneLine: string[] = []
   for (const [ref, pages] of threads) {
     const item = pages[0]!
-    const body = bodies.get(ref)
+    let body = bodies.get(ref)
     const title = workspaceRecordSourceTitle(item)
     const number = numbers.get(ref)!, path = threadPath(item)!
-    // The number opens the conversation. Without one its path does. A passage below carries the path anyway.
-    lines.push('', ['### ' + number + literal(visibleTitle(title)), 'record_ref ' + literal(path),
-      item.message_count == null ? 'size unknown' : item.message_count + (item.message_count === 1 ? ' message' : ' messages'),
+    const same = sameAs(item, number.trim() || literal(path))
+    if (same && typeof body === 'string' && body && pages.length === 1) body = topic(item, same)
+    const facts = [item.message_count == null ? 'size unknown' : item.message_count + (item.message_count === 1 ? ' message' : ' messages'),
       typeof item.updated_at === 'string' && 'last changed ' + knowledgeTime(item.updated_at).slice(0, 16),
-      item.current_conversation === true ? 'this conversation, an earlier message' : cite?.own?.(ref) && 'this conversation', item.test_material === true && 'test', item.is_archived === true && 'archived',
+      item.current_conversation === true ? 'this conversation, an earlier message' : cite?.own?.(ref) && 'this conversation', item.test_material === true && 'test', item.is_archived === true && 'archived']
+    if (inOneLine.has(ref)) {
+      oneLine.push([number + literal(visibleTitle(title)), ...facts, 'record_ref ' + literal(path),
+        same ? 'same passage as in ' + same
+          : markedAnswer((who(item.matched_speaker, item.matched_speaker_note) ?? 'Speaker unknown') + ': ' + literal(searchContent(
+            answerBody(String(item.matching_excerpt), item.source_deleted === true)).replace(/\s+/g, ' ').trim()), item.source_deleted === true)]
+        .filter(Boolean).join(' · '))
+      continue
+    }
+    // The number opens the conversation. Without one its path does. A passage below carries the path anyway.
+    lines.push('', ['### ' + number + literal(visibleTitle(title)), 'record_ref ' + literal(path), ...facts,
       recent && typeof item.current_mode === 'string' && quote(item.current_mode),
       object(item.context) && typeof item.context.type === 'string' && 'about a ' + quote(item.context.type)].filter(Boolean).join(' · '))
     if (body) lines.push(typeof body === 'string' ? body : body.text)
   }
+  if (oneLine.length) lines.push('', 'Further conversations that hold the words, one line each:', ...oneLine)
   // Only a page that is really shown has stated its notes.
   for (const note of fresh) stated.add(note)
   return lines.join('\n')

@@ -31,6 +31,8 @@ const COPY = {
       partial: 'Some tasks could not be loaded',
       error: 'Tasks could not be loaded',
       forbidden: 'You do not have access to this board',
+      stopped: 'Run stopped · 13:03',
+      failed: 'Run ended · 13:03 · The AI provider did not answer',
     },
   },
   de: {
@@ -54,6 +56,8 @@ const COPY = {
       partial: 'Einige Aufgaben konnten nicht geladen werden',
       error: 'Aufgaben konnten nicht geladen werden',
       forbidden: 'Du hast keinen Zugriff auf dieses Board',
+      stopped: 'Lauf gestoppt · 13:03',
+      failed: 'Lauf abgebrochen · 13:03 · Der KI-Anbieter hat nicht geantwortet',
     },
   },
 } as const
@@ -86,7 +90,7 @@ export function CanonBSections({ locale }: { locale: PreviewLocale }) {
           <StateNotice
             key={kind}
             action={
-              kind === 'forbidden' || kind === 'loading'
+              kind === 'forbidden' || kind === 'loading' || kind === 'stopped' || kind === 'failed'
                 ? null
                 : { label: copy.retry, onAction: () => undefined }
             }

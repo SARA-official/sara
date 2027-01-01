@@ -62,6 +62,7 @@ import {
   type ChatCoverageGapCodeView,
 } from './view-models'
 import styles from './MessageTurn.module.css'
+import { isRunEndLine, RunEndDetailsToggle } from './SemanticMessage'
 
 const AUTHOR_CLASS: Record<ChatMessageAuthorKind, string> = {
   'human-user': styles.humanUser,
@@ -389,8 +390,12 @@ export function MessageTurn({
   const runDetailsError = runQuery.error?.message ?? null
   const { entries: receiptEntries, scratchpadCount } = knowledgeReceiptSummary(runDetails)
 
-  const authorKind =
-    message.role !== 'system' && message.semanticType === 'artifact_revision'
+  /* The line of an ended run is the system speaking, whoever the row is stored under: no face, no footer. Left out of
+     the model context it keeps its footer, so that it can be taken in again. */
+  const isRunEnd = isRunEndLine(message)
+  const authorKind = isRunEnd
+    ? 'system'
+    : message.role !== 'system' && message.semanticType === 'artifact_revision'
       ? 'sara-assistant'
       : chatMessageAuthorKind(message.role)
   // Kern stores the model-written first line as a separate assistant message before the answer.
@@ -472,7 +477,8 @@ export function MessageTurn({
       : null
   const ownerFeedback = message.ownerFeedback
   const hasFeedbackDetails = ownerFeedback != null && ownerFeedback.verdict !== 'none'
-  const hasDetails = isExcluded || Boolean(companionPage) || companionCuts.length > 0 || isSara && Boolean(
+  const hasDetails = isExcluded || Boolean(companionPage) || companionCuts.length > 0 ||
+    isRunEnd && Boolean(message.agentSessionRunId) || isSara && Boolean(
     details ||
     hasFeedbackDetails ||
     terminalNote ||
@@ -579,7 +585,11 @@ export function MessageTurn({
             inert={isCollapsed || undefined}
           >
             {isPlannerQuestion ? <p className={styles.plannerName}>{turnLabel}</p> : null}
-            {children}
+            {isRunEnd && hasDetails ? (
+              <RunEndDetailsToggle.Provider value={{ toggle: () => setDetailsExpanded((open) => !open), expanded: detailsExpanded }}>
+                {children}
+              </RunEndDetailsToggle.Provider>
+            ) : children}
           </div>
           {isExcluded ? (
             <div className={styles.disclosureControl}>
@@ -727,7 +737,7 @@ export function MessageTurn({
           </p>
         )) : null}
 
-        <footer className={styles.footer}>
+        {isRunEnd && !isExcluded ? null : <footer className={styles.footer}>
           <div className={styles.primaryActions} data-turn-actions="primary">
             {message.createdAt && !startsArtifactGroup ? (
               <time className={styles.time} dateTime={message.createdAt}>
@@ -759,7 +769,7 @@ export function MessageTurn({
               ) : null}
             </div>
           ) : null}
-        </footer>
+        </footer>}
 
         {/* More Info / Details: keep supplementary disclosures below the stable action row.
             Future non-message details belong here; this group adds no layout box or spacing. */}

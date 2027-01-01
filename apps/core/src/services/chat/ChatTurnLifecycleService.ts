@@ -65,6 +65,8 @@ import {
   persistChatSemanticNotice,
   insertChatSemanticNotice,
   collectStoppedChatReply,
+  readStoppedRunChanges,
+  writeStoppedRunLine,
   chatSourceOmissionMessageParams,
   chatSourceStatusNoticeMessageParams,
   completedWriteInterruptionNotice,
@@ -5175,46 +5177,40 @@ export class ChatTurnLifecycleService {
     const failures: unknown[] = []
     await input.afterStop?.(result.cancelledTurnIds, snapshots.map(snapshot => snapshot.turn)).catch(error => { failures.push(error) })
     for (const { turn, steps } of snapshots) {
-      const candidate = steps && await collectStoppedChatReply(this.db, {
-        tenantId: input.tenantId, threadId: input.threadId, userMessageId: turn.user_message_id,
-        runId: turn.active_run_id!, userId: turn.requested_by_user_id, cancelledAt: now,
-      }, input.reason ?? 'cancelled_by_user', steps).catch(() => null)
-      if (!candidate) {
-        // Nothing was done yet that an interim answer could tell. The chat still says that the run was stopped.
-        if (steps) await this.db.transaction().execute(async (trx) => {
-          const stopped = await trx.selectFrom('chat_turn').select('final_message_id')
-            .where('tenant_id', '=', input.tenantId).where('id', '=', turn.id)
-            .where('status', '=', 'cancelled').where('cancel_requested_at', '=', now)
-            .forNoKeyUpdate().executeTakeFirst()
-          if (!stopped || stopped.final_message_id) return
-          const notice = await insertChatSemanticNotice(trx, {
-            threadId: turn.thread_id, turnId: turn.id, sessionId: turn.agent_session_id, runId: turn.active_run_id, content: null,
-            fields: runStoppedSemanticFields(turn.active_run_id),
-          })
-          if (!notice) return
-          await trx.updateTable('chat_turn').set({ final_message_id: notice.id })
-            .where('tenant_id', '=', input.tenantId).where('id', '=', turn.id).execute()
-          await supersedeBackgroundHandoff({ db: trx, threadId: turn.thread_id, turnId: turn.id,
-            runId: turn.active_run_id, supersedingMessageId: notice.id })
-        })
-        await this.dispatchChatRetrievalArrival(turn)
-        continue
-      }
+      const scope = { tenantId: input.tenantId, threadId: input.threadId, userMessageId: turn.user_message_id,
+        runId: turn.active_run_id!, userId: turn.requested_by_user_id, cancelledAt: now }
+      const reason = input.reason ?? 'cancelled_by_user'
+      const [candidate, changes] = steps ? await Promise.all([collectStoppedChatReply(this.db, scope, reason, steps).catch(() => null),
+        readStoppedRunChanges(this.db, scope, steps).catch(() => ({}))]) : [null, {}]
+      if (!steps) { await this.dispatchChatRetrievalArrival(turn); continue }
       const messageId = await this.db.transaction().execute(async (trx) => {
         const stopped = await trx.selectFrom('chat_turn').selectAll()
           .where('tenant_id', '=', input.tenantId).where('id', '=', turn.id)
           .where('status', '=', 'cancelled').where('cancel_requested_at', '=', now)
           .forNoKeyUpdate().executeTakeFirst()
         if (!stopped || stopped.final_message_id) return
-        const reply = candidate.revalidateDisclosure && !await candidate.revalidateDisclosure(this.db)
+        const reply = candidate?.revalidateDisclosure && !await candidate.revalidateDisclosure(this.db)
           ? candidate.disclosureFailure : candidate
-        if (!reply) return
+        // What the server knows about the stop stands in its own line. The answer below it holds the model's words only.
+        const own = reply?.own === undefined ? reply?.content : reply.own
+        const finished = reply && reply.own === undefined
+        const line = finished ? undefined : await writeStoppedRunLine(trx, turn, turn.active_run_id!, now, { ...changes, reason, note: reply?.note })
+        if (!reply || !own) {
+          if (!line) return
+          await trx.updateTable('chat_turn').set({ final_message_id: line.id })
+            .where('tenant_id', '=', input.tenantId).where('id', '=', turn.id).execute()
+          await supersedeBackgroundHandoff({ db: trx, threadId: turn.thread_id, turnId: turn.id,
+            runId: turn.active_run_id, supersedingMessageId: line.id })
+          return
+        }
         // This reply belongs to the immutable stop snapshot, never to a late provider/tool result.
         const message = await trx.insertInto('chat_messages').values({
-          id: randomUUID(), thread_id: turn.thread_id, role: 'assistant', content: reply.content,
+          id: randomUUID(), thread_id: turn.thread_id, role: 'assistant', content: own,
           reasoning_content: null, used_snippets: jsonbArray(reply.usedSnippets), sources: jsonbArray(reply.sources),
           agent_session_id: turn.agent_session_id, agent_session_run_id: turn.active_run_id,
-          chat_turn_id: turn.id, semantic_type: 'plain', message_key: null, message_params: withChatSender(reply.messageParams, { class: 'self' }), created_at: new Date(),
+          chat_turn_id: turn.id, semantic_type: 'plain', message_key: null, message_params: withChatSender(reply.messageParams, { class: 'self' }),
+          // Written seconds later, but it tells the state at the stop: it stands right below the line, not under a newer question.
+          created_at: new Date(now.getTime() + 1),
         }).returning('id').executeTakeFirstOrThrow()
         const { sourceOmissions } = reply
         const { agent_session_id: sessionId, active_run_id: runId } = turn
@@ -5228,7 +5224,8 @@ export class ChatTurnLifecycleService {
           runId: turn.active_run_id, supersedingMessageId: message.id })
         return message.id
       })
-      await this.dispatchChatRetrievalArrival(turn, messageId, true)
+      if (messageId) await this.dispatchChatRetrievalArrival(turn, messageId, true)
+      else await this.dispatchChatRetrievalArrival(turn)
     }
     if (failures.length) throw failures[0]
     return result

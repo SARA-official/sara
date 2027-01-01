@@ -3,7 +3,9 @@ import { readKnowledge } from '../../db/repositories/knowledgeRead'
 import { withLegacyToolNames } from '@sara/contracts'
 import { sql, type Kysely } from 'kysely'
 import type { Database } from '../../config/database'
-import { agentSessionScope, listRunningToolArtifactSourcesPage, runAuthoredArtifactTools, sourceRegistrationReadWriterStep } from '../../db/repositories/agentSession'
+import { agentSessionScope, listFindingQuoteSourceCandidates, listRunningToolArtifactSourcesPage, readFindingQuoteStepResults,
+  runAuthoredArtifactTools, sourceRegistrationReadWriterStep } from '../../db/repositories/agentSession'
+import { DEFAULT_PAGE_SIZE } from '../../db/paging'
 import { readableChatMemoryThreads } from '../../db/repositories/atomicUnitContext'
 import { proactiveWakeDisclosure } from '../ProactivePolicy'
 import { ReadAdapterRequestError } from '../read-adapters/ReadAdapter'
@@ -16,7 +18,7 @@ import {
 import { chatSourceAdmissionSql } from '../chat/ChatMessageSender'
 import { authorizeHistoricalToolArtifact, authorizeShortenedHistoricalMailArtifacts } from '../chat/memory-pass/ChatMemoryPassExternalSource'
 import { collectProactiveMailObservations, proactiveMailEvidenceRef, readProactiveMailEvidence, revalidateProactiveMailSource, type ProactiveMailSource } from '../chat/ProactiveMailEvidence'
-import { decodeRunQuoteResult, findQuoteSpan, findRunQuoteText, listDocumentQuoteCandidates, readRunDocumentQuote, runQuoteMetadataFields,
+import { decodeRunQuoteResult, findQuoteSpan, findRunQuoteText, listDocumentQuoteCandidatesByQuote, readRunDocumentQuote, runQuoteMetadataFields,
   workspaceQuoteContent, workspaceQuoteNotes } from '../chat/RunDocumentQuoteEvidence'
 import { EmailRetrievalGatewayService, ProcessingEmailRetrievalGatewayService } from '../retrieval/EmailRetrievalGatewayService'
 import { redactSensitiveText } from '../logging/SensitiveLogRedaction'
@@ -659,8 +661,9 @@ function thoughtChatMessageQuery(db: Kysely<Database>, scope: KnowledgeRunScope,
     )`)
 }
 
-async function readChatMessageQuote(db: Kysely<Database>, scope: KnowledgeRunScope, quote: string, proactiveWake: boolean) {
-  const { tenantId, userId, threadId, sourceMessageId } = scope
+async function readChatMessageQuote(db: Kysely<Database>, scope: KnowledgeRunScope, quote: string, proactiveWake: boolean,
+  discloseWake: (messageId: string) => ReturnType<typeof proactiveWakeDisclosure>) {
+  const { threadId, sourceMessageId } = scope
   if (!threadId || !sourceMessageId) return
   const message = await thoughtChatMessageQuery(db, scope, threadId, sourceMessageId, proactiveWake)
     .where(sql<boolean>`position(${quote} in message.content)>0`)
@@ -673,8 +676,10 @@ async function readChatMessageQuote(db: Kysely<Database>, scope: KnowledgeRunSco
   if (!message.content || start < 0) return
   const wakeCarrier = message.role === 'system'
   if (wakeCarrier) {
-    const current = await proactiveWakeDisclosure(db, tenantId, threadId, userId, message.id)
-    if (!current?.text.includes(quote)) return { reason: 'RUN_SOURCE_UNAVAILABLE' } as const
+    // A part of a wake can be withheld: only the text disclosed now proves a quote. A quote that
+    // stands in a withheld part is answered exactly like one that stands nowhere.
+    const current = await discloseWake(message.id)
+    if (!current?.text.includes(quote)) return
   }
   // Citation offsets are UTF-16. PostgreSQL position() counts Unicode code points from one.
   return { messageId: message.id, wakeCarrier, start, position: [...message.content.slice(0, start)].length + 1 }
@@ -714,248 +719,353 @@ type PreparedThoughtQuote =
 export async function prepareSaraConclusionQuote(
   db: Kysely<Database>, scope: KnowledgeRunScope, quote: string,
 ): Promise<PreparedSaraConclusionQuote> {
+  return (await prepareSaraConclusionQuotes(db, scope, [quote])).get(quote)!
+}
+
+/** All quotes of one call are looked for together: authority, sender, the wake disclosure, the passes
+ * over the stored tool results and the source count are read once, not once per quote. */
+export async function prepareSaraConclusionQuotes(
+  db: Kysely<Database>, scope: KnowledgeRunScope, quotes: readonly string[],
+): Promise<ReadonlyMap<string, PreparedSaraConclusionQuote>> {
+  const asked = [...new Set(quotes)]
+  const prepared = new Map<string, PreparedSaraConclusionQuote>()
+  if (!asked.length) return prepared
   try {
     const authority = await requireKnowledgeRunAuthority(db, scope)
     const allowed = await semanticMemoryLearningAllowed(db, scope.tenantId, 'research_results', authority.origin === 'chat')
     const sender = allowed && authority.origin === 'chat'
       ? await readChatSourceSenderClass(db, scope.threadId!, scope.sourceMessageId!, scope.tenantId) : undefined
-    const read = !allowed ? { reason: 'RESEARCH_LEARNING_DISABLED_OR_INSTRUCTION_REQUIRED' }
+    const refusal = !allowed ? { reason: 'RESEARCH_LEARNING_DISABLED_OR_INSTRUCTION_REQUIRED' }
       : sender === null || (sender === 'machine' && !authority.plannerQuestion) ? { reason: 'RUN_SOURCE_UNAVAILABLE' }
-      : await readThoughtFindingQuote(db, scope, quote, authority.origin)
-    const runSources = 'reason' in read ? await describeRunQuoteSources(db, scope) : undefined
-    return { scope, quote, origin: authority.origin, agentId: authority.agentId, authority, sender, read,
-      ...(runSources && { runSources }) }
+      : undefined
+    const outcomes: ReadonlyMap<string, ThoughtQuoteOutcome> = refusal
+      ? new Map(asked.map(quote => [quote, { read: refusal }]))
+      : await readThoughtFindingQuotes(db, scope, asked, authority.origin)
+    let sources: Promise<RunQuoteSources> | undefined
+    for (const quote of asked) {
+      try {
+        const outcome = outcomes.get(quote)!
+        if ('error' in outcome) throw outcome.error
+        const { read } = outcome
+        const runSources = 'reason' in read ? await (sources ??= describeRunQuoteSources(db, scope)) : undefined
+        prepared.set(quote, { scope, quote, origin: authority.origin, agentId: authority.agentId, authority, sender, read,
+          ...(runSources && { runSources }) })
+      } catch (error) {
+        prepared.set(quote, { error })
+      }
+    }
   } catch (error) {
     // Surface preparation failure only if this finding still needs to be written.
-    return { error }
+    for (const quote of asked) prepared.set(quote, { error })
   }
+  return prepared
 }
 
-async function readThoughtFindingQuote(db: Kysely<Database>,
-  scope: KnowledgeRunScope, quote: string,
+type ThoughtQuoteOutcome = { read: PreparedThoughtQuote | { reason: string } } | { error: unknown }
+
+async function readThoughtFindingQuotes(db: Kysely<Database>,
+  scope: KnowledgeRunScope, quotes: readonly string[],
   origin: RunAuthority['origin'],
-): Promise<PreparedThoughtQuote | { reason: string }> {
-  const { tenantId, userId, sessionId, runId, stepId } = scope
+): Promise<ReadonlyMap<string, ThoughtQuoteOutcome>> {
+  const { tenantId, userId, sessionId, runId, stepId, threadId } = scope
   const repositoryScope = agentSessionScope(tenantId, db)
   const writer = await sourceRegistrationReadWriterStep(repositoryScope, sessionId, runId, stepId)
   const current = { createdAt: writer.created_at, startedAt: writer.started_at, stepIndex: writer.step_index }
-  const message = await readChatMessageQuote(db, scope, quote, origin === 'proactive_wake')
-  if (message && !('reason' in message)) return message
+  const outcomes = new Map<string, ThoughtQuoteOutcome>()
+  const reasons = new Map(quotes.map(quote => [quote, 'TOPIC_QUOTE_NOT_OBSERVED']))
 
-  let reason: string = message?.reason ?? 'TOPIC_QUOTE_NOT_OBSERVED'
-  for (const lookup of ['current', 'history'] as const) {
-    if (lookup === 'history' && !scope.threadId) continue
-    const history = lookup === 'history'
-    // In earlier turns a shortened read can only prove a quote through its mail or its documents.
-    const selection = history
-      ? { includeEarlierToolResults: true, budgetCutDomains: ['email', 'document'] } as const
-      : { sameRunOnly: true } as const
-    const mailObservations = new Map<string, Awaited<ReturnType<typeof collectProactiveMailObservations>>>()
-    let after: string | null = null
-    do {
-      const page = await listRunningToolArtifactSourcesPage(repositoryScope, scope,
-        quote, { ...current, ...selection, includeBudgetCutReads: true }, lookup, { after })
-      const reads = page.rows.flatMap(step => {
-        const raw = step.result_json?.tool_result
-        const decoded = decodeRunQuoteResult(raw)
-        const plainText = typeof decoded === 'string' ? decoded : undefined
-        const resultList = Array.isArray(decoded) ? decoded : undefined
-        const payload = record(decoded)
-        const body = record(payload.result)
-        const data = Object.keys(body).length ? body : payload
-        if ([payload.status, data.status].some(status =>
-          ['error', 'failed', 'rejected', 'denied', 'blocked'].includes(String(status)))) return []
-        const args = { ...step.input_json, ...step.normalized_input_json }
-        const domain = args.domain ?? args.source ?? args.object_type
-        const workspaceRead = ['workspace_read', 'read_source'].includes(step.tool_key)
-        const budgetCut = record(step.result_json?.persistence).reason === 'step_result_budget_exceeded'
-        const returnedRefs = (budgetCut && payload !== data ? [payload, data] : [data]).flatMap(body => {
-          const refs = record(body.provenance).source_refs
-          return Array.isArray(refs) ? refs.filter((item): item is string => typeof item === 'string') : []
-        })
-        return [{ step, raw, plainText, resultList, payload, data, args, domain, workspaceRead, budgetCut, returnedRefs,
-          shortenedMail: budgetCut && workspaceRead && domain === 'email' }]
-      })
-      // One set check each for the page's documents and mails, before any rights check or load per read.
-      const quoteDocuments = await listDocumentQuoteCandidates(db, { tenantId, quote,
-        refs: reads.flatMap(read => read.budgetCut && read.workspaceRead && read.domain === 'document'
-          ? read.returnedRefs : []) })
-      // An earlier shortened mail read proves a quote only through one of its mails.
-      const shortenedRefs = history ? reads.flatMap(read => read.shortenedMail
-        ? read.returnedRefs.filter(ref => mailMessageRef.test(ref)) : []) : []
-      const quoteMails = shortenedRefs.length
-        ? (await new EmailRetrievalGatewayService(db).readStoredMessageQuoteCandidates({
-          tenantId, userId, refs: shortenedRefs, quote })).matchingRefs
-        : new Set<string>()
-      const lacksQuoteMail = (refs: readonly string[]) => !refs.some(ref => quoteMails.has(ref))
-      let historicalMail: Awaited<ReturnType<typeof authorizeShortenedHistoricalMailArtifacts>> | undefined
-      for (const { step, raw, plainText, resultList, payload, data, args, domain, workspaceRead, budgetCut, returnedRefs,
-        shortenedMail } of reads) {
-        const documentRead = workspaceRead && domain === 'document'
-        const authored = !history && runAuthoredArtifactTools.some(key => key === step.tool_key)
-        const artifact = { runId: step.run_id, sessionId: step.session_id, agentId: step.agent_id,
-          threadId: step.thread_id, turnId: step.turn_id, history }
-        const receiptBase = { stepId: step.id, observedAt: step.created_at, artifact,
-          ...(budgetCut && { budgetCut: true as const }) }
-        if (authored) {
-          const text = findRunQuoteText(step.input_json?.spec, quote)
-          const span = text === undefined ? undefined : findQuoteSpan(text, quote)
-          if (span) return { ...receiptBase, sourceQuote: span.quote, stepQuote: 'spec' }
-          continue
-        }
-        // Only returned content proves a quote. Arguments and provenance/coverage metadata are not evidence.
-        const defaultRef = [data.ref, data.final_url, data.url]
-          .find((item): item is string => typeof item === 'string')
-        const observed = budgetCut ? undefined : observedTextSource([
-          ...workspaceQuoteContent(data, plainText),
-          ...(history ? [resultList, data.warnings, record(record(data.read_adapter_meta).answerability).directive] : []),
-        ], quote, defaultRef)
-        if (!observed && !history && step.tool_key === 'workspace_read') {
-          const note = observedTextSource(workspaceQuoteNotes(record(payload.result), payload), quote)
-          if (note) return { ...receiptBase, sourceQuote: note.quote, stepQuote: 'notes' }
-        }
-        if (budgetCut && !documentRead && !shortenedMail) continue
-        if (history && shortenedMail && lacksQuoteMail(returnedRefs)) continue
-        const historicalContent = history && !budgetCut && !observed ? observedTextSource(Object.fromEntries(
-          Object.entries(data).filter(([key]) => ![
-            'input', 'arguments', 'request', 'selector', 'selectors', 'provenance', 'read_adapter_meta', 'coverage', 'meta',
-            'argument_repairs', 'next_action', 'status', 'schema', 'tool', 'tool_name', 'canonical_receipt',
-          ].includes(key))), quote, defaultRef) : undefined
-        if (!budgetCut && !observed && !historicalContent) continue
-        // A shortened document read proves a quote only through its documents: look there first
-        // and check the rights of the read only when one of them holds the quote.
-        const shortenedDocument = budgetCut && documentRead
-          ? await readRunDocumentQuote(db, {
-            tenantId, userId, refs: returnedRefs.filter(ref => quoteDocuments.has(ref)), quote,
-          }) : undefined
-        if (shortenedDocument === null) continue
-        if (history) {
-          const historicalScope = { tenantId, requestedByUserId: userId, before: current.startedAt, quote }
-          if (shortenedMail) {
-            historicalMail ??= await authorizeShortenedHistoricalMailArtifacts(db, historicalScope, reads.flatMap(read => {
-              if (!read.shortenedMail || lacksQuoteMail(read.returnedRefs)) return []
-              return [{ stepId: read.step.id, sourceRunId: read.step.run_id, toolKey: read.step.tool_key,
-                args: read.args, text: typeof read.raw === 'string' ? read.raw : JSON.stringify(read.raw ?? null) }]
-            }))
-          }
-          const authorized = shortenedMail ? historicalMail?.get(step.id) : await authorizeHistoricalToolArtifact(db, {
-            ...historicalScope, sourceRunId: step.run_id, toolKey: step.tool_key, args,
-            text: typeof raw === 'string' ? raw : JSON.stringify(raw ?? null),
-          })
-          if (typeof authorized === 'object') throw authorized.error
-          if (!authorized) {
-            if (!budgetCut) reason = 'RUN_SOURCE_UNAVAILABLE'
-            continue
-          }
-        }
-
-        const observedRef = (observed ?? historicalContent)?.sourceRef ?? (returnedRefs.length === 1 ? returnedRefs[0] : undefined)
-          ?? (!budgetCut && plainText && typeof args.record_ref === 'string' ? args.record_ref : undefined)
-        const document = documentRead
-          ? shortenedDocument ?? await readRunDocumentQuote(db, {
-            tenantId, userId, refs: observedRef ? [observedRef] : [], quote,
-          }) : null
-        if (documentRead && !document) continue
-        const sourceRef = document?.ref ?? observedRef
-        const sourceQuote = document?.quote ?? observed?.quote ?? historicalContent?.quote
-        const receipt = {
-          ...receiptBase, sourceRef, sourceQuote,
-        }
-        if (history) {
-          const object: ObjectRef = { tenant_id: tenantId, object_type: 'chat_run', object_id: step.run_id }
-          const source = await readSourceContext(db, object)
-          if (source && (!source.visible || ['restricted', 'audit_only'].includes(source.visibilityScope))) {
-            reason = 'RUN_SOURCE_UNAVAILABLE'
-            continue
-          }
-        }
-
-        const returnedMail = returnedRefs.filter(ref => mailMessageRef.test(ref))
-        if (domain === 'email' || domain === 'mail' || /^email_(?:thread|message)_/u.test(step.tool_key) ||
-            /^email_(?:thread|message):/u.test(sourceRef ?? '') || (!sourceRef && returnedMail.length)) {
-          let selectedRefs = sourceRef && mailMessageRef.test(sourceRef) ? [sourceRef] : returnedMail
-          const origin = history
-            ? { ...scope, runId: step.run_id, sessionId: step.session_id, turnId: step.turn_id, stepId: undefined }
-            : scope
-          let observations: Awaited<ReturnType<typeof collectProactiveMailObservations>> | undefined
-          let unreadableObservation = false
-          if (budgetCut && selectedRefs.length) {
-            const key = JSON.stringify([origin.runId, origin.sessionId, origin.turnId, origin.stepId])
-            observations = mailObservations.get(key)
-            if (!observations) {
-              observations = await collectProactiveMailObservations(db, { ...origin, quote, selectedRefs })
-              mailObservations.set(key, observations)
-            }
-            const observedRefs = selectedRefs.filter(ref => observations.has(ref))
-            const { readableRefs, matchingRefs } = await new ProcessingEmailRetrievalGatewayService(db)
-              .readStoredMessageQuoteCandidates({ tenantId, userId, refs: observedRefs, quote,
-                ...(!history && { matchWhitespace: true as const }) })
-            // Restricted observations still deny the finding even though their text is unavailable.
-            unreadableObservation = observedRefs.some(ref => !readableRefs.has(ref))
-            selectedRefs = observedRefs.filter(ref => matchingRefs.has(ref))
-          }
-          if (!budgetCut || selectedRefs.length || unreadableObservation)
-            reason = 'MAIL_SOURCE_NOT_READABLE_OR_NOT_OBSERVED'
-          for (const ref of selectedRefs) {
-            const mail = await readProactiveMailEvidence(db, { ...origin, quote, selectedRefs: [ref] }, db, observations)
-            if (mail.status === 'rejected') {
-              if (mail.reason !== 'MAIL_SOURCE_NOT_READABLE_OR_NOT_OBSERVED') reason = mail.reason
-              continue
-            }
-            const source = mail.sources[0]
-            if (!source) continue
-            const labels = (await new KyselyEmailInboundGateVerdictReader(db)
-              .readMailLabels({ tenantId, authorizedMessageIds: [source.object.object_id] })).get(source.object.object_id)
-            if (!labels || labels.length) {
-              reason = labels?.includes('spam') ? 'MAIL_SPAM' : 'MAIL_SOURCE_NOT_ADMITTED'
-              continue
-            }
-            return { ...receipt, sourceRef: ref, sourceQuote: source.text.slice(source.quoteStart, source.quoteEnd), mail: source }
-          }
-          continue
-        }
-
-        if (domain === 'my_background_work' && args.read_mode === 'topics') {
-          const thoughtRef = sourceRef ?? (typeof args.record_ref === 'string' ? args.record_ref : undefined)
-          const { readThoughtSource } = await import('../ProactiveThoughtService')
-          const readable = thoughtRef && await readThoughtSource(db, { tenantId, userId }, thoughtRef)
-          if (!readable) {
-            reason = 'TOPIC_SOURCE_NOT_READABLE'
-            continue
-          }
-          return { ...receipt, sourceRef: readable.ref, thoughtRef: readable.ref }
-        }
-
-        const [objectType, objectId] = sourceRef?.split(':') ?? []
-        const object = ObjectRefSchema.safeParse({ tenant_id: tenantId, object_type: objectType, object_id: objectId })
-        const source = object.success ? await readSourceContext(db, object.data) : undefined
-        if (!object.success || !source) {
-          if (!documentRead) return receipt
-          reason = 'RUN_SOURCE_UNAVAILABLE'
-          continue
-        }
-        if (!source.visible || ['restricted', 'audit_only'].includes(source.visibilityScope)) {
-          reason = 'RUN_SOURCE_UNAVAILABLE'
-          continue
-        }
-        const nativeEvidence: AtomicEvidenceRefV1 = document
-          // The quote was found at this place of the stored text: the document is cited as a saved statement cites it.
-          ? thoughtCitation(object.data, source, { type: 'text_span', segment_ref: object.data,
-            start_offset: document.startOffset, end_offset: document.startOffset + document.quote.length },
-          document.quote, origin)
-          : {
-            object: object.data, source_hash: source.sourceHash, source_version: source.sourceVersion,
-            locator: { type: 'whole_object' }, role: 'contextual', observed_at: source.observedAt.toISOString(),
-            visibility_scope: source.visibilityScope, sensitivity: source.sensitivity === 'restricted' || source.sensitivity === 'sensitive'
-              ? source.sensitivity : 'normal',
-            trust_tier: source.trustTier, allowed_use: ['candidate_generation', 'context', 'memory'],
-          }
-        return { ...receipt, nativeEvidence }
-      }
-      after = page.next
-    } while (after)
+  const disclosures = new Map<string, ReturnType<typeof proactiveWakeDisclosure>>()
+  const discloseWake = (messageId: string) => {
+    let disclosure = disclosures.get(messageId)
+    if (!disclosure) disclosures.set(messageId, disclosure = proactiveWakeDisclosure(db, tenantId, threadId!, userId, messageId))
+    return disclosure
   }
-  return { reason }
+  for (const quote of quotes) {
+    try {
+      const message = await readChatMessageQuote(db, scope, quote, origin === 'proactive_wake', discloseWake)
+      if (message) outcomes.set(quote, { read: message })
+    } catch (error) {
+      outcomes.set(quote, { error })
+    }
+  }
+
+  for (const lookup of ['current', 'history'] as const) {
+    if (lookup === 'history' && !threadId) continue
+    const open = quotes.filter(quote => !outcomes.has(quote))
+    if (!open.length) break
+    let reads: Awaited<ReturnType<typeof openFindingReads>>
+    try {
+      reads = await openFindingReads(db, scope, current, lookup, open)
+    } catch (error) {
+      for (const quote of open) outcomes.set(quote, { error })
+      break
+    }
+    for (const quote of open) {
+      try {
+        const found = await readQuoteFromReads(db, scope, quote, lookup, current.startedAt, origin, reads(quote),
+          reason => reasons.set(quote, reason))
+        if (found) outcomes.set(quote, { read: found })
+      } catch (error) {
+        outcomes.set(quote, { error })
+      }
+    }
+  }
+  for (const quote of quotes)
+    if (!outcomes.has(quote)) outcomes.set(quote, { read: { reason: reasons.get(quote)! } })
+  return outcomes
+}
+
+/** One pass over the stored results for all open quotes. A result is then loaded once, and only when a
+ * quote can stand in it or it was shortened; one set check asks the documents for all quotes. */
+async function openFindingReads(db: Kysely<Database>, scope: KnowledgeRunScope,
+  current: { createdAt: Date; startedAt: Date; stepIndex: number }, lookup: 'current' | 'history', quotes: readonly string[]) {
+  const { tenantId } = scope
+  const repositoryScope = agentSessionScope(tenantId, db)
+  const history = lookup === 'history'
+  // In earlier turns a shortened read can only prove a quote through its mail or its documents.
+  const selection = history
+    ? { includeEarlierToolResults: true, budgetCutDomains: ['email', 'document'] } as const
+    : { sameRunOnly: true } as const
+  const candidates = await listFindingQuoteSourceCandidates(repositoryScope, scope, quotes,
+    { ...current, ...selection, includeBudgetCutReads: true }, lookup)
+  type Candidate = (typeof candidates)[number]
+  const decode = (step: Candidate & { result_json: Record<string, any> | null }) => {
+    const raw = step.result_json?.tool_result
+    const decoded = decodeRunQuoteResult(raw)
+    const plainText = typeof decoded === 'string' ? decoded : undefined
+    const resultList = Array.isArray(decoded) ? decoded : undefined
+    const payload = record(decoded)
+    const body = record(payload.result)
+    const data = Object.keys(body).length ? body : payload
+    if ([payload.status, data.status].some(status =>
+      ['error', 'failed', 'rejected', 'denied', 'blocked'].includes(String(status)))) return []
+    const args = { ...step.input_json, ...step.normalized_input_json }
+    const domain = args.domain ?? args.source ?? args.object_type
+    const workspaceRead = ['workspace_read', 'read_source'].includes(step.tool_key)
+    const budgetCut = record(step.result_json?.persistence).reason === 'step_result_budget_exceeded'
+    const returnedRefs = (budgetCut && payload !== data ? [payload, data] : [data]).flatMap(body => {
+      const refs = record(body.provenance).source_refs
+      return Array.isArray(refs) ? refs.filter((item): item is string => typeof item === 'string') : []
+    })
+    return [{ step, raw, plainText, resultList, payload, data, args, domain, workspaceRead, budgetCut, returnedRefs,
+      shortenedMail: budgetCut && workspaceRead && domain === 'email' }]
+  }
+  const loaded = new Map<string, ReturnType<typeof decode>>()
+  const askedDocuments = new Set<string>()
+  const documentCandidates = new Map(quotes.map(quote => [quote, new Set<string>()]))
+
+  return async function* pagesFor(quote: string) {
+    const index = quotes.indexOf(quote)
+    const mine = candidates.filter(step => step.budget_cut || step.quote_matches[index] === true)
+    for (let at = 0; at < mine.length; at += DEFAULT_PAGE_SIZE) {
+      const page = mine.slice(at, at + DEFAULT_PAGE_SIZE)
+      const missing = page.filter(step => !loaded.has(step.id))
+      if (missing.length) {
+        const results = await readFindingQuoteStepResults(repositoryScope, missing.map(step => step.id))
+        for (const step of missing) loaded.set(step.id, decode({ ...step, result_json: results.get(step.id) ?? null }))
+      }
+      const reads = page.flatMap(step => loaded.get(step.id)!)
+      // One set check each for the page's documents and mails, before any rights check or load per read.
+      const documentRefs = [...new Set(reads.flatMap(read => read.budgetCut && read.workspaceRead && read.domain === 'document'
+        ? read.returnedRefs : []))].filter(ref => !askedDocuments.has(ref))
+      if (documentRefs.length) {
+        const holding = await listDocumentQuoteCandidatesByQuote(db, { tenantId, refs: documentRefs, quotes })
+        for (const [asked, refs] of holding) for (const ref of refs) documentCandidates.get(asked)!.add(ref)
+        for (const ref of documentRefs) askedDocuments.add(ref)
+      }
+      yield { reads, quoteDocuments: documentCandidates.get(quote)! }
+    }
+  }
+}
+
+async function readQuoteFromReads(db: Kysely<Database>, scope: KnowledgeRunScope, quote: string,
+  lookup: 'current' | 'history', startedAt: Date, origin: RunAuthority['origin'],
+  pages: ReturnType<Awaited<ReturnType<typeof openFindingReads>>>,
+  refuse: (reason: string) => void,
+): Promise<PreparedThoughtQuote | undefined> {
+  const { tenantId, userId } = scope
+  const history = lookup === 'history'
+  const mailObservations = new Map<string, Awaited<ReturnType<typeof collectProactiveMailObservations>>>()
+  // Several reads return the same document. One that was opened without the quote is not opened
+  // again; only misses are remembered, every hit is read and checked where it is used.
+  const documentsWithout = new Set<string>()
+  const readDocumentQuote = async (refs: readonly string[]) => {
+    const unread = refs.filter(ref => !documentsWithout.has(ref))
+    const found = await readRunDocumentQuote(db, { tenantId, userId, refs: unread, quote })
+    if (!found) for (const ref of unread) documentsWithout.add(ref)
+    return found
+  }
+  for await (const { reads, quoteDocuments } of pages) {
+    // An earlier shortened mail read proves a quote only through one of its mails.
+    const shortenedRefs = history ? reads.flatMap(read => read.shortenedMail
+      ? read.returnedRefs.filter(ref => mailMessageRef.test(ref)) : []) : []
+    const quoteMails = shortenedRefs.length
+      ? (await new EmailRetrievalGatewayService(db).readStoredMessageQuoteCandidates({
+        tenantId, userId, refs: shortenedRefs, quote })).matchingRefs
+      : new Set<string>()
+    const lacksQuoteMail = (refs: readonly string[]) => !refs.some(ref => quoteMails.has(ref))
+    let historicalMail: Awaited<ReturnType<typeof authorizeShortenedHistoricalMailArtifacts>> | undefined
+    for (const { step, raw, plainText, resultList, payload, data, args, domain, workspaceRead, budgetCut, returnedRefs,
+      shortenedMail } of reads) {
+      const documentRead = workspaceRead && domain === 'document'
+      const authored = !history && runAuthoredArtifactTools.some(key => key === step.tool_key)
+      const artifact = { runId: step.run_id, sessionId: step.session_id, agentId: step.agent_id,
+        threadId: step.thread_id, turnId: step.turn_id, history }
+      const receiptBase = { stepId: step.id, observedAt: step.created_at, artifact,
+        ...(budgetCut && { budgetCut: true as const }) }
+      if (authored) {
+        const text = findRunQuoteText(step.input_json?.spec, quote)
+        const span = text === undefined ? undefined : findQuoteSpan(text, quote)
+        if (span) return { ...receiptBase, sourceQuote: span.quote, stepQuote: 'spec' }
+        continue
+      }
+      // Only returned content proves a quote. Arguments and provenance/coverage metadata are not evidence.
+      const defaultRef = [data.ref, data.final_url, data.url]
+        .find((item): item is string => typeof item === 'string')
+      const observed = budgetCut ? undefined : observedTextSource([
+        ...workspaceQuoteContent(data, plainText),
+        ...(history ? [resultList, data.warnings, record(record(data.read_adapter_meta).answerability).directive] : []),
+      ], quote, defaultRef)
+      if (!observed && !history && step.tool_key === 'workspace_read') {
+        const note = observedTextSource(workspaceQuoteNotes(record(payload.result), payload), quote)
+        if (note) return { ...receiptBase, sourceQuote: note.quote, stepQuote: 'notes' }
+      }
+      if (budgetCut && !documentRead && !shortenedMail) continue
+      if (history && shortenedMail && lacksQuoteMail(returnedRefs)) continue
+      const historicalContent = history && !budgetCut && !observed ? observedTextSource(Object.fromEntries(
+        Object.entries(data).filter(([key]) => ![
+          'input', 'arguments', 'request', 'selector', 'selectors', 'provenance', 'read_adapter_meta', 'coverage', 'meta',
+          'argument_repairs', 'next_action', 'status', 'schema', 'tool', 'tool_name', 'canonical_receipt',
+        ].includes(key))), quote, defaultRef) : undefined
+      if (!budgetCut && !observed && !historicalContent) continue
+      // A shortened document read proves a quote only through its documents: look there first
+      // and check the rights of the read only when one of them holds the quote.
+      const shortenedDocument = budgetCut && documentRead
+        ? await readDocumentQuote(returnedRefs.filter(ref => quoteDocuments.has(ref))) : undefined
+      if (shortenedDocument === null) continue
+      if (history) {
+        const historicalScope = { tenantId, requestedByUserId: userId, before: startedAt, quote }
+        if (shortenedMail) {
+          historicalMail ??= await authorizeShortenedHistoricalMailArtifacts(db, historicalScope, reads.flatMap(read => {
+            if (!read.shortenedMail || lacksQuoteMail(read.returnedRefs)) return []
+            return [{ stepId: read.step.id, sourceRunId: read.step.run_id, toolKey: read.step.tool_key,
+              args: read.args, text: typeof read.raw === 'string' ? read.raw : JSON.stringify(read.raw ?? null) }]
+          }))
+        }
+        const authorized = shortenedMail ? historicalMail?.get(step.id) : await authorizeHistoricalToolArtifact(db, {
+          ...historicalScope, sourceRunId: step.run_id, toolKey: step.tool_key, args,
+          text: typeof raw === 'string' ? raw : JSON.stringify(raw ?? null),
+        })
+        if (typeof authorized === 'object') throw authorized.error
+        if (!authorized) {
+          if (!budgetCut) refuse('RUN_SOURCE_UNAVAILABLE')
+          continue
+        }
+      }
+
+      const observedRef = (observed ?? historicalContent)?.sourceRef ?? (returnedRefs.length === 1 ? returnedRefs[0] : undefined)
+        ?? (!budgetCut && plainText && typeof args.record_ref === 'string' ? args.record_ref : undefined)
+      const document = documentRead
+        ? shortenedDocument ?? await readDocumentQuote(observedRef ? [observedRef] : []) : null
+      if (documentRead && !document) continue
+      const sourceRef = document?.ref ?? observedRef
+      const sourceQuote = document?.quote ?? observed?.quote ?? historicalContent?.quote
+      const receipt = {
+        ...receiptBase, sourceRef, sourceQuote,
+      }
+      if (history) {
+        const object: ObjectRef = { tenant_id: tenantId, object_type: 'chat_run', object_id: step.run_id }
+        const source = await readSourceContext(db, object)
+        if (source && (!source.visible || ['restricted', 'audit_only'].includes(source.visibilityScope))) {
+          refuse('RUN_SOURCE_UNAVAILABLE')
+          continue
+        }
+      }
+
+      const returnedMail = returnedRefs.filter(ref => mailMessageRef.test(ref))
+      if (domain === 'email' || domain === 'mail' || /^email_(?:thread|message)_/u.test(step.tool_key) ||
+          /^email_(?:thread|message):/u.test(sourceRef ?? '') || (!sourceRef && returnedMail.length)) {
+        let selectedRefs = sourceRef && mailMessageRef.test(sourceRef) ? [sourceRef] : returnedMail
+        const origin = history
+          ? { ...scope, runId: step.run_id, sessionId: step.session_id, turnId: step.turn_id, stepId: undefined }
+          : scope
+        let observations: Awaited<ReturnType<typeof collectProactiveMailObservations>> | undefined
+        let unreadableObservation = false
+        if (budgetCut && selectedRefs.length) {
+          const key = JSON.stringify([origin.runId, origin.sessionId, origin.turnId, origin.stepId])
+          observations = mailObservations.get(key)
+          if (!observations) {
+            observations = await collectProactiveMailObservations(db, { ...origin, quote, selectedRefs })
+            mailObservations.set(key, observations)
+          }
+          const observedRefs = selectedRefs.filter(ref => observations.has(ref))
+          const { readableRefs, matchingRefs } = await new ProcessingEmailRetrievalGatewayService(db)
+            .readStoredMessageQuoteCandidates({ tenantId, userId, refs: observedRefs, quote,
+              ...(!history && { matchWhitespace: true as const }) })
+          // Restricted observations still deny the finding even though their text is unavailable.
+          unreadableObservation = observedRefs.some(ref => !readableRefs.has(ref))
+          selectedRefs = observedRefs.filter(ref => matchingRefs.has(ref))
+        }
+        if (!budgetCut || selectedRefs.length || unreadableObservation)
+          refuse('MAIL_SOURCE_NOT_READABLE_OR_NOT_OBSERVED')
+        for (const ref of selectedRefs) {
+          const mail = await readProactiveMailEvidence(db, { ...origin, quote, selectedRefs: [ref] }, db, observations)
+          if (mail.status === 'rejected') {
+            if (mail.reason !== 'MAIL_SOURCE_NOT_READABLE_OR_NOT_OBSERVED') refuse(mail.reason)
+            continue
+          }
+          const source = mail.sources[0]
+          if (!source) continue
+          const labels = (await new KyselyEmailInboundGateVerdictReader(db)
+            .readMailLabels({ tenantId, authorizedMessageIds: [source.object.object_id] })).get(source.object.object_id)
+          if (!labels || labels.length) {
+            refuse(labels?.includes('spam') ? 'MAIL_SPAM' : 'MAIL_SOURCE_NOT_ADMITTED')
+            continue
+          }
+          return { ...receipt, sourceRef: ref, sourceQuote: source.text.slice(source.quoteStart, source.quoteEnd), mail: source }
+        }
+        continue
+      }
+
+      if (domain === 'my_background_work' && args.read_mode === 'topics') {
+        const thoughtRef = sourceRef ?? (typeof args.record_ref === 'string' ? args.record_ref : undefined)
+        const { readThoughtSource } = await import('../ProactiveThoughtService')
+        const readable = thoughtRef && await readThoughtSource(db, { tenantId, userId }, thoughtRef)
+        if (!readable) {
+          refuse('TOPIC_SOURCE_NOT_READABLE')
+          continue
+        }
+        return { ...receipt, sourceRef: readable.ref, thoughtRef: readable.ref }
+      }
+
+      const [objectType, objectId] = sourceRef?.split(':') ?? []
+      const object = ObjectRefSchema.safeParse({ tenant_id: tenantId, object_type: objectType, object_id: objectId })
+      const source = object.success ? await readSourceContext(db, object.data) : undefined
+      if (!object.success || !source) {
+        if (!documentRead) return receipt
+        refuse('RUN_SOURCE_UNAVAILABLE')
+        continue
+      }
+      if (!source.visible || ['restricted', 'audit_only'].includes(source.visibilityScope)) {
+        refuse('RUN_SOURCE_UNAVAILABLE')
+        continue
+      }
+      const nativeEvidence: AtomicEvidenceRefV1 = document
+        // The quote was found at this place of the stored text: the document is cited as a saved statement cites it.
+        ? thoughtCitation(object.data, source, { type: 'text_span', segment_ref: object.data,
+          start_offset: document.startOffset, end_offset: document.startOffset + document.quote.length },
+        document.quote, origin)
+        : {
+          object: object.data, source_hash: source.sourceHash, source_version: source.sourceVersion,
+          locator: { type: 'whole_object' }, role: 'contextual', observed_at: source.observedAt.toISOString(),
+          visibility_scope: source.visibilityScope, sensitivity: source.sensitivity === 'restricted' || source.sensitivity === 'sensitive'
+            ? source.sensitivity : 'normal',
+          trust_tier: source.trustTier, allowed_use: ['candidate_generation', 'context', 'memory'],
+        }
+      return { ...receipt, nativeEvidence }
+    }
+  }
+  return undefined
 }
 
 async function revalidateThoughtQuote(db: Kysely<Database>, scope: KnowledgeRunScope, quote: string,

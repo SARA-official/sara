@@ -67,33 +67,51 @@ export function findRunQuoteText(value: unknown, quote: string, skipFields?: Rea
   }
 }
 
-/** The one set check before any document is opened: which of these refs can still hold the quote.
+/** The one set check before any document is opened: which of these refs can still hold which quote.
  * A ref is left out only when its current stored text is there and lacks one of the quote's words
  * (a match across other whitespace still holds every word). A document without stored text stays in,
  * the reader may extract it. This grants nothing: every ref kept is opened through
  * readRunDocumentQuote and its rights checks as before. */
+export async function listDocumentQuoteCandidatesByQuote(db: Kysely<Database>, input: {
+  tenantId: string
+  refs: readonly string[]
+  quotes: readonly string[]
+}): Promise<ReadonlyMap<string, ReadonlySet<string>>> {
+  const candidates = new Map(input.quotes.map(quote => [quote, new Set<string>()]))
+  const refs = [...new Set(input.refs)].filter(ref => assetRef.test(ref))
+  const quotes = [...candidates.keys()].filter(quote => quote.length)
+  if (!refs.length || !quotes.length) return candidates
+  const words = JSON.stringify(quotes.map(quote => quote.split(quoteWhitespace).filter(Boolean)))
+  // The named assets are read first, by id: comparing each ref inside the join reads every asset of the tenant.
+  const { rows } = await sql<{ ref: string; position: string }>`
+    WITH stored_text AS MATERIALIZED (
+      SELECT asset.id AS asset_id, stored.text_plain FROM public.assets asset
+      JOIN public.asset_versions version ON version.asset_id = asset.id
+        AND version.version_number = asset.current_version AND version.deleted_at IS NULL
+      JOIN public.asset_text stored ON stored.asset_version_id = version.id
+      WHERE asset.tenant_id = ${input.tenantId}::uuid AND asset.id = ANY(${refs.map(ref => ref.slice('asset:'.length))}::uuid[])
+        AND stored.text_plain <> ''
+    )
+    SELECT requested.ref, quote.position
+    FROM unnest(${refs}::text[]) AS requested(ref)
+    CROSS JOIN jsonb_array_elements(${words}::jsonb) WITH ORDINALITY AS quote(words, position)
+    WHERE NOT EXISTS (
+      SELECT 1 FROM stored_text stored
+      WHERE stored.asset_id = substr(requested.ref, 7)::uuid
+        AND EXISTS (SELECT 1 FROM jsonb_array_elements_text(quote.words) AS word(value)
+          WHERE position(word.value in stored.text_plain) = 0)
+    )
+  `.execute(db)
+  for (const row of rows) candidates.get(quotes[Number(row.position) - 1]!)!.add(row.ref)
+  return candidates
+}
+
 export async function listDocumentQuoteCandidates(db: Kysely<Database>, input: {
   tenantId: string
   refs: readonly string[]
   quote: string
 }): Promise<ReadonlySet<string>> {
-  const refs = [...new Set(input.refs)].filter(ref => assetRef.test(ref))
-  if (!refs.length || !input.quote.length) return new Set()
-  const words = input.quote.split(quoteWhitespace).filter(Boolean)
-  const { rows } = await sql<{ ref: string }>`
-    SELECT requested.ref FROM unnest(${refs}::text[]) AS requested(ref)
-    WHERE NOT EXISTS (
-      SELECT 1 FROM public.assets asset
-      JOIN public.asset_versions version ON version.asset_id = asset.id
-        AND version.version_number = asset.current_version AND version.deleted_at IS NULL
-      JOIN public.asset_text stored ON stored.asset_version_id = version.id
-      WHERE asset.tenant_id = ${input.tenantId}::uuid AND asset.id = substr(requested.ref, 7)::uuid
-        AND stored.text_plain <> ''
-        AND EXISTS (SELECT 1 FROM unnest(${words}::text[]) AS word(value)
-          WHERE position(word.value in stored.text_plain) = 0)
-    )
-  `.execute(db)
-  return new Set(rows.map(row => row.ref))
+  return (await listDocumentQuoteCandidatesByQuote(db, { ...input, quotes: [input.quote] })).get(input.quote)!
 }
 
 /** Reopen the returned documents as the acting user and find the literal span. */

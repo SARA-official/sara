@@ -83,7 +83,7 @@ describe.skipIf(!url)('function words in the chat word search', () => {
     expect(current).toBeUndefined()
   })
 
-  it('checks the earlier answers of the page in one step, never those behind it', async () => {
+  it('checks the page and every conversation with the word in one step, and names those behind the page', async () => {
     const run = (query: ReturnType<typeof sql>) => query.execute(admin!)
     for (let n = 0; n < 14; n++) {
       const thread = randomUUID()
@@ -94,10 +94,12 @@ describe.skipIf(!url)('function words in the chat word search', () => {
     try {
       const context = { tenantId, userId: owner, tenantRole: 'user' as const, isPlatformAdmin: false }
       const page = await runWithDatabaseTenantContext(context, () => new ChatReadGatewayService(getDatabase()).topicSearch({ tenantId, ownerUserId: owner, question: 'Birkenfeld', count: 5 }))
-      expect(page.threads).toHaveLength(5)
-      expect(page.coverage).toMatchObject({ examined_count: 14, omitted_count: 9, has_more: true })
-      // The page checks its 5 answers. More are fetched only when some of them are withheld (04062e4251).
-      expect(checked.mock.calls.map(call => call[3].length)).toEqual([5])
+      expect(page.threads.filter(thread => !thread.named_only)).toHaveLength(5)
+      expect(page.threads.filter(thread => thread.named_only)).toHaveLength(9)
+      expect(page.coverage).toMatchObject({ examined_count: 14, omitted_count: 0, has_more: false })
+      expect(page.limitations[0]).toContain('Complete count: 14 of your conversations and 0 test conversations contain the word \u201CBirkenfeld\u201D')
+      // A number of conversations names only readable ones, so all of them are checked, together.
+      expect(checked.mock.calls.map(call => call[3].length)).toEqual([14])
     } finally { checked.mockRestore() }
   })
 
@@ -124,22 +126,28 @@ describe.skipIf(!url)('function words in the chat word search', () => {
       } finally { checked.mockRestore() }
     }
     const open = await measured()
-    expect(open).toMatchObject({ asked: [5], notice: undefined })
+    expect(open).toMatchObject({ asked: [40], notice: undefined })
     // Every second conversation of that page rests on a source nothing proves any more, and has one weak match at the very end.
-    const closed = open.refs.filter((_, index) => index % 2 === 0)
+    const closed = open.refs.slice(0, 5).filter((_, index) => index % 2 === 0)
     for (const thread of closed) {
       await run(sql`UPDATE chat_messages SET sources=${JSON.stringify([{ tool: 'workspace_read', entity_type: 'task', entity_id: 'task:' + randomUUID() }])}::jsonb WHERE id=${answers.find(answer => answer.thread === thread)!.message}::uuid`)
       await say(thread, 'user', 'Moorhof ' + 'Beiwerk '.repeat(400))
     }
+    // One more conversation holds the word only in such an answer. It is in no number and no line.
+    const only = randomUUID()
+    await run(sql`INSERT INTO chat_threads(id,tenant_id,owner_user_id,title,visibility) VALUES (${only}::uuid,${tenantId}::uuid,${owner}::uuid,'Moor closed','private')`)
+    // Long, so that it ranks behind the page and leaves the page as it was.
+    const unproven = await say(only, 'assistant', 'Moorhof ' + 'Beiwerk '.repeat(400))
+    await run(sql`UPDATE chat_messages SET sources=${JSON.stringify([{ tool: 'workspace_read', entity_type: 'task', entity_id: 'task:' + randomUUID() }])}::jsonb WHERE id=${unproven}::uuid`)
     const partly = await measured()
+    expect(partly.refs).not.toContain(only)
+    expect(partly.page.limitations[0]).toContain('Complete count: 40 of your conversations')
     const hidden = new Set(answers.filter(answer => closed.includes(answer.thread)).map(answer => 'chat_message:' + answer.message))
-    expect(partly.page.threads).toHaveLength(5)
-    expect(partly.page.threads.flatMap(thread => thread.matched_message_refs).filter(ref => hidden.has(ref))).toEqual([])
-    // Since 04062e4251 the page checks 5 answers, then the 3 next ones for the 3 withheld: one more statement.
-    expect(partly.asked).toEqual([5, 3])
-    expect(partly.statements).toBe(open.statements + 1)
-    expect(partly.notice).toMatch(/^While this page was put together, 3 matching prior answers could not be verified and were left out\. That is not the number among all matches/)
-    expect(partly.page.limitations.join(' ')).toContain('Not all of their earlier answers are checked yet, so some of these conversations may turn out to be closed.')
+    expect(partly.page.threads).toHaveLength(40)
+    expect(partly.page.threads.flatMap(thread => [thread.matched_message_ref, ...(thread.matched_message_refs as string[] ?? [])]).filter(ref => hidden.has(ref as string))).toEqual([])
+    // One collective check answers for the page and for the conversations that move up into it.
+    expect(partly.asked).toEqual([41])
+    expect(partly.notice).toMatch(/^While this page was put together, 4 matching prior answers could not be verified and were left out\. That is not the number among all matches/)
     // Somebody else finds nothing of it.
     expect((await measured(randomUUID())).refs).toEqual([])
   })
@@ -158,7 +166,8 @@ describe.skipIf(!url)('function words in the chat word search', () => {
     const dates = (await sql<{ id: string; updated: string }>`SELECT id, updated_at::text AS updated
       FROM chat_threads WHERE id=ANY(${fixtures.map(item => item.thread)}::uuid[]) ORDER BY updated_at DESC, id DESC`.execute(admin!)).rows
     const input = { tenantId, ownerUserId: owner, count: 1, since: dates.at(-1)!.updated }
-    const question = { ...input, question: 'Pagenova' }
+    // No chat holds the second word, so none holds all of them and the further ones wait for their own page.
+    const question = { ...input, question: 'Pagenova Drachenfels' }
     const db = getDatabase()
     const gateway = new ChatReadGatewayService(db)
     const context = { tenantId, userId: owner, tenantRole: 'user' as const, isPlatformAdmin: false }
@@ -332,7 +341,7 @@ describe.skipIf(!url)('function words in the chat word search', () => {
     const { gateway, ids, read, since } = await listFixture()
     await read(async () => {
       const input = { domain: 'chat' as const, tenantId, userId: owner, readMode, count: 1, dateRange: { from: since },
-        answerContract: 'list' as const, question: 'Zirbelkrone' }
+        answerContract: 'list' as const, question: 'Zirbelkrone Drachenfels' }
       const all = await new ChatReadAdapter(gateway).read({ ...input, count: 5 })
       const refs = all.records.map(row => String(row.ref))
       expect([...refs].sort()).toEqual(ids.slice(0, 4).map(id => 'chat_thread:' + id).sort())

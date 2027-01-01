@@ -2376,6 +2376,7 @@ class KyselyAtomicUnitTransaction implements AtomicUnitTransaction {
   async getUnit(unitId: string): Promise<AtomicUnitRecord | undefined> {
     const row = await readKnowledge('unit').select(this.db)
       .where('tenant_id', '=', currentAtomicTenantId())
+      .where('workspace_key', '=', TENANT_WORKSPACE_KEY)
       .select(ATOMIC_UNIT_COLUMNS.atomic_unit.read)
       .where('id', '=', unitId)
       .executeTakeFirst()
@@ -2660,6 +2661,7 @@ class KyselyAtomicUnitTransaction implements AtomicUnitTransaction {
   async listHeadsForUnit(unitId: string): Promise<readonly AtomicUnitHeadRecord[]> {
     const query = readKnowledge('head').select(this.db)
       .where('tenant_id', '=', currentAtomicTenantId())
+      .where('workspace_key', '=', TENANT_WORKSPACE_KEY)
       .where('current_unit_id', '=', unitId)
       .select(ATOMIC_UNIT_COLUMNS.atomic_unit_head.list)
     const rows: AtomicUnitHeadRecord[] = []
@@ -2684,6 +2686,7 @@ class KyselyAtomicUnitTransaction implements AtomicUnitTransaction {
             'source_version',
             'source_hash',
           ])
+          .where('workspace_key', '=', TENANT_WORKSPACE_KEY)
           .where('unit_id', '=', unitId),
         key: 'canonical_address_hash',
         size: MAX_ASSERTION_LINEAGE_REFS + 1,
@@ -2701,6 +2704,7 @@ class KyselyAtomicUnitTransaction implements AtomicUnitTransaction {
             'source_version',
             'source_hash',
           ])
+          .where('workspace_key', '=', TENANT_WORKSPACE_KEY)
           .where('unit_id', '=', unitId),
         key: 'canonical_address_hash',
         size: MAX_ASSERTION_LINEAGE_REFS + 1,
@@ -2739,6 +2743,7 @@ class KyselyAtomicUnitTransaction implements AtomicUnitTransaction {
   async getLatestTransition(unitId: string): Promise<AtomicUnitLatestTransition | undefined> {
     const row = await readKnowledge('transition').select(this.db)
       .where('tenant_id', '=', currentAtomicTenantId())
+      .where('workspace_key', '=', TENANT_WORKSPACE_KEY)
       .select(['next_state', 'unit_sequence'])
       .where('unit_id', '=', unitId)
       .orderBy('unit_sequence', 'desc')
@@ -2751,6 +2756,7 @@ class KyselyAtomicUnitTransaction implements AtomicUnitTransaction {
   async getLatestAssessment(unitId: string): Promise<AtomicUnitAssessmentRecord | undefined> {
     const row = await readKnowledge('assessment').select(this.db)
       .where('tenant_id', '=', currentAtomicTenantId())
+      .where('workspace_key', '=', TENANT_WORKSPACE_KEY)
       .select(ATOMIC_UNIT_COLUMNS.atomic_unit_assessment.detail)
       .where('unit_id', '=', unitId)
       .orderBy('created_at', 'desc')

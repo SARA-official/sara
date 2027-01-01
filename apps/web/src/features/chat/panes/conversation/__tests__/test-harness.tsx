@@ -50,7 +50,8 @@ export const testMessages = {
     runtime: {
       capabilityHandoff: 'Starting a capability run for this.',
       evidenceResearchHandoff: 'Starting evidence research for this.',
-      stopped: 'This run was stopped.',
+      stopped: 'Run stopped',
+      stoppedInterim: 'Partial result',
       terminalStatus: 'This run ended before an answer was ready.',
     },
     notice: {

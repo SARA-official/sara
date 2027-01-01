@@ -602,16 +602,14 @@ export class ProactiveThoughtService {
         leaseOwner: run.runLeaseOwner, leaseGeneration: run.runLeaseGeneration!,
         threadId: run.chatThreadId, turnId: run.chatTurnId, sourceMessageId: run.sourceMessageId,
       } : undefined
-    const preparedQuotes = new Map<string, PreparedSaraConclusionQuote>()
+    let preparedQuotes: ReadonlyMap<string, PreparedSaraConclusionQuote> = new Map()
     if (runScope && input.findings?.length) {
       // The writer joins the thought transaction so its finding and step receipt commit together.
-      const { prepareSaraConclusionQuote } = await import('./atomic-units/SaraConclusionWriter')
-      for (const { statement, source_quote: quote } of input.findings) {
-        if (quote?.trim() && statement.trim() && redactSensitiveText(statement) === statement &&
-            redactSensitiveText(quote) === quote && !preparedQuotes.has(quote)) {
-          preparedQuotes.set(quote, await prepareSaraConclusionQuote(this.db, runScope, quote))
-        }
-      }
+      const { prepareSaraConclusionQuotes } = await import('./atomic-units/SaraConclusionWriter')
+      preparedQuotes = await prepareSaraConclusionQuotes(this.db, runScope,
+        input.findings.flatMap(({ statement, source_quote: quote }) =>
+          quote?.trim() && statement.trim() && redactSensitiveText(statement) === statement &&
+          redactSensitiveText(quote) === quote ? [quote] : []))
     }
 
     const write = async (db: Kysely<Database>) => {
@@ -749,7 +747,16 @@ export class ProactiveThoughtService {
       }
       return { ...receipt, ...openThoughts(), ...(memoryPass && { memory_pass_created: !existing }) }
     }
-    return this.db.isTransaction ? write(this.db) : this.db.transaction().execute(write)
+    if (this.db.isTransaction) return write(this.db)
+    const commit = () => this.db.transaction().execute(write)
+    return commit().catch(error => {
+      // The unit write inside runs under short lock and statement limits, so it never holds the run's
+      // rows for long. A limit that fires rolls everything back; the evidence found before stays
+      // valid and is checked again in the new transaction. Once more, then the error is the answer.
+      const code = (error as { code?: unknown } | null)?.code
+      if (code !== '57014' && code !== '55P03') throw error
+      return commit()
+    })
   }
 
   private async saveFindings(db: Kysely<Database>, runScope: KnowledgeRunScope | undefined,
