@@ -187,7 +187,7 @@
     "execution": {
       "chooseRun": "Lauf auswählen",
       "currentRun": "Aktueller manueller Lauf",
-      "runAt": "Lauf am {date} um {time}",
+      "runAt": "Lauf {today, select, yes {um {time}} other {am {date} um {time}}}",
       "runDuplicate": "{label} ({ordinal})",
       "runsLoading": "Aufgabenläufe werden gelesen…",
       "runsError": "Die Aufgabenläufe konnten nicht gelesen werden.",

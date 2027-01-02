@@ -171,6 +171,10 @@ export interface CanonicalChatRunCommitAuthority {
   sourceOmissionNames?: string[] | null
   /** Server-authored unavailable-source notice; stored as message_params, never in the content. */
   sourceStatusNotice?: string | null
+  /** What the turn saved before its answer, in the server's words. Beside the answer, never in it. */
+  rememberReceipts?: readonly string[]
+  /** The options of a choice that cannot be shown as buttons. */
+  missingChoices?: readonly string[]
 }
 
 /** Audit-only work prepared by the canonical Lean writer; never execution authority. */

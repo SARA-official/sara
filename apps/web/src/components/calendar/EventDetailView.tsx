@@ -11,6 +11,7 @@ import { cn } from '@/lib/utils'
 import styles from './calendar-panels.module.css'
 import { DeleteEventDialog } from './DeleteEventDialog'
 import { accentStyle, useCalendarFormat } from './use-calendar-format'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 const PreparedApprovalContent = dynamic(() => import('@/features/chat/panes/conversation/ChatUserApprovalBlock')
   .then(module => module.PreparedApprovalContent))
@@ -122,7 +123,11 @@ function EventDetailBody({
     month: 'long',
     year: 'numeric',
   }
-  const stamp: Intl.DateTimeFormatOptions = { dateStyle: 'medium', timeStyle: 'short' }
+  const yearOf = (value: Date) => format.date(value, { year: 'numeric' })
+  const thisYear = yearOf(new Date())
+  const startsToday = start.toDateString() === new Date().toDateString()
+  const dayLabel: Intl.DateTimeFormatOptions =
+    yearOf(start) === thisYear ? { weekday: 'long', day: 'numeric', month: 'long' } : longDate
 
   const when = event.all_day
     ? multiDay
@@ -132,11 +137,13 @@ function EventDetailBody({
         })
       : t('detail.allDayOn', { date: format.date(start, longDate) })
     : multiDay
-      ? t('detail.range', { start: format.date(start, stamp), end: format.date(end, stamp) })
-      : t('detail.sameDay', {
-          date: format.date(start, longDate),
-          time: format.fmt.range(start, end),
-        })
+      ? t('detail.range', { start: formatDisplayStamp(null, start, undefined, { style: STAMP.medium }), end: formatDisplayStamp(null, end, undefined, { style: STAMP.medium }) })
+      : startsToday
+        ? format.fmt.range(start, end)
+        : t('detail.sameDay', {
+            date: format.date(start, dayLabel),
+            time: format.fmt.range(start, end),
+          })
 
   const contactHref = event.contact_id ? `/contacts/${event.contact_id}` : null
   const projectHref = event.project_id ? `/projects/${event.project_id}` : null
@@ -273,9 +280,9 @@ function EventDetailBody({
         <dt>{t('detail.visibility')}</dt>
         <dd>{t(`detail.visibilityValue.${event.visibility ?? 'default'}`)}</dd>
         <dt>{t('detail.created')}</dt>
-        <dd>{format.date(new Date(event.created_at), stamp)}</dd>
+        <dd>{formatDisplayStamp(null, event.created_at, undefined, { style: STAMP.medium })}</dd>
         <dt>{t('detail.updated')}</dt>
-        <dd>{format.date(new Date(event.updated_at), stamp)}</dd>
+        <dd>{formatDisplayStamp(null, event.updated_at, undefined, { style: STAMP.medium })}</dd>
       </dl>
     </div>
   )

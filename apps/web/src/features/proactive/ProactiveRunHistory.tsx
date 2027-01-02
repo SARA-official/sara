@@ -33,6 +33,7 @@ import {
   type HistoryRow,
 } from './proactiveHistoryModel'
 import styles from './ProactiveRunHistory.module.css'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 const text = (value: unknown) => (typeof value === 'string' && value ? value : null)
 const numeric = (value: unknown) =>
@@ -46,7 +47,7 @@ function useHistoryFormat() {
     const date = new Date(typeof at === 'string' ? at : '')
     return Number.isNaN(date.getTime())
       ? t('unavailable')
-      : new Intl.DateTimeFormat(locale, { dateStyle: 'short', timeStyle: 'short' }).format(date)
+      : formatDisplayStamp(locale, date, undefined, { style: STAMP.short, plain: true })
   }
   return { t, locale, when }
 }

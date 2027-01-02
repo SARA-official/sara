@@ -1,4 +1,5 @@
 import { listSentEmailOnboardingPage } from '../../db/repositories/emailMessage'
+import { assertNoteWriter } from '../../records/note/admission'
 import { getEmailThreadSubjectDetails } from '../../db/repositories/emailMessage'
 import { getLatestEmailThreadExcerpt } from '../../db/repositories/emailMessage'
 import crypto from 'crypto'
@@ -525,7 +526,7 @@ async function fetchAndExtractPage(url: string, maxChars: number): Promise<Extra
       method: 'GET',
       redirect: 'follow',
       headers: {
-        'User-Agent': 'SARA-HatResearchBot/1.0 (+https://getsara.pro)',
+        'User-Agent': 'SARA-HatResearchBot/1.0 (+https://github.com/SARA-official/sara)',
       },
     })
     if (!response.ok) {
@@ -4909,19 +4910,7 @@ async function executePlanAs(params: {
       }
       case 'note.create': {
         const db = getDatabase()
-        const owner = await (db as any)
-          .selectFrom('user_roles')
-          .select(['user_id'])
-          .where('tenant_id', '=', params.context.tenant_id)
-          .where('user_id', '=', action.payload.owner_id)
-          .executeTakeFirst()
-        if (!owner) {
-          throw new OperationError(
-            'Workspace Note owner is not a user in the active tenant.',
-            'VALIDATION_ERROR',
-            400
-          )
-        }
+        await assertNoteWriter(db, params.context.tenant_id, action.payload.owner_id)
 
         const created = await noteService.create(
           {
@@ -4961,19 +4950,7 @@ async function executePlanAs(params: {
       }
       case 'note.append_content': {
         const db = getDatabase()
-        const owner = await (db as any)
-          .selectFrom('user_roles')
-          .select(['user_id'])
-          .where('tenant_id', '=', params.context.tenant_id)
-          .where('user_id', '=', action.payload.requested_by_user_id)
-          .executeTakeFirst()
-        if (!owner) {
-          throw new OperationError(
-            'Workspace Note editor is not a user in the active tenant.',
-            'VALIDATION_ERROR',
-            400
-          )
-        }
+        await assertNoteWriter(db, params.context.tenant_id, action.payload.requested_by_user_id)
 
         const { title, markdown } = action.payload
         let updated: any

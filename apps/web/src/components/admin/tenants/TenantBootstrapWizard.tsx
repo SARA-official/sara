@@ -27,6 +27,7 @@ import {
 
 import { AdminPage } from '../AdminPage'
 import styles from '../admin.module.css'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 const RESUME_KEY = 'sara.admin.tenant-bootstrap-operation'
 
@@ -228,7 +229,7 @@ export function TenantBootstrapWizard() {
               <PanelCard
                 tone="inset"
                 title="Dry-run preview"
-                description={`Expires ${new Date(preview.expires_at).toLocaleString()}. No database row or file was created.`}
+                description={`Expires ${formatDisplayStamp(null, preview.expires_at, undefined, { style: STAMP.full })}. No database row or file was created.`}
               >
                 <div className={styles.stack}>
                   <dl className={styles.stackedFacts}>

@@ -14,7 +14,7 @@ import { useLocale, useTranslations } from 'next-intl'
 
 import { Badge, Button, Field, Input, StatusBadge } from '@/design-system'
 import { DEFAULT_UI_LOCALE, isUiLocale } from '@/i18n/config'
-import { formatDisplayDate, formatDisplayTime } from '@/i18n/formats'
+import { formatDisplayDate, formatDisplayStamp } from '@/i18n/formats'
 import { taskPriorityTranslationKey } from '../../model/priority'
 import type { Task } from '@/lib/api/tasks'
 
@@ -204,7 +204,7 @@ export function TaskChildren({
                     {child.due_date
                       ? t('detail.children.due', {
                           date: child.due_date.includes('T')
-                            ? `${formatDisplayDate(locale, child.due_date)} ${formatDisplayTime(locale, child.due_date)}`
+                            ? formatDisplayStamp(locale, child.due_date, undefined, { separator: ' ' })
                             : formatDisplayDate(locale, child.due_date),
                         })
                       : t('detail.children.noDue')}

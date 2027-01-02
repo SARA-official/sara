@@ -18,7 +18,7 @@ import { useLocale, useTranslations } from 'next-intl'
 
 import { Dialog, DialogContent, SaraIcon } from '@/design-system'
 import { DEFAULT_UI_LOCALE, isUiLocale } from '@/i18n/config'
-import { formatDisplayDate, formatDisplayTime } from '@/i18n/formats'
+import { formatDisplayStamp } from '@/i18n/formats'
 import { assetsAPI } from '@/lib/api/assets'
 
 import type { ChatWebCaptureView } from '../../model/read-model'
@@ -193,8 +193,7 @@ export function WebCaptureCard({ capture }: WebCaptureCardProps) {
           {capture.fetchedAt ? (
             <time className={styles.time} dateTime={capture.fetchedAt}>
               {t('capture.capturedAt', {
-                date: formatDisplayDate(locale, capture.fetchedAt),
-                time: formatDisplayTime(locale, capture.fetchedAt),
+                stamp: formatDisplayStamp(locale, capture.fetchedAt, undefined, { separator: ', ' }),
               })}
             </time>
           ) : null}

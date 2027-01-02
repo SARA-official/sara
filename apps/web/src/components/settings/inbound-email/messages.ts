@@ -1,3 +1,4 @@
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 /** Shared next-intl contract and locale-aware format adapters for the inbound-email surface. */
 
 export const SETTINGS_INBOUND_EMAIL_NAMESPACE = 'settings.inboundEmail' as const
@@ -34,12 +35,9 @@ export function formatConfidence(
   return formatter.number(value, { style: 'percent', maximumFractionDigits: 0 })
 }
 
-export function formatDateTime(
-  formatter: InboundEmailFormatter,
-  value: string | null
-): string | null {
+export function formatDateTime(value: string | null): string | null {
   if (!value) return null
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return null
-  return formatter.dateTime(date, { dateStyle: 'medium', timeStyle: 'short' })
+  return formatDisplayStamp(null, date, undefined, { style: STAMP.medium, plain: true })
 }

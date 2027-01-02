@@ -1057,7 +1057,7 @@ export async function startServer(): Promise<void> {
     await server.listen({ port, host })
     try {
       await runtimeHeartbeat.start()
-      // An additional request-only Core on a shared database (board.getsara.pro) must start no
+      // An additional request-only Core on a shared database (board.hosted-sara.example) must start no
       // periodic work of its own. The monitor stays with the Core that already owns it.
       if (!isHotApi && process.env.SARA_PIPELINE_MONITORING_ENABLED !== 'false') pipelineMonitor = startPipelineMonitoring({
         runtimeInstanceId: runtimeHeartbeat.getRuntimeInstanceId(),
@@ -1085,7 +1085,7 @@ export async function startServer(): Promise<void> {
 
     // Say out loud when this process will redirect users into another environment.
     // Measured on dev-preview 2026-08-18: SARA_RUNTIME_ENVIRONMENT=dev with
-    // PUBLIC_URL=https://app.getsara.pro, so every OAuth callback handed the user to production.
+    // PUBLIC_URL=https://app.hosted-sara.example, so every OAuth callback handed the user to production.
     // The process had both facts and never compared them.
     //
     // Reported, not enforced. Refusing to boot would take an environment down over a value an

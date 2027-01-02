@@ -48,12 +48,15 @@ describe.skipIf(!url)('own conversations before test material in the chat search
   })
   afterAll(async () => { vi.restoreAllMocks(); await admin?.destroy(); await closeDatabase() })
 
-  it('names every conversation with the word behind the first page, own ones first', async () => {
+  it('names every own conversation with the word behind the first page, and leaves the test ones to the next', async () => {
     const page = await search('Lindwurm', { count: 2 })
-    expect(page.threads.map(thread => Boolean(thread.named_only))).toEqual([false, false, true, true, true, true])
-    expect(page.threads.map(thread => Boolean(thread.matched_test_material))).toEqual([false, false, false, true, true, true])
-    expect(page).toMatchObject({ continuation_token: null, coverage: { returned_count: 6, has_more: false } })
-    expect(page.limitations[0]).toContain('Complete count: 3 of your conversations and 3 test conversations contain the word')
+    expect(page.threads.map(thread => Boolean(thread.named_only))).toEqual([false, false, true])
+    expect(page.threads.map(thread => Boolean(thread.matched_test_material))).toEqual([false, false, false])
+    expect(page).toMatchObject({ continuation_token: expect.any(String), coverage: { returned_count: 3, omitted_count: 3, has_more: true } })
+    expect(page.limitations[0]).toContain('Complete count: 3 of your conversations contain the word')
+    expect(page.limitations[0]).toContain('Test conversations come after yours and are not counted.')
+    const next = await search('Lindwurm', { count: 10, continuationToken: page.continuation_token! })
+    expect(next.threads.map(thread => name(thread.ref)).sort()).toEqual(['delegate', 'lane', 'titled'])
   })
 
   // A second word nobody wrote leaves no conversation with all words, so the others wait for their own page.

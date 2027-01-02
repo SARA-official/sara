@@ -1,3 +1,4 @@
+import type { CompanyProfileChange } from '../../records/company/fields'
 import { companyService, type CompanyStructuredFields } from '../../services/CompanyService'
 import type { RequestActorContext } from '../../services/logging/types'
 import type { CoreAction } from '../planner/actionSchemas'
@@ -38,6 +39,7 @@ export async function executeCompanyWriteAction(
         ...(action.payload.vat_id !== undefined ? { vat_id: action.payload.vat_id } : {}),
         ...(action.payload.services !== undefined ? { services: action.payload.services } : {}),
         ...(action.payload.source_refs !== undefined ? { source_refs: action.payload.source_refs } : {}),
+        ...(action.payload.profile ? { profile: action.payload.profile } : {}),
       },
       companyActorContext
     )
@@ -52,6 +54,7 @@ export async function executeCompanyWriteAction(
     website?: string | null
     industry?: string | null
     size?: string | null
+    profile?: CompanyProfileChange
   } = {}
   if (action.payload.name !== undefined) changes.name = action.payload.name
   if ('website' in action.payload || 'domain' in action.payload) {
@@ -62,6 +65,7 @@ export async function executeCompanyWriteAction(
   if (action.payload.vat_id !== undefined) changes.vat_id = action.payload.vat_id
   if (action.payload.services !== undefined) changes.services = action.payload.services
   if (action.payload.source_refs !== undefined) changes.source_refs = action.payload.source_refs
+  if (action.payload.profile) changes.profile = action.payload.profile
 
   return companyService.update(action.payload.company_id, tenantId, changes, companyActorContext)
 }

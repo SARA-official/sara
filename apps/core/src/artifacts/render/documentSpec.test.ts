@@ -229,12 +229,12 @@ describe('documentSpec document.v1 validation', () => {
         .code
     ).toBe('SOURCE_INVALID')
     expect(
-      parseFailure(paragraph([{ type: 'bold', start: 0, end: 5, href: 'https://getsara.pro' }]))
+      parseFailure(paragraph([{ type: 'bold', start: 0, end: 5, href: 'https://hosted-sara.example' }]))
         .code
     ).toBe('SOURCE_INVALID')
     expect(
       parseDocumentSpec(
-        paragraph([{ type: 'link', start: 0, end: 5, href: 'https://getsara.pro' }])
+        paragraph([{ type: 'link', start: 0, end: 5, href: 'https://hosted-sara.example' }])
       ).blocks
     ).toHaveLength(1)
   })
@@ -261,12 +261,12 @@ describe('documentSpec projections', () => {
   it('segmentMarkedText keeps unmarked spans and flags each styled range', () => {
     const segments = segmentMarkedText('Hello world', [
       { type: 'bold', start: 0, end: 5 },
-      { type: 'link', start: 6, end: 11, href: 'https://getsara.pro' },
+      { type: 'link', start: 6, end: 11, href: 'https://hosted-sara.example' },
     ])
     expect(segments).toEqual([
       { text: 'Hello', bold: true, italic: false, code: false },
       { text: ' ', bold: false, italic: false, code: false },
-      { text: 'world', bold: false, italic: false, code: false, link: 'https://getsara.pro' },
+      { text: 'world', bold: false, italic: false, code: false, link: 'https://hosted-sara.example' },
     ])
   })
 

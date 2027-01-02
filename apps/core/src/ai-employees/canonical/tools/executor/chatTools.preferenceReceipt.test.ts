@@ -81,6 +81,10 @@ async function executeWith(rows: Record<string, unknown>[], content: string) {
   return execute
 }
 
+/** What was written: the words of the answer, and beside them the confirmations the server hands to the writer. */
+const written = (execute: Awaited<ReturnType<typeof executeWith>>) => [(execute.mock.calls[0]![0].raw_intent as any).payload.content,
+  (execute.mock.calls[0]![1] as any).canonicalChatRunCommitAuthority.rememberReceipts ?? []]
+
 describe('chat canonical remember receipt', () => {
   afterEach(() => vi.clearAllMocks())
 
@@ -94,9 +98,7 @@ describe('chat canonical remember receipt', () => {
     ], 'Verstanden.')
 
     expect(execute).toHaveBeenCalledOnce()
-    expect((execute.mock.calls[0]![0].raw_intent as any).payload.content).toBe(
-      `Verstanden.\n\nGemerkt: ${PREFERENCE_QUOTE}\nGemerkt: ${second}`
-    )
+    expect(written(execute)).toEqual(['Verstanden.', [`Gemerkt: ${PREFERENCE_QUOTE}`, `Gemerkt: ${second}`]])
   })
 
   it('keeps each exact verified receipt once while preserving unrelated model prose', async () => {
@@ -116,14 +118,12 @@ describe('chat canonical remember receipt', () => {
     ].join('\n'))
 
     expect(execute).toHaveBeenCalledOnce()
-    expect((execute.mock.calls[0]![0].raw_intent as any).payload.content).toBe([
+    expect(written(execute)).toEqual([[
       'Gespeichert: Ich antworte künftig entsprechend.',
       '',
       `Gemerkt: ${unverified}`,
       `Hinweis zu Gemerkt: ${PREFERENCE_QUOTE}`,
-      '',
-      `Gemerkt: ${PREFERENCE_QUOTE}`,
-    ].join('\n'))
+    ].join('\n'), [`Gemerkt: ${PREFERENCE_QUOTE}`]])
   })
 
   it.each([
@@ -145,7 +145,7 @@ describe('chat canonical remember receipt', () => {
     })
     const content = ['Understood.', echo, canonical].filter(Boolean).join('\n\n')
     const execute = await executeWith([row, row], content)
-    expect((execute.mock.calls[0]![0].raw_intent as any).payload.content).toBe(`Understood.\n\n${canonical}`)
+    expect(written(execute)).toEqual(['Understood.', [canonical]])
   })
 
   it('preserves different statements, bare prose, and text adjacent to a normalized echo', async () => {
@@ -158,8 +158,7 @@ describe('chat canonical remember receipt', () => {
     ].join('\n')
     const execute = await executeWith([factReceiptRow()], `${echo}\n${otherText}`)
 
-    expect((execute.mock.calls[0]![0].raw_intent as any).payload.content)
-      .toBe(`${otherText}\n\nGemerkt: ${FACT_QUOTE}`)
+    expect(written(execute)).toEqual([otherText, [`Gemerkt: ${FACT_QUOTE}`]])
   })
 
   it('moves an exact multiline correction receipt to one occurrence and keeps the rest of the reply', async () => {
@@ -174,7 +173,7 @@ describe('chat canonical remember receipt', () => {
       } },
     })
     const execute = await executeWith([row], `Verstanden.\n\n${canonical}\n\n${canonical}\n\nDanke.`)
-    expect((execute.mock.calls[0]![0].raw_intent as any).payload.content).toBe(`Verstanden.\n\nDanke.\n\n${canonical}`)
+    expect(written(execute)).toEqual(['Verstanden.\n\nDanke.', [canonical]])
   })
 
   it('keeps the exact raw receipt for a completed legacy preference write', async () => {
@@ -185,9 +184,7 @@ describe('chat canonical remember receipt', () => {
     ], 'Verstanden.')
 
     expect(execute).toHaveBeenCalledOnce()
-    expect((execute.mock.calls[0]![0].raw_intent as any).payload.content).toBe(
-      `Verstanden.\n\nGemerkt: ${legacySourceQuote}`
-    )
+    expect(written(execute)).toEqual(['Verstanden.', [`Gemerkt: ${legacySourceQuote}`]])
   })
 
   it('gives an activated fact the same exact, deduplicated canonical receipt as a preference', async () => {
@@ -195,15 +192,12 @@ describe('chat canonical remember receipt', () => {
       factReceiptRow(), factReceiptRow(), preferenceReceiptRow(),
     ], `Verstanden.\n\nGemerkt: ${FACT_QUOTE}\nGemerkt: ${FACT_QUOTE}`)
 
-    expect((execute.mock.calls[0]![0].raw_intent as any).payload.content).toBe(
-      `Verstanden.\n\nGemerkt: ${FACT_QUOTE}\nGemerkt: ${PREFERENCE_QUOTE}`
-    )
+    expect(written(execute)).toEqual(['Verstanden.', [`Gemerkt: ${FACT_QUOTE}`, `Gemerkt: ${PREFERENCE_QUOTE}`]])
   })
 
   it('supplies the literal fact receipt even when the model chooses another save wording', async () => {
     const execute = await executeWith([factReceiptRow()], 'Gespeichert.')
-    expect((execute.mock.calls[0]![0].raw_intent as any).payload.content)
-      .toBe(`Gespeichert.\n\nGemerkt: ${FACT_QUOTE}`)
+    expect(written(execute)).toEqual(['Gespeichert.', [`Gemerkt: ${FACT_QUOTE}`]])
   })
 
   it.each(['stored', 'confirmed'] as const)('appends a verified %s statement independently of its remember-frame quote', async action => {
@@ -216,7 +210,7 @@ describe('chat canonical remember receipt', () => {
       entries: [{ action, activated: true, unit_id: 'saved-fact', value: { type: 'string', value: statement },
         source: { source_message_id: SOURCE_ID, thread_id: THREAD_ID, source_quote: sourceQuote } }],
     } } })], `Verstanden.\n\n${receipt}\n${receipt}`)
-    expect((execute.mock.calls[0]![0].raw_intent as any).payload.content).toBe(`Verstanden.\n\n${receipt}`)
+    expect(written(execute)).toEqual(['Verstanden.', [receipt]])
   })
 
   it.each(['unconfirmed', 'stored'] as const)('does not append a %s result with no active head', async status => {

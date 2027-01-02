@@ -33,6 +33,7 @@ import {
 } from '@/lib/api/task-prompt'
 
 import styles from './page.module.css'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 const PREVIEW_PROTOCOLS = [
   'plan',
@@ -96,7 +97,7 @@ function promptRevisionDate(
   if (!value) return t('values.notRecorded')
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return t('values.unavailable')
-  return format.dateTime(date, { dateStyle: 'medium', timeStyle: 'short' })
+  return formatDisplayStamp(null, date, undefined, { style: STAMP.medium, plain: true })
 }
 
 export default function PromptBuilderPage() {

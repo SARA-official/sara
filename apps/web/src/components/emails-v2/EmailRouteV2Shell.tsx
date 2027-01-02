@@ -2435,7 +2435,9 @@ export function EmailRouteV2Shell() {
 
   return (
     <main
-      data-sara-page-ground="surface"
+      data-phone={isPhone || undefined}
+      // The phone list stands on the canvas, the default ground; the footer fade follows it.
+      data-sara-page-ground={isPhone ? undefined : 'surface'}
       className={cn(
         styles.shell,
         // The app frame's <main> is the grid cell below the command bar (44 px) or between the phone bar and
@@ -2522,7 +2524,7 @@ export function EmailRouteV2Shell() {
             : undefined
         }
       >
-        <section className="min-h-0 overflow-hidden bg-sara-color-bg-surface">
+        <section className={cn(styles.listPane, 'min-h-0 overflow-hidden bg-sara-color-bg-surface')}>
           <div className={cn(styles.listScroll, 'h-full min-h-0 overflow-y-auto')}>
             {error ? (
               <div className={styles.listNotice}>

@@ -1,5 +1,6 @@
 import { todaySourceHref } from '@/features/start/data/lagebild-read-model'
 import { buildEntityHref } from '@/components/notes/lib/note-links'
+import { formatDisplayStamp } from '@/i18n/formats'
 
 /** Presentation of the saved inspection payload. No source reads or inferred judgments. */
 export type StoredBriefingRow = Record<string, unknown>
@@ -89,9 +90,9 @@ export function briefingSourceIndex(sections: readonly { payload: unknown }[]): 
 export function briefingDate(value: unknown, locale: string, withTime = true): string | null {
   if (typeof value !== 'string' || !value || !Number.isFinite(Date.parse(value))) return null
   const dayOnly = /^\d{4}-\d{2}-\d{2}$/.test(value)
+  if (!dayOnly && withTime) return formatDisplayStamp(locale, value, undefined, { plain: true })
   return new Intl.DateTimeFormat(locale, {
     timeZone: dayOnly ? 'UTC' : 'Europe/Vienna', day: '2-digit', month: '2-digit', year: 'numeric',
-    ...(!dayOnly && withTime ? { hour: '2-digit', minute: '2-digit', hourCycle: 'h23' as const } : {}),
   }).format(new Date(dayOnly ? `${value}T12:00:00Z` : value))
 }
 

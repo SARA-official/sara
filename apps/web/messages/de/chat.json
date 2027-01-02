@@ -19,9 +19,9 @@
     "saveFailed": "Speichern fehlgeschlagen",
     "saveFailedReason": "Speichern fehlgeschlagen: {reason}",
     "savedLine": "{action}: {wording}",
-    "fixedRuleLine": "Regelnummer {number} · Gültig ab {from} (Wien) · {endStyle, select, date {Gültig bis {until} (Wien)} other {Gültig bis auf Widerruf}} · {wording}",
-    "validity": "Gilt ab {from} (Wien) {endStyle, select, date {bis {until} (Wien)} other {bis auf Widerruf}}",
-    "savedAt": "Gespeichert am {date} (Wien)",
+    "fixedRuleLine": "Regelnummer {number} · Gültig ab {from} · {endStyle, select, date {Gültig bis {until}} other {Gültig bis auf Widerruf}} · {wording}",
+    "validity": "Gilt ab {from} {endStyle, select, date {bis {until}} other {bis auf Widerruf}}",
+    "savedAt": "Gespeichert am {date}",
     "possibleDuplicate": "möglicherweise doppelt",
     "scopeReinterpreted": "Die Reichweite dieser bestehenden Regel wurde geprüft und einmalig festgelegt. Inhalt und Quelle bleiben unverändert.",
     "stored": "Gemerkt: {count}",
@@ -32,8 +32,8 @@
     "userMessage": "Deine Nachricht",
     "sourceUnavailable": "Quelle nicht aufgezeichnet",
     "valueUnavailable": "Kein bestätigter Wert aufgezeichnet.",
-    "withdrawnBySelf": "Von dir zurückgenommen am {date} (Wien), in den Papierkorb gelegt. Löschfrist: {until} (Wien).",
-    "withdrawnByOther": "Zurückgenommen am {date} (Wien), in den Papierkorb gelegt. Löschfrist: {until} (Wien).",
+    "withdrawnBySelf": "Von dir zurückgenommen am {date}, in den Papierkorb gelegt. Löschfrist: {until}.",
+    "withdrawnByOther": "Zurückgenommen am {date}, in den Papierkorb gelegt. Löschfrist: {until}.",
     "withdrawnValueInTrash": "Der Inhalt liegt im Papierkorb und wird hier nicht angezeigt.",
     "action": {
       "stored": "Gemerkt",
@@ -144,7 +144,7 @@
   "feedback": {
     "up": "Daumen hoch",
     "down": "Daumen runter",
-    "detail": "Dein Feedback: {choice}, {date} {time}",
+    "detail": "Dein Feedback: {choice}, {stamp}",
     "detailWithoutDate": "Dein Feedback: {choice}",
     "failed": "Feedback konnte nicht gespeichert werden"
   },
@@ -160,7 +160,7 @@
     "excludeFromContextDescription": "Du siehst die Nachricht weiter, SARA liest sie in diesem Thread nicht mehr.",
     "fork": "Verzweigen",
     "referToAnswer": "Auf diese Antwort Bezug nehmen",
-    "selectedAnswer": "Antwort vom {date} um {time}",
+    "selectedAnswer": "Antwort {today, select, yes {von {time}} other {vom {date} um {time}}}",
     "forkDescription": "Ab hier in einem neuen Chat fortsetzen.",
     "showThoughts": "Gedanken anzeigen",
     "hideThoughts": "Gedanken ausblenden",
@@ -180,7 +180,7 @@
     "reopen": "Erneut öffnen"
   },
   "capture": {
-    "capturedAt": "Aufgenommen {date}, {time}",
+    "capturedAt": "Aufgenommen {stamp}",
     "close": "Schließen",
     "enlarge": "In voller Größe anzeigen: {title}",
     "kindPdf": "PDF",
@@ -353,7 +353,7 @@
         "filterLabel": "Dateiart",
         "filterAudio": "Aufnahmen",
         "filterAll": "Alle",
-        "addedAt": "Hinzugefügt {date} · {time}",
+        "addedAt": "Hinzugefügt {stamp}",
         "duration": "Dauer {duration}",
         "durationUnavailable": "Dauer nicht verfügbar",
         "copies": "{count, plural, one {# identische Datei in diesen Treffern} other {# identische Dateien in diesen Treffern}}",
@@ -974,6 +974,23 @@
     "preparationAborted": "Vorlauf abgebrochen, {count} Prüfaufrufe",
     "stopped": "Lauf gestoppt",
     "stoppedInterim": "Zwischenstand",
+    "causes": {
+      "budget": "Das KI-Budget des Arbeitsbereichs war ausgeschöpft.",
+      "provider_connection": "Die Verbindung zum KI-Anbieter wurde unterbrochen.",
+      "provider_timeout": "Der KI-Anbieter hat nicht rechtzeitig geantwortet.",
+      "provider_rate_limit": "Das Anfragelimit des KI-Anbieters war erreicht.",
+      "source_changed": "Eine gelesene Quelle hat sich währenddessen geändert oder ist nicht mehr verfügbar.",
+      "start_changed": "Die Frage, die Anweisungen oder der vorige Austausch haben sich währenddessen geändert.",
+      "stopped": "Der Lauf wurde gestoppt.",
+      "time_limit": "Das Zeitlimit des Laufs war erreicht.",
+      "stalled": "Der Lauf hat keinen Fortschritt mehr gemeldet.",
+      "queue_wait": "Die Bearbeitung hat nicht rechtzeitig begonnen.",
+      "context_capacity": "Der Gesprächskontext konnte nicht vollständig verarbeitet werden.",
+      "delivery_failed": "Die reguläre Zustellung der Antwort wurde unterbrochen.",
+      "closing_delivery_failed": "Die abschließende Zustellung wurde unterbrochen.",
+      "step_limit": "Der Lauf hat sein Schrittlimit erreicht.",
+      "ended": "Der Lauf endete vor der Zustellung der Antwort."
+    },
     "stoppedFacts": {
       "carriedOut": "Ausgeführt ({count})",
       "notCarriedOut": "Nicht geklappt ({count})",
@@ -981,7 +998,8 @@
       "note": {
         "nothing_showable": "Was ich bis dahin gesammelt hatte, kann ich nicht mehr zeigen. Schick die Frage bitte noch einmal.",
         "rest_not_showable": "Was ich sonst gesammelt hatte, kann ich nicht mehr zeigen.",
-        "access_unconfirmed": "Ich kann diese Antwort gerade nicht anzeigen, weil ich den erforderlichen Zugriff nicht bestätigen kann."
+        "access_unconfirmed": "Ich kann diese Antwort gerade nicht anzeigen, weil ich den erforderlichen Zugriff nicht bestätigen kann.",
+        "interrupted": "Die Antwort wurde unterbrochen. Der bereits sichtbare Teil bleibt erhalten; diese Antwort ist unvollständig."
       }
     },
     "terminalStatus": "{statusKey, select, escalated {Dieser Lauf wurde eskaliert, bevor eine Antwort fertig war.} blocked {Dieser Lauf wurde blockiert, bevor eine Antwort fertig war.} failed {Dieser Lauf endete, bevor eine Antwort fertig war. Bitte sende deine Nachricht erneut.} other {Dieser Lauf endete, bevor eine Antwort fertig war.}}",
@@ -1000,7 +1018,7 @@
     "questionOpen": "Frage offen"
   },
   "sources": {
-    "chatAnswer": "Antwort in „{chat}“, {date} {time}",
+    "chatAnswer": "Antwort in „{chat}“, {stamp}",
     "balance": {
       "all": "{total, plural, one {# Quelle} other {# Quellen}} · {emails, plural, one {# E-Mail} other {# E-Mails}} · {files, plural, one {# Datei} other {# Dateien}} · {notes, plural, one {# Notiz} other {# Notizen}}",
       "filtered": "{shown, number} von {total, plural, one {# Quelle} other {# Quellen}} angezeigt"
@@ -1775,12 +1793,12 @@
       "detail": "Ich lese die Notiz."
     },
     "initiative": {
-      "list": "Ich schaue mir die Initiativen an.",
-      "detail": "Ich schaue mir die Initiative an."
+      "list": "Ich sehe mir die Vorhaben an.",
+      "detail": "Ich sehe mir das Vorhaben an."
     },
     "project": {
-      "list": "Ich suche die passenden Projekte.",
-      "detail": "Ich lese das Projekt."
+      "list": "Ich sehe mir die Vorhaben an.",
+      "detail": "Ich sehe mir das Vorhaben an."
     },
     "company": {
       "list": "Ich suche nach den passenden Firmen.",
@@ -1803,8 +1821,8 @@
       "detail": "Ich schaue mir diese Aktivität an."
     },
     "board": {
-      "list": "Ich schaue mir die Boards an.",
-      "detail": "Ich lese das Board."
+      "list": "Ich sehe mir die Vorhaben an.",
+      "detail": "Ich sehe mir das Vorhaben an."
     },
     "web": {
       "list": "Ich suche nach passenden Quellen.",
@@ -1828,6 +1846,17 @@
     }
   },
   "answerFooter": {
+    "server": {
+      "newer_version": "Zu einer Quelle dieser Antwort gibt es inzwischen eine neuere Fassung, oder sie wurde zurückgezogen.",
+      "save_unconfirmed": "Das Merken zu dieser Antwort ist nicht bestätigt, auch wenn der Text etwas anderes sagt.",
+      "receipt_missing": "Die Bestätigung, was ich mir gemerkt habe, fehlt wegen eines Fehlers.",
+      "mail_card_missing": "Die Karte mit dem Mail-Entwurf zu dieser Antwort fehlt wegen eines Fehlers.",
+      "decline_missing": "Dass du keine Website angeben möchtest, ist wegen eines Fehlers nicht gespeichert.",
+      "retained": "Unvollständig gespeichert: {cause}",
+      "choicesAsText": "Die Auswahlknöpfe zu dieser Antwort fehlen wegen eines Fehlers. Antworte einfach mit Text. Zur Wahl standen:",
+      "choicesLost": "Zu dieser Antwort gehörte eine Auswahl, die wegen eines Fehlers fehlt.",
+      "proactiveTopic": "SARA (Proactive) zu «{title}»"
+    },
     "replacement": "Antwort von {replacement} (Ersatz). Dein gewähltes Modell {chosen} hat nicht geantwortet.",
     "reasons": {
       "payment": "{named, select, yes {{provider} verlangt eine Zahlung ({status}).} other {Der Aufruf erforderte eine Zahlung ({status}).}}",
@@ -2168,6 +2197,7 @@
     "action": "Ältere Nachrichten laden"
   },
   "stage": {
+    "parallel": "Ich schaue gleichzeitig in {first} und {second}.",
     "thoughts": "Gedanken",
     "debug": "Technische Details",
     "thinking": "Ich denke nach",
@@ -2218,8 +2248,24 @@
       "contactCreate": "Kontakt anlegen",
       "mailSearch": "E-Mails suchen",
       "mailRead": "E-Mail lesen",
-      "projectSearch": "Projekte suchen",
-      "projectRead": "Projekt lesen"
+      "stateSearch": "Stand prüfen",
+      "stateRead": "Eintrag lesen",
+      "conversationSearch": "Chats suchen",
+      "conversationRead": "Chat lesen",
+      "taskSearch": "Aufgaben suchen",
+      "taskRead": "Aufgabe lesen",
+      "calendarSearch": "Kalender prüfen",
+      "calendarRead": "Termin lesen",
+      "noteSearch": "Notizen suchen",
+      "noteRead": "Notiz lesen",
+      "fileSearch": "Dateien suchen",
+      "fileRead": "Datei lesen",
+      "companySearch": "Firmen suchen",
+      "companyRead": "Firma lesen",
+      "webSearch": "Web suchen",
+      "webRead": "Seite lesen",
+      "initiativeSearch": "Vorhaben",
+      "initiativeRead": "Vorhaben"
     }
   },
   "usage": {

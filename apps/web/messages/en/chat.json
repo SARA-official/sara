@@ -19,9 +19,9 @@
     "saveFailed": "Saving failed",
     "saveFailedReason": "Saving failed: {reason}",
     "savedLine": "{action}: {wording}",
-    "fixedRuleLine": "Rule number {number} · Valid from {from} (Vienna) · {endStyle, select, date {Valid until {until} (Vienna)} other {Valid until withdrawn}} · {wording}",
-    "validity": "Valid from {from} (Vienna) {endStyle, select, date {until {until} (Vienna)} other {until withdrawn}}",
-    "savedAt": "Saved at {date} (Vienna)",
+    "fixedRuleLine": "Rule number {number} · Valid from {from} · {endStyle, select, date {Valid until {until}} other {Valid until withdrawn}} · {wording}",
+    "validity": "Valid from {from} {endStyle, select, date {until {until}} other {until withdrawn}}",
+    "savedAt": "Saved at {date}",
     "possibleDuplicate": "possibly duplicated",
     "scopeReinterpreted": "The scope of this existing rule was reviewed and set once. Its content and source remain unchanged.",
     "stored": "Remembered: {count}",
@@ -32,8 +32,8 @@
     "userMessage": "Your message",
     "sourceUnavailable": "Source not recorded",
     "valueUnavailable": "No verified value recorded.",
-    "withdrawnBySelf": "Withdrawn by you on {date} (Vienna) and moved to the trash. Deletion deadline: {until} (Vienna).",
-    "withdrawnByOther": "Withdrawn on {date} (Vienna) and moved to the trash. Deletion deadline: {until} (Vienna).",
+    "withdrawnBySelf": "Withdrawn by you on {date} and moved to the trash. Deletion deadline: {until}.",
+    "withdrawnByOther": "Withdrawn on {date} and moved to the trash. Deletion deadline: {until}.",
     "withdrawnValueInTrash": "The content is in the trash and is not shown here.",
     "action": {
       "stored": "Remembered",
@@ -144,7 +144,7 @@
   "feedback": {
     "up": "Thumbs up",
     "down": "Thumbs down",
-    "detail": "Your feedback: {choice}, {date} {time}",
+    "detail": "Your feedback: {choice}, {stamp}",
     "detailWithoutDate": "Your feedback: {choice}",
     "failed": "Could not save your feedback"
   },
@@ -160,7 +160,7 @@
     "excludeFromContextDescription": "You still see the message; SARA no longer reads it in this thread.",
     "fork": "Branch",
     "referToAnswer": "Refer to this answer",
-    "selectedAnswer": "Answer on {date} at {time}",
+    "selectedAnswer": "Answer {today, select, yes {at {time}} other {on {date} at {time}}}",
     "forkDescription": "Continue from here in a new chat.",
     "showThoughts": "Show thoughts",
     "hideThoughts": "Hide thoughts",
@@ -180,7 +180,7 @@
     "reopen": "Reopen"
   },
   "capture": {
-    "capturedAt": "Captured {date}, {time}",
+    "capturedAt": "Captured {stamp}",
     "close": "Close",
     "enlarge": "Show full size: {title}",
     "kindPdf": "PDF",
@@ -353,7 +353,7 @@
         "filterLabel": "File kind",
         "filterAudio": "Recordings",
         "filterAll": "All",
-        "addedAt": "Added {date} · {time}",
+        "addedAt": "Added {stamp}",
         "duration": "Duration {duration}",
         "durationUnavailable": "Duration unavailable",
         "copies": "{count, plural, one {# exact copy in these results} other {# exact copies in these results}}",
@@ -971,6 +971,23 @@
     "preparationAborted": "Preparation stopped after {count} checks",
     "stopped": "Run stopped",
     "stoppedInterim": "Partial result",
+    "causes": {
+      "budget": "the workspace AI budget was reached.",
+      "provider_connection": "the connection to the AI provider was interrupted.",
+      "provider_timeout": "the AI provider did not respond in time.",
+      "provider_rate_limit": "the AI provider’s request limit was reached.",
+      "source_changed": "a source I had read changed or is no longer available.",
+      "start_changed": "the question, the instructions or the earlier exchange changed meanwhile.",
+      "stopped": "the run was stopped.",
+      "time_limit": "the run reached its time limit.",
+      "stalled": "the run stopped reporting progress.",
+      "queue_wait": "processing did not start in time.",
+      "context_capacity": "the full conversation context could not be processed.",
+      "delivery_failed": "normal reply delivery was interrupted.",
+      "closing_delivery_failed": "the final delivery was interrupted.",
+      "step_limit": "the run reached its step limit.",
+      "ended": "the run ended before the reply could be delivered."
+    },
     "stoppedFacts": {
       "carriedOut": "Done ({count})",
       "notCarriedOut": "Did not work ({count})",
@@ -978,7 +995,8 @@
       "note": {
         "nothing_showable": "I can no longer show what I had collected. Please send the question again.",
         "rest_not_showable": "I can no longer show what else I had collected.",
-        "access_unconfirmed": "I cannot show this answer because I cannot confirm the required access."
+        "access_unconfirmed": "I cannot show this answer because I cannot confirm the required access.",
+        "interrupted": "The reply was interrupted. The visible part is retained; this answer is incomplete."
       }
     },
     "terminalStatus": "{statusKey, select, escalated {This run was escalated before an answer was ready.} blocked {This run was blocked before an answer was ready.} failed {This run ended before an answer was ready. Please send your message again.} other {This run ended before an answer was ready.}}",
@@ -997,7 +1015,7 @@
     "questionOpen": "Question waiting"
   },
   "sources": {
-    "chatAnswer": "Answer in “{chat}”, {date} {time}",
+    "chatAnswer": "Answer in “{chat}”, {stamp}",
     "balance": {
       "all": "{total, plural, one {# source} other {# sources}} · {emails, plural, one {# email} other {# emails}} · {files, plural, one {# file} other {# files}} · {notes, plural, one {# note} other {# notes}}",
       "filtered": "{shown, number} of {total, plural, one {# source} other {# sources}} shown"
@@ -1568,12 +1586,12 @@
       "detail": "I'm reading the note."
     },
     "initiative": {
-      "list": "I'm checking the initiatives.",
-      "detail": "I'm looking at the initiative."
+      "list": "I'm looking at the ongoing work.",
+      "detail": "I'm looking at that piece of work."
     },
     "project": {
-      "list": "I'm looking for the right projects.",
-      "detail": "I'm reading the project."
+      "list": "I'm looking at the ongoing work.",
+      "detail": "I'm looking at that piece of work."
     },
     "company": {
       "list": "I'm looking for the right companies.",
@@ -1596,8 +1614,8 @@
       "detail": "I'm looking at this activity."
     },
     "board": {
-      "list": "I'm checking the boards.",
-      "detail": "I'm reading the board."
+      "list": "I'm looking at the ongoing work.",
+      "detail": "I'm looking at that piece of work."
     },
     "web": {
       "list": "I'm looking for relevant sources.",
@@ -1820,6 +1838,17 @@
     "compactionReasonReferences": "Read content replaced with original references"
   },
   "answerFooter": {
+    "server": {
+      "newer_version": "One source of this answer now has a newer version or was withdrawn.",
+      "save_unconfirmed": "Saving something from this answer to memory is not confirmed, even if the text says otherwise.",
+      "receipt_missing": "The confirmation of what I remembered is missing because of an error.",
+      "mail_card_missing": "The card with the mail draft for this answer is missing because of an error.",
+      "decline_missing": "Your choice not to give a website was not saved because of an error.",
+      "retained": "Saved incompletely: {cause}",
+      "choicesAsText": "The buttons for this answer are missing because of an error. Simply reply in text. The options were:",
+      "choicesLost": "This answer came with a choice that is missing because of an error.",
+      "proactiveTopic": "SARA (Proactive) on “{title}”"
+    },
     "replacement": "Answer from {replacement} (replacement). Your selected model {chosen} did not answer.",
     "reasons": {
       "payment": "{named, select, yes {{provider} required payment ({status}).} other {The request required payment ({status}).}}",
@@ -2160,6 +2189,7 @@
     "action": "Load older messages"
   },
   "stage": {
+    "parallel": "I’m checking {first} and {second} at the same time.",
     "thoughts": "Thoughts",
     "debug": "Technical details",
     "thinking": "I'm thinking",
@@ -2210,8 +2240,24 @@
       "contactCreate": "New contact",
       "mailSearch": "Searching email",
       "mailRead": "Reading email",
-      "projectSearch": "Searching projects",
-      "projectRead": "Reading project"
+      "stateSearch": "Checking status",
+      "stateRead": "Reading entry",
+      "conversationSearch": "Searching chats",
+      "conversationRead": "Reading chat",
+      "taskSearch": "Searching tasks",
+      "taskRead": "Reading task",
+      "calendarSearch": "Checking calendar",
+      "calendarRead": "Reading event",
+      "noteSearch": "Searching notes",
+      "noteRead": "Reading note",
+      "fileSearch": "Searching files",
+      "fileRead": "Reading file",
+      "companySearch": "Searching companies",
+      "companyRead": "Reading company",
+      "webSearch": "Searching the web",
+      "webRead": "Reading page",
+      "initiativeSearch": "Ongoing work",
+      "initiativeRead": "Ongoing work"
     }
   },
   "usage": {

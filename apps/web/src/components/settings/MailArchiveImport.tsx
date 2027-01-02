@@ -2,7 +2,7 @@
 
 import { useContext, useEffect, useRef, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useFormatter, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import { Button, Dialog, DialogContent, FilePicker, SaraIcon, Skeleton, toast } from '@/design-system'
 import { assetsAPI, type InitUploadResponse } from '@/lib/api/assets'
 import { getImportOverview } from '@/lib/api/integrations'
@@ -13,6 +13,7 @@ import { ACTIVE_WORKSPACE_CHANGE_EVENT, getActiveWorkspaceId } from '@/lib/activ
 import { AccountGroup, AccountRow, InfoPopover } from './IntegrationAccountParts'
 import styles from './IntegrationAccounts.module.css'
 import archiveStyles from './MailArchiveImport.module.css'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 const MAX_ARCHIVE_BYTES = 5_368_709_120
 const JOBS_CHANGED = 'sara:mail-archive-imports-changed'
@@ -192,7 +193,6 @@ export function MailArchiveImports() {
 function ArchiveAccounts({ scope }: { scope: string }) {
   const t = useTranslations('settings.integrationsPage.integration.archive')
   const describeReason = useArchiveReason()
-  const format = useFormatter()
   const [ids, setIds] = useState<string[]>(() => rememberedJobs(scope))
   const [open, setOpen] = useState<Record<string, boolean>>({})
   useEffect(() => {
@@ -244,7 +244,7 @@ function ArchiveAccounts({ scope }: { scope: string }) {
     })
   }
   function row(id: string, name: string, status: string, counters: Counters, problem?: string | null, jobId?: string | null, date?: string | null) {
-    const timestamp = date ? format.dateTime(new Date(date), { dateStyle: 'medium', timeStyle: 'short' }) : t('unknown')
+    const timestamp = date ? formatDisplayStamp(null, date, undefined, { style: STAMP.medium, plain: true }) : t('unknown')
     const rows = [...facts(counters), { label: t('lastImport'), value: timestamp }]
     const running = status !== 'unknown' && !terminal(status)
     const failed = status === 'failed' || status === 'error' || status === 'partial' || Number(counters.failed) > 0

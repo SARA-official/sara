@@ -489,7 +489,7 @@ async function main(): Promise<void> {
   const supabaseUrl = requiredEnv('NEXT_PUBLIC_SUPABASE_URL').replace(/\/+$/, '')
   const anonKey = requiredEnv('NEXT_PUBLIC_SUPABASE_ANON_KEY')
   const appBaseUrl = (
-    process.env.SARA_CHAT_SMOKE_APP_URL?.trim() || 'https://app.getsara.pro'
+    process.env.SARA_CHAT_SMOKE_APP_URL?.trim() || requiredEnv('PUBLIC_URL')
   ).replace(/\/+$/, '')
   const timeoutMs = positiveIntegerEnv('SARA_CHAT_SMOKE_TIMEOUT_MS', 8 * 60_000)
   const repeat = boundedPositiveIntegerEnv('SARA_CHAT_SMOKE_REPEAT', 1, 10)

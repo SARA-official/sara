@@ -80,7 +80,7 @@ import {
   TooltipTrigger,
 } from '@/design-system'
 import { DEFAULT_UI_LOCALE, isUiLocale } from '@/i18n/config'
-import { formatDisplayDate, formatDisplayTime } from '@/i18n/formats'
+import { formatDisplayDate, formatDisplayStamp, formatDisplayStampParts } from '@/i18n/formats'
 import { useTaskBoardMembershipEditor } from './TaskBoardMembershipEditor'
 import { TaskChildren, TaskParentLink } from './TaskChildren'
 import { TaskCommentComposer } from './TaskCommentComposer'
@@ -257,10 +257,10 @@ function TaskRunSelection({ taskId, scopeKey, manualRunId }: TaskRunSelectionPro
   const [chosenRunId, setChosenRunId] = useState<string | null>(null)
   const selectedRunId = chosenRunId ?? manualRunId ?? resultRunId
   const labels = runs.map((run) =>
-    t('runAt', {
-      date: formatDisplayDate(locale, run.started_at),
-      time: formatDisplayTime(locale, run.started_at),
-    })
+    {
+    const { today, date, time } = formatDisplayStampParts(locale, run.started_at)
+    return t('runAt', { today: today ? 'yes' : 'no', date, time })
+  }
   )
   const manualOutsideTrace = manualRunId && !runs.some((run) => run.id === manualRunId)
 
@@ -930,9 +930,9 @@ function TaskDetailPanel({
               icon={<SaraIcon decorative name="navigation.history" size="xs" />}
             >
               <span>
-                {formatDisplayDate(locale, task.createdAt)} {formatDisplayTime(locale, task.createdAt)}
+                {formatDisplayStamp(locale, task.createdAt, undefined, { separator: ' ' })}
                 {' / '}
-                {formatDisplayDate(locale, task.updatedAt)} {formatDisplayTime(locale, task.updatedAt)}
+                {formatDisplayStamp(locale, task.updatedAt, undefined, { separator: ' ' })}
               </span>
             </PropertyRow>
           </dl>

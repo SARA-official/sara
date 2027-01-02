@@ -169,21 +169,21 @@ function messageStatements(queries: CompiledQuery[]): CompiledQuery[] {
 
 describe('parseChatThreadRecordRef', () => {
   it('resolves a configured Chat link to the same reference and rejects ambiguous or foreign hosts', () => {
-    vi.stubEnv('PUBLIC_URL', 'https://demo.getsara.pro')
+    vi.stubEnv('PUBLIC_URL', 'https://demo.hosted-sara.example')
     vi.stubEnv('APP_PUBLIC_URL', '')
     vi.stubEnv('NEXT_PUBLIC_APP_URL', '')
-    vi.stubEnv('CORS_ORIGIN', 'https://demo.getsara.pro')
+    vi.stubEnv('CORS_ORIGIN', 'https://demo.hosted-sara.example')
     try {
-      expect(parseChatThreadRecordRef(`https://demo.getsara.pro/chat?conversation=${THREAD.toUpperCase()}`)).toBe(THREAD)
-      const link = `https://demo.getsara.pro/chat?conversation=${THREAD}`
+      expect(parseChatThreadRecordRef(`https://demo.hosted-sara.example/chat?conversation=${THREAD.toUpperCase()}`)).toBe(THREAD)
+      const link = `https://demo.hosted-sara.example/chat?conversation=${THREAD}`
       expect(parseChatTranscriptRecordRef(link)).toEqual({ threadId: THREAD })
       expect(parseChatTranscriptRecordRef(`${link}&message=${MESSAGE}`)).toEqual({ threadId: THREAD, messageId: MESSAGE })
       for (const invalid of ['', 'not-a-uuid', `${MESSAGE}&message=${MESSAGE}`])
         expect(() => parseChatTranscriptRecordRef(`${link}&message=${invalid}`)).toThrow(/record_ref/u)
       expect(() => parseChatTranscriptRecordRef(`https://example.com/chat?conversation=${THREAD}&message=${MESSAGE}`)).toThrow(/record_ref/u)
       for (const url of [`https://example.com/chat?conversation=${THREAD}`,
-        `https://demo.getsara.pro/chat?conversation=${THREAD}&conversation=${THREAD}`,
-        'https://demo.getsara.pro/chat?conversation=not-a-uuid'])
+        `https://demo.hosted-sara.example/chat?conversation=${THREAD}&conversation=${THREAD}`,
+        'https://demo.hosted-sara.example/chat?conversation=not-a-uuid'])
         expect(() => parseChatThreadRecordRef(url)).toThrow(/record_ref/u)
     } finally { vi.unstubAllEnvs() }
   })

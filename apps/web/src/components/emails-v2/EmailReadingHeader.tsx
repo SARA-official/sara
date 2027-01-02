@@ -25,8 +25,9 @@ import { rewriteStorageUrl } from '@/lib/api-config'
 import type { EmailActionCapability, EmailMailAction } from '@/lib/api/email-gate-emails'
 import { EmailRecipientLines, type MailRecipients } from './EmailRecipientLines'
 import styles from './EmailReadingHeader.module.css'
+import { formatDisplayStamp } from '@/i18n/formats'
+import { resolveClientTimezone } from '@/lib/locale-cookie'
 
-const TIME_ZONE = 'Europe/Vienna'
 
 /**
  * Name handed to the avatar so its initials never come out empty: the display name when it has letters
@@ -96,21 +97,21 @@ export function formatReadingDate(
   if (!value) return null
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return null
-  const dateOptions: Intl.DateTimeFormatOptions =
-    step === 0
-      ? { day: 'numeric', month: 'long', year: 'numeric' }
-      : step === 1
-        ? { day: 'numeric', month: 'short', year: 'numeric' }
-        : step === 2
-          ? { day: 'numeric', month: 'numeric', year: 'numeric' }
-          : { day: 'numeric', month: 'numeric' }
-  const day = new Intl.DateTimeFormat(locale, { ...dateOptions, timeZone: TIME_ZONE }).format(date)
-  const time = new Intl.DateTimeFormat(locale, {
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false,
-    timeZone: TIME_ZONE,
-  }).format(date)
+  const timeZone = resolveClientTimezone()
+  const civil = new Intl.DateTimeFormat('en-CA', { year: 'numeric', month: '2-digit', day: '2-digit', timeZone })
+  const now = new Date()
+  // Today shows the time alone; the year appears only for another year.
+  if (civil.format(date) === civil.format(now)) return formatDisplayStamp(locale, date, timeZone, { now })
+  const year: Intl.DateTimeFormatOptions =
+    civil.format(date).slice(0, 4) === civil.format(now).slice(0, 4) ? {} : { year: 'numeric' }
+  const dateOptions: Intl.DateTimeFormatOptions = {
+    day: 'numeric',
+    month: step === 0 ? 'long' : step === 1 ? 'short' : 'numeric',
+    ...(step === 3 ? {} : year),
+    ...(step === 3 && year.year ? { year: '2-digit' } : {}),
+  }
+  const day = new Intl.DateTimeFormat(locale, { ...dateOptions, timeZone }).format(date)
+  const time = new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone }).format(date)
   return `${day}, ${time}`
 }
 

@@ -171,6 +171,73 @@ describe('the end of the waiting stage', () => {
     vi.restoreAllMocks()
   })
 
+  const read = (number: number, area: string, phase = 'started') =>
+    toRuntimeEventView('working_state', {
+      tool_name: 'workspace_read', presentation_scope: 'primary', phase, step_index: 0,
+      params: { runtime_event_id: `read:${number}:${phase}`, read_number: String(number),
+        workspace_read_key: `chat.workspaceRead.${area}.list` },
+    }, number, time)
+
+  it('stages two live reads half a loop apart and gives the answer the same frame', async () => {
+    const runtimeEvents = [read(1, 'note'), read(2, 'task')]
+    const view = await shown({ runtimeEvents })
+    const place = (name: string) => view.container.querySelector(`[data-place="${name}"]`)
+    const first = place('upper')
+    expect(first).toHaveAttribute('data-chat-wait-kind', 'note')
+    expect(place('right')).toBeNull()
+    expect(place('lower')).toBeNull()
+    await pass(2200)
+    expect(place('upper')).toBe(first)
+    expect(place('lower')).toHaveAttribute('data-chat-wait-kind', 'task')
+    expect(screen.getByRole('status')).toHaveTextContent(/notes and tasks/i)
+    expect(place('right')).toBeNull()
+    view.rerender(row({ runtimeEvents: [...runtimeEvents, read(1, 'note', 'completed')] }))
+    expect(place('upper')).not.toHaveAttribute('data-chat-wait-running')
+    await pass(2200)
+    expect(place('upper')).toBeNull()
+    expect(place('lower')).toHaveAttribute('data-chat-wait-running', 'workspace_read')
+    view.rerender(row({ runtimeEvents, content: 'Answer', answerContent: <p>Answer</p> }))
+    expect(view.container.querySelector('[data-place]')).toBeNull()
+    expect(screen.getByText('Answer')).toBeInTheDocument()
+  })
+
+  it('rotates a third read without restarting the other place and clears on writing', async () => {
+    const runtimeEvents = [read(1, 'note'), read(2, 'task'), read(3, 'calendar')]
+    const view = await shown({ runtimeEvents })
+    await pass(2200)
+    const lower = view.container.querySelector('[data-place="lower"] svg')
+    await pass(2200)
+    expect(view.container.querySelector('[data-place="upper"]')).toHaveAttribute('data-chat-wait-kind', 'calendar')
+    expect(view.container.querySelector('[data-place="lower"] svg')).toBe(lower)
+    view.rerender(row({ runtimeEvents: [...runtimeEvents, ...writing] }))
+    expect(view.container.querySelector('[data-place]')).toBeNull()
+  })
+
+  it('keeps the reduced motion status instead of mounting the pictures', async () => {
+    document.documentElement.dataset.reducedMotion = 'always'
+    try {
+      const view = render(row({ runtimeEvents: [read(1, 'note'), read(2, 'task')] }))
+      await pass(4400)
+      expect(stage(view.container)).toBeNull()
+      expect(screen.getByRole('status')).toBeInTheDocument()
+    } finally { delete document.documentElement.dataset.reducedMotion }
+  })
+
+  it('retires the reduced motion read caption and names only work still running', () => {
+    document.documentElement.dataset.reducedMotion = 'always'
+    try {
+      const events = [read(1, 'task'), read(2, 'note')]
+      const view = render(row({ runtimeEvents: events }))
+      expect(screen.getByRole('status')).toHaveTextContent(chatMessages.workspaceRead.note.list)
+      const ended = [...events, read(2, 'note', 'completed')]
+      view.rerender(row({ runtimeEvents: ended }))
+      expect(screen.getByRole('status')).toHaveTextContent(chatMessages.workspaceRead.task.list)
+      view.rerender(row({ runtimeEvents: [...ended, read(1, 'task', 'completed')] }))
+      expect(screen.getByRole('status')).toHaveTextContent(chatMessages.stage.thinking)
+      expect(stage(view.container)).toBeNull()
+    } finally { delete document.documentElement.dataset.reducedMotion }
+  })
+
   it('holds Stop in the bar, then takes her to her place beside one line', async () => {
     const { container } = await shown()
     expect(container.querySelector('[data-chat-wait-bar][data-has-action]')).not.toBeNull()

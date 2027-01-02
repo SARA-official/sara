@@ -8,6 +8,7 @@ import { outboundGateApi, type OutboundGateMode, type OutboundGateState } from '
 import { toast } from '@/lib/toast'
 import styles from './OutboundGateSettings.module.css'
 import { SettingsGroup } from './shared/SettingsControls'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 const QUERY_KEY = ['settings', 'outbound-gate'] as const
 const MODES: readonly OutboundGateMode[] = ['off', 'own_addresses_only', 'normal']
@@ -47,11 +48,7 @@ export function OutboundGateSettings() {
   }
   const changed = state?.updated_at
     ? t('changedBy', {
-        time: new Intl.DateTimeFormat(locale, {
-          dateStyle: 'short',
-          timeStyle: 'short',
-          timeZone: 'Europe/Vienna',
-        }).format(new Date(state.updated_at)),
+        time: formatDisplayStamp(locale, state.updated_at, undefined, { style: STAMP.short, plain: true }),
       })
     : t('neverChanged')
   const notes = [

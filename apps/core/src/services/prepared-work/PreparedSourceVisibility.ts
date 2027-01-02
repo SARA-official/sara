@@ -7,6 +7,53 @@ import {
   type PreparedObjectMailboxAccess,
 } from '../prepared-metadata/PreparedObjectReadService'
 
+/** Shared by catch-up discovery and the final read, including the writer's locked read. */
+export function currentPreparedChatMessages(db: Kysely<Database>, tenantId: string, userId: string) {
+  return db
+    .selectFrom('chat_messages as message')
+    .innerJoin('chat_threads as thread', 'thread.id', 'message.thread_id')
+    .where('thread.tenant_id', '=', tenantId)
+    .where(uncategorizedChatThread('thread'))
+    .where('message.role', 'in', ['user', 'assistant'])
+    .where(sql<boolean>`message.deleted_at IS NULL`)
+    .where('message.superseded_by_message_id', 'is', null)
+    .where('message.ai_context_enabled', '=', true)
+    .where(
+      sql<boolean>`(
+        thread.owner_user_id = ${userId}::uuid OR thread.visibility = 'tenant'
+      )`
+    )
+    .where(
+      sql<boolean>`EXISTS (
+        SELECT 1 FROM user_roles membership
+        WHERE membership.tenant_id = thread.tenant_id
+          AND membership.user_id = ${userId}::uuid
+          AND membership.role IN ('admin', 'user')
+      )`
+    )
+}
+
+/** Check the whole candidate page against live state. The pipeline still verifies identity before work. */
+export async function availableEmbeddingSources(
+  db: Kysely<Database>, member: { tenantId: string; userId: string }, ids: string[]
+) {
+  if (!ids.length) return []
+  const messages = currentPreparedChatMessages(db, member.tenantId, member.userId)
+    .select('message.id')
+    .where(sql<boolean>`message.id = ref.object_id`)
+  const rows = await db.selectFrom('object_ref as ref')
+    .select('ref.id')
+    .where('ref.tenant_id', '=', member.tenantId)
+    .where('ref.id', 'in', ids)
+    .where('ref.deleted_at', 'is', null)
+    .where('ref.no_ai_usage', '=', false)
+    .where(sql<boolean>`(ref.object_type <> 'chat_message'
+      OR (ref.source_provider = 'sara-chat' AND EXISTS (${messages})))`)
+    .execute()
+  const available = new Set(rows.map(row => row.id))
+  return ids.filter(id => available.has(id))
+}
+
 interface SourceReference {
   tenantId: string
   objectRefId: string

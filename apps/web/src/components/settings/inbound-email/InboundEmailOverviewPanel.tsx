@@ -160,7 +160,6 @@ export function InboundEmailOverviewPanel({
 }: InboundEmailOverviewPanelProps) {
   const t = useTranslations(SETTINGS_INBOUND_EMAIL_NAMESPACE)
   const tSettingsNavigation = useTranslations('settings.navigation')
-  const format = useFormatter()
   const [windowKey, setWindowKey] = useState<InboundEmailWindow>(initialWindow)
   const [verdictFilter, setVerdictFilter] = useState<InboundEmailVerdict | null>(null)
   const [summary, setSummary] = useState<InboundEmailSummary | null>(null)
@@ -500,7 +499,7 @@ export function InboundEmailOverviewPanel({
                         {rating?.handled_by ? rating.handled_by.name : t('advanced.notRecorded')}
                       </TableCell>
                       <TableCell>
-                        {formatDateTime(format, item.received_at) ?? t('advanced.notRecorded')}
+                        {formatDateTime(item.received_at) ?? t('advanced.notRecorded')}
                       </TableCell>
                     </TableRow>
                   )

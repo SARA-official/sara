@@ -4,7 +4,8 @@ import { coreEngine } from '../../../../coreengine'
 import { findObjectRefId } from '../../../../db/repositories/objectRef'
 import { normalizeChannel } from '../../../../services/contacts/channels/normalize'
 import { createSemanticSourceAdmissionService } from '../../../../services/semantic-memory/admission/SemanticSourceAdmissionService'
-import { companyMasterPlanTitle } from '../../../../services/CompanyStructuredFields'
+import { companyProfileOf, type CompanyProfileChange } from '../../../../records/company/fields'
+import { createdCompany, notStored, storedCompany } from '../../../../records/company/receipt'
 import { TenantAccessError, tenantAccessService } from '../../../../services/TenantAccessService'
 import {
   getContactRelationWriteService,
@@ -12,6 +13,8 @@ import {
 } from '../../../../services/contacts/relations/ContactRelationWriteService'
 import type { RequestActorContext } from '../../../../services/logging/types'
 import { executionError, notFoundError, policyDeniedError, validationError } from './errors'
+import { isRead } from './recordChangeReferences'
+import { carryingSeen } from './writeVersions'
 import type { CanonicalAgentExecutorContext } from './shared'
 
 const COMPANY_CREATE_TOOL = 'company_create'
@@ -20,7 +23,7 @@ const COMPANY_RESTORE_TOOL = 'company_restore'
 const COMPANY_RESTORE_UNCONFIRMED_MESSAGE =
   'The Company restore result could not be confirmed. Refresh the workspace record before retrying.'
 
-interface CompanyCreatePayload {
+interface CompanyCreatePayload extends CompanyProfileChange {
   name: string
   website?: string | null
   domain?: string | null
@@ -32,7 +35,7 @@ interface CompanyCreatePayload {
   contact_id?: string
 }
 
-interface CompanyUpdatePayload {
+interface CompanyUpdatePayload extends CompanyProfileChange {
   company_id: string
   name?: string
   website?: string | null
@@ -72,6 +75,7 @@ function normalizePayload(toolName: string, payload: CompanyWritePayload): Recor
       ...(create.vat_id !== undefined ? { vat_id: create.vat_id } : {}),
       ...(create.services !== undefined ? { services: create.services } : {}),
       ...(create.source_refs !== undefined ? { source_refs: create.source_refs } : {}),
+      ...(companyProfileOf(create) ? { profile: companyProfileOf(create) } : {}),
     }
   }
 
@@ -90,6 +94,7 @@ function normalizePayload(toolName: string, payload: CompanyWritePayload): Recor
   if ('vat_id' in update) normalized.vat_id = update.vat_id
   if ('services' in update) normalized.services = update.services
   if ('source_refs' in update) normalized.source_refs = update.source_refs
+  if (companyProfileOf(update)) normalized.profile = companyProfileOf(update)
   return normalized
 }
 
@@ -193,15 +198,6 @@ export function canonicalCompanyWriteIdempotencyKey(
     .digest('hex')
 }
 
-/** What was stored, and the note that is created with every company. The receipt names both, so nothing is read again. */
-function createdCompany(row: Record<string, unknown>): Record<string, unknown> {
-  const { vat_id, services } = (row.metadata ?? {}) as Record<string, unknown>
-  return {
-    state_after: { company: { name: row.name, website: row.website, industry: row.industry, size: row.size, vat_id, services } },
-    ...(row.master_plan_note_id ? { also_created: `the empty note "${companyMasterPlanTitle(String(row.name))}"` } : {}),
-  }
-}
-
 async function hasActiveTenantMembership(
   input: CanonicalAgentExecutorContext['input']
 ): Promise<{ tenantRole: string } | null> {
@@ -289,7 +285,8 @@ export async function executeCanonicalAgentCompanyWriteTool(
         : 'update'
   const hasCompanyChanges =
     operation !== 'update' ||
-    ['name', 'website', 'domain', 'industry', 'size', 'vat_id', 'services', 'source_refs'].some((field) => Object.hasOwn(payload, field))
+    ['name', 'website', 'domain', 'industry', 'size', 'vat_id', 'services', 'source_refs'].some((field) => Object.hasOwn(payload, field)) ||
+    companyProfileOf(payload) !== undefined
   if (operation === 'update' && !hasCompanyChanges && !payload.contact_id) {
     return validationError('Provide at least one Company field to update or a contact_id to link.')
   }
@@ -315,8 +312,11 @@ export async function executeCanonicalAgentCompanyWriteTool(
         const existing = matches[0]!
         if (!await companyAvailableToAi(ctx, existing.id))
           return policyDeniedError('The matching Company is unavailable in this workspace AI context; no change was attempted.')
+        const missing = notStored(payload)
         return JSON.stringify({ status: 'existing_company', outcome: 'executed_no_effect',
           company_id: existing.id, record_ref: `company:${existing.id}`,
+          ...(missing.length ? { not_stored: missing,
+            how_to_store_them: 'Change this company with data.change and these fields.' } : {}),
           ...(payload.contact_id ? { link_not_applied: true,
             reason: 'Company reused without changes. Use the existing data.change contact_company operation to add the requested contact link.' } : {}) })
       }
@@ -399,7 +399,10 @@ export async function executeCanonicalAgentCompanyWriteTool(
     }
 
     companyId = resultCompanyId
-    if (operation === 'create') stored = createdCompany(companyResult!.company as Record<string, unknown>)
+    const row = companyResult!.company as Record<string, unknown>
+    if (operation === 'create') stored = await createdCompany(ctx.db, input.tenantId, row, payload)
+    // Addresses and the like are no columns that the old and new values of a change could name.
+    else if (operation === 'update' && input.runtime?.dataChangeContract) stored = await storedCompany(ctx.db, input.tenantId, row).catch(() => undefined)
   }
 
   if (!companyId) return executionError('Company write has no company ID for the contact link.')
@@ -407,11 +410,12 @@ export async function executeCanonicalAgentCompanyWriteTool(
   let contactLink: { id: string; company_id: string } | null = null
   if (payload.contact_id) {
     try {
-      const link = await getContactRelationWriteService().ensureCompanyForPrincipal(
-        contactRelationPrincipal(input, membership.tenantRole),
-        payload.contact_id,
-        { company_id: companyId }
-      )
+      const link = await carryingSeen(input, ctx.db, 'contact', payload.contact_id, isRead,
+        () => getContactRelationWriteService().ensureCompanyForPrincipal(
+          contactRelationPrincipal(input, membership.tenantRole),
+          payload.contact_id!,
+          { company_id: companyId! }
+        ))
       contactLink = { id: link.id, company_id: link.company_id }
     } catch (error) {
       const linkOnly = !hasCompanyChanges
@@ -422,7 +426,7 @@ export async function executeCanonicalAgentCompanyWriteTool(
         {
           outcome: linkOnly ? 'company_contact_link_failed' : 'company_saved_contact_link_failed',
           company_ref: `company:${companyId}`,
-          ...(hasCompanyChanges ? {committed_fields:Object.fromEntries(Object.entries(normalizePayload(toolName,payload)).filter(([key])=>key!=='company_id'))} : {}),
+          ...(hasCompanyChanges ? {committed_fields:Object.fromEntries(Object.entries(payload).filter(([key,value])=>key!=='company_id'&&key!=='contact_id'&&value!==undefined))} : {}),
           contact_ref: `contact:${payload.contact_id}`,
           failure_code:
             error && typeof error === 'object' && 'code' in error

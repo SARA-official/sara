@@ -38,7 +38,7 @@ import {
   Textarea,
 } from '@/design-system'
 import type { TaskAssigneeOption } from '@/features/tasks/panes/detail/contract'
-import { formatRoutineCadence } from '@/i18n/formats'
+import { STAMP, formatDisplayStamp, formatRoutineCadence } from '@/i18n/formats'
 import { SARA_PORTRAIT_SRC } from '@/lib/sara-portrait'
 
 import { useWorkCapturePage } from './work-data'
@@ -347,11 +347,11 @@ function useDropTime(t: WorkT) {
     const startOfDay = (input: Date) =>
       new Date(input.getFullYear(), input.getMonth(), input.getDate()).getTime()
     const days = Math.round((startOfDay(now) - startOfDay(date)) / 86_400_000)
-    const time = formatter.dateTime(date, { hour: '2-digit', minute: '2-digit' })
+    const time = formatDisplayStamp(null, date, undefined, { style: STAMP.clock, plain: true })
     if (days === 0) return t('box.captures.whenToday', { time })
     if (days === 1) return t('box.captures.whenYesterday', { time })
     if (days > 1 && days < 7) {
-      return `${formatter.dateTime(date, { weekday: 'short' })} ${time}`
+      return formatDisplayStamp(null, date, undefined, { style: { weekday: 'short', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }, plain: true })
     }
     return formatter.dateTime(date, { dateStyle: 'medium' })
   }

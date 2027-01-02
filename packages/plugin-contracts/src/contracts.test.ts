@@ -496,9 +496,9 @@ describe('UI session boundary', () => {
     installation_id: UUIDS.installation,
     surface_key: 'main',
     surface_route: '/main',
-    gateway_origin: 'https://plugins.getsara.pro',
-    product_origin: 'https://app.getsara.pro',
-    asset_url: `https://plugins.getsara.pro/sha256/${SHA_A}/ui/index.html`,
+    gateway_origin: 'https://plugins.hosted-sara.example',
+    product_origin: 'https://app.hosted-sara.example',
+    asset_url: `https://plugins.hosted-sara.example/sha256/${SHA_A}/ui/index.html`,
     bootstrap_nonce_sha256: nonceSha256,
     browser_session_id: UUIDS.publication,
     immutable_release_id: UUIDS.release,
@@ -646,30 +646,30 @@ describe('UI session boundary', () => {
       expect(
         UiSessionSchema.safeParse({
           ...session,
-          asset_url: `https://plugins.getsara.pro/sha256/${SHA_A}/${smuggled}`,
+          asset_url: `https://plugins.hosted-sara.example/sha256/${SHA_A}/${smuggled}`,
         }).success
       ).toBe(false)
     }
     expect(
       UiSessionSchema.safeParse({
         ...session,
-        asset_url: `https://plugins.getsara.pro/sha256/${SHA_A}/ui/sessions.mjs`,
+        asset_url: `https://plugins.hosted-sara.example/sha256/${SHA_A}/ui/sessions.mjs`,
       }).success
     ).toBe(true)
     expect(
       UiSessionSchema.safeParse({
         ...session,
-        gateway_origin: 'http://plugins.getsara.pro',
-        asset_url: `http://plugins.getsara.pro/sha256/${SHA_A}/ui/index.html`,
+        gateway_origin: 'http://plugins.hosted-sara.example',
+        asset_url: `http://plugins.hosted-sara.example/sha256/${SHA_A}/ui/index.html`,
       }).success
     ).toBe(false)
     expect(
-      UiSessionSchema.safeParse({ ...session, product_origin: 'http://app.getsara.pro' }).success
+      UiSessionSchema.safeParse({ ...session, product_origin: 'http://app.hosted-sara.example' }).success
     ).toBe(false)
     expect(
       UiSessionSchema.safeParse({
         ...session,
-        asset_url: `http://plugins.getsara.pro/sha256/${SHA_A}/ui/index.html`,
+        asset_url: `http://plugins.hosted-sara.example/sha256/${SHA_A}/ui/index.html`,
       }).success
     ).toBe(false)
     expect(

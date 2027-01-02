@@ -27,6 +27,7 @@ import {
 import { PanelLoading } from './PanelParts'
 import panelStyles from './detail-panels.module.css'
 import styles from './company-news.module.css'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 type Filter = 'all' | 'web' | 'communication' | 'saved'
 
@@ -258,9 +259,7 @@ export function CompanyNewsPanel({ companyId }: CompanyNewsPanelProps) {
                     <div className={styles.meta}>
                       <span>{item.source_label || t(`source.${item.source_kind}`)}</span>
                       <span>
-                        {new Intl.DateTimeFormat(locale, { timeStyle: 'short' }).format(
-                          new Date(item.source_published_at ?? item.created_at)
-                        )}
+                        {formatDisplayStamp(locale, item.source_published_at ?? item.created_at, undefined, { style: STAMP.clockShort, plain: true })}
                       </span>
                       <Badge size="xs" icon={false}>
                         {t(`relevance.${item.relevance}`)}

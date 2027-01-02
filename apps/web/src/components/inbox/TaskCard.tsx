@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { Badge, Button, Card, SaraIcon, type IconName } from '@/design-system'
 import { cn } from '@/lib/utils'
-import { formatTime } from '@/lib/utils-date'
 import styles from './inbox.module.css'
+import { formatDisplayStamp } from '@/i18n/formats'
 
 interface TaskCardProps {
   task: {
@@ -233,7 +233,7 @@ export function TaskCard({ task, onSwipe, swipeDirection, onSwipeAnimationEnd }:
               )}
               <span className={styles.legendItem}>
                 <SaraIcon name="status.pending" size="sm" decorative />
-                {formatTime(task.createdAt)}
+                {formatDisplayStamp(null, task.createdAt)}
               </span>
             </div>
 

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
-import { useFormatter, useLocale, useTranslations } from 'next-intl'
+import { useLocale, useTranslations } from 'next-intl'
 import {
   Accordion,
   AccordionContent,
@@ -58,6 +58,7 @@ import {
 import { CountedTitle, PanelLoading } from './PanelParts'
 import panelStyles from './detail-panels.module.css'
 import styles from './company-details.module.css'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 type Editor = 'profile' | 'contacts' | null
 
@@ -228,7 +229,6 @@ function isConflict(error: unknown) {
 function CompanyClassificationFields({ companyId }: { companyId: string }) {
   const t = useTranslations('crm.companiesWorkspace')
   const tc = useTranslations('crm.companiesWorkspace.classification')
-  const format = useFormatter()
   const [classification, setClassification] = useState<CompanyClassification | null>(null)
   const [relationship, setRelationship] = useState<CompanyRelationshipType | null>(null)
   const [organisationKind, setOrganisationKind] = useState<CompanyOrganisationKind | null>(null)
@@ -565,10 +565,7 @@ function CompanyClassificationFields({ companyId }: { companyId: string }) {
                           <div>
                             <span>{fieldChanges(entry)}</span>
                             <small>
-                              {format.dateTime(new Date(entry.created_at), {
-                                dateStyle: 'medium',
-                                timeStyle: 'short',
-                              })}
+                              {formatDisplayStamp(null, entry.created_at, undefined, { style: STAMP.medium, plain: true })}
                               {' · '}
                               {tc(`actors.${actorKey}`)}
                               {' · '}
@@ -631,7 +628,6 @@ export function CompanyDetailsView({
   const locale = useLocale().toLowerCase().startsWith('de') ? 'de' : 'en'
   const c = copy[locale]
   const t = useTranslations('crm.companiesWorkspace')
-  const format = useFormatter()
   const [editor, setEditor] = useState<Editor>(null)
   const [editing, setEditing] = useState(false)
   const [deleting, setDeleting] = useState(false)
@@ -765,10 +761,7 @@ export function CompanyDetailsView({
                       {setupModel.status?.run?.started_at ? (
                         <small>
                           {t('setupInline.lastRun', {
-                            datetime: format.dateTime(new Date(setupModel.status.run.started_at), {
-                              dateStyle: 'medium',
-                              timeStyle: 'short',
-                            }),
+                            datetime: formatDisplayStamp(null, setupModel.status.run.started_at, undefined, { style: STAMP.medium, plain: true }),
                           })}
                         </small>
                       ) : null}

@@ -12,6 +12,7 @@ import {
 import type { ProcessCatalogEntry } from '@/lib/api/process-catalog'
 import { AdjustMarker, Field, executorText, triggerText } from './ProcessCard'
 import styles from './processes.module.css'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 const UNKNOWN = '?'
 const NOT_APPLICABLE = '–'
@@ -109,14 +110,9 @@ export function CostLimitCard({ entry }: { entry: ProcessCatalogEntry }) {
       bps / 10_000
     )
   const period = (budget: AIBudgetObservationStatus): string => {
-    const format = new Intl.DateTimeFormat(locale, {
-      dateStyle: 'medium',
-      timeStyle: 'short',
-      timeZone: 'UTC',
-    })
     return t('costLimit.period', {
-      from: format.format(new Date(budget.period_from)),
-      until: format.format(new Date(budget.period_until)),
+      from: formatDisplayStamp(locale, budget.period_from, undefined, { style: STAMP.medium, plain: true }),
+      until: formatDisplayStamp(locale, budget.period_until, undefined, { style: STAMP.medium, plain: true }),
     })
   }
 

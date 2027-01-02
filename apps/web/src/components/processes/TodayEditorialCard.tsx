@@ -14,6 +14,7 @@ import { useNowIso } from '@/features/start/model/use-now-iso'
 import { Field } from './ProcessCard'
 import { TodayEditorialSettings } from './TodayEditorialSettings'
 import styles from './processes.module.css'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 /** Unknown is a bare question mark, never a sentence. A field that does not apply is a dash. */
 const UNKNOWN = '?'
@@ -68,7 +69,7 @@ function whenText(iso: string | null | undefined, locale: string): string {
   if (!iso) return UNKNOWN
   const date = new Date(iso)
   if (Number.isNaN(date.getTime())) return UNKNOWN
-  return new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(date)
+  return formatDisplayStamp(locale, date, undefined, { style: STAMP.medium, plain: true })
 }
 
 function modelThinkingText(run: TodayEditorialRunView, t: Translate): string {
@@ -231,7 +232,7 @@ function PendingResultReader({ t }: { t: Translate }) {
             {page?.items.map(item => (
               <article key={item.id} className={styles.pendingOriginal}>
                 <h3 className={styles.subheading}>{item.title}</h3>
-                <p className={styles.editorNotice}>{t(`resultDelivery.producer.${item.producer_kind}`)} · {t(`resultDelivery.state.${item.state}`)} · {new Date(item.created_at).toLocaleString(locale)}</p>
+                <p className={styles.editorNotice}>{t(`resultDelivery.producer.${item.producer_kind}`)} · {t(`resultDelivery.state.${item.state}`)} · {formatDisplayStamp(locale, item.created_at, undefined, { style: STAMP.full, plain: true })}</p>
                 <div className={styles.originalText}>{item.original_sentence}</div>
               </article>
             ))}

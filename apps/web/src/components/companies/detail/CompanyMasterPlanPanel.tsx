@@ -27,6 +27,7 @@ import {
 } from '@/design-system'
 import { PanelLoading } from './PanelParts'
 import styles from './detail-panels.module.css'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 interface CompanyMasterPlanPanelProps {
   companyId: string
@@ -288,7 +289,7 @@ export function CompanyMasterPlanPanel({
             name: plan.note.last_saved_by.name || t('masterPlan.unknownAuthor'),
           })}
           {plan.note.last_saved_at
-            ? ` · ${new Date(plan.note.last_saved_at).toLocaleString()}`
+            ? ` · ${formatDisplayStamp(null, plan.note.last_saved_at, undefined, { style: STAMP.full })}`
             : ''}
         </>
       }

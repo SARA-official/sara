@@ -1646,7 +1646,7 @@
       "type": "integer"
     }
   },
-  "$id": "https://getsara.pro/schemas/dev-host-protocol.schema.json",
+  "$id": "urn:sara:plugin:dev-host-protocol:v1",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "anyOf": [
     {

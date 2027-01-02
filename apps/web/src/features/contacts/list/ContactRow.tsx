@@ -5,7 +5,7 @@ import { QueryClientContext } from '@tanstack/react-query'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { isPlainClick, OpeningMark, useRecordOpen } from '@/lib/navigation/record-open'
-import { useFormatter, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import {
   Avatar,
   Badge,
@@ -22,6 +22,7 @@ import { prefetchContactsV2Detail } from '@/lib/queries/contacts'
 import { AuthContext } from '@/lib/supabase/auth-context'
 import { privateAvatarUrl } from '../editors/AvatarEditor'
 import styles from './contacts-index.module.css'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 export type ContactColumns = 'details' | 'relationships'
 
@@ -77,7 +78,6 @@ export function channelsOf(item: ContactsV2ListItem) {
 
 function useLastContact(item: ContactsV2ListItem, serverNow: string, mailPending?: boolean) {
   const t = useTranslations('crm.contactsV2.index')
-  const format = useFormatter()
   if (mailPending) return null
   const at = item.last_contact_at ? new Date(item.last_contact_at) : null
   if (!at || Number.isNaN(at.getTime())) {
@@ -100,7 +100,7 @@ function useLastContact(item: ContactsV2ListItem, serverNow: string, mailPending
             : days < 730
               ? t('lastMonths', { count: Math.round(days / 30) })
               : t('lastYears', { count: Math.round(days / 365) })
-  const exact = format.dateTime(at, { dateStyle: 'medium', timeStyle: 'short' })
+  const exact = formatDisplayStamp(null, at, undefined, { style: STAMP.medium, plain: true })
   const sender = item.traffic?.last_sender ?? null
   const title =
     sender === 'inbound'

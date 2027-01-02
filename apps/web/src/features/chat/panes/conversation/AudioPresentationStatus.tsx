@@ -36,7 +36,7 @@ import { useEffect, useRef, useState } from 'react'
 
 import { Button, Stepper } from '@/design-system'
 import { DEFAULT_UI_LOCALE, isUiLocale } from '@/i18n/config'
-import { formatDisplayDate, formatDisplayTime } from '@/i18n/formats'
+import { formatDisplayDate, formatDisplayStamp } from '@/i18n/formats'
 import type { AudioPresentationJob } from '@/lib/api/audio-presentations'
 import { readProviderFailure } from '@/lib/provider-failure'
 
@@ -315,8 +315,7 @@ export function AudioPresentationStatus({
                 })}
               </p>
               <time className={styles.subLine} dateTime={transcriptChoice.requestedAt}>
-                {formatDisplayDate(locale, transcriptChoice.requestedAt)} ·{' '}
-                {formatDisplayTime(locale, transcriptChoice.requestedAt)}
+                {formatDisplayStamp(locale, transcriptChoice.requestedAt, undefined, { separator: ' · ' })}
               </time>
               <div className={styles.metaRow}>
                 <div className={styles.topActions}>
@@ -464,7 +463,7 @@ function JobBanner({ job, presentation }: JobBannerProps) {
           const holdKey = HOLD_KEYS[job.hold.reason]
           parts.push(holdKey ? t(holdKey) : t('waitingOther', { reason: job.hold.reason }))
           if (Number.isFinite(Date.parse(job.hold.until))) {
-            parts.push(t('continuesAt', { time: formatDisplayTime(locale, job.hold.until) }))
+            parts.push(t('continuesAt', { time: formatDisplayStamp(locale, job.hold.until) }))
           }
         } else if (job.waiting_for_slot) {
           parts.push(
@@ -896,8 +895,7 @@ function JobBanner({ job, presentation }: JobBannerProps) {
               that only holds "Abbrechen". */}
         <div className={styles.metaRow}>
           <time className={styles.subLine} dateTime={job.created_at}>
-            {formatDisplayDate(locale, job.created_at)} ·{' '}
-            {formatDisplayTime(locale, job.created_at)}
+            {formatDisplayStamp(locale, job.created_at, undefined, { separator: ' · ' })}
           </time>
           {elapsed ? (
             <p className={styles.subLine}>

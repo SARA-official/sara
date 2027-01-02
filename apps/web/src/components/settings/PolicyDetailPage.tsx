@@ -12,6 +12,7 @@ import styles from './Policies.module.css'
 import { policyRiskTone } from './PolicyToolPicker'
 import { isWorkspaceAdminTenant } from './settings-route-policy'
 import { SettingsNotice, SettingsPageFrame } from './shared/SettingsPageFrame'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 const POLICY_NOT_FOUND = 'Policy not found'
 
@@ -137,7 +138,7 @@ export function PolicyDetailPage({ policyId }: PolicyDetailPageProps) {
 
   // Format dates
   const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleString()
+    return formatDisplayStamp(null, dateString, undefined, { style: STAMP.full })
   }
 
   const configuration = [

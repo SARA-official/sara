@@ -107,7 +107,7 @@
     "missingEmail": "Original email not found",
     "draft": "Draft from {date} ({age})",
     "details": "Details",
-    "created": "Created on {date}, {time}",
+    "created": "Created {stamp}",
     "unknownTime": "Creation time unknown",
     "origin": {
       "chat": "From the chat",

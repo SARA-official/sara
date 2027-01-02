@@ -13,12 +13,13 @@ import { toast } from '@/lib/toast'
 import { InlineRow, SegmentedControl, SettingsGroup } from './shared/SettingsControls'
 import { SettingsGroupSkeleton } from './shared/SettingsPageFrame'
 import styles from './GuestSettings.module.css'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 const QUERY_KEY = ['settings', 'guests'] as const
 
 function useMoment() {
   const locale = useLocale()
-  return (value: string) => new Intl.DateTimeFormat(locale, { dateStyle: 'short', timeStyle: 'short', timeZone: 'Europe/Vienna' }).format(new Date(value))
+  return (value: string) => formatDisplayStamp(locale, value, undefined, { style: STAMP.short, plain: true })
 }
 
 /**

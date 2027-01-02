@@ -139,16 +139,26 @@ describe('native page_read section selection through the shared pager', () => {
 
 describe('WebPageReadService', () => {
   it('routes configured private Chat links to the workspace reader before DNS, HTTP or browser work', async () => {
-    vi.stubEnv('PUBLIC_URL', 'https://demo.getsara.pro')
+    vi.stubEnv('PUBLIC_URL', 'https://demo.hosted-sara.example')
     const fetchImpl = vi.fn(), dnsLookup = vi.fn(), browserRead = vi.fn()
     const service = new WebPageReadService({ fetchImpl: fetchImpl as any, dnsLookup, browserRead })
     try {
-      const result = await service.read({ url: 'https://demo.getsara.pro/chat?conversation=10000000-0000-4000-8000-000000000001' })
+      const result = await service.read({ url: 'https://demo.hosted-sara.example/chat?conversation=10000000-0000-4000-8000-000000000001' })
       expect(result).toMatchObject({ status: 'error', error_code: 'URL_BLOCKED',
         message: expect.stringContaining('workspace_read domain=chat') })
       expect(fetchImpl).not.toHaveBeenCalled()
       expect(dnsLookup).not.toHaveBeenCalled()
       expect(browserRead).not.toHaveBeenCalled()
+    } finally { vi.unstubAllEnvs() }
+  })
+
+  it('does not fetch the installation itself, whatever its domain', async () => {
+    vi.stubEnv('PUBLIC_URL', 'https://assistant.example.org')
+    const fetchImpl = vi.fn()
+    try {
+      const result = await makeService(fetchImpl as any).read({ url: 'https://assistant.example.org/tasks' })
+      expect(result).toMatchObject({ status: 'error', error_code: 'URL_BLOCKED' })
+      expect(fetchImpl).not.toHaveBeenCalled()
     } finally { vi.unstubAllEnvs() }
   })
 

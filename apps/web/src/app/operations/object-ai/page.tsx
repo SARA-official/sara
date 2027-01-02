@@ -46,6 +46,7 @@ import {
   toneOf,
   type OperatorTone,
 } from './operator-parts'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 interface PreparedObjectSummary {
   total_refs: number
@@ -931,7 +932,7 @@ function formatNumber(value: number | null | undefined): string {
 function formatDate(value: string | null | undefined): string {
   if (!value) return '-'
   const date = new Date(value)
-  return Number.isNaN(date.getTime()) ? '-' : date.toLocaleString()
+  return Number.isNaN(date.getTime()) ? '-' : formatDisplayStamp(null, date, undefined, { style: STAMP.full })
 }
 
 function asRecord(value: unknown): Record<string, unknown> {

@@ -30,6 +30,7 @@ import {
 } from '@/design-system'
 import styles from './hats.module.css'
 import { FilterChipBuilder } from './FilterChipBuilder'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 type ChipKey =
   | 'sender_include'
@@ -221,7 +222,7 @@ export function HatSuggestionPanel({ hatId, hat }: { hatId: string; hat: Hat | n
             {typeof onboardingMemory.updated_at === 'string' ? (
               <div>
                 <span className="font-medium">Last accepted run update:</span>{' '}
-                {new Date(onboardingMemory.updated_at).toLocaleString()}
+                {formatDisplayStamp(null, onboardingMemory.updated_at, undefined, { style: STAMP.full })}
               </div>
             ) : null}
             {typeof reuseSummary.explanation === 'string' ? (

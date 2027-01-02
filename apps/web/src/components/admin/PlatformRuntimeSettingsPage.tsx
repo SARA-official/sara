@@ -40,12 +40,13 @@ import {
 
 import { AdminPage } from './AdminPage'
 import styles from './admin.module.css'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 function formatDateTime(value: unknown): string {
   if (typeof value !== 'string') return '—'
   const parsed = new Date(value)
   if (Number.isNaN(parsed.getTime())) return value
-  return parsed.toLocaleString()
+  return formatDisplayStamp(null, parsed, undefined, { style: STAMP.full })
 }
 
 function formatMs(value: unknown): string {

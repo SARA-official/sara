@@ -312,7 +312,11 @@ export async function dispatchNeutralizedServerEnvelopes(
     const sources = messages.map(message => projectSavedMailDraftModelView(message.content))
     return noteReplayMasking(systemPrompt, sources, showWrittenCalls(state.referenceStore, sources, maskedMessages, request.messages))
   }
+  const noteSent = () => { if ('sent' in state) state.sent?.(projectedRequest.messages.map((message, index) =>
+    message.role === 'user' ? request.messages[index]! : message)) }
   const projectedRequest: NativeToolTurnInput = { ...request,
+    // What the model is shown is known before it leaves: a turn that is stopped while it runs keeps it too.
+    ...(request.beforeSend ? { beforeSend: async () => { noteSent(); await request.beforeSend!() } } : {}),
     // A frozen wire prefix must keep its exact bytes, so it gets neither written calls nor a replay note.
     messages: enabled && state.sourceType === 'chat' && !request.chatWire?.messagesJson
       ? replay() : maskedMessages,
@@ -352,8 +356,7 @@ export async function dispatchNeutralizedServerEnvelopes(
   const turn = await ai.chatCompletionWithTools(projectedRequest)
   // beforeSend may have rejected an earlier serialization of this round. Only the
   // request that actually returned a response supplies its model-side tool text.
-  if ('sent' in state) state.sent?.(projectedRequest.messages.map((message, index) =>
-    message.role === 'user' ? request.messages[index]! : message))
+  noteSent()
   // The write rail enters here, before carrier admission, schema normalization,
   // host enrichment and every native ACL/OCC gate. Old record_* aliases remain
   // unchanged so their attested read versions still govern writes.

@@ -5,6 +5,7 @@ import {
   type UiLocale,
 } from '@/i18n/config'
 import type { UserNotification } from '@/lib/api/notifications'
+import { formatDisplayStamp } from '@/i18n/formats'
 
 /**
  * Reader-facing copy for a stored notification.
@@ -270,14 +271,9 @@ export function formatNotificationDateTime(
 ): string {
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return ''
-  return new Intl.DateTimeFormat(FORMAT_LOCALE_BY_UI_LOCALE[uiLocale(locale)], {
-    month: 'short',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-    hourCycle: 'h23',
-    ...zoneOption(timeZone),
-  }).format(date)
+  return formatDisplayStamp(FORMAT_LOCALE_BY_UI_LOCALE[uiLocale(locale)], date, timeZone, {
+    style: { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' },
+  })
 }
 
 /** The bell's compact timestamp: the time for today, the day and short month for anything older. */
@@ -290,12 +286,7 @@ export function formatNotificationCompactTime(
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return ''
   if (dayKey(date, timeZone) === dayKey(now, timeZone)) {
-    return new Intl.DateTimeFormat(FORMAT_LOCALE_BY_UI_LOCALE[uiLocale(locale)], {
-      hour: '2-digit',
-      minute: '2-digit',
-      hourCycle: 'h23',
-      ...zoneOption(timeZone),
-    }).format(date)
+    return formatDisplayStamp(FORMAT_LOCALE_BY_UI_LOCALE[uiLocale(locale)], date, timeZone, { now })
   }
   return new Intl.DateTimeFormat(FORMAT_LOCALE_BY_UI_LOCALE[uiLocale(locale)], {
     month: 'short',

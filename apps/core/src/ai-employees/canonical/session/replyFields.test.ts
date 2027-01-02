@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { admitReplyFields } from './replyFields'
 import { chatMessageCreateExecutionSchema } from '../tools/schemas'
+import { answerServerNotes } from '../../../services/chat/chatSemanticMessages'
 
 const focus = { subject: 'Progress', latest_report_or_proposal: null, question: null, options: [], status: 'done' }
 const choices = [{ label: 'First', value: 'Take the first.' }, { label: 'Second', value: 'Take the second.' }]
@@ -50,8 +51,11 @@ describe('fields beside a finished reply', () => {
     ['an extra key', [{ ...choices[0], id: 'a' }], '1. First'],
   ])('says that the buttons are missing and lists every option: %s', (_, value, last) => {
     const { content, dropped, fields } = admitReplyFields(text, { response_choices: value })
-    expect(content.startsWith(text + '\n\nDie Auswahlknöpfe zu dieser Antwort fehlen')).toBe(true)
-    expect(content.split('\n').at(-1)).toBe(last)
+    // The answer stays as she wrote it. The sentence about the buttons stands beside it.
+    expect(content).toBe(text)
+    const [beside] = answerServerNotes({ missing_choices: JSON.stringify(fields.missingChoices) }, 'de')
+    expect(beside).toMatch(/^Die Auswahlknöpfe zu dieser Antwort fehlen/)
+    expect(beside!.split('\n').at(-1)).toBe(last)
     expect([dropped, fields.responseChoices]).toEqual([['response_choices'], undefined])
   })
 
@@ -88,20 +92,23 @@ describe('fields beside a finished reply', () => {
     ['equal labels', [{ label: 'Yes', value: 'Delete A', id: 1 }, { label: 'Yes', value: 'Delete B' }], ['Yes: Delete A', 'Yes: Delete B']],
     ['equal labels with objects', [{ label: 'Yes', value: { id: 'A' } }, { label: 'Yes', value: { id: 'B' } }], ['Yes: A', 'Yes: B']],
   ])('lists every option of another shape: %s', (_, value, expected) => {
-    const { content, dropped } = admitReplyFields(text, { response_choices: value })
-    expect(content.split('\n').slice(3)).toEqual(expected.map((label, i) => `${i + 1}. ${label}`))
+    const { content, dropped, fields } = admitReplyFields(text, { response_choices: value })
+    expect(content).toBe(text)
+    expect(fields.missingChoices).toEqual(expected)
     expect(dropped).toEqual(['response_choices'])
   })
 
   it('names a choice of which nothing readable is left, in the language of the answer', () => {
-    expect(admitReplyFields(text, { response_choices: [] }).content).toContain('eine Auswahl, die wegen eines Fehlers fehlt')
-    expect(admitReplyFields('The finished answer is here for you.', { response_choices: [{}], response_language: 'en' }).content).toContain('a choice that is missing')
+    expect(admitReplyFields(text, { response_choices: [] })).toMatchObject({ content: text, fields: { missingChoices: [] } })
+    expect(admitReplyFields(text, { response_choices: [{}] }).fields.missingChoices).toEqual([])
+    expect(answerServerNotes({ missing_choices: '[]' }, 'de')[0]).toContain('eine Auswahl, die wegen eines Fehlers fehlt')
+    expect(answerServerNotes({ missing_choices: '[]' }, 'en')[0]).toContain('a choice that is missing')
   })
 
   it('hands on only what the writer accepts', () => {
     const id = '3de90da0-6c66-46c9-8087-ed16859d11e2'
     const { content, fields } = admitReplyFields(text, { details: 7, focus: [], response_choices: 'a', response_language: '', sources: true })
     expect(chatMessageCreateExecutionSchema.safeParse({ content, details: fields.details, focus: fields.focus, response_choices: fields.responseChoices,
-      response_language: fields.language, sources: fields.sources, thread_id: id, agent_session_id: id, agent_session_run_id: id }).success).toBe(true)
+      response_language: fields.language, sources: fields.sources, missing_choices: fields.missingChoices, thread_id: id, agent_session_id: id, agent_session_run_id: id }).success).toBe(true)
   })
 })

@@ -35,6 +35,7 @@ import { DamAssetImage } from './DamAssetImage'
 import { damAssetIcon } from './damAssetIcon'
 import { assetLifecycleKey } from './damAssetStatus'
 import styles from './DamMobilePresentation.module.css'
+import { formatDisplayStamp } from '@/i18n/formats'
 
 type DateGroup = { key: string; label: string }
 type MoveIntent =
@@ -135,11 +136,7 @@ function formatMobileDate(
 
   const dateGroup = getDateGroup(value)
   if (dateGroup.key === 'today') {
-    return new Intl.DateTimeFormat(locale, {
-      hour: '2-digit',
-      minute: '2-digit',
-      hourCycle: 'h23',
-    }).format(date)
+    return formatDisplayStamp(locale, date)
   }
   if (dateGroup.key === 'yesterday') return dateGroup.label
   return new Intl.DateTimeFormat(locale, { month: 'short', day: 'numeric' }).format(date)

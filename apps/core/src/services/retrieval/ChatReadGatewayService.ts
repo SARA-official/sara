@@ -1730,7 +1730,12 @@ export class ChatReadGatewayService {
               ) THEN m.message_params->>'details' END,
             CASE WHEN m.role = 'assistant' AND ${aiVisibleMessage} AND m.message_params->>'source_status_notice' IS NOT NULL
               THEN 'Shown under this answer:' || E'\n' || (SELECT string_agg(note, E'\n') FROM jsonb_array_elements_text(
-                (m.message_params->>'source_status_notice')::jsonb->'lines') AS note) END), '') AS reply_details`
+                (m.message_params->>'source_status_notice')::jsonb->'lines') AS note) END,
+            CASE WHEN m.role = 'assistant' AND ${aiVisibleMessage} THEN 'Shown under this answer:' || E'\n' || NULLIF(concat_ws(E'\n',
+              (SELECT string_agg(saved, E'\n') FROM jsonb_array_elements_text((m.message_params->>'remember_receipts')::jsonb) AS saved),
+              (SELECT replace(string_agg(code, ', '), '_', ' ') FROM jsonb_array_elements_text((m.message_params->>'server_notes')::jsonb) AS code),
+              (SELECT 'Choices offered: ' || string_agg(label, ', ') FROM jsonb_array_elements_text((m.message_params->>'missing_choices')::jsonb) AS label),
+              'Sent by background work on: ' || (m.message_params->>'proactive_topic_title')), '') END), '') AS reply_details`
       input.signal?.throwIfAborted()
       const messageStartedAt = Date.now()
       // One row past the page, so `has_more` is a fact about the thread rather than a guess drawn

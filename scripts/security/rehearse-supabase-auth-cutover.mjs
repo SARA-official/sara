@@ -204,7 +204,7 @@ async function main() {
     if (
       header.alg !== 'ES256' ||
       header.kid !== secrets.candidate.newKid ||
-      payload.iss !== 'https://app.getsara.pro/auth/v1' ||
+      payload.iss !== 'https://app.hosted-sara.example/auth/v1' ||
       payload.aud !== 'authenticated'
     ) {
       fail('candidate Auth issued a token outside the locked ES256 claims contract')

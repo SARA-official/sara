@@ -1,4 +1,5 @@
 import { delegationReceipt, type DelegationReceipt } from '../../../../coordination/delegation/handover'
+import { refusedTaskLink } from '../../../../records/task/links'
 import { protectCredentialsInWorkspaceText } from './credentialReference'
 import { agentSessionScope, getTaskDraftDeliverySession, listTaskDraftDeliveryReceiptsPage } from '../../../../db/repositories/agentSession'
 import { principalMailRefusal } from './principalMailExposure'
@@ -1752,27 +1753,8 @@ export async function executeCanonicalAgentTaskTool(
         contact_id?: string | null
         company_id?: string | null
       }
-      // Exact selectors carry no authority: use the existing tenant-scoped readers and AI
-      // admission before the canonical tasks.create command can persist an object reference.
-      for (const [objectType, objectId] of [
-        ['contact', payload.contact_id], ['company', payload.company_id],
-      ] as const) {
-        if (!objectId) continue
-        const result = objectType === 'contact'
-          ? await new (await import('../../../../services/retrieval/ContactReadGatewayService')).ContactReadGatewayService(db)
-              .detail({ tenantId: input.tenantId, contactId: objectId })
-          : await new (await import('../../../../services/retrieval/CompanyReadGatewayService')).CompanyReadGatewayService(db)
-              .detail({ tenantId: input.tenantId, companyId: objectId })
-        if (result.status !== 'success') return ownRefusal(`The selected ${objectType} is not readable in this workspace.`)
-        const ref = await db.selectFrom('object_ref').select('id')
-          .where('tenant_id', '=', input.tenantId).where('object_type', '=', objectType)
-          .where('object_id', '=', objectId).executeTakeFirst()
-        if (ref) {
-          const { createSemanticSourceAdmissionService } = await import('../../../../services/semantic-memory/admission/SemanticSourceAdmissionService')
-          const admission = await createSemanticSourceAdmissionService(db).read({ tenantId: input.tenantId, objectRefId: ref.id })
-          if (!admission?.admitted) return ownRefusal(`The selected ${objectType} is not available to this workspace AI context.`)
-        }
-      }
+      const linkRefusal = await refusedTaskLink(db, input.tenantId, payload)
+      if (linkRefusal) return ownRefusal(linkRefusal)
       const parentRefusal = await taskCreateParentPrincipalRefusal(ctx, payload.parent_task_id)
       if (parentRefusal) return parentRefusal
       let hatId = payload.hat_id

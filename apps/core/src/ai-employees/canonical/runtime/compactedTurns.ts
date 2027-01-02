@@ -31,6 +31,8 @@ export type Original = CompactionOriginalPosition & { position: number; at: stri
   call?: import('./storedCall').StoredCall
   /** The arguments of this call quoted a record that was withdrawn since. The stored provider view must not be used. */
   argumentsWithheld?: boolean
+  /** A source this step had read can no longer be read. Closed alone can also mean that there never was a proof. */
+  withdrawn?: boolean
 }
 
 /** Only server-issued positions of the accepted branch, in original order. A later compact
@@ -113,6 +115,8 @@ function selector(ref: string, question?: string): Selector | undefined {
 
 /** Stopping an answer withdraws none of what it had read. */
 export const STOPPED_STEP = 'This step belongs to an answer that was stopped before it was finished.'
+/** For a call of her last words before a stop or a failure, of which no result was stored. */
+export const UNFINISHED_CALL = 'This call did not finish before the run ended. No result of it exists. Do not guess one, and check the present state before you repeat a write.'
 
 /** All that is said of a step whose content stays closed, the same words in the history, the compact and a reopened place:
  * which tool, how it ended, how many entries, and the way to the present state. Never its words, arguments or sources.

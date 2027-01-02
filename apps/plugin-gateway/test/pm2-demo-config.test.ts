@@ -42,7 +42,7 @@ const TOKEN = 'A'.repeat(43)
 const DEFAULT_ENV_FILE = '/srv/sara/sara-demo-dev/.env.plugin-gateway.demo.local'
 const DEMO_ENV_FILE = '/root/.sara/infra/demo-runtime.env'
 const DEMO_CONTRACT_FILE = `${TREE}/ops/demo/runtime.contract.json`
-const DEV_SNAPSHOT = 'DEMO_PLUGIN_GATEWAY_ORIGIN=https://plugins-dev.getsara.pro\n'
+const DEV_SNAPSHOT = 'DEMO_PLUGIN_GATEWAY_ORIGIN=https://plugins-dev.hosted-sara.example\n'
 
 const fakeFs = (
   text: string,
@@ -111,33 +111,33 @@ describe('PM2 Demo entry', () => {
     expect(app.env).toMatchObject({
       PLUGIN_GATEWAY_LISTEN_HOST: '127.0.0.1',
       PLUGIN_GATEWAY_LISTEN_PORT: '3043',
-      PLUGIN_GATEWAY_PUBLIC_ORIGIN: 'https://plugins-dev.getsara.pro',
-      PLUGIN_GATEWAY_PRODUCT_ORIGINS: 'https://demo.getsara.pro',
+      PLUGIN_GATEWAY_PUBLIC_ORIGIN: 'https://plugins-dev.hosted-sara.example',
+      PLUGIN_GATEWAY_PRODUCT_ORIGINS: 'https://demo.hosted-sara.example',
       PLUGIN_GATEWAY_CORE_BASE_URL: 'http://127.0.0.1:3011',
       PLUGIN_GATEWAY_ASSET_ROOT: '/srv/sara/.sara-plugin-ui-content/demo',
     })
   })
 
   it('uses the approved plugins-demo origin from the canonical Demo snapshot only', () => {
-    const selectedOrigin = 'https://plugins-demo.getsara.pro'
+    const selectedOrigin = 'https://plugins-demo.hosted-sara.example'
     const snapshot = `DEMO_PLUGIN_GATEWAY_ORIGIN=${selectedOrigin}\n`
     const [app] = build(
       VALID,
       undefined,
-      { DEMO_PLUGIN_GATEWAY_ORIGIN: 'https://plugins-dev.getsara.pro' },
+      { DEMO_PLUGIN_GATEWAY_ORIGIN: 'https://plugins-dev.hosted-sara.example' },
       snapshot
     ).apps
-    expect(pm2.DEFAULT_PUBLIC_ORIGIN).toBe('https://plugins-dev.getsara.pro')
-    expect(pm2.ALLOWED_PUBLIC_ORIGINS).toEqual(['https://plugins-dev.getsara.pro', selectedOrigin])
+    expect(pm2.DEFAULT_PUBLIC_ORIGIN).toBe('https://plugins-dev.hosted-sara.example')
+    expect(pm2.ALLOWED_PUBLIC_ORIGINS).toEqual(['https://plugins-dev.hosted-sara.example', selectedOrigin])
     expect(app.env.PLUGIN_GATEWAY_PUBLIC_ORIGIN).toBe(selectedOrigin)
     expect(app.env).not.toHaveProperty('DEMO_PLUGIN_GATEWAY_ORIGIN')
     expect(app.filter_env).toBe(true)
   })
 
   it.each([
-    'https://plugins-demo.getsara.pro/path',
-    'https://other.getsara.pro',
-    'http://plugins-demo.getsara.pro',
+    'https://plugins-demo.hosted-sara.example/path',
+    'https://other.hosted-sara.example',
+    'http://plugins-demo.hosted-sara.example',
   ])('rejects an unapproved snapshot origin %s without echoing the value', (origin) => {
     let message = ''
     try {
@@ -171,7 +171,7 @@ describe('PM2 Demo entry', () => {
         VALID,
         undefined,
         {},
-        `${DEV_SNAPSHOT}DEMO_PLUGIN_GATEWAY_ORIGIN=https://plugins-demo.getsara.pro\n`
+        `${DEV_SNAPSHOT}DEMO_PLUGIN_GATEWAY_ORIGIN=https://plugins-demo.hosted-sara.example\n`
       )
     ).toThrow(/duplicates DEMO_PLUGIN_GATEWAY_ORIGIN/u)
   })
@@ -181,7 +181,7 @@ describe('PM2 Demo entry', () => {
       devPreview.BOUND_VALUES.PLUGIN_GATEWAY_LISTEN_PORT
     )
     expect(pm2.PROCESS_NAME).not.toBe(devPreview.PROCESS_NAME)
-    expect(pm2.BOUND_VALUES.PLUGIN_GATEWAY_PUBLIC_ORIGIN).toBe('https://plugins-dev.getsara.pro')
+    expect(pm2.BOUND_VALUES.PLUGIN_GATEWAY_PUBLIC_ORIGIN).toBe('https://plugins-dev.hosted-sara.example')
     expect(pm2.BOUND_VALUES.PLUGIN_GATEWAY_PUBLIC_ORIGIN).toBe(
       devPreview.BOUND_VALUES.PLUGIN_GATEWAY_PUBLIC_ORIGIN
     )
@@ -191,7 +191,7 @@ describe('PM2 Demo entry', () => {
     const [app] = build(VALID).apps
     const config = loadGatewayConfig(app.env)
     expect(config.listenPort).toBe(3043)
-    expect(config.productOrigins).toEqual(['https://demo.getsara.pro'])
+    expect(config.productOrigins).toEqual(['https://demo.hosted-sara.example'])
   })
 
   it('covers exactly the gateway environment contract', () => {

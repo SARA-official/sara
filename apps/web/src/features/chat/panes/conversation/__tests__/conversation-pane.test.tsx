@@ -1270,9 +1270,10 @@ describe('ConversationPane', () => {
   it('leaves the line in the input standing when the stored failure is only a short notice', async () => {
     const onStreamFault = vi.fn()
     const userTurn = messageView({ id: 'kept-user', role: 'user' })
+    // A runtime status is a toast. A failed run is a line of its own and takes the input's error over.
     const stored = messageView({
-      id: 'kept-failure', role: 'assistant', semanticType: 'error_notice', messageKey: 'chat.notice.runFailed',
-      messageParams: { reason: 'worker_failed' },
+      id: 'kept-failure', role: 'system', semanticType: 'runtime_status', messageKey: 'chat.runtime.terminalStatus',
+      messageParams: { statusKey: 'failed' },
     })
     const streamError = {
       code: 'CHAT_UNAVAILABLE' as const, messageKey: 'errors.CHAT_UNAVAILABLE', retryable: false, diagnostic: null,

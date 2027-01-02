@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { Badge } from '@/design-system'
 import styles from './EmailDetailsPanel.module.css'
 import type { EmailMessageKind, EmailWorkspaceDetail, EmailWorkspaceRow } from '@/lib/api/email-gate-emails'
+import { formatDisplayStamp } from '@/i18n/formats'
 
 type EmailKindSource = Pick<EmailWorkspaceRow, 'message_kind' | 'direction'>
 
@@ -73,10 +74,7 @@ export function formatEmailMessageTime(value: unknown): string {
   if (!value || typeof value !== 'string') return 'Kein Datum'
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return 'Kein Datum'
-  return date.toLocaleString('de-AT', {
-    timeZone: 'Europe/Vienna', year: 'numeric', month: '2-digit', day: '2-digit',
-    hour: '2-digit', minute: '2-digit', hour12: false,
-  })
+  return formatDisplayStamp(null, date)
 }
 
 export function EmailMessageSummary({ summary }: { summary: string | null | undefined }) {

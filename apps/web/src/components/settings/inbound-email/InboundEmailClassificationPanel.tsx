@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useRef, useState } from 'react'
-import { useFormatter, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import {
   Alert,
   Badge,
@@ -31,7 +31,6 @@ import { formatDateTime } from './messages'
 
 export function InboundEmailClassificationPanel() {
   const t = useTranslations('email.classification')
-  const formatter = useFormatter()
   const [reasons, setReasons] = useState<ClassificationReasonsResponse | null>(null)
   const [rules, setRules] = useState<ClassificationRulesResponse | null>(null)
   const [name, setName] = useState('')
@@ -206,10 +205,10 @@ export function InboundEmailClassificationPanel() {
                       <p className={styles.text}>
                         {t(rule.field)}: {label(rule)}
                       </p>
-                      <p className={styles.meta}>{formatDateTime(formatter, rule.created_at)}</p>
+                      <p className={styles.meta}>{formatDateTime(rule.created_at)}</p>
                       {rule.status === 'revoked' ? (
                         <p className={styles.meta}>
-                          {t('revoked')} · {formatDateTime(formatter, rule.revoked_at)}
+                          {t('revoked')} · {formatDateTime(rule.revoked_at)}
                         </p>
                       ) : null}
                     </div>

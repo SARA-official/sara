@@ -113,7 +113,8 @@ async function answer(who: Person, thread: string, rounds: Rounds) {
   const result = await as(who, () => runCanonicalTurn({ tenantId: who.tenantId, agentId: turn.agent_id, requestedByUserId: who.userId, source: 'manual', sourceType: 'chat',
     sourceEntityId: thread, chatThreadId: thread, chatSourceMessageId: turn.user_message_id, chatTurnId: turn.id, agentSessionId: turn.agent_session_id } as never))
   const { rows: [after] } = await admin.query('SELECT status, terminal_reason, final_message_id FROM chat_turn WHERE id = $1', [turn.id])
-  const { rows: [stored] } = await admin.query(`SELECT content, message_key, message_params FROM chat_messages WHERE chat_turn_id = $1 AND role = 'assistant'`, [turn.id])
+  // What the turn ended with: her answer, or the line of the system where she wrote none.
+  const { rows: [stored] } = await admin.query('SELECT content, message_key, message_params FROM chat_messages WHERE id = $1', [after.final_message_id])
   return { start: model.shown[0] ?? '', shown: [...model.shown], status: result.status, turn: after, stored }
 }
 async function ask(who: Person, thread: string, text: string, rounds: Rounds) {

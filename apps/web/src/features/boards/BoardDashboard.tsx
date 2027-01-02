@@ -6,6 +6,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import { StatTile } from '@/design-system'
 import { formatCivilDate, isCivilDate } from '@/lib/boards/date-view/dateMath'
 import styles from './calendar/BoardDateView.module.css'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 export interface BoardDashboardProps {
   readonly metrics?: BoardQueryMetricsSection
@@ -27,11 +28,8 @@ function bucketLabel(
 
   const instant = new Date(key)
   if (Number.isNaN(instant.valueOf())) return key
-  return new Intl.DateTimeFormat(locale, {
-    dateStyle: 'medium',
-    ...(fieldType === 'datetime' ? { timeStyle: 'short' as const } : {}),
-    timeZone,
-  }).format(instant)
+  if (fieldType === 'datetime') return formatDisplayStamp(locale, instant, timeZone, { style: STAMP.medium, plain: true })
+  return new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeZone }).format(instant)
 }
 
 function metricValue(

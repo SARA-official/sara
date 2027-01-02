@@ -208,6 +208,11 @@
   animation: chat-scene-flap-open 3.4s linear 0.9 both;
 }
 
+/* The pocket an opened thing comes out of. It carries the sign of the area. */
+.pocket {
+  fill: hsl(var(--chat-stage-raised));
+}
+
 .front {
   fill: hsl(var(--sara-color-accent-sand) / 55%);
   transform: skewX(-9deg) scaleY(0.86);

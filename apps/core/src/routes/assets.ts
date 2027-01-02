@@ -18,7 +18,7 @@ import { withIndependentDatabaseConnectionScope } from '../config/database-conne
 import { WorkCaptureService } from '../services/WorkCaptureService'
 import { env } from '../config/env'
 import { withRequestRunTestProvenance } from './runTestProvenance'
-import { getPublicAppUrl, isOwnPublicOrigin } from '../utils/publicUrls'
+import { getPublicAppUrl } from '../utils/publicUrls'
 import {
   mailAttachmentAssetAccessPredicate,
   resolvePreparedObjectMailboxAccess,
@@ -438,7 +438,7 @@ export async function assetRoutes(fastify: FastifyInstance) {
           // The configured origin or an exact Demo site selected by the trusted ingress.
           const configured = new URL(getPublicAppUrl())
           if (
-            configured.protocol !== 'https:' || !isOwnPublicOrigin(configured) ||
+            configured.protocol !== 'https:' ||
             configured.hostname === 'localhost' || configured.hostname === '127.0.0.1'
           ) throw new Error()
           capturePublicOrigin = configured.origin

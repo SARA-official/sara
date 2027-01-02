@@ -44,11 +44,12 @@ import {
   OperationsPage,
   ops,
 } from '../../../_parts/OperationsParts'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 function formatDateTime(value?: string | null): string {
   if (!value) return 'not recorded'
   const date = new Date(value)
-  return Number.isNaN(date.getTime()) ? value : date.toLocaleString()
+  return Number.isNaN(date.getTime()) ? value : formatDisplayStamp(null, date, undefined, { style: STAMP.full })
 }
 
 function formatPercent(value: string | number | null | undefined): string {

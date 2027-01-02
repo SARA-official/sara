@@ -17,6 +17,7 @@ import {
 } from '@/design-system'
 import { request, type Result, type RunStatus } from './api'
 import ui from './playground.module.css'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 export type HistoryEntry = {
   id: string
@@ -307,7 +308,7 @@ export function RunHistory({
     const date = entry.createdAt === null ? null : new Date(entry.createdAt)
     const timestamp =
       date && Number.isFinite(date.valueOf())
-        ? date.toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' })
+        ? formatDisplayStamp(locale, date, undefined, { style: STAMP.medium, plain: true })
         : undefined
     return [
       timestamp,

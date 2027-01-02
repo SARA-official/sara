@@ -36,6 +36,7 @@ import {
 } from '@/lib/api/mail-routine'
 import { isWorkspaceAdminTenant } from '@/components/settings/settings-route-policy'
 import styles from './processes.module.css'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 type Translate = ReturnType<typeof useTranslations>
 type Flags = Record<string, boolean>
@@ -487,11 +488,7 @@ export function MailRoutineProcessSettingsEditor({ onChanged }: { onChanged?: ()
   const updatedAt = response?.settings.updated_at
   const updatedDate = updatedAt ? new Date(updatedAt) : null
   const updatedAtText = updatedDate && !Number.isNaN(updatedDate.getTime())
-    ? new Intl.DateTimeFormat(locale, {
-        dateStyle: 'medium',
-        timeStyle: 'short',
-        timeZone,
-      }).format(updatedDate)
+    ? formatDisplayStamp(locale, updatedDate, timeZone, { style: STAMP.medium, plain: true })
     : t('mailRoutine.notSaved')
 
   const save = async () => {
@@ -882,10 +879,7 @@ export function useLastRunText(): (entry: ProcessCatalogEntry, t: Translate) => 
       if (!entry.last_run_at) return known ? t('lastRun.never') : '?'
       const date = new Date(entry.last_run_at)
       if (Number.isNaN(date.getTime())) return '?'
-      const when = new Intl.DateTimeFormat(locale, {
-        dateStyle: 'medium',
-        timeStyle: 'short',
-      }).format(date)
+      const when = formatDisplayStamp(locale, date, undefined, { style: STAMP.medium, plain: true })
       const resultKey = entry.last_run_result ? `lastRun.result.${entry.last_run_result}` : null
       return resultKey && t.has(resultKey) ? `${when} · ${t(resultKey)}` : when
     },

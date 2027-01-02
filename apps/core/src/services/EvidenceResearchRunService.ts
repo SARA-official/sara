@@ -4,7 +4,7 @@ import { findAppliedFinishNowReceipt } from '../db/repositories/agentSessionEven
 import * as agentSessionRepository from '../db/repositories/agentSession'
 import crypto from 'crypto'
 import { STATUS_TRANSLATION_KEY } from '@sara/contracts'
-import { evidenceResearchHandoffSemanticFields } from './chat/chatSemanticMessages'
+import { evidenceResearchHandoffSemanticFields, runFailedSemanticFields } from './chat/chatSemanticMessages'
 import { sql, type Kysely } from 'kysely'
 import { getDatabase, type Database } from '../config/database'
 import { getWorkPlannerQueue } from '../queues'
@@ -2693,7 +2693,8 @@ export class EvidenceResearchRunService {
           .values({
             id: crypto.randomUUID(),
             thread_id: failedRun.thread_id,
-            role: 'assistant',
+            role: 'system',
+            ...runFailedSemanticFields('research_not_started'),
             content: buildFailureContent({
               question: failedRun.question,
               message: input.message,
@@ -2701,7 +2702,7 @@ export class EvidenceResearchRunService {
             reasoning_content: null,
             used_snippets: null,
             sources: jsonb([{ kind: 'evidence_research_run', research_run_id: failedRun.id }]),
-            message_params: withChatSender({}, { class: 'self' }),
+            message_params: withChatSender(runFailedSemanticFields('research_not_started').message_params, { class: 'machine' }),
             agent_session_id: null,
             agent_session_run_id: null,
             created_at: now,

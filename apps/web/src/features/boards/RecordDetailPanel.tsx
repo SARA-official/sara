@@ -83,6 +83,7 @@ import {
 } from '@/lib/api/objects'
 import { useBoardPropertyVisibility } from './useBoardPropertyVisibility'
 import styles from './RecordDetailPanel.module.css'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 /**
  * BRD-M08 — the generic, schema-driven record detail and custom-record collaboration surface.
@@ -739,7 +740,7 @@ export function RecordDetailPanel({
                             <p className={styles.note}>
                               {t(`history.actor.${entry.actor}`)} ·{' '}
                               <time dateTime={entry.occurred_at}>
-                                {new Date(entry.occurred_at).toLocaleString(locale)}
+                                {formatDisplayStamp(locale, entry.occurred_at, undefined, { style: STAMP.full, plain: true })}
                               </time>
                             </p>
                           </li>
@@ -1129,7 +1130,7 @@ function RecordDetailCollaboration({
                   </p>
                 ) : null}
                 <time className={styles.note} dateTime={comment.created_at}>
-                  {new Date(comment.created_at).toLocaleString(locale)}
+                  {formatDisplayStamp(locale, comment.created_at, undefined, { style: STAMP.full, plain: true })}
                 </time>
               </li>
             ))}

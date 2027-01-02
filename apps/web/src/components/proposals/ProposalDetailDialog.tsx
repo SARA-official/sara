@@ -18,7 +18,6 @@ import {
   TabsTrigger,
   Textarea,
 } from '@/design-system'
-import { formatDateTime } from '@/lib/utils-date'
 import {
   editProposal,
   addProposalFeedback,
@@ -26,6 +25,7 @@ import {
 } from '@/lib/api/proposals'
 import { isFlorenceEmailFollowupProposal, PROPOSAL_STATUS_TONE } from './ProposalCard'
 import styles from './proposals.module.css'
+import { formatDateTime } from '@/lib/utils-date'
 
 interface ProposalDetailDialogProps {
   proposal: Proposal

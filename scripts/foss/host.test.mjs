@@ -46,7 +46,7 @@ test('configure refuses a foreign address, and data whose passwords it does not 
   const { home, run, state } = machine('[[ "$1 $2" == "volume ls" ]] && echo sara-foss_db; exit 0')
   try {
     assert.notEqual(run(['configure', 'http://sara.example.test']).status, 0)
-    assert.match(run(['configure', 'https://demo.getsara.pro']).stderr, /hosted SARA environment/u)
+    assert.match(run(['configure', 'https://demo.hosted-sara.example']).stderr, /hosted SARA environment/u)
     assert.match(run(['configure']).stderr, /holds data of an earlier installation/u)
     assert.ok(!readdirSync(state).includes('install.env'))
   } finally { rmSync(home, { recursive: true }) }

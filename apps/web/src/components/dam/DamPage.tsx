@@ -69,6 +69,7 @@ import {
   type DamDetailDraft,
 } from './DamDetailInspector'
 import styles from './DamPage.module.css'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 type UploadFormState = {
   title: string
@@ -230,7 +231,7 @@ function formatBytes(value: number | string | null | undefined): string {
 function formatDate(value: string, locale: string): string {
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return value
-  return date.toLocaleString(locale)
+  return formatDisplayStamp(locale, date, undefined, { style: STAMP.full, plain: true })
 }
 
 function formatShortDate(value: string, locale: string): string {

@@ -88,14 +88,14 @@ node --input-type=module - "$command" <<'JS'
 const names = ['PUBLIC_URL', 'APP_PUBLIC_URL', 'NEXT_PUBLIC_APP_URL', 'SUPABASE_URL', 'DATABASE_URL', 'REDIS_URL',
   'PLATFORM_ADMIN_DATABASE_URL', 'SARA_DB_V1_DATABASE_URL', 'NEXT_PUBLIC_SUPABASE_URL',
   'NEXT_PUBLIC_API_URL', 'API_URL', 'SARA_CORE_API_URL', 'SARA_FOSS_PROVIDER_POLICY_DATABASE_URL']
-const hosted = new Set(['getsara.pro', 'app.getsara.pro', 'api.getsara.pro', 'demo.getsara.pro',
-  'board.getsara.pro', 'dev.getsara.pro', 'legacy.getsara.pro'])
+const hosted = new Set(['hosted-sara.example', 'app.hosted-sara.example', 'api.hosted-sara.example', 'demo.hosted-sara.example',
+  'board.hosted-sara.example', 'dev.hosted-sara.example', 'legacy.hosted-sara.example'])
 for (const name of names) {
   const value = process.env[name]
   if (!value) continue
   let url
   try { url = new URL(value) } catch { throw new Error(`${name} must be a URL.`) }
-  if (hosted.has(url.hostname.toLowerCase()) || url.hostname.toLowerCase().endsWith('.getsara.pro'))
+  if (hosted.has(url.hostname.toLowerCase()) || url.hostname.toLowerCase().endsWith('.hosted-sara.example'))
     throw new Error(`${name} points to a hosted SARA environment.`)
   if ((process.env.SARA_FOSS_PROFILE === 'regular' || process.argv[2] === 'onboarding') && ['DATABASE_URL', 'PLATFORM_ADMIN_DATABASE_URL',
     'SARA_DB_V1_DATABASE_URL', 'SARA_FOSS_PROVIDER_POLICY_DATABASE_URL'].includes(name) &&

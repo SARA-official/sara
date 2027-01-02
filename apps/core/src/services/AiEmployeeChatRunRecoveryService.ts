@@ -32,6 +32,7 @@ import {
   updateChatThreadForCurrentRun,
 } from './chat/ChatRunStateFence'
 import { chatTurnLifecycleService } from './chat/ChatTurnLifecycleService'
+import { runEndNotice } from '../db/operations/runEndNotice'
 import { runFailedSemanticFields, providerFailedSemanticFields, chatProviderFailureContent, supersedeBackgroundHandoff, type ChatProviderFailure, type ChatRunFailureLimit, type ChatSemanticMessageFields, type ChatPreparationFailureNotice, preparationFailedSemanticFields, chatReplyRetainedCopy } from './chat/chatSemanticMessages'
 import { recoverPresentationCompletionWakes } from './chat/PresentationCompletionDeliveryService'
 import { getCapturedRuntimeEnvironment } from '../config/runtimeEnvironment'
@@ -679,15 +680,17 @@ async function insertRecoveryMessage(params: {
   const afterSourceMessageAt = sourceMessage?.created_at ?? null
 
   if (params.runId) {
+    // A reply of the run, or the line of the system that already ended it. There is never a second line.
     const existing = await params.db
       .selectFrom('chat_messages')
-      .select(['id', 'content'])
+      .select(['id', 'content', 'role'])
       .where('thread_id', '=', params.threadId)
-      .where('role', '=', 'assistant')
+      .where(eb => eb.or([eb('role', '=', 'assistant'), runEndNotice('chat_messages')]))
       .where('semantic_type', 'is distinct from', 'understanding')
       .where('agent_session_run_id', '=', params.runId)
       .executeTakeFirst()
     if (existing) {
+      if (existing.role === 'system') return
       const content = existing.content ?? ''
       const isRecoverablePlaceholder =
         content.trim() === '' ||
@@ -698,12 +701,13 @@ async function insertRecoveryMessage(params: {
       await params.db
         .updateTable('chat_messages')
         .set({
+          role: 'system',
           content: params.message,
           reasoning_content: null,
           used_snippets: sql`'[]'::jsonb` as any,
           sources: sql`'[]'::jsonb` as any,
           ...semanticFields,
-          message_params: withChatSender(semanticFields.message_params, { class: 'self' }),
+          message_params: withChatSender(semanticFields.message_params, { class: 'machine' }),
         })
         .where('id', '=', existing.id)
         .execute()
@@ -739,12 +743,13 @@ async function insertRecoveryMessage(params: {
       await params.db
         .updateTable('chat_messages')
         .set({
+          role: 'system',
           content: params.message,
           reasoning_content: null,
           used_snippets: sql`'[]'::jsonb` as any,
           sources: sql`'[]'::jsonb` as any,
           ...semanticFields,
-          message_params: withChatSender(semanticFields.message_params, { class: 'self' }),
+          message_params: withChatSender(semanticFields.message_params, { class: 'machine' }),
         })
         .where('id', '=', existing.id)
         .execute()
@@ -757,7 +762,7 @@ async function insertRecoveryMessage(params: {
     .values({
       id: crypto.randomUUID(),
       thread_id: params.threadId,
-      role: 'assistant',
+      role: 'system',
       content: params.message,
       reasoning_content: null,
       used_snippets: sql`'[]'::jsonb` as any,
@@ -765,7 +770,7 @@ async function insertRecoveryMessage(params: {
       agent_session_id: params.sessionId,
       agent_session_run_id: params.runId,
       ...semanticFields,
-      message_params: withChatSender(semanticFields.message_params, { class: 'self' }),
+      message_params: withChatSender(semanticFields.message_params, { class: 'machine' }),
       created_at: new Date(),
     })
     .returning(['id'])

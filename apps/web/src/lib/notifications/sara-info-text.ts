@@ -13,6 +13,7 @@ import type { UserNotification } from '@/lib/api/notifications'
  */
 
 import { humanizeInfoText } from '@sara/contracts/src/sara-info-text'
+import { formatDisplayStamp } from '@/i18n/formats'
 export { humanizeInfoText, type HumanizeContext } from '@sara/contracts/src/sara-info-text'
 
 const REASON_CODES = new Set(['worker_failed', 'wake_start_unconfirmed'])
@@ -43,7 +44,7 @@ export function useSaraInfoText(): SaraInfoText {
   const formatTime = (iso: string) => {
     const date = new Date(iso)
     if (Number.isNaN(date.getTime())) return ''
-    return new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: zone }).format(date)
+    return formatDisplayStamp(locale, date, zone, { style: { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }, plain: true })
   }
   const relative = (iso: string) => {
     const minutes = Math.round((new Date(iso).getTime() - Date.now()) / 60_000)

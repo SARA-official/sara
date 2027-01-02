@@ -5,6 +5,7 @@ import { readMemoryNeighborSourcesPage } from '../../db/repositories/atomicUnitM
 import {
   readSourcesWithoutVector, readUnitsWithoutVector, rememberVectorsRequested, type SearchMember,
 } from '../../db/operations/knowledgeSearchPreparation'
+import { availableEmbeddingSources } from './PreparedSourceVisibility'
 import { EMBEDDING_JOB_VERSION, PreparedRetrievalPipelineService } from './PreparedRetrievalPipelineService'
 
 /** Never the text of an error: it can name an entry. */
@@ -65,14 +66,14 @@ export async function catchUpEmbeddings(
       for (const row of page.rows) sources.add(row.source_object_ref_id)
       after = page.next
     }
-    for (const objectRefId of sources) await attempt(() => pipeline.ensureRepresentations({ tenantId, objectRefId }))
+    for (const objectRefId of await availableEmbeddingSources(db, member, [...sources])) await attempt(() => pipeline.ensureRepresentations({ tenantId, objectRefId }))
     at.after = units.at(-1)!
   }
   for (;;) {
     if (!proceed()) return at
     const { ids, next } = await readSourcesWithoutVector(db, member, { jobVersion: EMBEDDING_JOB_VERSION, ...current }, at.after, 200)
     if (!next) break
-    for (const objectRefId of ids) await attempt(() => pipeline.ensureNext({ tenantId, objectRefId }))
+    for (const objectRefId of await availableEmbeddingSources(db, member, ids)) await attempt(() => pipeline.ensureNext({ tenantId, objectRefId }))
     at.after = next
   }
   // Only resume receipts waiting for this member's key. The pass rechecks the source and

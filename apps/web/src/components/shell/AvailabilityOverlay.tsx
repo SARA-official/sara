@@ -1,12 +1,13 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { useFormatter, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import { Alert, AlertDescription, AlertTitle, Button } from '@/design-system'
 import { getApiBaseUrl } from '@/lib/api-config'
 import { API_TRANSPORT_FAILURE_EVENT } from '@/lib/api/read-retry'
 import { runWithRequestDeadline } from '@/lib/api/request-deadline'
 import styles from './AvailabilityOverlay.module.css'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 const PROBE_INTERVAL_MS = 5_000
 // Match the product's brief success notice.
@@ -41,7 +42,6 @@ async function readProbe<T>(url: string, signal: AbortSignal): Promise<T | null>
 
 export function AvailabilityOverlay() {
   const t = useTranslations('common.availability')
-  const format = useFormatter()
   const [notice, setNotice] = useState<Notice | null>(null)
   const recovered = notice?.kind === 'recovered'
 
@@ -132,7 +132,7 @@ export function AvailabilityOverlay() {
   const startedAt = outage ? new Date(Number.isFinite(publishStart) ? publishStart : outage.since) : null
   const label = recovered ? t('recovered') : outage ? t(updating ? 'updating' : 'unreachable') : ''
   const since = startedAt
-    ? t('since', { time: format.dateTime(startedAt, { dateStyle: 'short', timeStyle: 'short' }) })
+    ? t('since', { time: formatDisplayStamp(null, startedAt, undefined, { style: STAMP.short, plain: true }) })
     : ''
 
   return (

@@ -28,6 +28,7 @@ import {
 
 import { AdminPage } from '../AdminPage'
 import styles from '../admin.module.css'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 const REGISTRY = { href: '/admin/tenants', label: 'Tenant registry' }
 
@@ -37,7 +38,7 @@ function inviteUrl(token: string): string {
 
 function formatDate(value: string | null): string {
   if (!value) return '—'
-  return new Date(value).toLocaleString()
+  return formatDisplayStamp(null, value, undefined, { style: STAMP.full })
 }
 
 export function TenantDetail({ tenantId }: { tenantId: string }) {

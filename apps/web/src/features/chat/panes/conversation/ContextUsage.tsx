@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import type { ChatRunDetails } from '@/lib/api/chat-run-details'
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/design-system'
 import styles from './ContextUsage.module.css'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 /** Both surfaces read the exact same saved occupancy; a run sum is never a substitute. */
 export function contextUsageValues(tokens: ChatRunDetails['tokens'], locale: string) {
@@ -67,7 +68,7 @@ export function CompactionDetails({
                     <p>
                       {t('compactionAt', {
                         time: entry.occurred_at
-                          ? new Date(entry.occurred_at).toLocaleString(locale)
+                          ? formatDisplayStamp(locale, entry.occurred_at, undefined, { style: STAMP.full, plain: true })
                           : '–',
                       })}
                     </p>

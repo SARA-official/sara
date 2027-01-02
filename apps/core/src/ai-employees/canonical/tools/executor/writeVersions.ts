@@ -7,6 +7,7 @@
 // two counts as seen.
 import { sql, type Kysely } from 'kysely'
 import type { Database } from '../../../../config/database'
+import { COMPANY_LIST_NAMES } from '../../../../records/company/fields'
 import { CHANGED_BY_OTHERS, readRecordsSeenInChat, recordsClosedToChat } from '../../../../db/operations/chatSeenRecords'
 import {
   shouldInjectExpectedResultUpdatedAt, shouldInjectExpectedSubtaskUpdatedAt, shouldInjectExpectedTaskUpdatedAt,
@@ -27,6 +28,7 @@ const ownerOf = new WeakMap<ChangedField, { kind: Kind; id: string }>()
 /** Fields that are stored under another name. For the rest the receipt says that it does not show the old value. */
 const storedAs: Record<string, (row: Payload) => unknown> = {
   'contact.email': row => object(row.contacts) ? row.contacts.email ?? null : null, 'contact.phone': row => object(row.contacts) ? row.contacts.phone ?? null : null,
+  'task.contact_id': row => row.person_id ?? row.contact_id ?? null,
 }
 
 const tables = { task: 'task', contact: 'person', company: 'company', initiative: 'initiative' } as const
@@ -85,7 +87,8 @@ function targetOf(tool: string, payload: Payload): Target | undefined {
   // A company link is checked by its own version, never by the one of the contact.
   if (tool === 'crm_contact_update') return { kind: 'contact', ids: list(payload.contact_id), checkedByWriter: payload.company_link === undefined,
     overwrites: payload.channel_add !== undefined ? {} : without(payload, 'contact_id', 'replacement_intent', 'record_version') }
-  if (tool === 'company_update') return { kind: 'company', ids: list(payload.company_id), overwrites: without(payload, 'company_id', 'source_refs'), checkedByWriter: false }
+  // A list of a company adds or names its entry itself, so there is no old value of the whole list to name.
+  if (tool === 'company_update') return { kind: 'company', ids: list(payload.company_id), overwrites: without(payload, 'company_id', 'source_refs', ...COMPANY_LIST_NAMES), checkedByWriter: false }
   if (tool === 'initiative_update') return { kind: 'initiative', ids: list(payload.initiative_id), overwrites: without(payload, 'initiative_id', 'replace_quote'), checkedByWriter: false }
   return undefined
 }
@@ -138,6 +141,19 @@ async function seenVersions(input: CanonicalAgentExecutorInput, db: Db, { kind, 
     for (const field of changed) if (!ownerOf.has(field)) ownerOf.set(field, { kind, id })
   }
   return { versions, changed }
+}
+
+/** Her own write touches a second record, such as the contact a new company is linked to. What she had seen of it then
+ * still counts as seen, unless somebody else had changed it before her write. */
+export async function carryingSeen<Result>(input: CanonicalAgentExecutorInput, db: Db, kind: Kind, id: string,
+  isRead: (tool: string) => boolean, write: () => Promise<Result>): Promise<Result> {
+  const scope = scopeOf(input)
+  const unchanged = Boolean(scope) && inChat(input) && await seenVersions(input, db, { kind, ids: [id], overwrites: {}, checkedByWriter: false }, isRead)
+    .then(() => true, () => false)
+  const result = await write()
+  const row = unchanged ? (await current(db, input.tenantId, kind, [id]).catch(() => undefined))?.get(id.toLowerCase()) : undefined
+  if (row) (getReferenceStore(input).seenVersions ??= new Map()).set(keyOf(kind, id), { version: versionOf(kind, row), at: Math.max(Date.now(), moment(row.updated_at)?.getTime() ?? 0), scope: scope! })
+  return result
 }
 
 /** The tool of the project management compares only the words it replaces. Did somebody else change the order since this

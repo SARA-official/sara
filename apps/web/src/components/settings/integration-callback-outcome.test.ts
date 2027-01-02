@@ -104,7 +104,9 @@ describe('readConnectionCallbackOutcome', () => {
   it('explains invalid_oauth_state instead of echoing the raw code (F-A6)', () => {
     const outcome = readConnectionCallbackOutcome({ error: 'invalid_oauth_state' })
     expect(outcome?.tone).toBe('error')
-    expect(outcome?.title).toContain('demo.getsara.pro')
+    expect(outcome?.title).toBe('Sign-in is no longer valid')
+    // The banner must fit every installation, so it names no address.
+    expect(`${outcome?.title} ${outcome?.detail}`).not.toMatch(/https?:|\.[a-z]{2,}\b/u)
     expect(outcome?.detail).toContain('Nothing was changed')
     expect(outcome?.detail).not.toContain('invalid_oauth_state')
   })

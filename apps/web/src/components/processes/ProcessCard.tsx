@@ -45,6 +45,7 @@ import {
   type VoiceInputModelCapability,
 } from '@/lib/api/ai-runtime'
 import styles from './processes.module.css'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 /** Unknown is a bare question mark, never a sentence. A field that does not apply is a dash. */
 const UNKNOWN = '?'
@@ -299,11 +300,7 @@ function CalendarSyncFacts({ entry, t }: { entry: ProcessCatalogEntry; t: Transl
   if (!facts) return null
   const format = (iso: string | null) =>
     iso
-      ? new Intl.DateTimeFormat(locale, {
-          dateStyle: 'medium',
-          timeStyle: 'medium',
-          timeZone: 'Europe/Vienna',
-        }).format(new Date(iso))
+      ? formatDisplayStamp(locale, iso, undefined, { style: STAMP.mediumSeconds, plain: true })
       : UNKNOWN
   const number = (value: number | null) => (value === null ? UNKNOWN : String(value))
   return (

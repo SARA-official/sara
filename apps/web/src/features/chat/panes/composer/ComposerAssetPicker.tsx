@@ -20,7 +20,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import { Button, SaraIcon } from '@/design-system'
 import { assetsAPI, type AssetListItem } from '@/lib/api/assets'
 import { formatClockTime, formatFileSize } from '@/lib/file-size'
-import { formatDisplayDate, formatDisplayTime } from '@/i18n/formats'
+import { formatDisplayStamp } from '@/i18n/formats'
 import { DEFAULT_UI_LOCALE, isUiLocale } from '@/i18n/config'
 
 import type { ChatAssetPick } from '../../data/use-chat-asset-picks'
@@ -276,8 +276,7 @@ export function ComposerAssetPickerPanel({
             ? t('composer.palette.assetPicker.copies', { count: assets.length })
             : null,
           t('composer.palette.assetPicker.addedAt', {
-            date: formatDisplayDate(locale, asset.created_at),
-            time: formatDisplayTime(locale, asset.created_at),
+            stamp: formatDisplayStamp(locale, asset.created_at, undefined, { separator: ' · ' }),
           }),
         ]
           .filter(Boolean)
@@ -322,8 +321,7 @@ export function ComposerAssetPickerPanel({
                       <span className={styles.name}>{copy.original_filename}</span>
                       <span className={styles.detail}>
                         {t('composer.palette.assetPicker.addedAt', {
-                          date: formatDisplayDate(locale, copy.created_at),
-                          time: formatDisplayTime(locale, copy.created_at),
+                          stamp: formatDisplayStamp(locale, copy.created_at, undefined, { separator: ' · ' }),
                         })}
                       </span>
                     </button>

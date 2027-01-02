@@ -1,7 +1,7 @@
 /** `turn_message_id`: the stored state of exactly one turn, read by a chat whose stream may have fallen silent. */
 import Fastify from 'fastify'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { as, DENIED, fakeDatabase, OWNER, PRIVATE_THREAD, TENANT } from './thread-menu.test-fixture'
+import { as, DENIED, fakeDatabase, MEMBER, OWNER, PRIVATE_THREAD, SHARED_THREAD, TENANT, THREADS } from './thread-menu.test-fixture'
 
 const fake = vi.hoisted(() => {
   process.env.DATABASE_URL ??= 'postgres://unit:unit@127.0.0.1:1/unit'
@@ -63,5 +63,39 @@ describe('GET /:id?turn_message_id', () => {
     const result = await get(`/${id}?turn_message_id=${QUESTION}`, headers)
     expect(result.status).toBe(404)
     expect(fake.current.executed.some((query: { sql: string }) => isTurnRead(query.sql))).toBe(false)
+  })
+})
+
+
+describe('cold chat open', () => {
+  const run = '60000000-0000-4000-8000-000000000003'
+  const byRun = (sql: string) => sql.includes('from "chat_turn"') && sql.includes('"active_run_id" = ')
+  async function open(actor: string, patch: Record<string, unknown> = {}) {
+    await get('/' + SHARED_THREAD, as(actor))
+    fake.current.reset()
+    fake.current.respond((sql: string) => sql.startsWith('select * from "chat_threads"'), () => [{
+      ...THREADS.find(t => t.id === SHARED_THREAD), agent_status: 'processing', last_agent_run_id: run,
+    }])
+    fake.current.respond(byRun, () => [{ thread_id: SHARED_THREAD, requested_by_user_id: OWNER,
+      active_run_id: run, user_message_id: QUESTION, status: 'running', final_message_id: null, ...patch }])
+    return get('/' + SHARED_THREAD, as(actor))
+  }
+
+  it('identifies the active question to its requester without a prior watch', async () => {
+    const result = await open(OWNER)
+    expect(result.status).toBe(200)
+    expect(result.body.turn).toEqual({ user_message_id: QUESTION, status: 'running', final_message_id: null })
+    expect(fake.current.executed.find((query: { sql: string }) => byRun(query.sql)).parameters)
+      .toEqual(expect.arrayContaining([TENANT, run]))
+  })
+
+  it('never identifies another member’s turn or an ended, stopped or unrelated turn', async () => {
+    for (const [actor, patch] of [[MEMBER, {}], [OWNER, { requested_by_user_id: MEMBER }],
+      [OWNER, { thread_id: PRIVATE_THREAD }], [OWNER, { status: 'queued' }],
+      [OWNER, { cancel_requested_at: new Date() }], [OWNER, { final_message_id: ANSWER }]] as const) {
+      const result = await open(actor, patch)
+      expect(result.status).toBe(200)
+      expect(result.body).not.toHaveProperty('turn')
+    }
   })
 })

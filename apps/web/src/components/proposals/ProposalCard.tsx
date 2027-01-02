@@ -12,7 +12,6 @@ import {
   type IconName,
   type PrimitiveTone,
 } from '@/design-system'
-import { formatDateTime } from '@/lib/utils-date'
 import {
   acceptProposal,
   rejectProposal,
@@ -23,6 +22,7 @@ import {
   ProposalType,
 } from '@/lib/api/proposals'
 import styles from './proposals.module.css'
+import { formatDateTime } from '@/lib/utils-date'
 
 /** One tone per proposal state; the label always names the state as well. */
 export const PROPOSAL_STATUS_TONE: Record<ProposalStatus, PrimitiveTone> = {

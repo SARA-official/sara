@@ -556,8 +556,9 @@ async function replyToThoughtOrigin(db: Kysely<Database>, scope: ThoughtScope, t
   }))
   const message = await db.insertInto('chat_messages').values({
     id: randomUUID(), thread_id: thread.id, role: 'assistant', semantic_type: 'plain',
-    content: `SARA (Proactive) zu «${thought.title}»: ${reply}`, reasoning_content: null,
-    message_params: withChatSender({ proactive_topic_number: thought.n }, { class: 'self' }),
+    content: reply, reasoning_content: null,
+    // Which background topic speaks is said by the server, beside the model's words.
+    message_params: withChatSender({ proactive_topic_number: thought.n, proactive_topic_title: thought.title }, { class: 'self' }),
     used_snippets: jsonbArray([]), sources: jsonbArray(sources),
     agent_session_id: null, agent_session_run_id: null, chat_turn_id: null, created_at: new Date(),
   }).returning('id').executeTakeFirstOrThrow()

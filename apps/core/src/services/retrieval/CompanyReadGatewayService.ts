@@ -2,6 +2,7 @@ import { sql, type Kysely, type Transaction } from 'kysely'
 import { getDatabase, type Database } from '../../config/database'
 import { getWorkspaceBookReadStatementTimeoutMs } from '../../config/searchTimeouts'
 import { normalizeEmailAddress, contactNameWords } from './EmailRetrievalGatewayService'
+import { readCompanyProfile } from '../../records/company/readProfile'
 
 import {
   openReadCursor,
@@ -97,7 +98,10 @@ export interface CompanyContactPair {
 
 export interface CompanySourceRef { ref: string; run_id: string; step_id: string }
 
-export interface CompanyDetailRecord extends CompanyPreview {
+export interface CompanyDetailRecord extends CompanyPreview, Partial<Awaited<ReturnType<typeof readCompanyProfile>>> {
+  relationship_type?: string | null
+  organisation_kind?: string | null
+  is_active?: boolean
   services?: string[]
   source_refs?: CompanySourceRef[]
   structured_fields_omitted?: { services: number; source_refs: number }
@@ -161,6 +165,9 @@ type CompanyBookRow = {
 }
 
 type CompanyDetailRow = CompanyBookRow & {
+  relationship_type?: string | null
+  organisation_kind?: string | null
+  is_active?: boolean
   contacts: unknown
   services?: unknown
   source_refs?: unknown
@@ -437,7 +444,7 @@ export class CompanyReadGatewayService {
 
       const scanStartedAt = Date.now()
       const found = await sql<CompanyDetailRow>`
-        SELECT c.id, c.name, c.industry, c.website, c.size, c.contacts,
+        SELECT c.id, c.name, c.industry, c.website, c.size, c.contacts, c.relationship_type, c.organisation_kind, c.is_active,
                CASE WHEN jsonb_typeof(c.metadata->'vat_id')='string' THEN left(c.metadata->>'vat_id',41) END AS vat_id,
                CASE WHEN jsonb_typeof(c.metadata->'services')='array' THEN
                  (SELECT coalesce(jsonb_agg(CASE WHEN jsonb_typeof(value)='string' THEN left(value #>> '{}',301) END),'[]'::jsonb)
@@ -469,7 +476,7 @@ export class CompanyReadGatewayService {
       stageTimings.book_scan_ms = elapsedMs(scanStartedAt)
 
       const row = found.rows[0]
-      if (!row) return { row: null, people: [] as CompanyLinkedContactRow[] }
+      if (!row) return { row: null, people: [] as CompanyLinkedContactRow[], profile: undefined }
 
       input.signal?.throwIfAborted()
       const linkageStartedAt = Date.now()
@@ -497,9 +504,10 @@ export class CompanyReadGatewayService {
         ORDER BY is_primary DESC, cc.created_at DESC, p.id
         LIMIT ${MAX_DETAIL_LINKED_PEOPLE}
       `.execute(trx)
+      const profile = await readCompanyProfile(trx, input.tenantId, input.companyId, row.contacts)
       stageTimings.linkage_ms = elapsedMs(linkageStartedAt)
 
-      return { row, people: people.rows }
+      return { row, people: people.rows, profile }
     })
 
     input.signal?.throwIfAborted()
@@ -539,7 +547,12 @@ export class CompanyReadGatewayService {
         is_primary: person.is_primary === true,
         linked_at: safeIso(person.linked_at),
       })),
-      contacts: normalizeCompanyContacts(row.contacts),
+      // The addresses SARA or the page stored are listed with their label under emails; contacts carries the other shapes.
+      contacts: normalizeCompanyContacts(isRecord(row.contacts) ? { ...row.contacts, emails: undefined } : row.contacts),
+      relationship_type: row.relationship_type,
+      organisation_kind: row.organisation_kind,
+      is_active: row.is_active,
+      ...executed.profile,
       services: normalizeCompanyServices(row.services),
       source_refs: normalizeCompanySourceRefs(row.source_refs),
       structured_fields_omitted: {

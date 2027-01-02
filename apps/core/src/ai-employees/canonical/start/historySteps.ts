@@ -6,7 +6,7 @@ import type { ChatHistoryRow, StoredConversation } from '../../../db/operations/
 import type { ChatSourceKey } from '../../../db/operations/chatSource'
 import { compactTurnOriginals } from '../runtime/chatCompactionLookup'
 import { stepPair, storedViews, type StepViews, type TurnView } from '../runtime/chatStepViews'
-import { withheldStep, type Original } from '../runtime/compactedTurns'
+import { UNFINISHED_CALL, withheldStep, type Original } from '../runtime/compactedTurns'
 import { readToolFields } from '../runtime/storedCall'
 import { readContractWords } from '../runtime/withdrawnHistory'
 import { expandWorkspaceReadCalls, makeToolCallBatchMessage } from '../runtime/loopToolSupport'
@@ -55,12 +55,22 @@ export async function historySteps(db: Kysely<Database>, key: ChatSourceKey, sto
 /** Why it is missing is not known here: a right, a changed file or its store. The reader says it when it is opened. */
 const EARLIER_IMAGE = '[One earlier image is not shown here. To look at it, find the file with workspace_read (domain=document) and open it with read_mode=detail.]'
 
+/** The results of calls that the run ended on, from what was stored of each. Every call has one result, and the same
+ * stored steps give the same words in every later request. */
+function answersTo(calls: Record<string, any>[], leaves: ReturnType<typeof expandWorkspaceReadCalls>, rows: (Original | undefined)[]): ChatMessage {
+  return { role: 'user', content: JSON.stringify({ type: 'tool_results', tool_results: calls.map(call => {
+    const own = leaves.flatMap((leaf, i) => (leaf.parentToolUseId ?? leaf.id) === call.tool_use_id ? [rows[i]] : [])
+    return { tool_use_id: call.tool_use_id, tool: call.tool, payload: call.payload ?? {},
+      result: own.map(row => row?.content ?? UNFINISHED_CALL).join('\n\n'), status: own.every(row => row && !row.failed) ? 'success' : 'error' }
+  }) }) }
+}
+
 /** An unmodified batch keeps the provider's order, assistant text, reasoning and call IDs.
  * If a leaf was withdrawn, never replay the old parent, diagnostic or reasoning about it. */
 function nativeBatches(view: TurnView, results: Original[], open: ReadonlySet<string>, intact: boolean) {
   const at = new Map<string, ChatMessage[]>(), used = new Set<string>()
   const byCall = new Map(results.filter(row => row.runId === view.run && row.callId).map(row => [row.callId!, row]))
-  const leading: ChatMessage[] = []
+  const leading: ChatMessage[] = [], trailing: ChatMessage[] = []
   const order = new Map<string, number>()
   let after: ChatMessage[] | undefined = leading
   for (let i = 1; i < view.messages.length; i++) {
@@ -71,11 +81,12 @@ function nativeBatches(view: TurnView, results: Original[], open: ReadonlySet<st
       continue
     }
     after = undefined
-    const result = view.messages[i + 1]
-    if (call.role !== 'assistant' || result?.role !== 'user') continue
-    const a = readTranscriptEnvelope(call), b = readTranscriptEnvelope(result)
-    if (a?.type !== 'tool_calls' || b?.type !== 'tool_results' || !Array.isArray(a.tool_calls) ||
-        !Array.isArray(b.tool_results) || a.tool_calls.length !== b.tool_results.length) continue
+    // The run can have ended before her last calls were answered.
+    const stored = view.messages[i + 1]
+    if (call.role !== 'assistant' || stored && stored.role !== 'user') continue
+    const a = readTranscriptEnvelope(call), b = stored && readTranscriptEnvelope(stored)
+    if (a?.type !== 'tool_calls' || !Array.isArray(a.tool_calls) ||
+        stored && (b?.type !== 'tool_results' || !Array.isArray(b.tool_results) || a.tool_calls.length !== b.tool_results.length)) continue
     const leaves = expandWorkspaceReadCalls(a.tool_calls.map(item => ({
       id: item.tool_use_id as string, name: item.tool as string, payload: item.payload ?? {},
     })))
@@ -84,18 +95,24 @@ function nativeBatches(view: TurnView, results: Original[], open: ReadonlySet<st
     // execute, mail_latest and the program host store the admitted operation's
     // name. The model-side name belongs to its pair, the run and call ID bind
     // that pair to the independently authorized operation.
-    if (!rows.length || !rows.every(row => row && !row.closed && !row.disclosure && !row.argumentsWithheld && !used.has(row.stepId!)) ||
-        !a.tool_calls.every(item => b.tool_results.some((entry: { tool_use_id: string; tool: string }) =>
+    if (!rows.length || !rows.every(row => row ? !row.closed && !row.disclosure && !row.argumentsWithheld && !used.has(row.stepId!) : !stored) ||
+        b && !a.tool_calls.every(item => (b.tool_results as { tool_use_id: string; tool: string }[]).some(entry =>
           item.tool_use_id === entry.tool_use_id && item.tool === entry.tool))) continue
-    const ids = new Set(rows.map(row => row!.stepId!))
-    const first = rows[0]!
-    const clean = intact ? call : makeToolCallBatchMessage(a.tool_calls.map(item => ({
+    // A stored call is checked for words of a withdrawn result. A call of which nothing was stored was not: after a
+    // withdrawal it keeps its place without its arguments.
+    const unchecked = !intact && !stored ? new Set(leaves.flatMap((leaf, n) => rows[n] ? [] : [leaf.parentToolUseId ?? leaf.id])) : undefined
+    const asked = a.tool_calls.map(item => unchecked?.has(item.tool_use_id) ? { ...item, payload: {} } : item)
+    const result = stored ?? answersTo(asked, leaves, rows)
+    const ids = new Set(rows.flatMap(row => row?.stepId ?? []))
+    const first = rows.find(row => row)
+    const clean = intact ? call : makeToolCallBatchMessage(asked.map(item => ({
       id: item.tool_use_id, name: item.tool, payload: item.payload ?? {},
     })))
     const projected = view.sent?.projected?.find(([index]) => index === i)
     if (projected && intact) rememberHistoricalCall(clean, projected[1])
-    after = [clean, result]
-    at.set(first.stepId!, after)
+    // Nothing of it ran: no step says where it stood, and nothing came after it.
+    after = first ? [clean, result] : (trailing.push(clean, result), trailing)
+    if (first) at.set(first.stepId!, after)
     for (const id of ids) used.add(id)
     i++
   }
@@ -104,7 +121,7 @@ function nativeBatches(view: TurnView, results: Original[], open: ReadonlySet<st
   const ordered = results.filter(row => order.has(row.stepId!)).sort((a, b) => order.get(a.stepId!)! - order.get(b.stepId!)!)
   let index = 0
   for (const [i, row] of results.entries()) if (order.has(row.stepId!)) results[i] = ordered[index++]!
-  return { leading, at, used }
+  return { leading, at, used, trailing }
 }
 
 function earlierFiles(files: NonNullable<NonNullable<TurnView['sent']>['files']>, open: ReadonlySet<string>) {
@@ -130,7 +147,9 @@ export function replayTurns(parts: HistorySteps, closed: ReadonlySet<string>, ro
     const sent = view?.messages[0]?.content === row.content && !row.feedback ? view.sent : undefined
     const steps = groups.get(row.id) ?? []
     const results = steps.filter(part => part.kind === 'tool_result')
-    if (results.some(part => part.closed || part.disclosure || part.argumentsWithheld) || sent?.files?.versions.some(version => !open.has(version))) intact = false
+    // A call that failed and for whose words there never was a proof withdrew nothing.
+    if (results.some(part => part.withdrawn || part.disclosure || part.argumentsWithheld || part.closed && !part.failed) ||
+        sent?.files?.versions.some(version => !open.has(version))) intact = false
     const native = view && nativeBatches(view, results, open, intact)
     const content = sent ? [sent.header, sent.files && earlierFiles(sent.files, open),
       '## Current user message\n' + unmarkSources(row.content ?? '')].filter(Boolean).join('\n\n') : fallback
@@ -155,6 +174,7 @@ export function replayTurns(parts: HistorySteps, closed: ReadonlySet<string>, ro
         ] }),
       })
     }
+    messages.push(...native?.trailing ?? [])
     return messages
   }, { intact: () => intact })
 }

@@ -29,6 +29,7 @@ import {
   PlatformCapabilityReviewPanel,
   QualityReviewPanel,
 } from './advanced/ReviewAdvancedPanels'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 interface ReviewCenterProps {
   scope: 'tenant' | 'platform'
@@ -65,7 +66,7 @@ function formatTimestamp(
   if (!value) return t('values.notRecorded')
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return t('values.unavailable')
-  return format.dateTime(date, { dateStyle: 'medium', timeStyle: 'short' })
+  return formatDisplayStamp(null, date, undefined, { style: STAMP.medium, plain: true })
 }
 
 function statusTone(status: string): 'success' | 'warning' | 'danger' | 'neutral' {

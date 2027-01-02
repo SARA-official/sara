@@ -77,6 +77,7 @@ import {
   type WorkflowRunDetails,
   runWorkflow,
 } from '@/lib/api/workflows'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 type HatEntityType =
   | 'contact'
@@ -2587,7 +2588,7 @@ export default function HatDetailPage() {
                   ) : (
                     (historyRows.identity ?? []).map((row) => (
                       <div key={row.id} className="flex items-center justify-between gap-2">
-                        <span>{new Date(row.created_at).toLocaleString()}</span>
+                        <span>{formatDisplayStamp(null, row.created_at, undefined, { style: STAMP.full })}</span>
                         <Button
                           variant="neutral"
                           size="sm"
@@ -3481,7 +3482,7 @@ export default function HatDetailPage() {
                 <Card size="xs" className="space-y-1 text-xs">
                   {(historyRows.goals ?? []).map((row) => (
                     <div key={row.id} className="flex items-center justify-between gap-2">
-                      <span>{new Date(row.created_at).toLocaleString()}</span>
+                      <span>{formatDisplayStamp(null, row.created_at, undefined, { style: STAMP.full })}</span>
                       <Button
                         variant="neutral"
                         size="sm"
@@ -3909,7 +3910,7 @@ export default function HatDetailPage() {
                 <Card size="xs" className="space-y-1 text-xs">
                   {(historyRows.constraints ?? []).map((row) => (
                     <div key={row.id} className="flex items-center justify-between gap-2">
-                      <span>{new Date(row.created_at).toLocaleString()}</span>
+                      <span>{formatDisplayStamp(null, row.created_at, undefined, { style: STAMP.full })}</span>
                       <Button
                         variant="neutral"
                         size="sm"
@@ -4105,7 +4106,7 @@ export default function HatDetailPage() {
                 <Card size="xs" className="space-y-1 text-xs">
                   {(historyRows.operating_model ?? []).map((row) => (
                     <div key={row.id} className="flex items-center justify-between gap-2">
-                      <span>{new Date(row.created_at).toLocaleString()}</span>
+                      <span>{formatDisplayStamp(null, row.created_at, undefined, { style: STAMP.full })}</span>
                       <Button
                         variant="neutral"
                         size="sm"
@@ -4876,7 +4877,7 @@ export default function HatDetailPage() {
                         <Card key={report.id} size="sm">
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <div className="text-xs text-sara-color-text-secondary">
-                              {new Date(report.created_at).toLocaleString()}
+                              {formatDisplayStamp(null, report.created_at, undefined, { style: STAMP.full })}
                             </div>
                             <div className="flex items-center gap-2 text-xs">
                               <Badge size="xs" icon={false}>
@@ -5241,7 +5242,7 @@ export default function HatDetailPage() {
                 <Card size="xs" className="space-y-1 text-xs">
                   {(historyRows.sources ?? []).map((row) => (
                     <div key={row.id} className="flex items-center justify-between gap-2">
-                      <span>{new Date(row.created_at).toLocaleString()}</span>
+                      <span>{formatDisplayStamp(null, row.created_at, undefined, { style: STAMP.full })}</span>
                       <Button
                         variant="neutral"
                         size="sm"

@@ -10,6 +10,7 @@ import { chatHistory, type ChatHistory } from '../start/chatHistory'
 import { currentStartForTurn } from '../start/liveInput'
 import { markedAnswer, unmarkSources } from '../start/previousMarks'
 import { compactTurnOriginals, openOriginalSources, readCompactionOriginals } from './chatCompactionLookup'
+import { answerServerNotes } from '../../../services/chat/chatSemanticMessages'
 import { asTheReader } from '../start/previousReader'
 import { readTranscriptEnvelope } from './readWorkingSummary'
 import { compactClock, compactEntry, compactToolText, heldWhole, RECENT_TOKENS, recentCompactPositions, recentTokens, renderCompactHistory,
@@ -22,6 +23,8 @@ import type { Db } from './loopHelpers'
  * actual words and the current source grants, including for a subsequent compact. */
 export type CompactCut = {
   user: string; thread: string; keys: string[]; recent: number[]; fingerprint: string; note: string | null
+  /** No words of the server under the role of the assistant. A note written before keeps its history as it was sent. */
+  front?: true
   /** What the note had seen beyond the numbered places: the recent steps of its own turn, its question, and the records
    * of the start block. When one of them is withdrawn, the note goes. */
   seen?: { steps: string[]; fingerprint: string; question?: string; refs: string[]; withdrawn?: boolean }
@@ -72,8 +75,9 @@ export function conversationWords(history: ChatHistory) {
     const sender = row.feedback ? 'Feedback click' : row.sender ?? undefined
     words.push({ kind: row.role, turn, at, position: 0, messageId: row.id, content, closed, sender,
       sourceRefs: [], partial: row.partial, label: row.id === history.selected ? 'Selected answer' : undefined })
-    const line = !closed && history.parts.lines.get(row.id)
-    if (line) words.push({ kind: 'event', turn, at, position: 0, messageId: row.id, content: unmarkSources(line), sourceRefs: [] })
+    const notes = !closed && row.said ? answerServerNotes(row.said, 'en') : []
+    for (const line of [!closed && history.parts.lines.get(row.id), notes.length && 'About your answer above, the server told the user: ' + notes.join(' ')])
+      if (line) words.push({ kind: 'event', turn, at, position: 0, messageId: row.id, content: unmarkSources(line), sourceRefs: [] })
   }
   return words
 }
@@ -312,7 +316,7 @@ export function newCompact(scope: CompactScope, input: Conversation, prior?: Com
     if (recent.has(row.position)) retained.push(positions.get(id)!)
   }
   const steps = input.all.filter(row => !positions.has(key(row))).map(key)
-  const cut: CompactCut = { user: scope.userId, thread: scope.conversationId, keys, recent: retained, fingerprint: '', note: null,
+  const cut: CompactCut = { user: scope.userId, thread: scope.conversationId, keys, recent: retained, fingerprint: '', note: null, front: true,
     seen: { steps, fingerprint: seenDigest(input.all, steps), question: input.question, refs: input.startRefs ?? [] } }
   cut.fingerprint = digest(positionsOf(input, cut).originals)
   return cut
@@ -366,7 +370,7 @@ export function projectConversation(input: Conversation, cut: CompactCut) {
     renderCompactHistory({ originals, recent, note }),
   ].filter(Boolean).join('\n\n')
   const history: ChatMessage[] = [{ role: 'user', content: input.profile + prefix },
-    { role: 'assistant', content: '[End of the compacted history.]' }]
+    ...cut.front ? [] : [{ role: 'assistant' as const, content: '[End of the compacted history.]' }]]
   const visible = new Set(originals.filter(row => row.runId === input.runId && row.kind === 'tool_result').map(row => row.callId))
   const remove = new Set<number>()
   for (const batch of new Set(input.groups.values())) {
@@ -383,10 +387,10 @@ export function projectConversation(input: Conversation, cut: CompactCut) {
     if (row.runId === input.runId || following && row.turn >= following.from) continue
     const role = row.kind === 'assistant' ? 'assistant' : 'user'
     const text = compactEntry(row, seen)
-    if (history.at(-1)?.role === role) history.at(-1)!.content += '\n\n' + text
+    if (history.length > 1 && history.at(-1)?.role === role) history.at(-1)!.content += '\n\n' + text
     else history.push({ role, content: text })
   }
-  if (history.at(-1)?.role === 'user') history.push({ role: 'assistant', content: '[No separate answer.]' })
+  if (!cut.front && history.at(-1)?.role === 'user') history.push({ role: 'assistant', content: '[No separate answer.]' })
   if (following) history.push(...following.suffix)
   return { originals, recent, present, history, messages: [...history, ...authorizedTail(input, remove)] }
 }

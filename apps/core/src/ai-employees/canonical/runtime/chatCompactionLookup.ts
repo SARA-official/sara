@@ -542,10 +542,11 @@ export async function compactTurnOriginals<T extends CompactionOriginalPosition>
     // The words a withdrawn result had shown. They never leave: they only find the later calls that quote them.
     for (const index of withdrawn) if (positions[index]!.kind === 'tool_result')
       lost?.push(removedLines(positions[index]!.content, open[index]))
-    return positions.map((position, index) => open[index] === null
+    return positions.map((position, index) => ({ ...open[index] === null
       ? { ...position, closed: true, content: '', label: undefined }
       : { ...position, content: open[index]!, sourceRefs: position.stepId
-        ? [...dependencies.get(position.stepId) ?? position.sourceRefs] : position.sourceRefs })
+        ? [...dependencies.get(position.stepId) ?? position.sourceRefs] : position.sourceRefs },
+    ...withdrawn.has(index) && { withdrawn: true } }))
   }, 'repeatable read')
 }
 

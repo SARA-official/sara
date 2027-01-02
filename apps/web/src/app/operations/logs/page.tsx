@@ -18,12 +18,13 @@ import {
   type ProposalLogEntry,
 } from '@/lib/api/settings-logs'
 import { JsonBlock, LoadingRows, MetricGrid, OperationsPage, ops } from '../_parts/OperationsParts'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 function formatDateTime(value: string | null): string {
   if (!value) return '—'
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return value
-  return date.toLocaleString()
+  return formatDisplayStamp(null, date, undefined, { style: STAMP.full })
 }
 
 function automationStatusTone(status: AutomationLogEntry['status']): PrimitiveTone {

@@ -148,14 +148,14 @@ max_indexes = 5
 enabled = true
 # The base URL of your website. Used as an allow-list for redirects and for constructing URLs used
 # in emails.
-site_url = "https://app.getsara.pro"
+site_url = "https://app.hosted-sara.example"
 # Explicit application-origin patterns that auth providers may redirect to after authentication.
 additional_redirect_urls = [
-  "https://app.getsara.pro/**",
-  "https://dev.getsara.pro/**",
-  "https://board.getsara.pro/**",
-  "https://uconnector.getsara.pro/**",
-  "https://onboarding.getsara.pro/**",
+  "https://app.hosted-sara.example/**",
+  "https://dev.hosted-sara.example/**",
+  "https://board.hosted-sara.example/**",
+  "https://uconnector.hosted-sara.example/**",
+  "https://onboarding.hosted-sara.example/**",
   "http://127.0.0.1:3000/**",
   "http://localhost:3000/**",
 ]

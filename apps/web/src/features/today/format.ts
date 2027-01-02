@@ -2,7 +2,7 @@ import { eventMeta, strongestStatus } from './event-source'
 import type { CalendarEvent } from '@/lib/api/calendar'
 import type { TodayBriefNextDay } from './contract/brief'
 import type { UiLocale } from '@sara/contracts/src/locale'
-import { formatDisplayDate, formatDisplayTime } from '@/i18n/formats'
+import { formatDisplayStamp, formats } from '@/i18n/formats'
 
 /** Keep a saved day's weekday and civil date readable in the reader's locale. */
 export function nextDayHeading(value: string | undefined, locale: string): { weekday: string; date: string } | null {
@@ -91,11 +91,11 @@ export function formatMinutes(minutes: number, locale: string): string {
   }).format(date)
 }
 
-/** A stored ISO moment as "Mo 09.11. 14:32" (default zone, no "now" involved, so server and client agree).
+/** A stored ISO moment: the time today, else "Mo 09.11. 14:32" (with the year for another year).
  * Anything that is not an ISO moment is returned as it came. */
 export function formatStamp(value: string, locale: UiLocale): string {
   if (!value || Number.isNaN(Date.parse(value)) || !/^\d{4}-\d{2}-\d{2}T/.test(value)) return value
-  return `${formatDisplayDate(locale, value, 'weekday')} ${formatDisplayTime(locale, value)}`
+  return formatDisplayStamp(locale, value, undefined, { style: formats.dateTime.weekday, separator: ' ' })
 }
 
 /** Civil-day bounds: week_start_day has the same 0..6 convention as Calendar. */

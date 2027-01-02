@@ -20,6 +20,8 @@ import { employmentHistoryReady } from './contacts/relations/employmentSchema'
 import { touchContactsForCompanyLinkChanges } from './contacts/relations/ContactRelationWriteService'
 import { noteService, type CreateNoteInput, type PreparedNoteCreate } from './NoteService'
 import { companyProfileService } from './CompanyProfileService'
+import { COMPANY_ORGANISATION_KINDS, COMPANY_RELATIONSHIP_TYPES, type CompanyProfileChange } from '../records/company/fields'
+import { writeCompanyProfile } from '../records/company/writeProfile'
 import { emailHost, registrableDomain } from './senderDomainClassification'
 import { companyMasterPlanTitle, companyStructuredMetadata, verifyCompanySourceRefs, type CompanyStructuredFields } from './CompanyStructuredFields'
 export { companyStructuredMetadata, companySourceReadContainsUrl, verifyCompanySourceRefs } from './CompanyStructuredFields'
@@ -79,21 +81,7 @@ function emptyCompanyMasterPlanInput(
   }
 }
 
-export const COMPANY_RELATIONSHIP_TYPES = [
-  'customer',
-  'supplier',
-  'partner',
-  'private',
-  'unclear',
-] as const
-export const COMPANY_ORGANISATION_KINDS = [
-  'company',
-  'association',
-  'political_party',
-  'public_authority',
-  'foundation',
-  'other',
-] as const
+export { COMPANY_RELATIONSHIP_TYPES, COMPANY_ORGANISATION_KINDS }
 export interface CompanyClassification {
   relationship_type: (typeof COMPANY_RELATIONSHIP_TYPES)[number] | null
   organisation_kind: (typeof COMPANY_ORGANISATION_KINDS)[number] | null
@@ -208,12 +196,15 @@ export class CompanyService {
     companyId: string,
     tenantId: string,
     patch: CompanyClassificationPatch,
-    expectedVersion: string | null,
+    // Undefined: the caller's own write decides what was read before, as for a change in the chat.
+    expectedVersion: string | null | undefined,
     actorContext: RequestActorContext,
-    undoHistoryId?: string
+    undoHistoryId?: string,
+    within?: Transaction<Database>
   ): Promise<CompanyClassification> {
     companyId = companyId.toLowerCase()
-    if (actorContext.tenantId !== tenantId || actorContext.actorType !== 'user') {
+    const forUser = actorContext.actorType === 'user' || actorContext.actorType === 'ai_employee' && Boolean(actorContext.principalUserId)
+    if (actorContext.tenantId !== tenantId || !forUser) {
       throw new ValidationError('Classification requires an authenticated tenant user')
     }
     const validPatch = (value: CompanyClassificationPatch) => {
@@ -232,9 +223,7 @@ export class CompanyService {
       }
     }
     validPatch(patch)
-    return getDatabase()
-      .transaction()
-      .execute(async (trx) => {
+    const run = async (trx: Transaction<Database>): Promise<CompanyClassification> => {
         const before = (
           await sql<Omit<CompanyClassification, 'version'>>`
         SELECT relationship_type, organisation_kind FROM company
@@ -244,7 +233,7 @@ export class CompanyService {
         ).rows[0]
         if (!before) throw new NotFoundError('Company')
         const latest = (await this.classificationHistory(trx, companyId, tenantId, 1))[0]
-        if ((latest?.id ?? null) !== expectedVersion)
+        if (expectedVersion !== undefined && (latest?.id ?? null) !== expectedVersion)
           throw new ConflictError('Company classification changed; reload before saving')
         if (undoHistoryId) {
           if (
@@ -327,7 +316,8 @@ export class CompanyService {
         )
         const revision = (await this.classificationHistory(trx, companyId, tenantId, 1))[0]
         return { ...after, version: revision.id }
-      })
+    }
+    return within ? run(within) : getDatabase().transaction().execute(run)
   }
 
   private normalizeDomain(value: string | null | undefined): string | null {
@@ -988,6 +978,7 @@ export class CompanyService {
       size?: string | null
       contacts?: Record<string, any>
       metadata?: Record<string, any>
+      profile?: CompanyProfileChange
     } & CompanyStructuredFields,
     actorContext?: RequestActorContext,
     automation?: CompanyCreateAutomationContext,
@@ -1005,7 +996,7 @@ export class CompanyService {
 
     const db = getDatabase()
     const context = resolveMutationContext(data.tenant_id, actorContext)
-    const { vat_id, services, source_refs, ...storedData } = data
+    const { vat_id, services, source_refs, profile, ...storedData } = data
     let preparedMasterPlan: PreparedNoteCreate | null = null
     let company: Selectable<CompanyTable>
     try {
@@ -1111,6 +1102,10 @@ export class CompanyService {
           ],
         })
 
+        if (profile) {
+          await writeCompanyProfile({ trx, tenantId: company.tenant_id, companyId: company.id }, profile, actorContext, this)
+          company = await trx.selectFrom('company').selectAll().where('id', '=', company.id).where('tenant_id', '=', company.tenant_id).executeTakeFirstOrThrow()
+        }
         return company
       }
       if (internalTransaction) return await insert(internalTransaction)
@@ -1175,9 +1170,10 @@ export class CompanyService {
     id: string,
     tenantId: string,
     isActive: boolean,
-    actorContext?: RequestActorContext
+    actorContext?: RequestActorContext,
+    within?: Transaction<Database>
   ): Promise<{ id: string; is_active: boolean }> {
-    return getDatabase().transaction().execute(async (trx) => {
+    const run = async (trx: Transaction<Database>) => {
       const existing = await trx
         .selectFrom('company')
         .select(['id', 'is_active'])
@@ -1211,7 +1207,8 @@ export class CompanyService {
         }],
       })
       return updated
-    })
+    }
+    return within ? run(within) : getDatabase().transaction().execute(run)
   }
 
   /**
@@ -1220,11 +1217,11 @@ export class CompanyService {
   async update(
     id: string,
     tenantId: string,
-    data: Partial<Pick<CompanyTable, 'name' | 'website' | 'industry' | 'size'>> & CompanyStructuredFields,
+    data: Partial<Pick<CompanyTable, 'name' | 'website' | 'industry' | 'size'>> & CompanyStructuredFields & { profile?: CompanyProfileChange },
     actorContext?: RequestActorContext
   ): Promise<any> {
     const db = getDatabase()
-    const { vat_id, services, source_refs, ...storedData } = data
+    const { vat_id, services, source_refs, profile, ...storedData } = data
     const updated = await db.transaction().execute(async (trx) => {
       const principalId = actorContext?.actorType === 'user' ? actorContext.actorId : actorContext?.principalUserId
       if (source_refs?.length && !principalId) throw new OperationError('Authenticated principal required for company provenance.', 'COMPANY_SOURCE_UNVERIFIED', 403)
@@ -1298,7 +1295,9 @@ export class CompanyService {
         ],
       })
 
-      return updated
+      if (!profile) return updated
+      await writeCompanyProfile({ trx, tenantId, companyId: updated.id }, profile, actorContext, this)
+      return trx.selectFrom('company').selectAll().where('id', '=', updated.id).where('tenant_id', '=', tenantId).executeTakeFirstOrThrow()
     })
     void getKnowledgeJobService()
       .enqueueEntityRefresh({

@@ -23,12 +23,12 @@ import {
 } from 'react'
 import { QueryClient, QueryClientContext } from '@tanstack/react-query'
 import { useLocale, useTranslations } from 'next-intl'
-import { AnswerNotes, readAnswerNotice } from './AnswerNotes'
+import { AnswerNotes, readAnswerNotice, ServerNotes } from './AnswerNotes'
 import { readChatAnsweredBy } from '@sara/contracts'
 
 import { Avatar, Button } from '@/design-system'
 import { DEFAULT_UI_LOCALE, isUiLocale } from '@/i18n/config'
-import { formatDisplayDate, formatDisplayTime } from '@/i18n/formats'
+import { formatDisplayStamp } from '@/i18n/formats'
 import type { AudioPresentationJob } from '@/lib/api/audio-presentations'
 import { AuthContext } from '@/lib/supabase/auth-context'
 import { useUserPreferencesQuery } from '@/lib/user-preferences-query'
@@ -608,6 +608,8 @@ export function MessageTurn({
           ) : null}
         </div>
 
+        {message.role === 'assistant' ? <ServerNotes params={message.messageParams} /> : null}
+
         {/* Rule #1: what an answer did not read is disclosed to its reader, not only to the model. */}
         <AnswerNotes notice={message.messageParams.source_status_notice}
           gaps={hasNamedGap ? [countedRead ? tFooter('unread', { count: readCoverage!.omittedCount }) : '',
@@ -741,7 +743,7 @@ export function MessageTurn({
           <div className={styles.primaryActions} data-turn-actions="primary">
             {message.createdAt && !startsArtifactGroup ? (
               <time className={styles.time} dateTime={message.createdAt}>
-                {formatDisplayTime(locale, message.createdAt)}
+                {formatDisplayStamp(locale, message.createdAt)}
               </time>
             ) : null}
             {!actionsPending ? (
@@ -782,8 +784,7 @@ export function MessageTurn({
                     {ownerFeedback.changed_at && Number.isFinite(Date.parse(ownerFeedback.changed_at))
                       ? t('feedback.detail', {
                           choice: t(`feedback.${ownerFeedback.verdict}`),
-                          date: formatDisplayDate(locale, ownerFeedback.changed_at),
-                          time: formatDisplayTime(locale, ownerFeedback.changed_at),
+                          stamp: formatDisplayStamp(locale, ownerFeedback.changed_at, undefined, { separator: ' ' }),
                         })
                       : t('feedback.detailWithoutDate', { choice: t(`feedback.${ownerFeedback.verdict}`) })}
                   </p>

@@ -1,4 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto'
+import type { ContactProfileChange } from '../../../../records/contact/fields'
+import { writeContactProfile } from '../../../../records/contact/writeProfile'
 import { getDatabase } from '../../../../config/database'
 import { findObjectRefId } from '../../../../db/repositories/objectRef'
 import { contactService } from '../../../../services/ContactService'
@@ -39,6 +41,12 @@ interface ContactEvidenceFields {
 
 type ContactFieldProvenance = Record<string, { source_ref: string; quote_or_reason: string }>
 
+/** The fields of a call that found the contact already there: none of them is stored. */
+function notStored(payload: object) {
+  const names = Object.entries(payload).filter(([name, value]) => !['first_name', 'last_name'].includes(name) && value !== undefined && value !== '' && value !== null).map(([name]) => name)
+  return names.length ? { not_stored: names } : {}
+}
+
 function contactFieldProvenance(input: CanonicalAgentExecutorInput): ContactFieldProvenance | undefined {
   // Only the dispatcher can bind admitted source evidence; payload fields are never authority.
   const contract: unknown = input.runtime?.dataChangeContract
@@ -55,10 +63,14 @@ function contactFieldProvenance(input: CanonicalAgentExecutorInput): ContactFiel
 interface ContactCreatePayload extends ContactEvidenceFields, Omit<ReturnType<typeof ContactsV2CreateSchema.parse>, 'request_id' | 'idempotency_key'> {
   company_id?: string | null
   source_urls?: string[]
-  postal_addresses?: Array<{ value_raw: string; line_1?: string | null; line_2?: string | null; locality?: string | null; region?: string | null; postal_code?: string | null; country_code?: string | null; label?: string | null }>
+  postal_addresses?: Array<{ value_raw: string; line_1?: string | null; line_2?: string | null; locality?: string | null; region?: string | null; postal_code?: string | null; country_code?: string | null; label?: string | null; primary?: boolean }>
+  profile_change?: ContactProfileChange
 }
 
 interface ContactUpdatePayload extends ContactEvidenceFields {
+  profile_change?: ContactProfileChange
+  nickname?: string | null
+  tags?: Record<string, string[]>
   contact_id: string
   record_version?: number
   first_name?: string
@@ -102,7 +114,7 @@ type ContactOperation = 'create' | 'update' | 'merge'
 type ContactOperationPayload = ContactWritePayload | ContactMergePayload
 type ContactMutation = Awaited<ReturnType<typeof contactsIdentityService.create>>
 const CONTACT_CREATE_FIELDS = Object.keys(ContactsV2CreateSchema.omit({ request_id: true, idempotency_key: true }).shape) as Array<keyof ContactCreatePayload>
-const CONTACT_IDENTITY_FIELDS = ['first_name', 'last_name', 'title_before', 'title_after', 'linkedin_url', 'gender', 'preferred_language', 'email', 'phone', 'notes'] as const
+const CONTACT_IDENTITY_FIELDS = ['first_name', 'last_name', 'title_before', 'title_after', 'linkedin_url', 'gender', 'preferred_language', 'email', 'phone', 'notes', 'nickname', 'tags'] as const
 
 function idempotencyPayload(
   operation: ContactOperation,
@@ -121,6 +133,7 @@ function idempotencyPayload(
       ...(Object.hasOwn(create, 'company_id') ? { company_id: create.company_id } : {}),
       ...(Object.hasOwn(create, 'postal_addresses') ? { postal_addresses: create.postal_addresses } : {}),
       ...(Object.hasOwn(create, 'source_urls') ? { source_urls: create.source_urls } : {}),
+      ...(create.profile_change ? { profile_change: create.profile_change } : {}),
     }
   }
   const update = payload as ContactUpdatePayload
@@ -139,6 +152,7 @@ function idempotencyPayload(
     ...(Object.hasOwn(update, 'postal_addresses') ? { postal_addresses: update.postal_addresses } : {}),
     ...(Object.hasOwn(update, 'company_link') ? { company_link: update.company_link } : {}),
     ...(Object.hasOwn(update, 'channel_add') ? { channel_add: update.channel_add } : {}),
+    ...(update.profile_change ? { profile_change: update.profile_change } : {}),
   }
 }
 
@@ -459,7 +473,7 @@ export async function executeCanonicalAgentCrmContactWriteTool(
     )
   }
 
-  const writer = await resolveWriter(input, isCreate || Object.hasOwn(payload, 'channel_add'))
+  const writer = await resolveWriter(input, isCreate || Object.hasOwn(payload, 'channel_add') || Boolean(payload.profile_change))
   if (typeof writer === 'string') return writer
 
   const ownerEvidence = Object.values(evidence ?? {}).filter(item => item.source_ref.startsWith('chat_message:'))
@@ -475,7 +489,7 @@ export async function executeCanonicalAgentCrmContactWriteTool(
     }
   }
 
-  if (!isCreate && (payload.company_record || Object.hasOwn(payload, 'role_title')) &&
+  if (!isCreate && (payload.company_record || Object.hasOwn(payload, 'role_title') || payload.profile_change) &&
     !await contactIsAiVisible(ctx, writer, (payload as ContactUpdatePayload).contact_id))
     return policyDeniedError('The selected contact is not available in this workspace AI context; no contact was changed.')
   if (payload.company_id && Object.hasOwn(payload, 'role_title') && !await companyIsAiVisible(ctx, writer, payload.company_id))
@@ -638,7 +652,7 @@ export async function executeCanonicalAgentCrmContactWriteTool(
           if (await contactIsAiVisible(ctx, writer, candidate.id)) visibleIds.push(candidate.id)
         }
         if (visibleIds.length === 1) return JSON.stringify({ status: 'existing_contact',
-          contact_id: visibleIds[0], record_ref: contactRef(visibleIds[0]!), state_after: null })
+          contact_id: visibleIds[0], record_ref: contactRef(visibleIds[0]!), state_after: null, ...notStored(createPayload) })
         if (visibleIds.length > 1) return formatStructuredError({ error_code: 'AMBIGUOUS_MATCH',
           message: 'Several existing contacts have this exact email address. Select the existing contact; no new contact was created.',
           detected: { matched_contact_count: visibleIds.length,
@@ -697,7 +711,7 @@ export async function executeCanonicalAgentCrmContactWriteTool(
           }
         }
         if (!distinctEmail && !distinctPhone) return JSON.stringify({
-          status: 'existing_contact_candidates', outcome: 'executed_no_effect',
+          status: 'existing_contact_candidates', outcome: 'executed_no_effect', ...notStored(createPayload),
           candidates: sameName.map(({ emails: _emails, ...candidate }) => candidate),
         })
       }
@@ -725,7 +739,7 @@ export async function executeCanonicalAgentCrmContactWriteTool(
           Object.hasOwn(updatePayload, field) ? [[field, updatePayload[field]]] : []
         )
       )
-      if (Object.keys(changes).length === 0 && !updatePayload.company_id && !updatePayload.company_record && !updatePayload.postal_addresses?.length && !sourceEvidence.length) {
+      if (Object.keys(changes).length === 0 && !updatePayload.company_id && !updatePayload.company_record && !updatePayload.postal_addresses?.length && !updatePayload.profile_change && !sourceEvidence.length) {
         return validationError('Provide at least one contact field or company_id to update.')
       }
       if (Object.keys(changes).length > 0 || sourceEvidence.length) {
@@ -778,6 +792,7 @@ export async function executeCanonicalAgentCrmContactWriteTool(
   const confirmedAddresses: NonNullable<ContactCreatePayload['postal_addresses']> = []
   let companyLink: CompanyLinkRow | null = null
   const skippedFields: string[] = []
+  const profileResult = { stored: [] as string[] }
   const committedFields = (): Record<string, unknown> => ({
     // Only a confirmed applied identity transaction makes these parsed fields committed.
     ...(mutation?.state === 'applied' ? proposedIdentityFields : {}),
@@ -785,6 +800,7 @@ export async function executeCanonicalAgentCrmContactWriteTool(
     ...(companyLink ? { company_id: companyLink.company_id } : {}),
     ...(companyLink && Object.hasOwn(payload, 'role_title') && companyLink.role === payload.role_title
       ? { role_title: companyLink.role } : {}),
+    ...Object.fromEntries(profileResult.stored.map(name => [name, (payload.profile_change as Record<string, unknown>)[name] ?? payload.profile_change!.address_changes])),
   })
   if (payload.postal_addresses?.length) {
     try {
@@ -818,6 +834,25 @@ export async function executeCanonicalAgentCrmContactWriteTool(
           ...(companyLink ? {company_link_id:companyLink.id} : {}),
           failure_code: error instanceof Error ? error.message : 'ADDRESS_WRITE_FAILED' },
         undefined, { runtimeRetryable: true, plannerRetryable: true })
+    }
+  }
+
+  if (payload.profile_change) {
+    try {
+      if (!await contactIsAiVisible(ctx, writer, contactId)) throw new Error('The contact is not available in this AI context.')
+      // Without a step before it the contact has to be the one that was read.
+      const observed = !isCreate && !mutation && !addressReceipts.length ? (payload as ContactUpdatePayload).record_version : undefined
+      await writeContactProfile(writer, { tenantId: writer.tenantId, principalId: writer.principalId, actor: writer.actorContext,
+        observationOrigin: { sourceRef: `agent_run:${runtime.runId}`, authority: 'unknown', confirmation: 'unknown' } },
+        contactId, payload.profile_change, observed, profileResult)
+    } catch (error) {
+      const committed = Boolean(mutation) || addressReceipts.length > 0 || profileResult.stored.length > 0
+      const reason = error instanceof Error ? error.message : 'The write failed.'
+      const saved = Object.keys(committedFields())
+      if (!committed) return staleContact(error) ?? validationError(`${reason} Nothing was changed.`)
+      return executionError(`${reason} Saved on ${contactRef(contactId)}: ${saved.join(', ') || 'the identity fields'}. Not saved: ${Object.keys(payload.profile_change).filter(name => !profileResult.stored.includes(name)).join(', ') || 'the rest of the lists'}. Read the contact and send only what is missing; do not create another contact.`,
+        { outcome: 'contact_partially_saved', contact_ref: contactRef(contactId), committed_fields: committedFields() },
+        undefined, { runtimeRetryable: false, plannerRetryable: true })
     }
   }
 
@@ -883,7 +918,7 @@ export async function executeCanonicalAgentCrmContactWriteTool(
   // Address writes (and any subsequent company link) advance the contact version. Return the
   // canonical final identity rather than the older identity-mutation receipt as the current state.
   let finalIdentity = mutation?.contact ?? null
-  if (addressReceipts.length || (companyLink && (payload.company_id || payload.company_record || Object.hasOwn(payload, 'role_title')))) {
+  if (addressReceipts.length || profileResult.stored.length || (companyLink && (payload.company_id || payload.company_record || Object.hasOwn(payload, 'role_title')))) {
     try {
       if (!await contactIsAiVisible(ctx, writer, contactId)) throw new Error('The contact is no longer available in this AI context.')
       const detail = await contactsIdentityService.getDetails(contactId, writer.tenantId, writer.principalId,
@@ -909,7 +944,9 @@ export async function executeCanonicalAgentCrmContactWriteTool(
     notes: finalIdentity.notes,
     formality: finalIdentity.formality,
     channels: finalIdentity.channels,
-    ...(addressReceipts.length ? { postal_addresses: finalIdentity.postal_addresses } : {}),
+    ...(addressReceipts.length || payload.profile_change?.address_changes ? { postal_addresses: finalIdentity.postal_addresses } : {}),
+    ...(payload.profile_change?.business_relationship !== undefined ? { business_relationship: payload.profile_change.business_relationship } : {}),
+    ...(payload.profile_change?.is_active !== undefined ? { is_active: payload.profile_change.is_active } : {}),
     lifecycle: finalIdentity.lifecycle,
     updated_at: finalIdentity.updated_at,
   } : null

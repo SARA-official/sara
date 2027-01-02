@@ -1,4 +1,5 @@
 import { describeAccountSyncError } from './account-sync-error'
+import { formatDisplayStamp } from '@/i18n/formats'
 
 export interface ActiveMailSync {
   id: string
@@ -129,16 +130,7 @@ export function accountSyncAttention(
 }
 
 export function formatSyncTimestamp(value: string, locale: string, timeZone?: string): string {
-  return new Intl.DateTimeFormat(locale, {
-    timeZone,
-    year: 'numeric',
-    month: 'short',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-    timeZoneName: 'short',
-  }).format(new Date(value))
+  return formatDisplayStamp(locale, value, timeZone, { style: { year: 'numeric', month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', timeZoneName: 'short' }, plain: true })
 }
 
 /** Compact account-row copy; warnings retain the exact timestamp and elapsed seconds. */
@@ -164,21 +156,9 @@ export function formatAccountSyncTime(
     }
   }
   const date = new Date(timestamp)
-  const calendarYear = new Intl.DateTimeFormat(locale, { timeZone, year: 'numeric' })
   return {
     stale: true,
-    text: new Intl.DateTimeFormat(locale.startsWith('en') ? 'en-GB' : locale, {
-      timeZone,
-      weekday: 'short',
-      day: 'numeric',
-      month: 'short',
-      ...(calendarYear.format(date) !== calendarYear.format(new Date(now))
-        ? { year: 'numeric' as const }
-        : {}),
-      hour: '2-digit',
-      minute: '2-digit',
-      hourCycle: 'h23',
-    }).format(date),
+    text: formatDisplayStamp(locale.startsWith('en') ? 'en-GB' : locale, date, timeZone, { now, style: { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }, plain: true }),
   }
 }
 

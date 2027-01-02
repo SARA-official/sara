@@ -38,7 +38,8 @@ function* referenceTokens(text: string): Generator<{ handle: string; start: numb
     let end = start + 'broker_'.length
     const kindStart = end
     while ((text[end] >= 'a' && text[end] <= 'z') || text[end] === '_') end++
-    if (end > kindStart && text[end - 1] === '_' && text[end] >= '1' && text[end] <= '9') {
+    // No sign with the number 0 is ever issued. Written by the model it is refused like every other unknown sign.
+    if (end > kindStart && text[end - 1] === '_' && text[end] >= '0' && text[end] <= '9') {
       do { end++ } while (text[end] >= '0' && text[end] <= '9')
       yield { handle: text.slice(start, end), start, end }
     }

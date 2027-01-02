@@ -10,7 +10,7 @@
  */
 
 import { useEffect, useId, useState, type ReactNode } from 'react'
-import { useFormatter, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 
 import { isStatusKey, type ApiErrorParam } from '@sara/contracts'
 
@@ -48,6 +48,7 @@ import {
   type ChatRunCardView,
 } from './view-models'
 import styles from './RunCard.module.css'
+import { formatDisplayStamp } from '@/i18n/formats'
 
 interface PendingFinishOperation {
   key: string
@@ -134,7 +135,6 @@ export interface RunCardProps {
 export function RunCard({ run, body, onOpenRun, onOpenSource = null }: RunCardProps) {
   const t = useTranslations('chat')
   const tRoot = useTranslations()
-  const format = useFormatter()
   const { user } = useAuth()
   const tenantQuery = useCurrentChatTenantId()
   const identity: EvidenceResearchIdentity = {
@@ -175,8 +175,7 @@ export function RunCard({ run, body, onOpenRun, onOpenSource = null }: RunCardPr
     : null
   const observedRun = observeRunCardView(run, displayDetail)
   const displayStand = (value: string | null | undefined) => value && Number.isFinite(Date.parse(value))
-    ? format.dateTime(new Date(value), { day: '2-digit', month: '2-digit', year: 'numeric',
-        hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23', timeZone: 'Europe/Vienna' })
+    ? formatDisplayStamp(null, value, undefined, { style: { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23' }, plain: true })
     : null
   const updatedStand = displayStand(displayDetail?.updated_at)
   const progressText = (

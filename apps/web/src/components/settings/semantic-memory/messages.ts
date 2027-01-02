@@ -1,3 +1,4 @@
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 /**
  * Shared next-intl contract and locale-aware format adapters for the Semantic Memory settings
  * surface. Mirrors the inbound-email architecture: pure helpers take an injected translator or
@@ -14,20 +15,12 @@ export interface SemanticMemoryTranslator {
   has(key: string): boolean
 }
 
-/** The subset of the active-locale next-intl formatter consumed by pure format helpers. */
-export interface SemanticMemoryFormatter {
-  dateTime(value: Date, options?: Intl.DateTimeFormatOptions): string
-}
-
 /** Timestamps only on this surface (C6-1): there is deliberately no count formatter here. */
-export function formatDateTime(
-  formatter: SemanticMemoryFormatter,
-  value: string | null
-): string | null {
+export function formatDateTime(value: string | null): string | null {
   if (!value) return null
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return null
-  return formatter.dateTime(date, { dateStyle: 'medium', timeStyle: 'short' })
+  return formatDisplayStamp(null, date, undefined, { style: STAMP.medium, plain: true })
 }
 
 /**

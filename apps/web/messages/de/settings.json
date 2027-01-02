@@ -7275,7 +7275,7 @@
         "warning": "Warnschwelle",
         "full": "Vollständige Ansicht"
       },
-      "period": "{from} bis {until} (UTC)",
+      "period": "{from} bis {until}",
       "utilisationKnown": "{percent} der bekannten Kosten",
       "committedValue": "Heute {day} · Monat {month}",
       "unknownValue": "Heute {dayAttempts} Anfragen und {dayReservations} Reservierungen, im Monat {monthAttempts} und {monthReservations}. Ihr Betrag ist unbekannt und steht als Fragezeichen neben dem bekannten.",

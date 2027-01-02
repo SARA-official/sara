@@ -532,7 +532,7 @@ describe('process overview snapshot time', () => {
     setSnapshot('2026-10-23T17:01:00.000Z', false, Date.parse('2026-10-23T17:59:00Z'))
     render(<ProcessCenterPage />)
     const stand = document.querySelector('[data-process-overview-stand]')!
-    expect(stand).toHaveTextContent('Stand: 19:01')
+    expect(stand).toHaveTextContent('Stand: 23.10.2026, 19:01')
     expect(stand.querySelector('time')).toHaveAttribute('dateTime', '2026-10-23T17:01:00.000Z')
     expect(stand.querySelector('time')).toHaveAttribute('title', 'Europe/Vienna')
     expect(stand).not.toHaveTextContent('19:59')
@@ -544,16 +544,16 @@ describe('process overview snapshot time', () => {
     const { rerender } = render(<ProcessCenterPage />)
     setSnapshot('2026-10-23T17:01:00.000Z', false, Date.now() + 15_000)
     rerender(<ProcessCenterPage />)
-    expect(document.querySelector('[data-process-overview-stand]')).toHaveTextContent('Stand: 19:01')
+    expect(document.querySelector('[data-process-overview-stand]')).toHaveTextContent('Stand: 23.10.2026, 19:01')
     setSnapshot('2026-10-23T17:05:00.000Z')
     rerender(<ProcessCenterPage />)
-    expect(document.querySelector('[data-process-overview-stand]')).toHaveTextContent('Stand: 19:05')
+    expect(document.querySelector('[data-process-overview-stand]')).toHaveTextContent('Stand: 23.10.2026, 19:05')
     expect(useQuery).toHaveBeenLastCalledWith(expect.objectContaining({ refetchInterval: 15_000 }))
   })
 
   it.each([
-    ['de', 'Stand: 19:01 · veraltet'],
-    ['en', 'As of: 19:01 · stale'],
+    ['de', 'Stand: 23.10.2026, 19:01 · veraltet'],
+    ['en', 'As of: 23/10/2026, 19:01 · stale'],
   ])('marks the saved stand as stale in %s', (locale, label) => {
     localeState.value = locale
     setSnapshot('2026-10-23T17:01:00.000Z', true)

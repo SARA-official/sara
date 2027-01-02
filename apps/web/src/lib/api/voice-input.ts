@@ -1,5 +1,6 @@
 import { getApiBaseUrl } from '../api-config'
 import { getAuthHeaders } from '../auth-utils'
+import { formatDisplayStamp } from '@/i18n/formats'
 
 /**
  * Client for the voice-input capability: one stored recording in, its transcript out.
@@ -255,11 +256,7 @@ function voiceInputClock(iso: string, locale: 'de' | 'en', timeZone?: string): s
   const date = new Date(iso)
   if (Number.isNaN(date.getTime())) return null
   try {
-    return new Intl.DateTimeFormat(locale === 'de' ? 'de-AT' : 'en-GB', {
-      hour: '2-digit',
-      minute: '2-digit',
-      ...(timeZone ? { timeZone } : {}),
-    }).format(date)
+    return formatDisplayStamp(locale === 'de' ? 'de-AT' : 'en-GB', date, timeZone)
   } catch {
     return null
   }

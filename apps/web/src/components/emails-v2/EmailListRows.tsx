@@ -67,10 +67,12 @@ export function formatRowDate(
   const weekday = new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: LIST_TIME_ZONE })
     .format(parsed)
     .replace(/\.$/u, '')
+  // The year is named only when it is not the current one (owner's date rule).
+  const yearOf = new Intl.DateTimeFormat('en-CA', { year: 'numeric', timeZone: LIST_TIME_ZONE })
   const date = new Intl.DateTimeFormat(locale, {
     day: 'numeric',
     month: 'numeric',
-    year: 'numeric',
+    year: yearOf.format(parsed) === yearOf.format(new Date()) ? undefined : 'numeric',
     timeZone: LIST_TIME_ZONE,
   }).format(parsed)
   return { weekday, date }

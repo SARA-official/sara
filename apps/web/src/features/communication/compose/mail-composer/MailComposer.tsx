@@ -52,6 +52,7 @@ import { attachmentId, useAttachmentPickerData } from './useAttachmentPickerData
 import { hasWrittenText } from './mailBodyHtml'
 import { useMailBodyEditor } from './useMailBodyEditor'
 import styles from './MailComposer.module.css'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 const TOOLBAR_KEYS = [
   'toolbar', 'bold', 'italic', 'underline', 'strike', 'block', 'paragraph', 'h1', 'h2', 'h3',
@@ -605,7 +606,7 @@ function MailComposerView({
             ? t('saveState.error')
             : draft
               ? tm('savedAt', {
-                  time: format.dateTime(new Date(draft.updated_at), { timeStyle: 'short' }),
+                  time: formatDisplayStamp(null, draft.updated_at, undefined, { style: STAMP.clockShort, plain: true }),
                 })
               : ''
 
@@ -625,7 +626,7 @@ function MailComposerView({
     : sendId
       ? tm('minimized.sending')
       : phase === 'saved' && draft
-        ? tm('savedAt', { time: format.dateTime(new Date(draft.updated_at), { timeStyle: 'short' }) })
+        ? tm('savedAt', { time: formatDisplayStamp(null, draft.updated_at, undefined, { style: STAMP.clockShort, plain: true }) })
         : tm('minimized.draft')
 
   const form = (

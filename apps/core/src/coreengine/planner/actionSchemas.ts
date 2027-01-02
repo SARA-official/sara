@@ -1,3 +1,4 @@
+import { companyProfileSchema } from '../../records/company/fields'
 import { chatFocusSchema } from '../../services/chat/ChatTurnFocus'
 import { z } from 'zod'
 import { companySetupFindingsSubmissionSchema } from '../companySetupFindingSchema'
@@ -1395,6 +1396,7 @@ export const companyCreateActionSchema = z.object({
       vat_id: z.string().trim().min(1).max(40).nullable().optional(),
       services: z.array(z.string().trim().min(1).max(300)).max(100).optional(),
       source_refs: z.array(z.object({ref: z.string().url().max(2048), run_id: z.string().uuid(), step_id: z.string().uuid()}).strict()).max(20).optional(),
+      profile: companyProfileSchema.optional(),
     })
     .strict(),
 })
@@ -1412,6 +1414,7 @@ export const companyUpdateActionSchema = z.object({
       vat_id: z.string().trim().min(1).max(40).nullable().optional(),
       services: z.array(z.string().trim().min(1).max(300)).max(100).optional(),
       source_refs: z.array(z.object({ref: z.string().url().max(2048), run_id: z.string().uuid(), step_id: z.string().uuid()}).strict()).max(20).optional(),
+      profile: companyProfileSchema.optional(),
     })
     .strict()
     .refine(

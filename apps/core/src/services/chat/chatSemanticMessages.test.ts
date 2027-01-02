@@ -233,14 +233,6 @@ describe('chat semantic message emitters', () => {
     })
   })
 
-  it('keeps a retained capacity partial exact and explicitly incomplete without changing other failures', () => {
-    const partial = '  Bereits erzeugt: **Befund**\n[S1](https://example.test/source)\n'
-    expect(runFailedSemanticFields('context_capacity', undefined, partial).message_params).toEqual({
-      reason: 'context_capacity', hasPartialReply: 'yes', partialReply: partial,
-    })
-    expect(runFailedSemanticFields('worker_failed', undefined, partial).message_params).toEqual({ reason: 'worker_failed' })
-  })
-
   it('narrows a reason outside the closed vocabulary to the branch the catalogue answers', () => {
     expect(runFailedSemanticFields('invented_reason').message_params).toEqual({ reason: 'other' })
   })

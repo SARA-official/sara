@@ -1,7 +1,7 @@
 import Link from 'next/link'
 import { useLocale, useTranslations } from 'next-intl'
 import type { UiLocale } from '@/i18n/config'
-import { formatDisplayDate, formatDisplayTime } from '@/i18n/formats'
+import { formatDisplayDate, formatDisplayStamp } from '@/i18n/formats'
 import type { OutboundDraft } from '@/lib/api/outbound'
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Button } from '@/design-system'
 import styles from './decision-options.module.css'
@@ -70,14 +70,14 @@ export function DecisionDetails({ createdAt, origin = 'unknown', reason, context
     <AccordionItem value="details">
       <AccordionTrigger>{t('details')}</AccordionTrigger>
       <AccordionContent contentClassName={styles.details}>
-        <p>{created ? t('created', { date: formatDisplayDate(locale, created), time: formatDisplayTime(locale, created) }) : t('unknownTime')}</p>
+        <p>{created ? t('created', { stamp: formatDisplayStamp(locale, created) }) : t('unknownTime')}</p>
         <p>{t(`origin.${context?.origin ?? origin}`)}</p>
         {reason ? <p>{reason}</p> : null}
         {context?.chat_href ? <Button asChild variant="neutral" size="sm" trailingIcon="navigation.forward"><Link href={context.chat_href}>{t('openChat')}</Link></Button> : null}
         {context ? mail ? <>
           <p className={styles.strong}>{t('originalEmail')}</p>
           <p>{mail.from_name}{mail.from_name && mail.from_email ? ' · ' : ''}{mail.from_email}</p>
-          <p>{mailDate ? `${formatDisplayDate(locale, mailDate)}, ${formatDisplayTime(locale, mailDate)}` : t('unknownDate')}</p>
+          <p>{mailDate ? formatDisplayStamp(locale, mailDate) : t('unknownDate')}</p>
           <p className={styles.strong}>{mail.subject}</p>
           {mail.excerpt ? <p className={styles.excerpt}>{mail.excerpt}</p> : null}
           <Button asChild variant="neutral" size="sm" trailingIcon="navigation.forward"><Link href={`/emails?message=${encodeURIComponent(mail.id)}`}>{t('openEmail')}</Link></Button>

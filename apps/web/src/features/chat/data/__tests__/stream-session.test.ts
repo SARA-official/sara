@@ -775,6 +775,25 @@ describe('scoped public reply delta replay', () => {
     expect(session.getState()).toMatchObject({ phase: 'completed', draft: '', persistedMessage: final })
   })
 
+  it('reports no client timing for a reopened turn and still checks its tenant', async () => {
+    const report = vi.spyOn(chatQueries, 'postChatTurnClientTiming').mockResolvedValue(undefined)
+    try {
+      const scripted = createScriptedTransport()
+      const session = createChatStreamSession({ transport: scripted.transport,
+        getTimingOwner: () => ({ tenantId: scope.tenant_id, actorId: 'actor' }) })
+      await session.start({ ...REQUEST, messages: [], resume_active_run: true })
+      const callbacks = scripted.latest()
+      const delta = { ...scope, offset: 0, content: 'Answer' }
+      expect(callbacks.onReplyDelta?.({ ...delta, tenant_id: 'other' })).toBe(false)
+      expect(callbacks.onReplyDelta?.(delta)).toBe(true)
+      session.markFirstTextRendered()
+      callbacks.onPersistedMessage?.({ ...persistedReply('Answer'), chat_turn_id: scope.chat_turn_id,
+        chat_turn_user_message_id: scope.user_message_id } as never, { ...scope, terminal: true })
+      expect(session.getState().phase).toBe('completed')
+      expect(report).not.toHaveBeenCalled()
+    } finally { report.mockRestore() }
+  })
+
   it('counts rejected channel events and never times a thought as an answer', async () => {
     const owner = { tenantId: scope.tenant_id, actorId: 'actor' }
     const report = vi.spyOn(chatQueries, 'postChatTurnClientTiming').mockResolvedValue(undefined)
@@ -976,4 +995,54 @@ it('passes the preview hint through without changing the reply or completing the
     run_id: 'render-run', artifact_ref: 'art-document', revision_ref: 'revision', operation_ref: 'operation' })
   expect(onArtifactPreviewReady).toHaveBeenCalledOnce()
   expect(session.getState()).toEqual(before)
+})
+
+it('replaces open reads on preflight and keeps the finished steps', async () => {
+  const scripted = createScriptedTransport()
+  const session = createChatStreamSession({ transport: scripted.transport })
+  await session.start(REQUEST)
+  const emit = (number: string, phase = 'started') => scripted.latest().onWorkingState?.({
+    presentation_scope: 'primary', tool_name: number ? 'workspace_read' : 'chat_context_sources',
+    step_index: 0, phase, params: number ? { read_number: number } : { preflight: 'true' },
+  } as never)
+  emit('1'); emit('2'); emit('3'); emit('3', 'completed')
+  scripted.latest().onConnected?.()
+  emit(''); emit('2')
+  expect(session.getState().runtimeEvents.filter(event => event.params.read_number)
+    .map(event => [event.params.read_number, event.phase])).toEqual([['3', 'completed'], ['2', 'started']])
+})
+
+
+it('does not turn a read failure into the reason for a later transport interruption', async () => {
+  const scripted = createScriptedTransport()
+  const session = createChatStreamSession({ transport: scripted.transport })
+  await session.start(REQUEST)
+  scripted.latest().onWorkingState?.({ tool_name: 'workspace_read', phase: 'errored',
+    error_code: 'CHAT_STEP_FAILED', params: { read_number: '1' } } as never)
+  scripted.latest().onError?.('Disconnected', { source: 'transport' })
+  expect(session.getState().error).toMatchObject({ kind: 'transport', code: 'CHAT_CONNECTION_INTERRUPTED' })
+  expect(session.getState().runtimeEvents[0]?.phase).toBe('errored')
+})
+
+it('replaces running reads on a background reattach without any preflight', async () => {
+  const read = (stream: StreamChatOptions, number: string) => stream.onWorkingState?.({
+    tool_name: 'workspace_read', presentation_scope: 'primary', phase: 'started',
+    params: { read_number: number }, step_index: 0,
+  } as never)
+  const scripted = createSequencedTransport([
+    stream => {
+      read(stream, '1')
+      read(stream, '2')
+      backgroundHandoff(stream)
+    },
+    stream => {
+      stream.onConnected?.()
+      read(stream, '2')
+    },
+  ])
+  const session = createChatStreamSession({ transport: scripted.transport, delay: async () => undefined })
+  await session.start({ ...REQUEST, messages: [], resume_active_run: true })
+  expect(scripted.calls).toHaveLength(2)
+  expect(session.getState().runtimeEvents.flatMap(event => event.params.read_number ? [event.params.read_number] : []))
+    .toEqual(['2'])
 })

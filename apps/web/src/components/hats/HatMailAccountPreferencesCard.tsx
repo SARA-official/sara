@@ -22,6 +22,7 @@ import {
 } from '@/design-system'
 import styles from './hats.module.css'
 import { getAuthHeaders } from '@/lib/auth-utils'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 type MailPreferenceAccount = {
   id: string
@@ -221,7 +222,7 @@ export function HatMailAccountPreferencesCard({ hatId }: { hatId: string }) {
             <div className="text-xs text-sara-color-text-secondary">
               Updated:{' '}
               {data?.preference.updated_at
-                ? new Date(data.preference.updated_at).toLocaleString()
+                ? formatDisplayStamp(null, data.preference.updated_at, undefined, { style: STAMP.full })
                 : 'Never'}
             </div>
             <Button

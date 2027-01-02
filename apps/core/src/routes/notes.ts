@@ -1,6 +1,7 @@
 import { FastifyInstance } from 'fastify'
 import { z } from 'zod'
 import { requireAuth } from '../middleware/auth'
+import { requireNoteWriter } from '../records/note/access'
 import { getRequestActorContext } from '../middleware/request-context'
 import { noteService } from '../services/NoteService'
 import { noteFolderService } from '../services/NoteFolderService'
@@ -159,13 +160,13 @@ export async function noteRoutes(fastify: FastifyInstance) {
     folders: await noteFolderService.list(request.tenantId!),
   }))
 
-  fastify.post('/api/notes/folders', { preHandler: [requireAuth] }, async (request, reply) => {
+  fastify.post('/api/notes/folders', { preHandler: [requireAuth, requireNoteWriter] }, async (request, reply) => {
     const body = FolderBodySchema.parse(request.body)
     const folder = await noteFolderService.create(request.tenantId!, request.user!.id, body.name)
     return reply.status(201).send(folder)
   })
 
-  fastify.patch('/api/notes/folders/:folderId', { preHandler: [requireAuth] }, async (request) => {
+  fastify.patch('/api/notes/folders/:folderId', { preHandler: [requireAuth, requireNoteWriter] }, async (request) => {
     const { folderId } = FolderParamsSchema.parse(request.params)
     const body = FolderBodySchema.parse(request.body)
     return noteFolderService.rename(request.tenantId!, folderId, body.name)
@@ -173,7 +174,7 @@ export async function noteRoutes(fastify: FastifyInstance) {
 
   fastify.delete(
     '/api/notes/folders/:folderId',
-    { preHandler: [requireAuth] },
+    { preHandler: [requireAuth, requireNoteWriter] },
     async (request, reply) => {
       const { folderId } = FolderParamsSchema.parse(request.params)
       await noteFolderService.remove(request.tenantId!, folderId)
@@ -184,7 +185,7 @@ export async function noteRoutes(fastify: FastifyInstance) {
   fastify.post(
     '/api/notes',
     {
-      preHandler: [requireAuth],
+      preHandler: [requireAuth, requireNoteWriter],
     },
     async (request, reply) => {
       const tenantId = request.tenantId!
@@ -302,7 +303,7 @@ export async function noteRoutes(fastify: FastifyInstance) {
   fastify.patch(
     '/api/notes/:id',
     {
-      preHandler: [requireAuth],
+      preHandler: [requireAuth, requireNoteWriter],
     },
     async (request) => {
       const tenantId = request.tenantId!
@@ -329,7 +330,7 @@ export async function noteRoutes(fastify: FastifyInstance) {
   fastify.put(
     '/api/notes/:id/content',
     {
-      preHandler: [requireAuth],
+      preHandler: [requireAuth, requireNoteWriter],
     },
     async (request) => {
       const tenantId = request.tenantId!
@@ -372,7 +373,7 @@ export async function noteRoutes(fastify: FastifyInstance) {
   fastify.post(
     '/api/notes/:id/links',
     {
-      preHandler: [requireAuth],
+      preHandler: [requireAuth, requireNoteWriter],
     },
     async (request) => {
       const tenantId = request.tenantId!
@@ -399,7 +400,7 @@ export async function noteRoutes(fastify: FastifyInstance) {
   fastify.delete(
     '/api/notes/:id/links/:link_id',
     {
-      preHandler: [requireAuth],
+      preHandler: [requireAuth, requireNoteWriter],
     },
     async (request) => {
       const tenantId = request.tenantId!
@@ -425,7 +426,7 @@ export async function noteRoutes(fastify: FastifyInstance) {
   fastify.post(
     '/api/notes/:id/restore/:version_number',
     {
-      preHandler: [requireAuth],
+      preHandler: [requireAuth, requireNoteWriter],
     },
     async (request) => {
       const tenantId = request.tenantId!
@@ -464,7 +465,7 @@ export async function noteRoutes(fastify: FastifyInstance) {
   fastify.post(
     '/api/notes/:id/checkpoints',
     {
-      preHandler: [requireAuth],
+      preHandler: [requireAuth, requireNoteWriter],
     },
     async (request, reply) => {
       const tenantId = request.tenantId!
@@ -501,7 +502,7 @@ export async function noteRoutes(fastify: FastifyInstance) {
   fastify.post(
     '/api/notes/:id/ai-action',
     {
-      preHandler: [requireAuth],
+      preHandler: [requireAuth, requireNoteWriter],
       // Each request spends provider tokens; an unbounded endpoint is direct financial exposure.
       config: { rateLimit: { max: 10, timeWindow: 60_000 } },
     },

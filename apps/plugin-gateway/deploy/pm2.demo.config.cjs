@@ -5,7 +5,7 @@
  *
  * Same shape and guarantees as `pm2.dev-preview.config.cjs`, bound to Demo's values: loopback
  * `127.0.0.1:3043` (3042 belongs to dev-preview on the same host), public origin
- * `https://plugins-dev.getsara.pro` by default, product origin `https://demo.getsara.pro` (the only one allowed
+ * `https://plugins-dev.hosted-sara.example` by default, product origin `https://demo.hosted-sara.example` (the only one allowed
  * to bootstrap), Demo's API-only Core over loopback on `3011`, and the UI content root
  * `/srv/sara/.sara-plugin-ui-content/demo` — which must be the literal same directory Demo Core
  * reads as `SARA_PLUGIN_UI_CONTENT_ROOT`, and which
@@ -38,11 +38,11 @@ const PROCESS_NAME = 'sara-plugin-gateway-demo'
 const DEFAULT_ENV_FILE = '/srv/sara/sara-demo-dev/.env.plugin-gateway.demo.local'
 const NODE_BINARY = '/root/.nvm/versions/node/v22.22.0/bin/node'
 const UI_CONTENT_ROOT = '/srv/sara/.sara-plugin-ui-content/demo'
-const DEFAULT_PUBLIC_ORIGIN = 'https://plugins-dev.getsara.pro'
+const DEFAULT_PUBLIC_ORIGIN = 'https://plugins-dev.hosted-sara.example'
 const PUBLIC_ORIGIN_KEY = 'DEMO_PLUGIN_GATEWAY_ORIGIN'
 const ALLOWED_PUBLIC_ORIGINS = Object.freeze([
   DEFAULT_PUBLIC_ORIGIN,
-  'https://plugins-demo.getsara.pro',
+  'https://plugins-demo.hosted-sara.example',
 ])
 
 /** Keys the operator's env file must provide (values are never part of this repository). */
@@ -63,7 +63,7 @@ const BOUND_VALUES = {
   PLUGIN_GATEWAY_LISTEN_HOST: '127.0.0.1',
   PLUGIN_GATEWAY_LISTEN_PORT: '3043',
   PLUGIN_GATEWAY_PUBLIC_ORIGIN: DEFAULT_PUBLIC_ORIGIN,
-  PLUGIN_GATEWAY_PRODUCT_ORIGINS: 'https://demo.getsara.pro',
+  PLUGIN_GATEWAY_PRODUCT_ORIGINS: 'https://demo.hosted-sara.example',
   PLUGIN_GATEWAY_CORE_BASE_URL: 'http://127.0.0.1:3011',
   PLUGIN_GATEWAY_ASSET_ROOT: UI_CONTENT_ROOT,
 }

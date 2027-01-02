@@ -58,6 +58,7 @@ import { isDemoRequestChatExecutionEnabled } from '../../config/demoRequestChatE
 import { chatQueueWaitEventDraft, readChatQueueBacklog } from './ChatQueueBacklog'
 import { jsonbArray } from './chatJson'
 import { knowledgeSupplementDeadlineAt } from './knowledgeSupplementWindow'
+import { runEndNotice } from '../../db/operations/runEndNotice'
 import { comparisonTestIngress, comparisonTestPermissions, getChatTurnSnapshotScope, chatKnowledgeReplyParams, readChatTurnStableSnapshot } from './ChatTurnSnapshot'
 import {
   CHAT_MESSAGE_KEYS,
@@ -67,6 +68,8 @@ import {
   collectStoppedChatReply,
   readStoppedRunChanges,
   writeStoppedRunLine,
+  runEndFacts,
+  chatServerReplyParams,
   chatSourceOmissionMessageParams,
   chatSourceStatusNoticeMessageParams,
   completedWriteInterruptionNotice,
@@ -372,7 +375,8 @@ export async function readChatKnowledgeContinuation(db: DbExecutor, input: {
     .where(sql<boolean>`chat_messages.deleted_at IS NULL`)
     .where('ai_context_enabled', '=', true).execute()
   const request = messages.find(message => message.id === scope.user_message_id && message.role === 'user')
-  const final = messages.find(message => message.id === turn.final_message_id && message.role === 'assistant')
+  // The turn's final message is its answer, or the line of the system where there is none.
+  const final = messages.find(message => message.id === turn.final_message_id)
   if (!request?.content || (!input.allowRunning && !final?.content)) return null
   return { marker, scope, turn, session, request: request.content, final: final?.content ?? '', finalMessageId: final?.id ?? null }
 }
@@ -2095,7 +2099,7 @@ export class ChatTurnLifecycleService {
             .selectFrom('chat_messages')
             .select('id')
             .where('thread_id', '=', turn.thread_id)
-            .where('role', '=', 'assistant')
+            .where(eb => eb.or([eb('role', '=', 'assistant'), runEndNotice('chat_messages')]))
             .where('agent_session_run_id', '=', takeoverRunId)
             .where('semantic_type', '!=', 'understanding')
             .executeTakeFirst()
@@ -2104,7 +2108,7 @@ export class ChatTurnLifecycleService {
             .selectFrom('chat_messages')
             .select('id')
             .where('thread_id', '=', turn.thread_id)
-            .where('role', '=', 'assistant')
+            .where(eb => eb.or([eb('role', '=', 'assistant'), runEndNotice('chat_messages')]))
             .where('chat_turn_id', '=', turn.id)
             .where('semantic_type', '!=', 'understanding')
             .executeTakeFirst()
@@ -2361,12 +2365,14 @@ export class ChatTurnLifecycleService {
       .where('thread_id', '=', turn.thread_id).where('id', 'in', [turn.user_message_id, turn.final_message_id])
       .where('ai_context_enabled', '=', true).execute()
     const request = messages.find(message => message.id === turn.user_message_id && message.role === 'user')
-    const failed = messages.find(message => message.id === turn.final_message_id && message.role === 'assistant')
+    const failed = messages.find(message => message.id === turn.final_message_id)
+    // The failure is the turn's final message, or the line above the beginning of an answer.
+    const notice = failed?.semantic_type === 'error_notice' ? failed : await this.db.selectFrom('chat_messages').select('message_key')
+      .where('thread_id', '=', turn.thread_id).where('chat_turn_id', '=', turn.id).where(runEndNotice('chat_messages')).executeTakeFirst()
     if (!session || session.status === 'cancelled' || !request || !failed?.agent_session_run_id ||
         failed.agent_session_id !== input.sessionId || failed.chat_turn_id !== turn.id ||
-        failed.semantic_type !== 'error_notice' ||
-        (failed.message_key !== CHAT_MESSAGE_KEYS.runFailed &&
-         failed.message_key !== CHAT_MESSAGE_KEYS.providerFailed)) return null
+        (notice?.message_key !== CHAT_MESSAGE_KEYS.runFailed &&
+         notice?.message_key !== CHAT_MESSAGE_KEYS.providerFailed)) return null
     const failedRun = await withLifecycleRepositoryScope(this.db, input.tenantId, scope => lifecycleAgentSessions.lifecycleReadFinishedBackgroundDeliveryRun(scope, input.sessionId, failed.agent_session_run_id!, turn.id))
     if (!failedRun) return null
     const application = pending.event_payload.session_wake_cause_application
@@ -2680,7 +2686,7 @@ export class ChatTurnLifecycleService {
         .where('thread_id', '=', input.threadId)
         .where('agent_session_id', '=', input.sessionId)
         .where('agent_session_run_id', '=', receiptRunId)
-        .where('role', '=', 'assistant')
+        .where('role', 'in', ['assistant', 'system'])
         .executeTakeFirst()
       if (
         receipt.message_id !== messageId ||
@@ -2768,19 +2774,22 @@ export class ChatTurnLifecycleService {
     })
     let message: ChatMessageRecord | null = null
     if (!reason) {
+      // A research that ran out of time has no answer of the model. The sentence about it is the server's.
+      const said = input.terminalStatus === 'deadline_exceeded' ? runFailedSemanticFields('runtime_timeout') : null
       message = await trx
         .insertInto('chat_messages')
         .values({
           id: messageId,
           thread_id: input.threadId,
-          role: 'assistant',
+          role: said ? 'system' : 'assistant',
           content: input.content,
           reasoning_content: null,
           used_snippets: jsonbArray([]),
           sources: jsonbArray(input.sources),
           semantic_type: 'plain',
           message_key: null,
-          message_params: withChatSender({}, { class: 'self' }),
+          ...said,
+          message_params: withChatSender(said?.message_params, { class: said ? 'machine' : 'self' }),
           agent_session_id: input.sessionId,
           agent_session_run_id: receiptRunId,
           chat_turn_id: null,
@@ -2873,8 +2882,9 @@ export class ChatTurnLifecycleService {
     workPlannerRunId?: string; evidenceResearchRunId?: string | null;
     backgroundRunId?: string; partial?: boolean;
   }): Promise<void> {
-    if (!input.userId || !input.message.content || input.message.role !== 'assistant' ||
-        input.message.semantic_type !== 'plain') return
+    // A delivered result, also the sentence that a research ran out of time.
+    if (!input.userId || !input.message.content || !(input.message.role === 'assistant' && input.message.semantic_type === 'plain' ||
+        input.message.role === 'system' && input.message.message_key === CHAT_MESSAGE_KEYS.runFailed)) return
     const { BResultService } = await import('../BResultService')
     if (await new BResultService(db).quietBackgroundChatResult({
       tenantId: input.tenantId,userId: input.userId,threadId: input.threadId,
@@ -3122,7 +3132,7 @@ export class ChatTurnLifecycleService {
           existing?.agent_session_run_id &&
           existing.agent_session_id === input.sessionId &&
           (!reportClosingFailureRepair || (existing.thread_id === turn.thread_id &&
-            existing.chat_turn_id === turn.id && existing.role === 'assistant'))
+            existing.chat_turn_id === turn.id && (existing.role === 'assistant' || existing.semantic_type === 'error_notice')))
         ) {
           const failedDeliveryRun = await withLifecycleRepositoryScope(trx, input.tenantId, scope => lifecycleAgentSessions.getAgentSessionRun(scope, existing.agent_session_run_id!))
           const isBackgroundDeliveryFailure =
@@ -3146,11 +3156,16 @@ export class ChatTurnLifecycleService {
                    would tell the reader the opposite of what happened. */
                 semantic_type: 'plain',
                 message_key: null,
+                role: 'assistant',
                 message_params: withChatSender(reportMessageParams ?? input.messageParams, { class: 'self' }),
               })
               .where('id', '=', existing.id)
               .returningAll()
               .executeTakeFirstOrThrow()
+            // The line of the failure above it is over with it.
+            await trx.updateTable('chat_messages').set({ superseded_by_message_id: existing.id })
+              .where('thread_id', '=', turn.thread_id).where('chat_turn_id', '=', turn.id).where('id', '!=', existing.id)
+              .where(runEndNotice('chat_messages')).execute()
             const evidenceResearchRunId = researchReport?.runId ?? input.evidenceResearchRunId
             if (evidenceResearchRunId) {
               await trx
@@ -3288,12 +3303,13 @@ export class ChatTurnLifecycleService {
       }
 
       const now = new Date()
+      const params = researchReport ? reportMessageParams! : input.messageParams
       const message = await insertAssistantMessage({
         id: reportMessageId ?? randomUUID(),
         runId: deliveryRunId,
         chatTurnId: turn.id,
         createdAt: now,
-        ...(researchReport ? { messageParams: reportMessageParams! } : {}),
+        ...(params ? { messageParams: params } : {}),
       })
 
       /* This is the reply the reader waited for while the run continued without them. The handoff
@@ -4036,6 +4052,7 @@ export class ChatTurnLifecycleService {
               : {}),
             ...(authority?.sourceStatusNotice
               ? chatSourceStatusNoticeMessageParams(authority.sourceStatusNotice) : {}),
+            ...chatServerReplyParams(authority),
             ...(focus ? { focus: focus as unknown as string } : {}),
             ...(contacts.length ? { subject_contacts: contacts as unknown as string } : {}),
             ...chatKnowledgeReplyParams(input.tenantId, turn.thread_id, input.turnId),
@@ -4610,6 +4627,8 @@ export class ChatTurnLifecycleService {
           finishedDraftOnly: Boolean(input.requireCompletedWriteRefusal || input.budgetFailure || input.requireTerminalRunBefore),
         }).catch(() => null)
       : null
+    // The stored line says the server's sentences in the language of the question.
+    const noticeSentences = (reply: NonNullable<typeof candidate>, base: string | null) => [base, ...reply.said ?? []].filter(Boolean).join('\n\n')
 
     const result = await withChatLifecycleCheckout(() => this.db.transaction().execute<ChatTurnFinalizationResult>(async (trx) => {
       const turn = await trx
@@ -4726,22 +4745,16 @@ export class ChatTurnLifecycleService {
       }
       const recoveredReply = candidate?.revalidateDisclosure && !await candidate.revalidateDisclosure(this.db)
         ? candidate.disclosureFailure : candidate
-      // An interim paragraph is rechecked too, but it accompanies the failure notice and never replaces it.
-      const retainedDraft = recoveredReply?.refusalNotice || (recoveredReply?.revalidateDisclosure &&
-        recoveredReply.messageParams?.sara_writer !== 'interim_reply') ? recoveredReply : null
+      // A whole answer that was only not delivered needs no line: it ends the turn as it is.
+      const finished = recoveredReply?.finished ? recoveredReply : null
       // A refused answer leaves the turn failed, also when a text about the rest stands in its place.
       const answered = recoveredReply && !recoveredReply.refusalNotice && !recoveredReply.unanswered
-      const plainFields = (reply: NonNullable<typeof recoveredReply>): ChatSemanticMessageFields => ({
-        semantic_type: 'plain', message_key: null, message_params: reply.messageParams ?? {}, superseded_by_message_id: null,
-      })
-      const fields = retainedDraft ? plainFields(retainedDraft)
-        : writeNotice?.fields ?? input.budgetFailure ?? (
-          input.semanticFailureReason ? runFailedSemanticFields(input.semanticFailureReason, undefined, recoveredReply?.content)
-          : input.providerFailure ? providerFailedSemanticFields(input.providerFailure, recoveredReply?.content)
-          : recoveredReply ? plainFields(recoveredReply)
-          : input.preparationFailure ? preparationFailedSemanticFields(input.preparationFailure)
-          : runFailedSemanticFields(copyReason, input.limit)
-        )
+      const failure = writeNotice?.fields ?? input.budgetFailure ?? (
+        input.semanticFailureReason ? runFailedSemanticFields(input.semanticFailureReason)
+        : input.providerFailure ? providerFailedSemanticFields(input.providerFailure)
+        : input.preparationFailure ? preparationFailedSemanticFields(input.preparationFailure)
+        : runFailedSemanticFields(copyReason, input.limit)
+      )
       // Before the counters lock the run: a step write takes the session, then the run.
       if (sessionId) await this.lockSessionBeforeMessage(trx, input.tenantId, sessionId)
       const runCounters = runId
@@ -4800,32 +4813,59 @@ export class ChatTurnLifecycleService {
           if (readyArtifactCard) break
         }
       }
-      const message = readyArtifactCard ?? await trx
+      // Exactly one line of the system ends a run, and it holds all the server has to say.
+      const line = readyArtifactCard || finished ? undefined : await trx.insertInto('chat_messages').values({
+          id: randomUUID(),
+          thread_id: turn.thread_id,
+          role: 'system',
+          content: recoveredReply
+            ? noticeSentences(recoveredReply, writeNotice?.content ?? providerContent ?? input.message)
+            : writeNotice?.content ?? providerContent ?? input.message,
+          reasoning_content: null,
+          used_snippets: jsonbArray([]),
+          sources: jsonbArray([]),
+          agent_session_id: sessionId ?? null,
+          agent_session_run_id: runId ?? null,
+          chat_turn_id: turn.id,
+          ...failure,
+          message_params: withChatSender({
+            // Without words of the model, what would stand beside its answer stands on this line.
+            ...(recoveredReply?.content ? {} : { ...recoveredReply?.messageParams, ...chatKnowledgeReplyParams(input.tenantId, turn.thread_id, turn.id) }),
+            ...failure.message_params,
+            ...runEndFacts(recoveredReply),
+            // A start that fails has no run that could keep its error. No notice text reads this.
+            ...(!answered && failureCode ? { failure_code: failureCode } : {}),
+          }, { class: 'machine' }),
+          created_at: now,
+        }).returningAll().executeTakeFirstOrThrow()
+      // The words of the model stand in a message of their own below it, also when they are only a beginning.
+      const words = recoveredReply?.content ? await trx
         .insertInto('chat_messages')
         .values({
           id: randomUUID(),
           thread_id: turn.thread_id,
           role: 'assistant',
-          content: retainedDraft?.content ?? writeNotice?.content ?? (providerContent
-            ? [providerContent, recoveredReply?.content].filter(Boolean).join('\n\n')
-            : recoveredReply?.content ?? input.message),
+          content: recoveredReply.content,
           reasoning_content: null,
-          used_snippets: jsonbArray(recoveredReply?.usedSnippets ?? []),
-          sources: jsonbArray(recoveredReply?.sources ?? []),
+          used_snippets: jsonbArray(recoveredReply.usedSnippets),
+          sources: jsonbArray(recoveredReply.sources),
           agent_session_id: sessionId ?? null,
           agent_session_run_id: runId ?? null,
           chat_turn_id: turn.id,
-          ...fields,
+          semantic_type: 'plain', message_key: null, superseded_by_message_id: null,
           message_params: withChatSender({
-            ...fields.message_params,
+            ...recoveredReply.messageParams,
             ...chatKnowledgeReplyParams(input.tenantId, turn.thread_id, turn.id),
-            // A start that fails has no run that could keep its error. No notice text reads this.
-            ...(!answered && failureCode ? { failure_code: failureCode } : {}),
           }, { class: 'self' }),
-          created_at: now,
+          created_at: line ? new Date(now.getTime() + 1) : now,
         })
         .returningAll()
-        .executeTakeFirstOrThrow()
+        .executeTakeFirstOrThrow() : undefined
+      const message = readyArtifactCard ?? words ?? line!
+      // An open stream can have written the bare status of the run first. This line says it with everything.
+      if (line) await trx.updateTable('chat_messages').set({ superseded_by_message_id: line.id })
+        .where('thread_id', '=', turn.thread_id).where('chat_turn_id', '=', turn.id).where('role', '=', 'system')
+        .where('message_key', '=', CHAT_MESSAGE_KEYS.terminalStatus).where('superseded_by_message_id', 'is', null).execute()
 
       await supersedeBackgroundHandoff({
         db: trx,
@@ -5192,10 +5232,8 @@ export class ChatTurnLifecycleService {
         const reply = candidate?.revalidateDisclosure && !await candidate.revalidateDisclosure(this.db)
           ? candidate.disclosureFailure : candidate
         // What the server knows about the stop stands in its own line. The answer below it holds the model's words only.
-        const own = reply?.own === undefined ? reply?.content : reply.own
-        const finished = reply && reply.own === undefined
-        const line = finished ? undefined : await writeStoppedRunLine(trx, turn, turn.active_run_id!, now, { ...changes, reason, note: reply?.note })
-        if (!reply || !own) {
+        const line = reply?.finished ? undefined : await writeStoppedRunLine(trx, turn, turn.active_run_id!, now, { ...changes, reason, note: reply?.note })
+        if (!reply?.content) {
           if (!line) return
           await trx.updateTable('chat_turn').set({ final_message_id: line.id })
             .where('tenant_id', '=', input.tenantId).where('id', '=', turn.id).execute()
@@ -5205,7 +5243,7 @@ export class ChatTurnLifecycleService {
         }
         // This reply belongs to the immutable stop snapshot, never to a late provider/tool result.
         const message = await trx.insertInto('chat_messages').values({
-          id: randomUUID(), thread_id: turn.thread_id, role: 'assistant', content: own,
+          id: randomUUID(), thread_id: turn.thread_id, role: 'assistant', content: reply.content,
           reasoning_content: null, used_snippets: jsonbArray(reply.usedSnippets), sources: jsonbArray(reply.sources),
           agent_session_id: turn.agent_session_id, agent_session_run_id: turn.active_run_id,
           chat_turn_id: turn.id, semantic_type: 'plain', message_key: null, message_params: withChatSender(reply.messageParams, { class: 'self' }),

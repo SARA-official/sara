@@ -28,6 +28,7 @@ import {
 import { SettingsPageFrame } from '../shared/SettingsPageFrame'
 import { isHandheld, readUserAgent } from './device-name'
 import styles from './SecuritySettingsPage.module.css'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 interface Device {
   id: string
@@ -205,7 +206,7 @@ export function SecuritySettingsPage() {
     const hours = Math.floor(minutes / 60)
     if (hours < 24) return t('sessions.hoursAgo', { count: hours })
     return t('sessions.lastActiveOn', {
-      date: date.toLocaleString(locale, { dateStyle: 'medium', timeStyle: 'short' }),
+      date: formatDisplayStamp(locale, date, undefined, { style: STAMP.medium, plain: true }),
     })
   }
 

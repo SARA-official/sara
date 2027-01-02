@@ -1,7 +1,8 @@
 // Why a program stopped, through the real host and QuickJS sandbox: line, kind and message, and only checked data.
 import { beforeEach, expect, it, vi } from 'vitest'
 
-const ports = vi.hoisted(() => ({ pin: vi.fn(), dispatch: vi.fn(), check: vi.fn() }))
+const ports = vi.hoisted(() => ({ phase: vi.fn(), pin: vi.fn(), dispatch: vi.fn(), check: vi.fn() }))
+vi.mock('../../../services/chat/ChatPhaseRealtimeService', () => ({ publishChatPhaseRealtimeEvent: ports.phase }))
 vi.mock('../../../services/TenantAccessService', async original => ({
   ...await original<object>(),
   TenantAccessService: class {
@@ -32,6 +33,7 @@ vi.mock('../promptContext', async original => ({
 import { createCanonicalAgentToolReferenceStore } from '../runtime/loopPromptCompaction'
 import { rememberChatPaths } from '../tools/executor/chatPaths'
 import { runChatProgram } from './chatProgram'
+import { dispatchDirectRead } from './sdkHost'
 
 const pinned = ['calculate', 'get_my_capabilities', 'workspace_read']
 const parent = { select: () => parent, where: () => parent, executeTakeFirst: async () => ({ step_index: 1 }) }
@@ -104,4 +106,27 @@ it('accepts a chat path with and without spaces around the slash', async () => {
       record_ref: "Chat 2026-12-23T19:56:30.635Z${slash}${at}" } })`)
     expect(ports.dispatch.mock.calls[0]?.[1].payload.record_ref, slash).toBe(thread + '/' + message)
   }
+})
+
+
+it.each(['direct', 'program'])('reports live read phases around a %s workspace dispatch', async way => {
+  const db = { selectFrom: () => parent } as never
+  const runtime = { ...input.runtime, readSurface: 'chat' as const }
+  const read = { domain: 'task', read_mode: 'open_enumeration', answer_contract: 'list' }
+  ports.phase.mockClear()
+  if (way === 'direct') {
+    await dispatchDirectRead(db, { ...input, runtime, toolName: 'workspace_read', payload: read },
+      new AbortController().signal, request => ports.dispatch(null, request))
+  } else {
+    const source = `return await sara.workspace_read({read: ${JSON.stringify(read)}})`
+    await runChatProgram({ db, input: { ...input, runtime, payload: { source } } as never,
+      executeTool: vi.fn() })
+  }
+  expect(ports.dispatch).toHaveBeenCalledOnce()
+  const events = ports.phase.mock.calls.map(([event]) => event)
+  expect(events.map(event => event.phase)).toEqual(['started', 'completed'])
+  expect(events[0].read).toMatchObject({ number: expect.any(Number), key: 'chat.workspaceRead.task.list' })
+  expect(events[1].read).toEqual(events[0].read)
+  expect(ports.phase.mock.invocationCallOrder[0]).toBeLessThan(ports.dispatch.mock.invocationCallOrder[0]!)
+  expect(ports.phase.mock.invocationCallOrder[1]).toBeGreaterThan(ports.dispatch.mock.invocationCallOrder[0]!)
 })

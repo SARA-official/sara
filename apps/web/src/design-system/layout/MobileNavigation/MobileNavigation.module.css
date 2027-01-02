@@ -207,6 +207,12 @@
   color: hsl(var(--sara-color-text-secondary));
 }
 
+/* The first control before the title stands with its glyph on the content edge (16px), not its box: the
+   back arrow then lines up with the heading and the text below. The 44px reach stays on screen. */
+.bar [data-sara-bar-leading] > *:first-child {
+  margin-inline-start: calc((var(--sara-icon-size-md) - var(--mobile-bar-button-size)) / 2);
+}
+
 /* The invisible touch target: the full hit floor around the 28px box. */
 .bar .leading > *::after,
 .bar .actions > *::after {

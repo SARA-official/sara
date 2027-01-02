@@ -239,7 +239,7 @@ describe('document-docx renderer adapter', () => {
             { type: 'bold', start: 0, end: 6 },
             { type: 'italic', start: 7, end: 13 },
             { type: 'code', start: 13, end: 14 },
-            { type: 'link', start: 15, end: 22, href: 'https://getsara.pro' },
+            { type: 'link', start: 15, end: 22, href: 'https://hosted-sara.example' },
           ],
         },
         {

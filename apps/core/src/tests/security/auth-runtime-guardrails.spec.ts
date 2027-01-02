@@ -40,9 +40,9 @@ describe('authentication runtime guardrails', () => {
   it('uses HTTPS application redirects and a bounded refresh-token replay window', async () => {
     const config = await readFile(repositoryPath('packages/db/supabase', 'config.toml'), 'utf8')
 
-    expect(config).toContain('site_url = "https://app.getsara.pro"')
-    expect(config).toContain('"https://app.getsara.pro/**"')
-    expect(config).toContain('"https://dev.getsara.pro/**"')
+    expect(config).toContain('site_url = "https://app.hosted-sara.example"')
+    expect(config).toContain('"https://app.hosted-sara.example/**"')
+    expect(config).toContain('"https://dev.hosted-sara.example/**"')
     expect(config).toContain('refresh_token_reuse_interval = 10')
     expect(config).not.toMatch(SITE_URL_BARE_IPV4)
     expect(config).not.toContain('refresh_token_reuse_interval = 604800')

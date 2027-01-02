@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
-import { useFormatter, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import type { WikiRevision } from '@sara/contracts'
 import {
   listWikiRevisions,
@@ -13,6 +13,7 @@ import { DossierFold } from './DossierFold'
 import { parsedTime } from './dossier-model'
 import { LoadingRows } from '../DetailBlocks'
 import { StateNotice } from '@/design-system'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 /**
  * Lazy, read-only view of `GET /api/knowledge/wiki/:objectType/:objectId/revisions` (see
@@ -44,7 +45,6 @@ function RevisionList({
   refreshKey?: number
 }) {
   const t2 = useTranslations('crm.contactsV2.dossier2')
-  const format = useFormatter()
   const [phase, setPhase] = useState<'loading' | 'ready' | 'error'>('loading')
   const [revisions, setRevisions] = useState<WikiRevision[]>([])
   const [error, setError] = useState<string | null>(null)
@@ -72,7 +72,7 @@ function RevisionList({
 
   const when = (value: string) => {
     const parsed = parsedTime(value)
-    return parsed ? format.dateTime(parsed, { dateStyle: 'medium', timeStyle: 'short' }) : value
+    return parsed ? formatDisplayStamp(null, parsed, undefined, { style: STAMP.medium, plain: true }) : value
   }
 
   const waiting = phase === 'loading'

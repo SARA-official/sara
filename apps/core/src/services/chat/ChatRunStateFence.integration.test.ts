@@ -2298,6 +2298,10 @@ describe('canonical Chat reply finalizer atomic transaction', () => {
         runId: fixture.runId, reason, runtimeFailure: { original_error: { name: 'Error', message: error instanceof Error ? error.message : '' } },
       }))
 
+    /** What the server says about the recovered answer stands beside it, never in its words. */
+    const serverNotes = async (fixture: AtomicReplyFixture) => (await sql<{ notes: string | null }>`SELECT message_params->>'server_notes' AS notes
+      FROM public.chat_messages WHERE chat_turn_id = ${fixture.turnId} AND role = 'assistant'`.execute(atomicDb)).rows[0]?.notes
+
     it.each(['source check', 'lease check', 'message', 'turn', 'step', 'run_finish', 'restart'] as const)(
       'still arrives once, without another model call, after a failure at: %s', async stage => {
         const { fixture, owner } = await finished()
@@ -2343,9 +2347,9 @@ describe('canonical Chat reply finalizer atomic transaction', () => {
           object_id: chat.id, source_kind: 'user_created', source_hash: 'b'.repeat(64), visibility_scope: 'tenant', no_ai_usage: true } as never).execute()
         await recover(fixture, failure)
         const state = await loadAtomicReplyState(fixture)
-        expect(state.messages).toHaveLength(1)
-        expect(state.messages[0]!.content!.includes(text)).toBe(delivered)
-        expect(/One source of this answer now has a newer version|Zu einer Quelle dieser Antwort gibt es/.test(state.messages[0]!.content!)).toBe(delivered)
+        // Where nothing of it may be shown, the server's sentence is a line of the system and no answer of hers.
+        expect(state.messages.map(message => message.content)).toEqual(delivered ? [text] : [])
+        expect(await serverNotes(fixture)).toBe(delivered ? '["newer_version"]' : undefined)
         // Neither the round that comes late nor a second recovery adds another answer.
         await withRuntimeTenant(fixture, () => commitAnswer(owner, async () => undefined, 'The answer of the late round.', {})).catch(() => undefined)
         await recover(fixture, failure)
@@ -2378,9 +2382,9 @@ describe('canonical Chat reply finalizer atomic transaction', () => {
         await recover(fixture, new Error('provider down'))
         const { rows: [message] } = await sql<{ content: string; sources: unknown }>`SELECT content, sources FROM public.chat_messages
           WHERE chat_turn_id = ${fixture.turnId} AND role = 'assistant'`.execute(atomicDb)
-        expect(message!.content.includes(text)).toBe(own)
-        expect(JSON.stringify(message!.sources)).not.toContain(gone)
-        expect(JSON.stringify(message!.sources).includes(kept)).toBe(own)
+        expect(message?.content === text).toBe(own)
+        expect(JSON.stringify(message?.sources ?? [])).not.toContain(gone)
+        expect(JSON.stringify(message?.sources ?? []).includes(kept)).toBe(own)
       })
 
     it.each(['refused by the last check', 'source gone before the recovery', 'source blocked for AI before the recovery'])('stays hidden when it is %s', async reason => {
@@ -2396,9 +2400,9 @@ describe('canonical Chat reply finalizer atomic transaction', () => {
         visibility_scope: 'tenant', no_ai_usage: true } as never).execute()
       await recover(fixture, failure)
       const { messages, turn } = await loadAtomicReplyState(fixture)
-      expect(messages).toHaveLength(1)
-      expect(messages[0]!.content).not.toContain(text)
-      expect(turn.status).toBe('failed')
+      // The refusal is said by the system alone.
+      expect(messages).toEqual([])
+      expect(turn).toMatchObject({ status: 'failed', final_message_id: expect.any(String) })
     })
 
     it.each([['succeeded', false], ['failed', true], ['never started', true]] as const)(
@@ -2414,9 +2418,8 @@ describe('canonical Chat reply finalizer atomic transaction', () => {
         await withRuntimeTenant(fixture, () => saved.close(corrected ? 'CHAT_REPLY_PENDING' : 'CHAT_ANSWER_UNCHECKED'))
         await recover(fixture, new Error('connection lost'))
         const { messages } = await loadAtomicReplyState(fixture)
-        expect(messages).toHaveLength(1)
-        expect(messages[0]!.content).toContain(text)
-        expect(/nicht bestätigt|not confirmed/u.test(messages[0]!.content!)).toBe(corrected)
+        expect(messages.map(message => message.content)).toEqual([text])
+        expect(Boolean((await serverNotes(fixture))?.includes('save_unconfirmed'))).toBe(corrected)
       })
   })
 

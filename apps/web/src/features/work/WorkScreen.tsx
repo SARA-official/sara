@@ -133,6 +133,7 @@ import {
   type FlowHeadSort,
 } from './WorkTable'
 import styles from './WorkScreen.module.css'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 type WorkGroup = 'none' | 'state' | 'kind' | 'holder'
 type WorkTranslator = ReturnType<typeof useTranslations<'work'>>
@@ -953,9 +954,7 @@ export function WorkScreen() {
                 cadence: savedCadence.success
                   ? routineDraftCadenceLabel(savedCadence.data, t, formatter)
                   : t('routine.noCadence'),
-                date: formatter.dateTime(new Date(response.routine.next_run_at), {
-                  dateStyle: 'medium', timeStyle: 'short',
-                }),
+                date: formatDisplayStamp(null, response.routine.next_run_at, undefined, { style: STAMP.medium, plain: true }),
               })
             : action === 'keep_note'
               ? t('box.receipts.noteSaved', { title: destination.label })
@@ -2736,10 +2735,7 @@ function TaskList({
                   {t('flow.table.completed')}:{' '}
                   {item.completedAt && !Number.isNaN(Date.parse(item.completedAt)) ? (
                     <time dateTime={item.completedAt}>
-                      {formatter.dateTime(new Date(item.completedAt), {
-                        timeStyle: 'short',
-                        timeZone: completionTimeZone ?? 'UTC',
-                      })}
+                      {formatDisplayStamp(null, item.completedAt, completionTimeZone, { style: STAMP.clockShort, plain: true })}
                     </time>
                   ) : (
                     <Unknown reason={t('reads.unknown')} />

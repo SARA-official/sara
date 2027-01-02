@@ -147,6 +147,7 @@ describe('early live chat status on the SSE stream', () => {
       sessionId: 'session-1', runId: null, allPersistedMessages: false,
       onWorkingState, onHeartbeat, timeoutMs: 0 })
     expect(subscribe).toHaveBeenCalledWith({
+      userId: 'actor-1',
       tenantId: 'tenant-1', threadId: 'thread-1', sessionId: 'session-1',
       chatTurnId: 'turn-1', sourceMessageId: 'message-1',
     }, expect.any(Function))
@@ -252,4 +253,15 @@ it('timer skip recognizes final_message_id/completed_at reply persistence and de
   expect(seen).toEqual(['1/0', '2/1', '2/2'])
   expect({ fullReads, wakeRowReads }).toEqual({ fullReads: 3, wakeRowReads: 3 })
   expect(onPersistedMessage).toHaveBeenCalledWith(final, true)
+})
+
+it('projects only the read number and area from the private routing envelope', async () => {
+  const build = await streamFunction('chatLiveStatusWorkingState', {
+    describeChatToolActivity: () => ({ label: 'Reading' }), chatToolProgressKey: () => 'workspace_read',
+  })
+  const event = build({ eventId: 'chat.read:12:started', toolName: 'workspace_read', phase: 'started',
+    read: { userId: 'private', runId: 'private', number: 12, key: 'chat.workspaceRead.note.list' } })
+  expect(event.params).toEqual({ runtime_event_id: 'chat.read:12:started', status_source: 'live',
+    read_number: '12', workspace_read_key: 'chat.workspaceRead.note.list' })
+  expect(JSON.stringify(event)).not.toContain('private')
 })

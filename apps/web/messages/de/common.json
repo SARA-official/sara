@@ -107,7 +107,7 @@
     "missingEmail": "Bezugsmail nicht gefunden",
     "draft": "Entwurf vom {date} ({age})",
     "details": "Details",
-    "created": "Erstellt am {date}, {time}",
+    "created": "Erstellt: {stamp}",
     "unknownTime": "Erstellzeit unbekannt",
     "origin": {
       "chat": "aus dem Chat",

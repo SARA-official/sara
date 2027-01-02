@@ -1,5 +1,5 @@
 import React from 'react'
-import { describe, it, expect, vi } from 'vitest'
+import { afterAll, beforeAll, describe, it, expect, vi } from 'vitest'
 import { act, fireEvent, render, screen } from '@testing-library/react'
 
 import type { TodayBriefItem } from '../contract/brief'
@@ -240,12 +240,19 @@ describe('Timed deadlines follow the zone, not UTC', () => {
     return line
   }
 
+  // The fixtures are January to July 2027; "now" is pinned so the year stays off in any later year.
+  beforeAll(() => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2027-01-01T12:00:00Z'))
+  })
+  afterAll(() => { vi.useRealTimers() })
+
   it.each([
-    ['Vienna winter', '2027-01-02T15:00:00.000Z', 'Europe/Vienna', 'item.deadline: 2. Jänner 2027 · 16:00'],
-    ['Vienna summer', '2027-07-02T14:00:00.000Z', 'Europe/Vienna', 'item.deadline: 2. Juli 2027 · 16:00'],
-    ['23:00Z is the next day in Vienna', '2027-01-03T23:00:00.000Z', 'Europe/Vienna', 'item.deadline: 4. Jänner 2027 · 00:00'],
-    ['just before midnight', '2027-01-03T22:55:00.000Z', 'Europe/Vienna', 'item.deadline: 3. Jänner 2027 · 23:55'],
-    ['New York', '2027-01-03T02:00:00.000Z', 'America/New_York', 'item.deadline: 2. Jänner 2027 · 21:00'],
+    ['Vienna winter', '2027-01-02T15:00:00.000Z', 'Europe/Vienna', 'item.deadline: 2. Jänner · 16:00'],
+    ['Vienna summer', '2027-07-02T14:00:00.000Z', 'Europe/Vienna', 'item.deadline: 2. Juli · 16:00'],
+    ['23:00Z is the next day in Vienna', '2027-01-03T23:00:00.000Z', 'Europe/Vienna', 'item.deadline: 4. Jänner · 00:00'],
+    ['just before midnight', '2027-01-03T22:55:00.000Z', 'Europe/Vienna', 'item.deadline: 3. Jänner · 23:55'],
+    ['New York', '2027-01-03T02:00:00.000Z', 'America/New_York', 'item.deadline: 2. Jänner · 21:00'],
   ])('%s, stored and new entries, card and SARA text', (_name, at, zone, expected) => {
     expect(shown(at, zone)).toBe(expected)
     expect(shown(at, zone, at)).toBe(expected)

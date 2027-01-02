@@ -71,6 +71,11 @@ async function executeChat(start: Awaited<ReturnType<typeof prepareChatStart>>,
   let linesStored: () => Promise<void> = async () => {}
   // Set once a request has left: a turn without an answer keeps what it sent, as an answered one does.
   let keepSent: (() => Promise<void>) | undefined
+  let dropSent: (() => Promise<void>) | undefined
+  // The writes of what has left, which run beside the turn.
+  let sentWritten: (() => Promise<void>) | undefined
+  // Her calls whose results are not in the conversation yet.
+  let unanswered: (() => void) | undefined
   try {
     const citations = createCitationChoices(start.previous, start.records?.refs, start.key.threadId, {
       signs: start.signs, originals: start.originals, earlier: start.files?.earlier, authorized: start.records?.authorized,
@@ -93,8 +98,11 @@ async function executeChat(start: Awaited<ReturnType<typeof prepareChatStart>>,
     broker.referenceStore.recordHref = citations.href
     const queue = saves = createQueuedSaves(active, broker, () => start.foreignRuleChanges)
     const files = await attachFiles(start, active, broker, model, citations)
-    const { ask, messages, shownBefore, saveMemory: save, thinkingText, linesStored: stored, quotes } = createDispatch(start, active, broker, model, files)
-    const saveMemory = () => save(citations.checkpoint(active.runId, broker.referenceStore))
+    const { ask, messages, shownBefore, saveMemory: save, keepRequest: keep, dropRequest, requestsWritten, thinkingText, linesStored: stored, quotes } = createDispatch(start, active, broker, model, files)
+    const saveMemory = (sentOnly?: boolean) => save(citations.checkpoint(active.runId, broker.referenceStore), sentOnly)
+    const keepRequest = (calls?: Parameters<typeof keep>[1]) => keep(citations.checkpoint(active.runId, broker.referenceStore), calls)
+    dropSent = dropRequest
+    sentWritten = requestsWritten
     linesStored = stored
     const evidence: TurnEvidence[] = [...files.evidence]
     const replacedRemark = () => {
@@ -141,7 +149,9 @@ async function executeChat(start: Awaited<ReturnType<typeof prepareChatStart>>,
         writtenUnder = start.foreignRuleChanges
         withdrawals = start.withdrawals
         shown = start.liveHistory
-        keepSent = saveMemory
+        // Stored beside the request, which does not wait: whenever a stop comes, the next message finds what left.
+        keepRequest()
+        keepSent = () => saveMemory(true)
       })
         .catch(async error => { await checked; throw error })
       await checked
@@ -175,8 +185,13 @@ async function executeChat(start: Awaited<ReturnType<typeof prepareChatStart>>,
         return await active.endWithoutReply()
       }
       const final = !envelopeOnly && ready && (!others.length || reply) && typeof text === 'string' && text.trim() ? text : undefined
+      // What she said beside these calls is hers before any of them has a result.
+      const asking = others.length && !replies.length ? makeToolCallBatchMessage(others.map(call => ({ ...call, payload: call.arguments })),
+        start.withdrawals === withdrawals ? response.content : '', start.withdrawals === withdrawals ? response.protocolState : undefined) : undefined
+      unanswered = asking && (() => { messages.push(asking) })
       // The thinking lines stand before anything the next step writes. An answer with nothing beside it
       // needs them only before it is committed, so they are written beside its last checks.
+      if (asking) keepRequest([asking])
       if (!final || others.length) await linesStored()
       if (final && admitted?.dropped.length) console.warn('[sdk-chat] Unusable reply fields left out', { runId: active.runId, fields: admitted.dropped })
       // A finished answer is stored before anything else can fail, also before the calls beside it.
@@ -294,15 +309,19 @@ async function executeChat(start: Awaited<ReturnType<typeof prepareChatStart>>,
       messages.push(makeToolCallBatchMessage(calls.map(call => ({ ...call, payload: call.arguments })),
         start.withdrawals === withdrawals ? response.content : '',
         start.withdrawals === withdrawals ? response.protocolState : undefined), results, ...await files.pictures.opened(batch.messages))
+      unanswered = undefined
       if (operations.some(call => call.name === 'get_my_capabilities')) await broker.registerSchemas(batch.messages)
     }
   } catch (error) {
     // A failed or stopped turn keeps the lines shown so far, stored before the run is ended.
     await linesStored()
-    // Also what it sent, files and tool results included: the next request continues this one unchanged. Not after a
-    // refused source, and not when another worker has taken the run over.
-    if (!refused && !(active.signal.reason instanceof RunLeaseLostError)) await keepSent?.().catch(() =>
-      console.error('[sdk-chat] Sent request not kept', { runId: active.runId }))
+    // Also what it sent, files and tool results included, and the calls it had not answered: the next request continues
+    // this one unchanged. Nothing after a refused source, and nothing is touched when another worker has taken the run over.
+    if (!(active.signal.reason instanceof RunLeaseLostError)) {
+      if (!refused) unanswered?.()
+      await (!refused && keepSent ? keepSent() : dropSent?.())?.catch(() =>
+        console.error('[sdk-chat] Sent request not kept', { runId: active.runId }))
+    }
     console.error('[sdk-chat] Turn failed', { runId: active.runId, error: error instanceof Error ? error.name : 'unknown',
       code: error instanceof Error && /^[A-Z0-9_]+$/.test(error.message) ? error.message : undefined })
     // No answer came. What the user asked to remember is saved all the same, unless the run was stopped.
@@ -311,6 +330,7 @@ async function executeChat(start: Awaited<ReturnType<typeof prepareChatStart>>,
   } finally {
     // The reply is stored. Costs of judgments it used are settled before this turn gives up its connections.
     await settled?.()
+    await sentWritten?.()
     active.close()
   }
 }

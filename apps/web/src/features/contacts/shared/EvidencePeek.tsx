@@ -2,13 +2,14 @@
 
 import { useEffect, useState, type ReactNode } from 'react'
 import Link from 'next/link'
-import { useFormatter, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import type { WikiEvidencePeekResponse, WikiSourceCitation } from '@sara/contracts'
 import { ObjectWikiApiError } from '@/lib/api/object-wiki'
 import { getWikiEvidencePeek } from '@/lib/api/contacts-dossier'
 import { Button, Skeleton, StateNotice } from '@/design-system'
 import { TextAction } from '../detail/DetailBlocks'
 import styles from './evidence.module.css'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 /** Only an email message can be quoted today; see `evidenceQuerySchema` in `object-wiki.ts`. */
 const QUOTABLE_SOURCE_REF = /^email_message:[0-9a-f-]{36}$/i
@@ -51,13 +52,12 @@ function Part({ label, children }: { label: string; children: ReactNode }) {
 
 /** A recorded timestamp in the reader's locale, with the original kept on the element. */
 function When({ value }: { value: string }) {
-  const format = useFormatter()
   const parsed = new Date(value)
   return (
     <time dateTime={value} title={value}>
       {Number.isNaN(parsed.getTime())
         ? value
-        : format.dateTime(parsed, { dateStyle: 'medium', timeStyle: 'short' })}
+        : formatDisplayStamp(null, parsed, undefined, { style: STAMP.medium, plain: true })}
     </time>
   )
 }

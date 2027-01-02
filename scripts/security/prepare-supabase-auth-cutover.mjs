@@ -308,7 +308,7 @@ function candidateSpecs(inspects, active, material, phase) {
     {
       GOTRUE_JWT_SECRET: material.newJwtSecret,
       GOTRUE_JWT_KEYS: JSON.stringify(authKeys),
-      GOTRUE_JWT_ISSUER: 'https://app.getsara.pro/auth/v1',
+      GOTRUE_JWT_ISSUER: 'https://app.hosted-sara.example/auth/v1',
     },
     ['GOTRUE_JWT_ALGORITHM']
   )

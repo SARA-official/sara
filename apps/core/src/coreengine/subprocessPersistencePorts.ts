@@ -812,8 +812,9 @@ export async function loadSubprocessParentPolicyBudgetStateInTransaction(
     .select(['id', 'generation'])
     .where('tenant_id', '=', command.tenantId)
     .where('session_id', '=', command.sessionId)
-    // Only the next start of the chat itself may take over the conversation as it was sent, after its own check.
-    .where('block_type', '!=', 'chat_sent_conversation')
+    // Only the next start of the chat itself may take over the conversation as it was sent, after its own check. The
+    // pieces of a running turn are gone when it ends.
+    .where('block_type', 'not in', ['chat_sent_conversation', 'chat_sent_piece'])
     .orderBy('generation', 'desc')
     .orderBy('created_at', 'desc')
     .limit(SUBPROCESS_PARENT_CONTEXT_REF_LIMIT)

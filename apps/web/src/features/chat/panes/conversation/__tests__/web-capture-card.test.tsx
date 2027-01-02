@@ -25,7 +25,7 @@ const messages = {
     ...testMessages.chat,
     /* Verbatim from `messages/en/chat.json` — a paraphrase here would test the paraphrase. */
     capture: {
-      capturedAt: 'Captured {date}, {time}',
+      capturedAt: 'Captured {stamp}',
       close: 'Close',
       enlarge: 'Show full size: {title}',
       kindPdf: 'PDF',

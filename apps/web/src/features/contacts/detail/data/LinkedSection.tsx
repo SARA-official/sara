@@ -7,6 +7,7 @@ import { ContactsScopeChangedError } from '@/lib/queries/contacts'
 import { LoadingRows, TextAction } from '../DetailBlocks'
 import styles from '../../shared/contacts.module.css'
 import linked from './linked.module.css'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 /** Card frame shared by the Core-backed linked collections on the Data and Relationships tabs. */
 export function LinkedSection({
@@ -67,10 +68,8 @@ export function formatDate(locale: string, value: string | null, withTime = fals
   if (!value) return null
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return value
-  return new Intl.DateTimeFormat(locale, {
-    dateStyle: 'medium',
-    ...(withTime ? { timeStyle: 'short' } : {}),
-  }).format(date)
+  if (withTime) return formatDisplayStamp(locale, date, undefined, { style: STAMP.medium, plain: true })
+  return new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(date)
 }
 
 /** Only in-app routes that exist in this Web build become links. */

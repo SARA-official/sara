@@ -18,7 +18,7 @@ const host = vi.hoisted(() => ({ props: null as any }))
 
 vi.mock('@/lib/supabase/auth-context', () => ({ useAuth: () => auth }))
 vi.mock('@/lib/api-config', () => ({
-  getPluginGatewayOrigin: () => 'https://plugins-dev.getsara.pro',
+  getPluginGatewayOrigin: () => 'https://plugins-dev.hosted-sara.example',
 }))
 vi.mock('@/lib/api/plugin-navigation', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/lib/api/plugin-navigation')>()),
@@ -85,7 +85,7 @@ describe('PluginAppView', () => {
         ],
       },
       grantedScopes: ['plugin.installation.surface.granted'],
-      gatewayOrigin: 'https://plugins-dev.getsara.pro',
+      gatewayOrigin: 'https://plugins-dev.hosted-sara.example',
       installationId: INSTALLATION_ID,
       installationState: 'active',
     })

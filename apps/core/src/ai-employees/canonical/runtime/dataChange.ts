@@ -1,4 +1,7 @@
 import type { z } from 'zod'
+import { companyRefusal } from '../../../records/company/refusals'
+import { shapeDataChange } from '../../../records/dataChangeShapes'
+import { splitContactFields } from '../../../records/contact/shapes'
 import { toolArgumentExpectedForm } from '../../../ai-runtime/tools/ToolCallNormalizer'
 import { redactSensitiveText } from '../../../services/logging/SensitiveLogRedaction'
 import { DEFAULT_TIME_ZONE, isValidTimeZone } from '@sara/contracts'
@@ -13,7 +16,7 @@ export class DataChangeRefusal extends Error {
   constructor(public readonly code: string, message: string) { super(message) }
 }
 const EVIDENCE_FIELDS = ['address', 'salutation', 'role', 'company']
-const IDENTITY_FIELDS = ['first_name', 'last_name', 'title_before', 'title_after', 'linkedin_url', 'email', 'phone', 'notes', 'postal_addresses', 'source_urls', 'gender', 'preferred_language', 'company_id', 'company_record', 'role_title']
+const IDENTITY_FIELDS = ['first_name', 'last_name', 'title_before', 'title_after', 'linkedin_url', 'email', 'phone', 'notes', 'nickname', 'tags', 'postal_addresses', 'source_urls', 'gender', 'preferred_language', 'company_id', 'company_record', 'role_title']
 const object = (v: unknown): Record<string, any> | null => v !== null && typeof v === 'object' && !Array.isArray(v) ? v as Record<string, any> : null
 const without = ({ status_message: _status, ...rest }: Record<string, any>) => rest
 export function decodeDataChange(value: unknown): ReturnType<typeof dataChangeSchema.parse> {
@@ -21,7 +24,7 @@ export function decodeDataChange(value: unknown): ReturnType<typeof dataChangeSc
   if (typeof args === 'string') { try { args = JSON.parse(args) } catch { args = null } }
   // The other commands ask for a status line. Here it is no field of the record.
   const asked = object(args)
-  if (asked) args = { ...without(asked), ...(object(asked.fields) ? { fields: without(asked.fields) } : {}) }
+  if (asked) args = shapeDataChange({ ...without(asked), ...(object(asked.fields) ? { fields: without(asked.fields) } : {}) })
   const parsed = dataChangeSchema.safeParse(args)
   if (!parsed.success) {
     const input = object(args)
@@ -48,6 +51,8 @@ function changeRefusal(input: Record<string, any>, issues: z.ZodIssue[]) {
   const reasons = issues.map(issue => {
     const field = issue.path.join('.') || 'arguments'
     if (issue.message === ARCHIVE_NEEDS_WORDS) return ARCHIVE_NEEDS_WORDS
+    const ofCompany = input.entity === 'company' ? companyRefusal(issue) : undefined
+    if (ofCompany) return ofCompany
     if (issue.code === 'unrecognized_keys') {
       const keys = issue.keys.map(key => JSON.stringify(key)).join(', ')
       if (field === 'fields' && input.entity === 'task' && issue.keys.includes('due'))
@@ -163,22 +168,32 @@ export async function dataChangeNativeCalls(value: unknown, options: {
       } else {
         const {status, ...update} = fields
         if (Object.keys(update).length) {
-          if (typeof update.due_date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(update.due_date))
-            update.due_date = dayStartInstant(update.due_date, isValidTimeZone(options.timeZone) ? options.timeZone : DEFAULT_TIME_ZONE)
+          for (const key of ['due_date', 'start_date']) {
+            const day = update[key]
+            if (typeof day === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(day))
+              update[key] = dayStartInstant(day, isValidTimeZone(options.timeZone) ? options.timeZone : DEFAULT_TIME_ZONE)
+          }
           add('task_update', {task_id: id, ...update})
         }
         if (status !== undefined) add('task_status_move', {task_ids: [id], status})
       }
       break
-    case 'contact':
-      if (!id) { add('crm_contact_create', fields); break }
+    case 'contact': {
+      if (!id) {
+        const {fields: own, profile} = splitContactFields(fields)
+        // On a new contact every address is a new one.
+        add('crm_contact_create', {...own, ...(fields.postal_addresses !== undefined ? {postal_addresses: fields.postal_addresses} : {}),
+          ...(profile ? {profile_change: profile} : {})})
+        break
+      }
       if (fields.add_channel !== undefined) {
         const channel = fields.add_channel as {type: string; value: string}
         add('crm_contact_update', {contact_id: id, channel_add: {type: channel.type, value_raw: channel.value}})
       } else {
-        const identity = Object.fromEntries(IDENTITY_FIELDS.filter(key => key in fields).map(key => [key, fields[key]]))
-        if (Object.keys(identity).length) add('crm_contact_update', {contact_id: id, ...identity,
-          ...(typeof fields.replace_quote === 'string' ? {replacement_intent: Object.keys(identity).map(field => ({field, user_quote: fields.replace_quote}))} : {})})
+        const {fields: own, profile} = splitContactFields(fields)
+        const identity = Object.fromEntries(IDENTITY_FIELDS.filter(key => key in own).map(key => [key, own[key]]))
+        if (Object.keys(identity).length || profile) add('crm_contact_update', {contact_id: id, ...identity, ...(profile ? {profile_change: profile} : {}),
+          ...(typeof fields.replace_quote === 'string' && Object.keys(identity).length ? {replacement_intent: Object.keys(identity).map(field => ({field, user_quote: fields.replace_quote}))} : {})})
         if (EVIDENCE_FIELDS.some(key => key in fields)) {
           if (!options.authorize('crm_contact_enrich_from_mail')) throw new DataChangeRefusal('CAPABILITY_NOT_LOADED_OR_AUTHORIZED', 'This contact change is unavailable in this run, check the operation with get_my_capabilities.')
           const mapped = await mapDataChangeContactEvidence({contactId: id,
@@ -193,6 +208,7 @@ export async function dataChangeNativeCalls(value: unknown, options: {
         call.arguments.record_version = version
       }
       break
+    }
     case 'contact_company': add('crm_contact_update', {contact_id: id, company_link: {action: 'link', ...fields}}); break
     case 'company': add(id ? 'company_update' : 'company_create', id ? {company_id:id,...fields} : fields); break
     case 'initiative': {

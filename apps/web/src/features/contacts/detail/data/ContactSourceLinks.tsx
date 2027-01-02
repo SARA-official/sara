@@ -18,6 +18,7 @@ import { DetailCard, LoadingRows } from '../DetailBlocks'
 import { DossierFold } from '../dossier/DossierFold'
 import styles from '../detail.module.css'
 import local from './data.module.css'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 /** Locale copy follows the contact relationship field; no instruction is written into a record. */
 const copy = {
@@ -383,9 +384,7 @@ export function ContactSourceLinkHistoryRow({
         {error ? <p role="alert">{text.changed}</p> : null}
       </div>
       <time className={styles.rowWhen} dateTime={item.occurred_at}>
-        {new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(
-          new Date(item.occurred_at)
-        )}
+        {formatDisplayStamp(locale, item.occurred_at, undefined, { style: STAMP.medium, plain: true })}
       </time>
     </li>
   )

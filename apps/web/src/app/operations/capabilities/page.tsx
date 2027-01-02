@@ -75,6 +75,7 @@ import {
   op,
   type OperatorTone,
 } from '../object-ai/operator-parts'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 const DEFAULT_REQUEST =
   'Build a read-only classifier that groups all recent CRM contacts by likely project and returns confidence scores without changing data.'
@@ -169,7 +170,7 @@ function shortId(value?: string | null) {
 function formatDateTime(value?: string | null) {
   if (!value) return 'not recorded'
   const date = new Date(value)
-  return Number.isNaN(date.getTime()) ? value : date.toLocaleString()
+  return Number.isNaN(date.getTime()) ? value : formatDisplayStamp(null, date, undefined, { style: STAMP.full })
 }
 
 function formatPercent(value: string | number | null | undefined) {

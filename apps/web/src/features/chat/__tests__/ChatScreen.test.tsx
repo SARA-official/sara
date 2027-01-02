@@ -3638,81 +3638,179 @@ describe('5.61 cold-route snapshot composition', () => {
  })
 })
 
-describe('a saved failure with no answer', () => {
-  const catalogue = mergeCatalogues(MESSAGES, { chat: chatMessagesEn,
-    navigation: JSON.parse(readFileSync(path.resolve(process.cwd(), 'messages/en/navigation.json'), 'utf8')) })
-  const question = messageRow({ id: '00000000-0000-4000-8000-00000000b101', role: 'user',
-    chat_turn_id: 'turn-failed', content: 'Can you help me plan a meeting?', sources: [] })
-  const failure = messageRow({ id: '00000000-0000-4000-8000-00000000b102', role: 'assistant',
-    semantic_type: 'error_notice', message_key: 'chat.notice.runFailed',
-    message_params: { reason: 'worker_failed' }, chat_turn_id: 'turn-failed', chat_turn_user_message_id: question.id,
-    content: 'Stored failure', sources: [] })
-  const line = 'A technical error interrupted the reply.'
-  const inputLine = () => document.querySelector('[data-sara-chat-pane="composer"] [data-kind="error"]')
+describe('cold chat open', () => {
+  const question = '00000000-0000-4000-8000-000000000101'
+  const second = '00000000-0000-4000-8000-000000000102'
+  const scope = { tenant_id: 'tenant-new', thread_id: 'thread-1', chat_turn_id: 'turn-1',
+    user_message_id: question, session_id: 'session', run_id: 'run' }
+  const turn = { user_message_id: question, status: 'running', final_message_id: null }
+  const active = { id: 'thread-1', tenant_id: scope.tenant_id, agent_status: 'processing' as const, turn }
+  const catalogue = mergeCatalogues(MESSAGES, { chat: chatMessagesEn })
+  const stream = () => transport.stream.mock.calls[0]?.[0] as import('@/lib/chat-queries').StreamChatOptions
+  const stage = () => document.querySelector('[data-chat-wait-stage]')
+  const asked = (overrides = {}) => messageRow({ id: question, role: 'user', sources: [],
+    created_at: new Date(Date.now() - 125_000).toISOString(), content: 'What is open?', ...overrides })
 
-  function startSilentTurn() {
-    transport.messages = []
-    transport.createMessage.mockResolvedValue(question)
-    transport.stream.mockImplementation(({ abortSignal }: { abortSignal: AbortSignal }) =>
-      new Promise(resolve => abortSignal.addEventListener('abort', () => resolve(() => undefined), { once: true })))
-  }
+  // jsdom does not implement the media playback promise used by StagePortrait.
+  beforeEach(() => {
+    const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined)
+    return () => { play.mockRestore() }
+  })
 
-  it('keeps the failed final row in the input once, without a toast, after the stream falls silent', async () => {
-    startSilentTurn()
-    transport.readStoredReply.mockReset().mockResolvedValue(failure)
+  beforeEach(() => {
+    transport.user = { id: 'actor-1' }
+    transport.threads = [active]
+    transport.messages = [asked()]
+    transport.stream.mockImplementation(async () => () => undefined)
+  })
+
+  it('resumes thinking at the original time, keeps the second question queued and attaches once on pageshow', async () => {
+    const waiting = { ...active, waiting_turns: [{ id: 'queued', user_message_id: second, created_at: new Date().toISOString() }] }
+    transport.threads = [waiting]
+    transport.messages.push(asked({ id: second, content: 'And tomorrow?' }))
     const client = makeQueryClient()
     const view = renderScreen(client, 'en', catalogue)
-    typeAndSend(question.content)
-    await waitFor(() => expect(transport.createMessage).toHaveBeenCalled())
-    transport.threads = [{ id: 'thread-1', tenant_id: 'tenant-new', agent_status: 'idle',
-      turn: { user_message_id: question.id, status: 'failed', final_message_id: failure.id },
-    } as (typeof transport.threads)[number]]
+    await waitFor(() => expect(transport.stream).toHaveBeenCalledOnce())
+    expect(stream()).toMatchObject({ threadId: 'thread-1', message_id: question, messages: [], resume_active_run: true })
+    expect(transport.createMessage).not.toHaveBeenCalled()
+    await waitFor(() => expect(stage()?.querySelector('[data-place="right"]')).toBeTruthy())
+    expect(stage()?.querySelector('[role="timer"]')).toHaveTextContent(/^2:/)
+    act(() => { window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })) })
+    transport.threads = [{ ...waiting, turn: { ...turn } }]
     view.rerender(screenTree(client, 'en', catalogue))
-    await waitFor(() => expect(transport.readStoredReply).toHaveBeenCalledWith('thread-1', 'tenant-new', failure.id))
-    await waitFor(() => expect(inputLine()).toHaveTextContent(line))
-    expect(screen.getAllByText(line)).toHaveLength(1)
-    expect(notifications.toast.error).not.toHaveBeenCalled()
+    await act(async () => {})
+    expect(transport.stream).toHaveBeenCalledOnce()
   })
 
-  it('keeps the exact unanswered question on reload and clears the line when another question takes over', async () => {
-    transport.messages = [question, failure]
+  it('shows both replayed reads, then the saved answer without another request', async () => {
+    transport.stream.mockImplementation(async options => {
+      for (const [index, area] of ['note', 'task'].entries()) options.onWorkingState({
+        ...scope, tool_name: 'workspace_read', phase: 'started', step_index: 0, presentation_scope: 'primary',
+        params: { read_number: String(index + 1), workspace_read_key: `chat.workspaceRead.${area}.list` },
+      })
+      return () => undefined
+    })
+    renderScreen(makeQueryClient(), 'en', catalogue)
+    await waitFor(() => expect(transport.stream).toHaveBeenCalledOnce())
+    await waitFor(() => expect(stage()?.querySelector('[data-place="upper"]')).toHaveAttribute('data-chat-wait-kind', 'note'))
+    await waitFor(() => expect(stage()?.querySelector('[data-place="lower"]')).toHaveAttribute('data-chat-wait-kind', 'task'),
+      { timeout: 5000 })
+    const answer = messageRow({ id: 'answer', content: 'Your two tasks.', sources: [],
+      chat_turn_user_message_id: question, chat_turn_id: scope.chat_turn_id })
+    transport.messages.push(answer)
+    await act(async () => { stream().onPersistedMessage?.(answer as never, { ...scope, terminal: true } as never) })
+    await waitFor(() => expect(document.body).toHaveTextContent('Your two tasks.'))
+    expect(document.querySelector('[data-place]')).toBeNull()
+    expect(transport.stream).toHaveBeenCalledOnce()
+  }, 15000)
+
+  it('accepts a prefix replay while writing and does not duplicate its overlapping continuation', async () => {
+    transport.stream.mockImplementation(async options => {
+      const prefix = { ...scope, offset: 0, stream_id: 'reply' }
+      options.onReplyDelta({ ...prefix, content: 'Already written' })
+      options.onReplyDelta({ ...prefix, content: 'Already written text.' })
+      return () => undefined
+    })
+    renderScreen(makeQueryClient(), 'en', catalogue)
+    await waitFor(() => expect(document.body).toHaveTextContent('Already written text.'))
+    expect(document.body.textContent?.match(/Already written/g)).toHaveLength(1)
+    expect(stage()).toBeNull()
+  })
+
+  it('releases the stage when the turn ends during attach and never reattaches to stale status', async () => {
     const client = makeQueryClient()
-    renderScreen(client, 'en', catalogue)
-    expect(inputLine()).toHaveTextContent(line)
-    await act(async () => { client.setQueryData(chatQueryKeys.messages('thread-1'), [
-      question, failure, messageRow({ id: 'next', role: 'user', content: 'Another question', sources: [] }),
-    ]) })
-    await waitFor(() => expect(inputLine()).toBeNull())
-    expect(notifications.toast.error).not.toHaveBeenCalled()
+    const view = renderScreen(client, 'en', catalogue)
+    await waitFor(() => expect(transport.stream).toHaveBeenCalledOnce())
+    transport.threads = [{ ...active, agent_status: 'idle', turn: { ...turn, status: 'cancelled' } }]
+    view.rerender(screenTree(client, 'en', catalogue))
+    transport.threads = [active]
+    view.rerender(screenTree(client, 'en', catalogue))
+    await act(async () => {})
+    expect(document.querySelector('[data-sara-chat-lead-in]')).toBeNull()
+    expect(transport.stream).toHaveBeenCalledOnce()
   })
 
-  it('stays silent if the stored row arrives after the reader stopped this turn', async () => {
-    startSilentTurn()
+  it.each(['idle', 'another member', 'stopped', 'answered'])('does not attach for %s', async state => {
+    if (state === 'idle') transport.threads = [{ ...active, agent_status: 'idle' }]
+    if (state === 'another member') transport.threads = [{ ...active, turn: undefined }]
+    if (state === 'stopped') transport.messages.push(messageRow({ id: 'stop', role: 'system',
+      semantic_type: 'system_notice', message_key: 'chat.runtime.stopped', content: null }))
+    if (state === 'answered') transport.messages.push(messageRow({ id: 'answer', chat_turn_user_message_id: question }))
+    renderScreen(makeQueryClient(), 'en', catalogue)
+    await act(async () => {})
+    expect(transport.stream).not.toHaveBeenCalled()
+    expect(stage()).toBeNull()
+  })
+
+  it('observes a feedback turn once without exposing the hidden feedback question', async () => {
+    transport.messages = [messageRow(), asked({ message_key: 'chat.owner_feedback', content: 'Hidden rating' })]
+    renderScreen(makeQueryClient(), 'en', catalogue)
+    await waitFor(() => expect(transport.stream).toHaveBeenCalledOnce())
+    expect(stream()).toMatchObject({ message_id: question, resume_active_run: true })
+    expect(document.body).not.toHaveTextContent('Hidden rating')
+  })
+
+  it('posts a follow-up immediately and keeps the observed prefix until the saved answer arrives', async () => {
     const client = makeQueryClient()
+    const saved = asked({ id: second, content: 'And tomorrow?' })
+    transport.createMessage.mockResolvedValue(saved)
+    const close = vi.fn()
+    transport.stream.mockImplementationOnce(async options => {
+      options.onReplyDelta({ ...scope, stream_id: 'reply', offset: 0, content: 'First public prefix' })
+      return close
+    })
     renderScreen(client, 'en', catalogue)
-    typeAndSend(question.content)
-    await waitFor(() => expect(transport.createMessage).toHaveBeenCalled())
-    fireEvent.click(await screen.findByRole('button', { name: 'Stop this run' }))
-    await waitFor(() => expect(transport.localSessionCancel).toHaveBeenCalledOnce())
-    await act(async () => { client.setQueryData(chatQueryKeys.messages('thread-1'), [question, failure]) })
-    await waitFor(() => expect(document.querySelector('[data-stream-phase="cancelled"][data-message-count="2"]')).not.toBeNull())
-    expect(inputLine()).toBeNull()
-    expect(notifications.toast.error).not.toHaveBeenCalled()
+    await waitFor(() => expect(document.body).toHaveTextContent('First public prefix'))
+    const previous = stream()
+    typeAndSend('And tomorrow?')
+    await waitFor(() => expect(transport.createMessage).toHaveBeenCalledOnce())
+    await waitFor(() => expect(transport.stream).toHaveBeenCalledTimes(2))
+    expect(close).toHaveBeenCalledOnce()
+    expect(lastStreamRequest().resume_active_run).not.toBe(true)
+    expect(previous.onReplyDelta?.({ ...scope, stream_id: 'reply', offset: 0, content: 'Late' })).toBe(false)
+    expect(document.body).toHaveTextContent('First public prefix')
+    const answer = messageRow({ id: 'answer', content: 'First saved answer', sources: [],
+      chat_turn_user_message_id: question, chat_turn_id: scope.chat_turn_id })
+    await act(async () => { client.setQueryData(chatQueryKeys.messages('thread-1'), [asked(), saved, answer]) })
+    await waitFor(() => expect(document.body).toHaveTextContent('First saved answer'))
+    expect(document.body).not.toHaveTextContent('First public prefix')
+    expect(transport.cancelActiveRun).not.toHaveBeenCalled()
   })
 
-  it('does not present a stopped, answered or unrelated turn as the current failure', () => {
-    for (const messages of [
-      [question, { ...failure, message_params: { reason: 'cancelled' } }],
-      [question, { ...failure, chat_turn_user_message_id: 'another' }],
-      [question, { ...failure, chat_turn_id: 'another' }],
-      [question, { ...failure, thread_id: 'another' }],
-      [question, messageRow({ id: 'answer', chat_turn_id: 'turn-failed' }), failure],
-    ]) {
-      transport.messages = messages
-      const view = renderScreen(makeQueryClient(), 'en', catalogue)
-      expect(inputLine()).toBeNull()
-      expect(notifications.toast.error).not.toHaveBeenCalled()
-      view.unmount()
-    }
+  it('attaches through a persisted understanding of the same question', async () => {
+    transport.messages.push(messageRow({ id: 'understood', semantic_type: 'understanding',
+      content: 'I will check.', sources: [], chat_turn_user_message_id: question }))
+    renderScreen(makeQueryClient(), 'en', catalogue)
+    await waitFor(() => expect(transport.stream).toHaveBeenCalledOnce())
+    expect(stream().message_id).toBe(question)
+    await waitFor(() => expect(stage()).not.toBeNull())
+  })
+
+  it('anchors the second running question before a later answer to the first', async () => {
+    const ago = (seconds: number) => new Date(Date.now() - seconds * 1000).toISOString()
+    transport.messages = [asked({ created_at: ago(210) }), asked({ id: second, created_at: ago(125), content: 'And tomorrow?' }),
+      messageRow({ id: 'first-answer', content: 'First saved answer', sources: [],
+        chat_turn_user_message_id: question, created_at: ago(50) })]
+    transport.threads = [{ ...active, turn: { ...turn, user_message_id: second } }]
+    renderScreen(makeQueryClient(), 'en', catalogue)
+    await waitFor(() => expect(transport.stream).toHaveBeenCalledOnce())
+    expect(stream().message_id).toBe(second)
+    await waitFor(() => expect(stage()?.querySelector('[role="timer"]')).toHaveTextContent(/^2:/))
+    expect(document.body).toHaveTextContent('First saved answer')
+  })
+
+  it('leaves a normal send in charge when its thread detail arrives', async () => {
+    transport.threads = [{ ...active, agent_status: 'idle', turn: undefined }]
+    transport.messages = [messageRow()]
+    transport.createMessage.mockResolvedValue(asked())
+    const client = makeQueryClient()
+    const view = renderScreen(client, 'en', catalogue)
+    typeAndSend('What is open?')
+    await waitFor(() => expect(transport.stream).toHaveBeenCalledOnce())
+    transport.threads = [active]
+    view.rerender(screenTree(client, 'en', catalogue))
+    await act(async () => {})
+    expect(stream().resume_active_run).not.toBe(true)
+    expect(transport.stream).toHaveBeenCalledOnce()
   })
 })

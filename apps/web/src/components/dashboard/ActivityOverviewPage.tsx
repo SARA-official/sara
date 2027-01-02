@@ -48,6 +48,7 @@ import {
 
 import { DashboardFrame } from './DashboardFrame'
 import styles from './dashboard.module.css'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 const TABS = [
   ['overview', 'Overview'],
@@ -1194,7 +1195,7 @@ function formatEventDuration(
 function formatTimestamp(value: string | null | undefined): string {
   if (!value) return 'n/a'
   const date = new Date(value)
-  return Number.isNaN(date.getTime()) ? 'n/a' : date.toLocaleString()
+  return Number.isNaN(date.getTime()) ? 'n/a' : formatDisplayStamp(null, date, undefined, { style: STAMP.full })
 }
 
 function formatLabel(value: string | null | undefined): string {

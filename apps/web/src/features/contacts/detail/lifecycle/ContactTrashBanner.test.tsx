@@ -4,10 +4,14 @@ import { describe, expect, it, vi } from 'vitest'
 import type { ContactsV2Detail, ContactsV2DetailRead } from '@/lib/api/contacts'
 import { ContactTrashBanner } from './ContactTrashBanner'
 
+// The stamp itself is covered by the formats test; here only which instant is shown matters.
+vi.mock('@/i18n/formats', () => ({
+  STAMP: {},
+  formatDisplayStamp: (_locale: unknown, value: string) => new Date(value).toISOString(),
+}))
 vi.mock('next-intl', () => ({
   useTranslations: () => (key: string, values?: Record<string, unknown>) =>
     values && 'purgeAt' in values ? `${key}:${String(values.purgeAt)}` : key,
-  useFormatter: () => ({ dateTime: (value: Date) => value.toISOString() }),
 }))
 vi.mock('@/lib/api/contacts', () => ({
   restoreContactsV2: vi.fn(),

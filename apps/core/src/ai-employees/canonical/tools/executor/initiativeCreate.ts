@@ -3,12 +3,17 @@ import { createHash, randomUUID } from 'node:crypto'
 import { coreEngine } from '../../../../coreengine'
 import { writeDisplayNames } from '../../../../coreengine/presenter/confirmedWriteDisplay'
 import { getOrCreateUnassignedHatId } from '../../../../services/hat-context'
+import { INITIATIVE_CREATE_NAMES } from '../../../../records/initiative/fields'
 import { executionError, validationError, type CanonicalAgentExecutorContext } from './shared'
 
-interface InitiativeCreatePayload {
+interface InitiativeCreatePayload extends Partial<Record<(typeof INITIATIVE_CREATE_NAMES)[number], string | number | null>> {
   name: string
   definition?: string | null
 }
+
+/** The further fields of the call, as they were given. */
+const further = (payload: InitiativeCreatePayload) => Object.fromEntries(INITIATIVE_CREATE_NAMES
+  .filter(name => name !== 'hat_id' && payload[name] !== undefined).map(name => [name, payload[name]]))
 
 /**
  * Retries of one durable tool step must replay the same CoreEngine effect, while separate user
@@ -33,6 +38,7 @@ export function canonicalInitiativeCreateIdempotencyKey(
         hat_id: hatId,
         name: payload.name,
         definition: payload.definition ?? null,
+        ...further(payload),
       })
     )
     .digest('hex')
@@ -55,7 +61,7 @@ export async function executeCanonicalAgentInitiativeCreateTool(
     )
   }
 
-  const hatId = input.runtime?.activeHatId ?? (await getOrCreateUnassignedHatId(db, input.tenantId))
+  const hatId = (typeof payload.hat_id === 'string' ? payload.hat_id : undefined) ?? input.runtime?.activeHatId ?? (await getOrCreateUnassignedHatId(db, input.tenantId))
   const idempotencyKey = canonicalInitiativeCreateIdempotencyKey(input, payload, hatId)
   if (!idempotencyKey) {
     return validationError(
@@ -80,6 +86,7 @@ export async function executeCanonicalAgentInitiativeCreateTool(
           hat_id: hatId,
           name: payload.name,
           definition: payload.definition ?? null,
+          ...further(payload),
         },
       },
     },
@@ -131,7 +138,7 @@ export async function executeCanonicalAgentInitiativeCreateTool(
       display_labels: writeDisplayNames(initiativeResult?.initiative?.name, hatName),
       state_after: typeof initiativeResult?.initiative?.status === 'string'
         ? {name: initiativeResult.initiative.name, definition: initiativeResult.initiative.definition ?? null,
-          status: initiativeResult.initiative.status, updated_at: initiativeResult.initiative.updated_at ?? null,
+          status: initiativeResult.initiative.status, ...further(payload), updated_at: initiativeResult.initiative.updated_at ?? null,
           ...(typeof initiativeResult.initiative.hat_id === 'string' ? {hat_id: initiativeResult.initiative.hat_id} : {})} : null,
     },
     null,

@@ -42,7 +42,7 @@ const refusing = (ref: string) => calls.check.mockImplementation(async (_db, _sc
 const collect = (reason: string, steps: unknown[], cause: object) =>
   collectStoppedChatReply(calls.db as never, scope, reason, steps as never, undefined, undefined, cause as never)
 const material = () => JSON.stringify(calls.model.mock.calls[0]![0].messages)
-const changed = 'Zwischenstand: Eine gelesene Quelle hat sich währenddessen geändert oder ist nicht mehr verfügbar.\n\n'
+const changed = 'Zwischenstand: Eine gelesene Quelle hat sich währenddessen geändert oder ist nicht mehr verfügbar.'
 const nothing = 'Was ich bis dahin gesammelt hatte, kann ich nicht mehr zeigen. Schick die Frage bitte noch einmal.'
 
 beforeEach(() => {
@@ -65,15 +65,16 @@ beforeEach(() => {
 describe('the reason', () => {
   it.each([
     ['worker_failed', failed('SDK_SOURCE_NOT_AUTHORIZED'), changed],
-    ['worker_failed', failed('boom'), 'Zwischenstand: Der Lauf endete vor der Zustellung der Antwort.\n\n'],
-    ['runtime_timeout', {}, 'Zwischenstand: Das Zeitlimit des Laufs war erreicht.\n\n'],
-    ['cancelled_by_user', {}, 'Zwischenstand: Der Lauf wurde gestoppt.\n\n'],
+    ['worker_failed', failed('boom'), 'Zwischenstand: Der Lauf endete vor der Zustellung der Antwort.'],
+    ['runtime_timeout', {}, 'Zwischenstand: Das Zeitlimit des Laufs war erreicht.'],
+    ['cancelled_by_user', {}, 'Zwischenstand: Der Lauf wurde gestoppt.'],
     // The surrounding notice already names the provider or the context limit.
     ['worker_failed', { providerFailure: { reason: 'timeout' } }, ''],
     ['context_capacity', {}, ''],
   ])('of %s is fixed text, and the writer is not asked for one', async (reason, cause, opening) => {
     const reply = await collect(reason, [note()], cause)
-    expect(reply?.content).toBe(opening + 'Der Bericht ist fertig.')
+    expect(reply?.content).toBe('Der Bericht ist fertig.')
+    expect(reply?.said).toEqual(opening ? [opening] : [])
     expect(material()).toContain('NOTE TEXT')
     expect(material()).not.toContain(reason)
     expect(calls.model.mock.calls[0]![0].systemPrompt).toContain('Never state, guess or explain a reason yourself.')
@@ -157,7 +158,8 @@ describe('what the turn really did', () => {
   it('stands above the interim text in plain words, also when the sources before it are withheld', async () => {
     refusing(unit)
     const reply = await collect('runtime_timeout', [...live(), parallel()], {})
-    expect(reply?.content).toBe(did + '\n\nZwischenstand: Das Zeitlimit des Laufs war erreicht.\n\nDer Bericht ist fertig.')
+    expect(reply?.content).toBe('Der Bericht ist fertig.')
+    expect(reply?.said).toEqual([did, 'Zwischenstand: Das Zeitlimit des Laufs war erreicht.'])
     // The writer does not see the words of those writes, and is not the one who says whether they happened.
     expect(material()).not.toContain('NOTE TEXT')
     expect(material()).toContain('Move task to trash: carried out. Its details are withheld')
@@ -168,17 +170,19 @@ describe('what the turn really did', () => {
     refusing(unit)
     const reply = await collect('worker_failed', live(), failed('CHAT_START_EVIDENCE_CHANGED'))
     expect(calls.model).not.toHaveBeenCalled()
-    expect(reply?.content.startsWith(did + '\n\n')).toBe(true)
-    expect(reply?.content).toContain('Was ich sonst gesammelt hatte, kann ich nicht mehr zeigen.')
-    expect(reply?.content).not.toContain('noch einmal')
+    expect(reply?.content).toBe('')
+    expect(reply?.said?.[0]).toBe(did)
+    expect(reply?.said).toContain('Was ich sonst gesammelt hatte, kann ich nicht mehr zeigen.')
+    expect(reply?.said?.join()).not.toContain('noch einmal')
     expect(reply?.unanswered).toBe(true)
   })
 
   it.each([['failed', 'error', nothing], ['may have happened', null, 'Was ich sonst gesammelt hatte, kann ich nicht mehr zeigen.']])(
     'asks for the question again only when nothing was changed: the write %s', async (_name, status, text) => {
       const reply = await collect('worker_failed', [note(), write('task_delete', 3, status)], failed('CHAT_START_EVIDENCE_CHANGED'))
-      expect(reply?.content.endsWith(text)).toBe(true)
-      expect(reply?.content).toMatch(status ? /^Das hat nicht geklappt: / : /^Hier ist offen, ob es ausgeführt wurde: /)
+      expect(reply?.content).toBe('')
+      expect(reply?.said?.at(-1)).toBe(text)
+      expect(reply?.said?.[0]).toMatch(status ? /^Das hat nicht geklappt: / : /^Hier ist offen, ob es ausgeführt wurde: /)
     })
 
   it.each([
@@ -202,7 +206,8 @@ describe('what the turn really did', () => {
     ['reads only', [parallel()], ''],
   ])('counts receipts, not intentions: %s', async (_, steps, expected) => {
     const reply = await collect('cancelled_by_user', [note(), ...steps], {})
-    expect(reply?.content).toBe((expected && expected + '\n\n') + 'Zwischenstand: Der Lauf wurde gestoppt.\n\nDer Bericht ist fertig.')
+    expect(reply?.content).toBe('Der Bericht ist fertig.')
+    expect(reply?.said).toEqual([...expected ? [expected] : [], 'Zwischenstand: Der Lauf wurde gestoppt.'])
   })
 })
 
@@ -213,7 +218,7 @@ it('leaves out the words of an entry the turn withdrew itself', async () => {
   const reply = await collect('worker_failed', [note(), parallel(), step('knowledge_retract', 5, 6, { status: 'ok', quote: 'NOTE TEXT' })], failed('boom'))
   expect(material()).not.toContain('NOTE TEXT')
   expect(material()).toContain('TASK TEXT')
-  expect(reply?.content).toContain('Das habe ich ausgeführt: ')
+  expect(reply?.said?.[0]).toContain('Das habe ich ausgeführt: ')
 })
 
 describe('an entry the turn withdrew without having read it', () => {
@@ -226,7 +231,7 @@ describe('an entry the turn withdrew without having read it', () => {
     expect(material()).not.toContain('NOTE TEXT')
     expect(material()).toContain(tool === 'knowledge_retract' ? 'Withdraw knowledge with history: carried out.' : 'Correct knowledge with history: carried out.')
     expect(reply?.content).toContain('Der Bericht ist fertig.')
-    expect(reply?.content).toContain('Das habe ich ausgeführt: ')
+    expect(reply?.said?.[0]).toContain('Das habe ich ausgeführt: ')
   })
 
   it('does not come back through a later step, while a later read keeps its result', async () => {
@@ -344,29 +349,42 @@ describe('a source that may no longer be shown', () => {
     expect(await reply?.revalidateDisclosure?.(calls.db as never)).toBe(true)
     refusing(unit)
     expect(await reply?.revalidateDisclosure?.(calls.db as never)).toBe(false)
-    expect(reply?.disclosureFailure?.content).toBe('Zwischenstand: Das Zeitlimit des Laufs war erreicht.\n\n' + nothing)
+    expect(reply?.disclosureFailure).toMatchObject({ content: '', said: ['Zwischenstand: Das Zeitlimit des Laufs war erreicht.', nothing] })
     expect(reply?.disclosureFailure?.unanswered).toBe(true)
   })
 
   it('leaves a fixed text without a model when nothing else was read', async () => {
     refusing(unit)
-    expect((await collect('worker_failed', [note()], failed('SDK_SOURCE_NOT_AUTHORIZED')))?.content).toBe(changed + nothing)
+    expect(await collect('worker_failed', [note()], failed('SDK_SOURCE_NOT_AUTHORIZED'))).toMatchObject({ content: '', said: [changed, nothing] })
     expect(calls.model).not.toHaveBeenCalled()
   })
 
   it('counts a program without its stored sources as such', async () => {
-    expect((await collect('worker_failed', [step('code.run', 1, 2, { text: 'PROGRAM TEXT' })], failed('SDK_SOURCE_NOT_AUTHORIZED')))?.content).toBe(changed + nothing)
+    expect(await collect('worker_failed', [step('code.run', 1, 2, { text: 'PROGRAM TEXT' })], failed('SDK_SOURCE_NOT_AUTHORIZED'))).toMatchObject({ content: '', said: [changed, nothing] })
     expect(calls.model).not.toHaveBeenCalled()
   })
 
   // Seen live on 2027-01-01: stopped 0.6 s after the program began, and the chat said that what it had collected cannot be shown.
   it('holds nothing back of a program that was still running and had no result yet', async () => {
     const program = (stored: object) => step('code.run', 3, 4, {}, { status: 'running', result_status: 'running', completed_at: null, ...stored })
-    expect((await collect('cancelled_by_user', [program({ result_json: {} })], {}))?.content).toBe('Zwischenstand: Der Lauf wurde gestoppt.\n\nDer Bericht ist fertig.')
+    expect(await collect('cancelled_by_user', [parallel(), program({ result_json: {} })], {})).toMatchObject({ content: 'Der Bericht ist fertig.', said: ['Zwischenstand: Der Lauf wurde gestoppt.'] })
     expect(material()).not.toContain('Withheld')
     calls.model.mockClear()
-    expect((await collect('cancelled_by_user', [program({ result_json: { tool_result: 'PROGRAM TEXT' } })], {}))?.content).toBe('Zwischenstand: Der Lauf wurde gestoppt.\n\n' + nothing)
+    expect(await collect('cancelled_by_user', [program({ result_json: { tool_result: 'PROGRAM TEXT' } })], {})).toMatchObject({ content: '', said: ['Zwischenstand: Der Lauf wurde gestoppt.', nothing] })
     expect(calls.model).not.toHaveBeenCalled()
+  })
+
+  // Seen live on 2027-01-01: stopped while six searches ran, and the chat said that they had found no invoices.
+  it('never tells a search that had not ended as one that found nothing', async () => {
+    const search = (tool = 'workspace_read') => step(tool, 3, 4, {}, { status: 'running', result_status: 'running', completed_at: null, result_json: {} })
+    expect(await collect('cancelled_by_user', [search(), search()], {})).toBeNull()
+    expect(calls.model).not.toHaveBeenCalled()
+    await collect('cancelled_by_user', [parallel(), search()], {})
+    expect(material()).toContain('TASK TEXT')
+    expect(material()).toContain('never tell it as nothing found')
+    // A change that had begun may have happened, so it is still told.
+    calls.model.mockClear()
+    expect(await collect('cancelled_by_user', [search('task_create')], {})).not.toBeNull()
   })
 
   it('writes nothing when the check could not be answered', async () => {
@@ -383,7 +401,7 @@ describe('an answer that the last check refused', () => {
   ])('is no material, known from %s, and the other reads still are', async (_, cause, draft) => {
     refusing(unit)
     const reply = await collect('worker_failed', [note(), parallel(), draft], cause)
-    expect(reply?.content).toBe(changed + 'Der Bericht ist fertig.')
+    expect(reply).toMatchObject({ content: 'Der Bericht ist fertig.', said: [changed] })
     expect(reply?.unanswered).toBe(true)
     expect(material()).toContain('TASK TEXT')
     for (const text of ['UNSENT ANSWER', 'NOTE TEXT']) expect(JSON.stringify(calls.model.mock.calls)).not.toContain(text)
@@ -394,14 +412,14 @@ describe('an answer that the last check refused', () => {
     const query = vi.spyOn(calls.db as Kysely<any>, 'selectFrom')
     calls.stream.push({ session_id: 'session', event_payload: event })
     const reply = await collect('worker_failed', [parallel()], failed('SDK_SOURCE_NOT_AUTHORIZED'))
-    expect(reply?.content).toBe(changed + 'Der Bericht ist fertig.')
+    expect(reply).toMatchObject({ content: 'Der Bericht ist fertig.', said: [changed] })
     expect(query.mock.calls.map(([table]) => table)).not.toContain('agent_session_progress_event')
   })
 
   it.each(['CHAT_START_EVIDENCE_CHANGED', 'CHAT_PREVIOUS_EVIDENCE_CHANGED'])('takes everything with it after %s', async code => {
     for (const [cause, draft] of [[failed(code), unsent()], [failed('worker restarted'), unsent({ code })]] as const)
-      expect((await collect('worker_failed', [parallel(), draft], cause))?.content).toBe(
-        'Zwischenstand: Die Frage, die Anweisungen oder der vorige Austausch haben sich währenddessen geändert.\n\n' + nothing)
+      expect(await collect('worker_failed', [parallel(), draft], cause)).toMatchObject({ content: '',
+        said: ['Zwischenstand: Die Frage, die Anweisungen oder der vorige Austausch haben sich währenddessen geändert.', nothing] })
     expect(calls.model).not.toHaveBeenCalled()
   })
 })

@@ -7,6 +7,7 @@ import { connectorContactAiVisibilityPredicate } from '../../connectors/Connecto
 import {readContactRelationships} from '../read-adapters/ContactRelationshipReadGateway'
 import { activeContactPredicate } from '../contacts/read/selection/predicate'
 import { contactChannelTexts, type ContactChannelTexts } from '../contacts/read/contactChannelTexts'
+import { channelLabelsColumn, labelledChannels, type ChannelLabel } from '../../records/contact/readProfile'
 import {
   extractContactContactAddresses,
   normalizeEmailAddress,
@@ -137,6 +138,10 @@ export interface ContactCompanyAffiliation {
 }
 
 export interface ContactDetailRecord extends ContactChannelTexts {
+  business_relationship?: string | null
+  is_active?: boolean
+  /** E-mail addresses, phones and web addresses with the label they have, where the lists above do not show it. */
+  labelled_channels?: string[]
   ref: string
   record_version: number
   display_name: string
@@ -397,6 +402,9 @@ function contactSourcePolicyLimitation(count: number): string {
 }
 
 type ContactDetailRow = {
+  channel_labels?: ChannelLabel[] | null
+  business_relationship?: string | null
+  is_active?: boolean
   id: string
   record_version: number
   title_before: string | null
@@ -1004,7 +1012,8 @@ export class ContactReadGatewayService {
       const scanStartedAt = Date.now()
       const person = await sql<ContactDetailRow>`
         SELECT p.id, p.record_version, p.title_before, p.first_name, p.last_name, p.title_after, p.nickname,
-               p.formality, p.gender, p.preferred_language, p.linkedin_url,
+               p.formality, p.gender, p.preferred_language, p.linkedin_url, p.business_relationship, p.is_active,
+               ${channelLabelsColumn} AS channel_labels,
                p.contacts, p.metadata -> 'website' AS website, p.created_at, p.updated_at,
                NULLIF(btrim(p.avatar_url), '') IS NOT NULL AS photo_present,
                p.metadata -> 'avatar_source' AS photo_source,
@@ -1084,6 +1093,8 @@ export class ContactReadGatewayService {
 
     const row = executed.row
     const addresses = extractContactContactAddresses(row.contacts, true)
+    const channels = contactChannelTexts(row.contacts, row.website)
+    const labelled = labelledChannels(row.channel_labels, [...channels.phones, ...channels.websites])
     const photoPresent = row.photo_present === true
     const photoSource = typeof row.photo_source === 'string' ? row.photo_source.trim() : ''
     // Older avatar writes accepted a caller-supplied source. Keep URL values out of the model read.
@@ -1100,7 +1111,10 @@ export class ContactReadGatewayService {
       preferred_language: row.preferred_language ?? null,
       linkedin_url: row.linkedin_url ?? null,
       emails: addresses,
-      ...contactChannelTexts(row.contacts, row.website),
+      ...channels,
+      business_relationship: row.business_relationship,
+      is_active: row.is_active,
+      ...(labelled.length ? { labelled_channels: labelled } : {}),
       photo: {
         present: photoPresent,
         source: photoPresent && photoSource && !photoSourceIsUrl ? photoSource : null,

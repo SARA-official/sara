@@ -1,6 +1,7 @@
 import { Badge } from '@/design-system'
 import { cn } from '@/lib/utils'
 import styles from './ux.module.css'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 interface DataScopeBadgeRowProps {
   provider?: string | null
@@ -110,7 +111,7 @@ export function DataScopeBadgeRow({
       ) : null}
       {lastSyncAt ? (
         <Badge size="xs" icon={false}>
-          {text.lastSync}: {new Date(lastSyncAt).toLocaleString()}
+          {text.lastSync}: {formatDisplayStamp(null, lastSyncAt, undefined, { style: STAMP.full })}
         </Badge>
       ) : null}
     </div>

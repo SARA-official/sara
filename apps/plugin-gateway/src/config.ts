@@ -84,7 +84,7 @@ export interface GatewayLimits {
 export interface GatewayConfig {
   readonly listenHost: '127.0.0.1' | '::1'
   readonly listenPort: number
-  /** Exact https origin the browser sees, e.g. `https://plugins-dev.getsara.pro`. */
+  /** Exact https origin the browser sees, e.g. `https://plugins-dev.hosted-sara.example`. */
   readonly publicOrigin: string
   /** Host header value (`host[:port]`) that requests proxied for the public origin carry. */
   readonly publicHost: string

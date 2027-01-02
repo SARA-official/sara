@@ -1,4 +1,4 @@
-// @vitest-environment-options {"url":"https://demo.getsara.pro"}
+// @vitest-environment-options {"url":"https://demo.hosted-sara.example"}
 import { beforeEach, describe, expect, it } from 'vitest'
 import { stringToBase64URL } from '@supabase/ssr'
 import type { Hat } from '@/types/hats'

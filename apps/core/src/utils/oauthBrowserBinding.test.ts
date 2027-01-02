@@ -62,7 +62,7 @@ describe('OAuth browser binding cookies', () => {
       cookieValue: binding.cookieValue,
       callbackPath: '/api/integrations/google/callback',
       maxAgeSeconds: 600,
-      secure: usesSecureOAuthBrowserCookie('https://demo.getsara.pro'),
+      secure: usesSecureOAuthBrowserCookie('https://demo.hosted-sara.example'),
     })
 
     expect(setCookie).toContain(`Path=/api/integrations/google/callback`)

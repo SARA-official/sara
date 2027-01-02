@@ -2,6 +2,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const ports = vi.hoisted(() => ({
+  phase: vi.fn(),
   openTools: 0,
   log: [] as string[], steps: [] as Array<[string, number]>,
   reads: new Map<string, { resolve: (v: string) => void; reject: (e: Error) => void }>(),
@@ -10,11 +11,13 @@ const ports = vi.hoisted(() => ({
   slot: (_signal: AbortSignal, action: () => unknown) => action(),
   check: vi.fn(async (..._args: unknown[]): Promise<unknown> => undefined),
 }))
+vi.mock('../../../services/chat/ChatPhaseRealtimeService', () => ({ publishChatPhaseRealtimeEvent: ports.phase }))
 vi.mock('../../../config/database', () => ({ getDatabase: () => ({}) }))
 vi.mock('../tools/executor', () => ({ executeCanonicalAgentTool: vi.fn() }))
 vi.mock('../../../onboarding/onboardingChatRuntime', () => ({ checkOnboardingToolCall: async () => null }))
 vi.mock('../../../observability/logolytics', () => ({
   recordLogolyticsToolCall: () => {},
+  withChatRead: (_scope: unknown, run: () => Promise<string>) => run(),
   beginLogolyticsTurnPhase: (phase: string) => {
     expect(phase).toBe('tools')
     ports.openTools++
@@ -50,7 +53,8 @@ vi.mock('../sdk/chatProgram', () => ({
 }))
 
 import { LOST_CALL_NOTE } from '../../../ai-runtime/tools/readsBeforeLostCall'
-import { executeBatch } from './operations'
+import { executeBatch, executeOperation } from './operations'
+import { executeCanonicalAgentTool } from '../tools/executor'
 
 const active = { assertActive: async () => {}, signal: new AbortController().signal, run: {} } as never
 const broker = {
@@ -260,4 +264,26 @@ describe('reads overlapping a following program', () => {
     const { messages } = await batch
     expect(messages.map(message => [message.tool_use_id, message.diagnostic])).toEqual([['a', LOST_CALL_NOTE], ['b', undefined]])
   })
+})
+
+
+it('reports live read phases around a direct connector dispatch in the round', async () => {
+  const wire = { id: 'direct', name: 'connected_system_read', arguments: { capability_id: 'sara.web.research' } }
+  const bound = {
+    admit: async () => wire,
+    bind: async () => ({ toolName: wire.name, payload: wire.arguments, tenantId: 't', userId: 'actor',
+      runtime: { sessionId: 's', chatTurnId: 'turn', chatThreadId: 'thread', runId: 'run',
+        readSurface: 'chat', sourceMessageId: 'message' } }),
+  }
+  ports.phase.mockClear()
+  vi.mocked(executeCanonicalAgentTool).mockResolvedValueOnce(ok)
+  const result = await executeOperation(active, bound as never, wire as never, undefined, 1)
+  expect(result.message.result).toBe(ok)
+  const events = ports.phase.mock.calls.map(([event]) => event)
+  expect(events.map(event => event.phase)).toEqual(['started', 'completed'])
+  expect(events[0].read).toMatchObject({ number: expect.any(Number), key: 'chat.workspaceRead.web.list' })
+  expect(events[1].read).toEqual(events[0].read)
+  const call = vi.mocked(executeCanonicalAgentTool).mock.invocationCallOrder.at(-1)!
+  expect(ports.phase.mock.invocationCallOrder[0]).toBeLessThan(call)
+  expect(ports.phase.mock.invocationCallOrder[1]).toBeGreaterThan(call)
 })

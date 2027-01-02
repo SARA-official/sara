@@ -88,7 +88,7 @@ test('reset-password runs only in a self-hosted installation and takes no passwo
   const piped = run(['owner@example.test'], { SARA_DEPLOYMENT_MODE: 'foss', SUPABASE_URL: 'http://127.0.0.1:9', SUPABASE_SERVICE_ROLE_KEY: 'x' })
   assert.equal(piped.status, 1)
   assert.match(piped.stderr, /in a terminal/u)
-  const hosted = run(['owner@example.test'], { SARA_DEPLOYMENT_MODE: 'foss', SUPABASE_URL: 'https://demo.getsara.pro' })
+  const hosted = run(['owner@example.test'], { SARA_DEPLOYMENT_MODE: 'foss', SUPABASE_URL: 'https://demo.hosted-sara.example' })
   assert.equal(hosted.status, 1)
   assert.match(hosted.stderr, /hosted SARA environment/u)
 })

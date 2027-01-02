@@ -6,9 +6,8 @@ import { useLocale, useTranslations } from 'next-intl'
 
 import { Avatar, Button } from '@/design-system'
 import { DEFAULT_UI_LOCALE, isUiLocale } from '@/i18n/config'
-import { formatDisplayTime } from '@/i18n/formats'
+import { formatDisplayStamp } from '@/i18n/formats'
 import { getAiEmployeeTaskTrace } from '@/lib/api/ai-employees'
-import { resolveClientTimezone } from '@/lib/locale-cookie'
 import { taskKeys } from '../../model/query-keys'
 import { assigneeAvatarSrc } from '../../model/read-model'
 import { useAuth } from '@/lib/supabase/auth-context'
@@ -63,7 +62,7 @@ export function TaskExecutionControls({ task, busy, onRunIdChange, scopeKey }: {
     ? t(task.controlState === 'paused' ? 'statePaused' : 'stateStopped')
     : working
       ? latestStart
-        ? t('stateWorkingSince', { time: formatDisplayTime(locale, latestStart, resolveClientTimezone()) })
+        ? t('stateWorkingSince', { time: formatDisplayStamp(locale, latestStart) })
         : t('stateWorking')
       : t('stateReady')
   const pauseOrResume = () => control.mutate(active ? 'pause' : 'resume')

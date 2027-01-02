@@ -7,6 +7,9 @@ vi.mock('../../ai-runtime/ModelRuntimeAccessor', () => ({
   modelRuntimeAccessor: { resolveEmbedding: resolve },
   isEmbeddingRuntimeMissing: (error: Error) => error.message === 'EMBEDDING_PROVIDER_CREDENTIAL_MISSING',
 }))
+vi.mock('./PreparedSourceVisibility', () => ({
+  availableEmbeddingSources: async (_db: unknown, _member: unknown, ids: string[]) => ids,
+}))
 vi.mock('./PreparedRetrievalPipelineService', () => ({
   PreparedRetrievalPipelineService: class {}, EMBEDDING_JOB_VERSION: 'embed',
 }))

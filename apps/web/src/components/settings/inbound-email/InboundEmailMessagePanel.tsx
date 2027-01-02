@@ -279,7 +279,7 @@ function AdvancedDisclosure({
             <dl className={styles.facts}>
               {timestamps.map((entry) => (
                 <Field key={entry.key} label={t(entry.key)}>
-                  {formatDateTime(format, entry.value) ?? t('advanced.notRecorded')}
+                  {formatDateTime(entry.value) ?? t('advanced.notRecorded')}
                 </Field>
               ))}
             </dl>
@@ -430,7 +430,7 @@ export function InboundEmailMessagePanel({
             {subject && subject.length > 0 ? subject : t('overview.noSubject')}
           </Field>
           <Field label={t('overview.column.received')}>
-            {formatDateTime(format, detail.message.received_at) ?? t('advanced.notRecorded')}
+            {formatDateTime(detail.message.received_at) ?? t('advanced.notRecorded')}
           </Field>
           <Field label={t('message.excerpt')}>
             {detail.message.excerpt ?? t('message.noExcerpt')}

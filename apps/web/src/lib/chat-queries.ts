@@ -267,7 +267,7 @@ export interface ChatThread {
   agent_status_updated_at?: string | null
   waiting_turns?: ChatWaitingTurn[]
   can_withdraw_waiting_turn?: boolean
-  /** The stored state of the turn this read asked for (`turn_message_id`). */
+  /** The watched turn, or the requesting actor’s active turn on a cold open. */
   turn?: ChatTurnState | null
   answer_variants?: ChatAnswerVariantPage
   created_at: string

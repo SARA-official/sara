@@ -208,8 +208,10 @@ export function restsOnLoss(loss: HistoryLoss, draft: { cited: readonly string[]
 /** Free prose and thinking have no evidence of their own and are left out. The exchange is built again from
  * its settled pairs, without invoking any tool a second time. `shown` is what the next request still shows. */
 export function rebuildRounds(messages: ChatMessage[], from: number, loss: HistoryLoss, shown: readonly string[]) {
+  const drafts: number[] = []
   for (const { at, call, response, recorded, noArguments, noResult } of judgedRounds(messages, from, loss, allowedNow(shown), [...shown])) {
-    if (!call) { messages[at] = { role: 'assistant', content: '[Earlier draft withdrawn.]' }; continue }
+    // A draft is left out. The server speaks in turns of its own, never in one of the assistant.
+    if (!call) { drafts.push(at); continue }
     messages[at] = { role: 'assistant', content: JSON.stringify({ type: 'tool_calls', tool_calls: call.tool_calls.map((entry: Entry) =>
       noArguments.has(entry.tool_use_id) ? { ...entry, payload: WITHHELD_CALL } : entry) }, null, 2) }
     if (!noArguments.size && !noResult.size) continue
@@ -221,4 +223,6 @@ export function rebuildRounds(messages: ChatMessage[], from: number, loss: Histo
     if (recorded) evidence.set(next, recorded)
     if (noResult.size) while (messages[at + 2]?.image_ref) messages.splice(at + 2, 1)
   }
+  // From the end, so that the places before stay where the judgement found them.
+  for (const at of drafts.reverse()) messages.splice(at, 1)
 }

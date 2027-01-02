@@ -7,6 +7,7 @@ import { expect, it, vi } from 'vitest'
 const TENANT = '00000000-0000-4000-8000-0000000000a1', THREAD = '00000000-0000-4000-8000-0000000000a4'
 const ACCESS = vi.hoisted(() => ({ mailboxOwnerUserId: '00000000-0000-4000-8000-0000000000a2', hasActiveMailbox: true }))
 const service = vi.hoisted(() => ({
+  resumeWorkCaptureUpload: async () => ({ asset_id: 'asset', asset_version_id: 'version', signed_upload_url: 'https://storage.example.org/storage/clip?part=1' }),
   origin: vi.fn(), runUploadTextJobNow: vi.fn(), uploaded: vi.fn(), placeChatUpload: async () => ({ folder_id: 'f' }), getById: async () => ({ id: 'asset' }),
   createGeneratedAssetFromStream: async (input: { stream: AsyncIterable<Buffer> }) => {
     service.origin(getProviderBudgetSource(TENANT))
@@ -33,6 +34,7 @@ vi.mock('../services/assetTextExtraction', () => ({ resolveAssetTextExtractionSu
 vi.mock('../services/AudioPresentationSettingsService', () => ({ AUDIO_PRESENTATION_SETTINGS_LOCATION: '', audioUploadLimitMessage: () => '', audioPresentationSettingsService: { getMaxAudioUpload: async () => ({ bytes: 1000, mb: 1 }) } }))
 vi.mock('../settings/upload-limits', () => ({ chatUploadLimitsService: { getTenantPolicy: async () => ({ effective: { maxFileBytes: 1000 } }) } }))
 vi.mock('../services/UploadResourceLifecycleService', () => ({ UploadResourceQuotaError: class extends Error {}, chatActiveDraftBytesMaximum: () => 1000, uploadResourceLifecycleService: {
+  ensureWorkCaptureReservation: async () => undefined,
   reserve: async () => ({ id: 'r' }), settle: async () => undefined, linkDraft: async () => undefined } }))
 import { assetRoutes } from './assets'
 
@@ -62,4 +64,25 @@ it.each([['is not finished', () => new Promise(() => {})], ['fails', async () =>
   // The duplicate hint of the upload stays within the mailboxes of the user.
   expect(service.uploaded).toHaveBeenLastCalledWith(expect.objectContaining({ mailbox_access: ACCESS }))
   expect(service.runUploadTextJobNow.mock.calls).toEqual([[{ tenantId: TENANT, assetVersionId: 'version' }]])
+})
+
+it.each([
+  ['https://assistant.example.org', 200],
+  ['http://127.0.0.1:24110', 503],
+] as const)('uses only a public HTTPS origin for capture uploads at %s', async (origin, status) => {
+  vi.stubEnv('PUBLIC_URL', origin)
+  const app = Fastify()
+  try {
+    await app.register(assetRoutes)
+    const result = await app.inject({
+      method: 'POST', url: '/api/assets/init-upload',
+      payload: { filename: 'clip.webm', mime: 'audio/webm', size: 10, work_capture_id: THREAD },
+    })
+    expect(result.statusCode).toBe(status)
+    if (status === 200) expect(result.json().signed_upload_url).toBe(origin + '/storage/clip?part=1')
+    else expect(result.json().code).toBe('UPLOAD_PUBLIC_ORIGIN_UNAVAILABLE')
+  } finally {
+    vi.unstubAllEnvs()
+    await app.close()
+  }
 })

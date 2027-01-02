@@ -181,7 +181,8 @@ describe('One pre-compact reader on the main path', () => {
       expect(sent[1]!.messages[0]!.content).toContain('partial reply')
       expect(sent[1]!.messages[0]!.content).not.toContain('unfinished note fragment')
       expect(sent[1]!.messages.slice(-3)).toEqual([request.messages[0], ...request.messages.slice(-2)])
-      expect(sent[1]!.messages).toHaveLength(5)
+      // No turn of the assistant closes the compacted history: the server speaks in the turn of the user alone.
+      expect(sent[1]!.messages).toHaveLength(4)
       expect(constants.compactReader).toBeTypeOf('function')
       await send()
       expect(sent[2]!.messages).toEqual(sent[1]!.messages)

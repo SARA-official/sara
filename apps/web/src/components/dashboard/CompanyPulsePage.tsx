@@ -18,6 +18,7 @@ import {
 
 import { DashboardFrame, DashboardNavigation } from './DashboardFrame'
 import styles from './dashboard.module.css'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 const DASHBOARD_NAV_ITEMS = [
   { href: '/operations', label: 'Overview' },
@@ -35,7 +36,7 @@ function formatNumber(value: number): string {
 function formatTimestamp(value: string): string {
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return value
-  return date.toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
+  return formatDisplayStamp(null, date, undefined, { style: STAMP.medium })
 }
 
 function formatDuration(seconds: number | null): string {

@@ -6,9 +6,9 @@ import { getPublicAppUrl, resolveOAuthRedirectUri, rewriteSupabasePublicUrl, saf
 const runtime = vi.hoisted(() => ({ isHotApi: true }))
 vi.mock('./demoHot', () => runtime)
 
-const hot = 'demo.getsara.pro'
-const stable = 'dev.getsara.pro'
-const application = 'https://app.getsara.pro'
+const hot = 'demo.hosted-sara.example'
+const stable = 'dev.hosted-sara.example'
+const application = 'https://app.hosted-sara.example'
 const path = '/api/integrations/google/callback?test=1'
 let server: FastifyInstance
 
@@ -62,7 +62,7 @@ describe('Public URLs on the shared Demo API', () => {
     for (const [remoteAddress, headers] of [
       ['203.0.113.42', site(stable)],
       ['127.0.0.1', site(stable + '.example')],
-      ['127.0.0.1', site('app.getsara.pro')],
+      ['127.0.0.1', site('app.hosted-sara.example')],
       ['127.0.0.1', { ...site(stable), 'x-forwarded-proto': 'http' }],
       ['127.0.0.1', { ...site(stable), 'x-forwarded-host': hot + ', ' + stable }],
       ['127.0.0.1', { ...site(stable), host: '127.0.0.1:3121' }],

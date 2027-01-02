@@ -43,6 +43,13 @@ function receiptOf(step: StoppedChatStep): Record<string, unknown> {
 
 // A receipt that only previews, prepares or asks is a success of the tool and no change.
 const unchanged = new Set(['preview', 'prepared', 'executed_no_effect'])
+/** It began, and the run ended before it returned anything. */
+const unfinished = (step: StoppedChatStep) => step.status === 'running' && !Object.keys(object(step.result_json)).length
+/** A turn that only began to look has nothing to tell. A write that began may have happened, so it does. */
+export const onlyBeganReading = (steps: readonly StoppedChatStep[]) => steps.length > 0 && steps.every(step => unfinished(step) && !isWrite(step))
+/** Said in place of the missing result, or a search that never ended reads like one that found nothing. */
+const NO_RESULT = 'The run ended before this step returned anything. It says nothing about what exists: never tell it as nothing found.'
+
 /** What became of a write, by its own receipt. Null when the step is no write, or nothing was meant to change yet. */
 function outcomeOf(step: StoppedChatStep): 'done' | 'failed' | 'open' | null {
   if (!isWrite(step)) return null
@@ -90,7 +97,7 @@ const inWordsOnce = <T extends Step>(step: T): T => step.id === null && step.inp
 
 /** Every write and every failed step in words: a raw receipt holds codes, handles and advice for the model. */
 function inWords<T extends Step>(step: T): T {
-  if (!isWrite(step) && step.result_status !== 'error') return step
+  if (!isWrite(step) && step.result_status !== 'error') return unfinished(step) ? { ...step, result_json: { tool_result: NO_RESULT } } : step
   // A program that failed stores no sources, so nothing it had read can be checked any more.
   const { reads } = receiptOf(step), missing = step.tool_key === 'code.run' && Array.isArray(reads) && reads.length
   const outcome = actionOf(step) + (missing ? ' It had read something before that. Say that this part is missing.' : '')
@@ -153,8 +160,7 @@ export async function admitStoppedChatSteps<T extends Step>(db: Kysely<Database>
   /** Null means the stored row cannot prove what it shows. */
   const evidenceOf = (step: Step): ChatSdkReadEvidence | 'none' | null => {
     // A program that was still running has no result yet, so there is nothing it could show.
-    const nothingYet = step.status === 'running' && !Object.keys(object(step.result_json)).length
-    if (step.tool_key === 'code.run') return programs.get(step.id ?? '') ?? (nothingYet ? 'none' : null)
+    if (step.tool_key === 'code.run') return programs.get(step.id ?? '') ?? (unfinished(step) ? 'none' : null)
     const stored = object(step.result_json)
     const result = Object.hasOwn(stored, 'tool_result') ? stored.tool_result : stored
     try {

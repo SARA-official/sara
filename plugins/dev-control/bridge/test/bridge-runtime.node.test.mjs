@@ -289,7 +289,7 @@ describe('bridge configuration', () => {
 
   it('refuses a non-loopback Core, a relative path, a bad key and unknown keys', () => {
     for (const bad of [
-      { ...valid, core_url: 'http://dev.getsara.pro' },
+      { ...valid, core_url: 'http://dev.hosted-sara.example' },
       { ...valid, core_url: 'https://127.0.0.1:3041' },
       { ...valid, core_url: 'http://127.0.0.1:3041/api' },
       { ...valid, state_directory: 'relative/dir' },

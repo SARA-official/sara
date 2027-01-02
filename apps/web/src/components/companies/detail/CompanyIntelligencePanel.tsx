@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import { Card, PanelCard, SaraIcon, StateNotice } from '@/design-system'
 import { getEntityKnowledge, type EntityKnowledgePayload } from '@/lib/api/knowledge'
 import { DEFAULT_UI_LOCALE, isUiLocale } from '@/i18n/config'
-import { formatDisplayDate, formatDisplayTime } from '@/i18n/formats'
+import { formatDisplayStamp } from '@/i18n/formats'
 import { PanelLoading } from './PanelParts'
 import styles from './company-workspace.module.css'
 
@@ -123,7 +123,7 @@ export function CompanyIntelligencePanel({
               : t('intelligence.languageUnknown')}{' '}
             · {t('intelligence.sources', { count: verdict.source_count })} ·{' '}
             {t('intelligence.generated', {
-              date: `${formatDisplayDate(locale, verdict.generated_at)} ${formatDisplayTime(locale, verdict.generated_at)}`,
+              date: formatDisplayStamp(locale, verdict.generated_at, undefined, { separator: ' ' }),
             })}
           </small>
         </section>

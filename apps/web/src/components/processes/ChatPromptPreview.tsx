@@ -20,6 +20,7 @@ import { getChatPromptPreview, type ChatPromptPreviewResult, type ChatPromptView
 import { useAuth } from '@/lib/supabase/auth-context'
 import { useCurrentChatTenantId } from '@/lib/chat-queries'
 import styles from './chatPromptPreview.module.css'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 type Tab = 'preview' | 'lastRequest'
 
@@ -188,7 +189,7 @@ function ScopedChatPromptPreview({ storageKey }: { storageKey: string }) {
                         onValueChange={selectRun}
                         options={data.runs.map((run) => ({
                           value: run.id,
-                          label: `${run.thread_title || t('untitledRun')} · ${new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short', timeZone }).format(new Date(run.started_at))}`,
+                          label: `${run.thread_title || t('untitledRun')} · ${formatDisplayStamp(locale, run.started_at, timeZone, { style: STAMP.medium, plain: true })}`,
                         }))}
                       />
                     </Field>

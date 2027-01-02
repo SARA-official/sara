@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-import type { StageSceneName } from './stage-model'
+import { READ_AREAS, type ReadArea, type StageSceneName } from './stage-model'
 import styles from './StageScene.module.css'
 
 /**
@@ -8,7 +8,9 @@ import styles from './StageScene.module.css'
  * 44 px of the badge. Motion is CSS only. Without motion every picture shows its last moment.
  */
 
-type Item = 'envelope' | 'folder' | 'card' | 'page' | 'spark'
+type Item =
+  | 'envelope' | 'card' | 'page' | 'spark'
+  | 'bubble' | 'check' | 'sheet' | 'note' | 'file' | 'building' | 'flag' | 'globe'
 
 /** The 14 x 10 px thing a step works on. The same shape lies in the picture and flies to SARA. */
 function ItemShape({ item }: { item: Item }) {
@@ -19,10 +21,6 @@ function ItemShape({ item }: { item: Item }) {
           <rect x="0.7" y="0.7" width="12.6" height="8.9" rx="1.8" />
           <path d="M1.3 1.8 7 5.7l5.7-3.9" />
         </>
-      )
-    case 'folder':
-      return (
-        <path d="M.7 2.4C.7 1.5 1.4.8 2.3.8h2.5l1.5 1.5h5.4c.9 0 1.6.7 1.6 1.6v4.1c0 .9-.7 1.6-1.6 1.6H2.3C1.4 9.6.7 8.9.7 8z" />
       )
     case 'card':
       return (
@@ -41,18 +39,81 @@ function ItemShape({ item }: { item: Item }) {
       )
     case 'spark':
       return <circle cx="7" cy="5" r="3.4" />
+    case 'bubble':
+      return <path d="M2.6.7h8.8c1 0 1.9.8 1.9 1.9v3c0 1-.8 1.9-1.9 1.9H6.2L3.3 10V7.5h-.7c-1 0-1.9-.8-1.9-1.9v-3c0-1 .8-1.9 1.9-1.9z" />
+    case 'check':
+      return (
+        <>
+          <rect x="0.7" y="0.7" width="12.6" height="8.9" rx="1.8" />
+          <path d="m3 5.2 1.5 1.5 2.6-3M8.8 5.4h2.4" />
+        </>
+      )
+    case 'sheet':
+      return (
+        <>
+          <rect x="1.4" y="1.4" width="11.2" height="8.4" rx="1.5" />
+          <path d="M1.4 4h11.2M4.4.4v2M9.6.4v2M4.4 6.8h1.2M8.4 6.8h1.2" />
+        </>
+      )
+    case 'note':
+      return (
+        <>
+          <path d="M2.2.6h9.6v6L8.6 9.8H2.2z" />
+          <path d="M11.8 6.6H8.6v3.2M4.4 3.2h5M4.4 5.4h2.6" />
+        </>
+      )
+    case 'file':
+      return (
+        <>
+          <path d="M3 .5h5.4L11.4 3.4v6.4H3z" />
+          <path d="M8.2.7v2.9h3" />
+        </>
+      )
+    case 'building':
+      return (
+        <>
+          <path d="M2.4 9.8V.8h6v9M8.4 4h3.4v5.8M1 9.8h12" />
+          <path d="M4.4 3h1.8M4.4 5.4h1.8M4.4 7.6h1.8" />
+        </>
+      )
+    case 'flag':
+      return <path d="M3 10V.6M3 1.2h8.4L9.2 3.6 11.4 6H3" />
+    case 'globe':
+      return (
+        <>
+          <circle cx="7" cy="5.2" r="4.6" />
+          <path d="M2.4 5.2h9.2M7 .6c-2.6 2.4-2.6 6.8 0 9.2M7 .6c2.6 2.4 2.6 6.8 0 9.2" />
+        </>
+      )
   }
 }
 
-const FLYING: Record<Exclude<StageSceneName, 'thinking'>, Item> = {
+type Scene = Exclude<StageSceneName, 'thinking'>
+
+/** The sign of each area: it lies in the picture and flies to SARA. */
+const AREA_ITEM: Record<ReadArea, Item> = {
+  state: 'page',
+  conversation: 'bubble',
+  task: 'check',
+  calendar: 'sheet',
+  note: 'note',
+  file: 'file',
+  company: 'building',
+  web: 'globe',
+  initiative: 'flag',
+}
+
+const OWN_ITEM: Partial<Record<Scene, Item>> = {
   sources: 'page',
   knowledge: 'spark',
   contact: 'card',
   contactCreate: 'card',
   mailSearch: 'envelope',
   mailRead: 'page',
-  projectSearch: 'folder',
-  projectRead: 'page',
+}
+
+function flyingItem(scene: Scene): Item {
+  return OWN_ITEM[scene] ?? AREA_ITEM[scene.replace(/(Search|Read)$/u, '') as ReadArea]
 }
 
 /**
@@ -60,7 +121,7 @@ const FLYING: Record<Exclude<StageSceneName, 'thinking'>, Item> = {
  * flies to her and disappears behind her. A kind of work without a picture of its own sends a spark.
  */
 export function StageCatch({ scene }: { scene: Exclude<StageSceneName, 'thinking'> | null }) {
-  const item = scene ? FLYING[scene] : 'spark'
+  const item = scene ? flyingItem(scene) : 'spark'
   return (
     <span className={styles.catch} data-item={item}>
       <svg viewBox="0 0 14 10.4">
@@ -116,7 +177,34 @@ function Contact({ x }: { x: number }) {
   )
 }
 
+/** One thing is opened: its sheet comes out of a pocket that carries its sign. */
+function Read({ item }: { item: Item }) {
+  return (
+    <>
+      <rect className={styles.sheet} x="7.5" y="14" width="29" height="21" rx="3" />
+      <g className={styles.letter}>
+        <rect className={styles.sheet} x="11.5" y="6" width="21" height="22" rx="2.2" />
+        <path className={styles.write} data-step="2" pathLength="1" d="M15.2 10.5h13.6" />
+        <path className={styles.write} data-step="3" pathLength="1" d="M15.2 14.5h13.6" />
+        <path className={styles.write} data-step="4" pathLength="1" d="M15.2 18.5h8" />
+      </g>
+      <rect className={styles.pocket} x="7.5" y="22" width="29" height="15" rx="3" />
+      <g transform="translate(15 24.5)">
+        <ItemShape item={item} />
+      </g>
+    </>
+  )
+}
+
+const AREA_PICTURES = Object.fromEntries(
+  READ_AREAS.flatMap((area) => [
+    [`${area}Search`, () => <Search item={AREA_ITEM[area]} />],
+    [`${area}Read`, () => <Read item={AREA_ITEM[area]} />],
+  ])
+) as Record<`${ReadArea}Search` | `${ReadArea}Read`, () => ReactNode>
+
 const PICTURES: Record<StageSceneName, () => ReactNode> = {
+  ...AREA_PICTURES,
   thinking: () => (
     <>
       <circle className={styles.thought} data-step="1" cx="13" cy="22" r="3.1" />
@@ -205,34 +293,6 @@ const PICTURES: Record<StageSceneName, () => ReactNode> = {
         d="M8 18.2v14.3c0 1.5 1.2 2.7 2.7 2.7h22.6c1.5 0 2.7-1.2 2.7-2.7V18.2l-14 9.6z"
       />
       <path className={styles.flapClosed} d="M8 18.2 22 27.8l14-9.6z" />
-    </>
-  ),
-  projectSearch: () => <Search item="folder" />,
-  projectRead: () => (
-    <>
-      <path
-        className={styles.sheet}
-        d="M7.5 15.3c0-1.5 1.2-2.7 2.7-2.7h6.3l3 3.2h14.3c1.5 0 2.7 1.2 2.7 2.7v13.8c0 1.5-1.2 2.7-2.7 2.7H10.2c-1.5 0-2.7-1.2-2.7-2.7z"
-      />
-      <g className={styles.letter}>
-        <rect className={styles.sheet} x="11.5" y="8" width="21" height="22" rx="2.2" />
-        <path
-          className={styles.write}
-          data-step="2"
-          pathLength="1"
-          d="m14.8 12.6 1.4 1.4 2.4-2.8M21.6 12.6h7.4"
-        />
-        <path
-          className={styles.write}
-          data-step="4"
-          pathLength="1"
-          d="m14.8 18 1.4 1.4 2.4-2.8M21.6 18h5.4"
-        />
-      </g>
-      <path
-        className={styles.front}
-        d="M7.5 21.8h29v10.6c0 1.5-1.2 2.7-2.7 2.7H10.2c-1.5 0-2.7-1.2-2.7-2.7z"
-      />
     </>
   ),
 }

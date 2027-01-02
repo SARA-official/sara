@@ -106,6 +106,7 @@ import {
   type OAuthClientConfigSnapshot,
   type MailFolderSummary,
 } from '@/lib/api/integrations'
+import { formatDisplayStamp } from '@/i18n/formats'
 
 type InvitationList = { missing: number; items: Array<{ title: string; message: string; method: string;
   organizer: string | null; date: string | null; state: string; links: { id: string; name: string }[] }> }
@@ -1787,9 +1788,7 @@ export function IntegrationSettings({
             stalled ??
             (outageStart
               ? t('syncInfo.providerDown', {
-                  time: new Intl.DateTimeFormat(locale, {
-                    timeZone, hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
-                  }).format(new Date(outageStart)),
+                  time: formatDisplayStamp(locale, outageStart, timeZone),
                 })
               : null) ??
             (state.currentError && Number.isFinite(retryTime)

@@ -569,11 +569,20 @@ export async function threadRoutes(fastify: FastifyInstance) {
 
       const { answer_variants_cursor: cursor } = answerVariantPageQuery.parse(request.query ?? {})
       const { turn_message_id: turnMessageId } = request.query as { turn_message_id?: string }
-      const [waitingTurns, answerVariants, turn] = await Promise.all([
+      // On a cold open there is no watched message yet. The running turn belongs to
+      // its requester, who need not be the owner of a shared conversation.
+      const activeRun = !cursor && (thread.agent_status === 'processing' || thread.agent_status === 'yielding')
+        ? thread.last_agent_run_id : null
+      const [waitingTurns, answerVariants, candidate] = await Promise.all([
         chatTurnLifecycleService.listWaitingHumanTurns(tenantId, id),
         chatService.getThreadAnswerVariants(thread, userId, cursor),
-        turnMessageId ? chatTurnLifecycleService.getByUserMessage(tenantId, id, turnMessageId) : undefined,
+        turnMessageId ? chatTurnLifecycleService.getByUserMessage(tenantId, id, turnMessageId)
+          : activeRun ? chatTurnLifecycleService.getByRun(tenantId, activeRun) : undefined,
       ])
+      const turn = turnMessageId || (candidate && candidate.thread_id === id &&
+        candidate.requested_by_user_id === userId && candidate.active_run_id === activeRun &&
+        !candidate.cancel_requested_at && !candidate.final_message_id &&
+        (candidate.status === 'running' || candidate.status === 'background')) ? candidate : null
       // Open, first input and the terminal stream refresh all read this same detail.
       // Polls on a running chat already have a consumer building the context.
       if (!cursor && !thread.is_archived && !waitingTurns.length &&

@@ -168,6 +168,12 @@ export function stageKind(event: ChatRuntimeEventView): StageKind {
   return byTool ?? 'step'
 }
 
+/** Kinds that share the two generic pictures: searched (the lens), or one thing opened. */
+export const READ_AREAS = [
+  'state', 'conversation', 'task', 'calendar', 'note', 'file', 'company', 'web', 'initiative',
+] as const
+export type ReadArea = (typeof READ_AREAS)[number]
+
 /** The kinds of work that have a moving picture of their own. The label is `chat.stage.scene.<name>`. */
 export type StageSceneName =
   | 'thinking'
@@ -177,8 +183,18 @@ export type StageSceneName =
   | 'contactCreate'
   | 'mailSearch'
   | 'mailRead'
-  | 'projectSearch'
-  | 'projectRead'
+  | `${ReadArea}Search`
+  | `${ReadArea}Read`
+
+/** Tools that read: a tool of the same kind that changes something keeps its icon. */
+const READ_TOOL = /(_lookup_one|_lookup_many|_read|_find|_search|_search_text|_list|_browse)$/u
+const READS_ONE = /(_lookup_one|_read|_browse)$/u
+
+/** Initiatives, projects and boards are one thing to the reader. */
+function readArea(kind: StageKind): ReadArea | null {
+  if (kind === 'project' || kind === 'board') return 'initiative'
+  return (READ_AREAS as readonly StageKind[]).includes(kind) ? (kind as ReadArea) : null
+}
 
 /** The picture of a step, or null when its kind only has an icon. Reading one thing is `detail`. */
 export function stageScene(
@@ -197,11 +213,13 @@ export function stageScene(
       return /create/u.test(event.toolName ?? '') ? 'contactCreate' : 'contact'
     case 'mail':
       return detail ? 'mailRead' : 'mailSearch'
-    case 'project':
-      return detail ? 'projectRead' : 'projectSearch'
-    default:
-      return null
   }
+  const area = readArea(kind)
+  if (!area) return null
+  const tool = event.toolName ? normalizeLegacyToolName(event.toolName) : ''
+  if (typeof readKey === 'string') return detail ? `${area}Read` : `${area}Search`
+  if (!READ_TOOL.test(tool)) return null
+  return READS_ONE.test(tool) ? `${area}Read` : `${area}Search`
 }
 
 export function stageIcon(kind: StageKind): IconName {

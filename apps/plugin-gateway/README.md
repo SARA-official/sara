@@ -2,7 +2,7 @@
 
 The transport/asset gateway for plugin UI (PLAT-302, ADR-013, ADR-016). It is a dedicated,
 loopback-only Node process that serves **immutable, hash-bound plugin UI assets** and one **UI session
-bootstrap endpoint** on a separate origin (`https://plugins-dev.getsara.pro` in dev-preview). Caddy
+bootstrap endpoint** on a separate origin (`https://plugins-dev.hosted-sara.example` in dev-preview). Caddy
 terminates TLS for that origin and forwards to the gateway on `127.0.0.1:3042`.
 
 What it deliberately is not:
@@ -194,7 +194,7 @@ Owner decision `decision:PLG:plugin-gateway-betriebswerte-zu-deiner-a-a01c5423`,
 
 | Value          | Bound to                                                                          |
 | -------------- | --------------------------------------------------------------------------------- |
-| Public origin  | `https://plugins-dev.getsara.pro` (own subdomain behind Caddy)                    |
+| Public origin  | `https://plugins-dev.hosted-sara.example` (own subdomain behind Caddy)                    |
 | Listen address | `127.0.0.1:3042` (loopback only)                                                  |
 | PM2 process    | `sara-plugin-gateway-dev-preview` — `deploy/pm2.dev-preview.config.cjs`           |
 | Build          | dev CD builds `dist/main.cjs` into the immutable dev-preview release directory    |
@@ -214,7 +214,7 @@ value Core is configured with), and **`filter_env: true`** (or an equivalent exp
 environment) so that no inherited `DATABASE_URL`/`SUPABASE_*`/… reaches the process — the gateway
 refuses to start otherwise, by design.
 
-**Caddy** (`plugins-dev.getsara.pro`):
+**Caddy** (`plugins-dev.hosted-sara.example`):
 
 - `reverse_proxy 127.0.0.1:3042` for exactly `/sha256/*` and `/v1/ui-sessions/bootstrap`; respond
   `404` for everything else, in particular `/healthz`, `/readyz`, `/metrics`.

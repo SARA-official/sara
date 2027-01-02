@@ -68,13 +68,12 @@ const OUTCOMES: Readonly<Record<string, ConnectionCallbackOutcome>> = Object.fre
     tone: 'error',
     title: 'Google client secret invalid or expired — rotate it in Settings > Integrations',
     detail: '',
-  },  // F-A6: the OAuth callback is served from the Demo host, so a connection started on another host
-  // (app.getsara.pro) arrives without its binding cookie. Say so instead of showing the raw code.
+  },
   invalid_oauth_state: {
     tone: 'error',
-    title: 'The connection must be started on demo.getsara.pro',
+    title: 'Sign-in is no longer valid',
     detail:
-      'This sign-in was started on a different address than the one the provider returns to, so it could not be completed. Nothing was changed — open demo.getsara.pro, go to Connections and connect the account there.',
+      'Start the connection again in the same browser at the same SARA address. Nothing was changed.',
   },
 })
 

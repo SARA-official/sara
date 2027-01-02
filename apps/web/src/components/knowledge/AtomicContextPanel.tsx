@@ -27,6 +27,7 @@ import {
 import { cn } from '@/lib/utils'
 import { Disclosure } from './Disclosure'
 import styles from './knowledge.module.css'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 export type AtomicContextPanelMode = 'loading' | 'ready' | 'error' | 'disabled'
 export type AtomicContextPanelVariant = 'card' | 'embedded'
@@ -77,10 +78,7 @@ function formatDateTime(value: string | null | undefined, locale: string, unknow
   if (!value) return unknown
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return unknown
-  return new Intl.DateTimeFormat(locale, {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-  }).format(date)
+  return formatDisplayStamp(locale, date, undefined, { style: STAMP.medium, plain: true })
 }
 
 function formatValue(value: unknown, unknown: string): string {

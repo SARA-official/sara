@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { DummyDriver, Kysely, PostgresAdapter, PostgresIntrospector, PostgresQueryCompiler, type CompiledQuery } from 'kysely'
 import { encodeChatResponseChoices } from '@sara/contracts'
-import { collectStoppedChatReply, recordChatSourceOmission } from './chatSemanticMessages'
+import { answerServerNotes, collectStoppedChatReply, recordChatSourceOmission } from './chatSemanticMessages'
 
 const calls = vi.hoisted(() => ({ owner: vi.fn(), model: vi.fn(), titleAvailability: vi.fn(), evidence: vi.fn(), db: undefined as unknown }))
 // Repository reads outside a transaction resolve their own connection. It is this file's fixture.
@@ -28,6 +28,8 @@ const input = { tenantId: 'tenant', threadId: 'thread', userMessageId: 'message'
 const notice = 'Posteingang konnte nicht geprüft werden.'
 const retained = 'Unvollständig gespeichert: Der Lauf endete vor der Zustellung der Antwort.'
 const held = 'Ich kann diese Antwort gerade nicht anzeigen, weil ich den erforderlichen Zugriff nicht bestätigen kann.'
+/** The sentences that stand beside a recovered answer, never in it. */
+const notesBeside = (reply: { messageParams?: object } | null | undefined) => answerServerNotes(reply?.messageParams ?? {}, 'de')
 const payload = { content: 'Die Aufgabe ist erledigt.', details: 'Die Belege stehen im Bericht.',
   sources: [{ ref: 'chat_message:7549139b-3e0d-4266-91ba-d63d94e42ba1' }], used_snippets: [],
   response_choices: [{ label: 'Details', value: 'Zeige mir die Details.' }],
@@ -73,7 +75,8 @@ describe('10.57 pinned final draft recovery through the existing stopped-reply c
   it.each(['pending', 'checked', 'failed'])('returns the exact %s draft before raw history or model loading', async quality => {
     const { db, queries } = fixture({ steps: [step(quality)] })
     const result = await collectStoppedChatReply(db, input, 'worker_failed')
-    expect(result).toMatchObject({ content: [payload.content, retained].join('\n\n'), sources: payload.sources, usedSnippets: payload.used_snippets,
+    expect(notesBeside(result)).toEqual([retained])
+    expect(result).toMatchObject({ content: payload.content, finished: true, sources: payload.sources, usedSnippets: payload.used_snippets,
       messageParams: { details: payload.details, response_choices: encodeChatResponseChoices(payload.response_choices),
         source_status_notice: JSON.stringify({ lines: [notice] }) } })
     expect(calls.model).not.toHaveBeenCalled()
@@ -93,7 +96,8 @@ describe('10.57 pinned final draft recovery through the existing stopped-reply c
     const result = await collectStoppedChatReply(db, input, 'worker_failed')
     expect(result?.sources).toEqual(payload.sources)
     expect(result?.usedSnippets).toEqual(payload.used_snippets)
-    expect(result?.content).toBe(['Hier ist die fertige Antwort.', retained].join('\n\n'))
+    expect(result?.content).toBe('Hier ist die fertige Antwort.')
+    expect(notesBeside(result)).toEqual([retained])
     expect(calls.model).not.toHaveBeenCalled()
     await db.destroy()
   })
@@ -111,7 +115,8 @@ describe('10.57 pinned final draft recovery through the existing stopped-reply c
     draft.checkpoint_json.chat_final_draft.payload = pinnedReply
     const { db } = fixture({ steps: [draft] })
     const result = await collectStoppedChatReply(db, input, 'worker_failed')
-    expect(result?.content).toBe([payload.content, 'Eine Quelle konnte nicht verlinkt werden.', retained].join('\n\n'))
+    expect(result?.content).toBe([payload.content, 'Eine Quelle konnte nicht verlinkt werden.'].join('\n\n'))
+    expect(notesBeside(result)).toEqual([retained])
     expect(result?.content).not.toContain(notice)
     expect(result?.messageParams).toMatchObject({ details: 'Datei' })
     const start = result!.content.indexOf(omissionNotice)
@@ -130,7 +135,8 @@ describe('10.57 pinned final draft recovery through the existing stopped-reply c
     newer.checkpoint_json.chat_final_draft.payload.content = notice + '\n\nDie neuere Antwort.'
     const { db } = fixture({ steps: [older, newer] })
     const result = await collectStoppedChatReply(db, input, 'worker_failed')
-    expect(result?.content).toBe(newer.checkpoint_json.chat_final_draft.payload.content + '\n\n' + retained)
+    expect(result?.content).toBe(newer.checkpoint_json.chat_final_draft.payload.content)
+    expect(notesBeside(result)).toEqual([retained])
     expect(calls.model).not.toHaveBeenCalled()
     await db.destroy()
   })
@@ -165,7 +171,7 @@ describe('10.57 pinned final draft recovery through the existing stopped-reply c
     calls.owner.mockRejectedValueOnce(new Error('SOURCE_TURN_OWNER_PROMPT_UNAVAILABLE'))
     const { db, queries } = fixture()
     expect(await collectStoppedChatReply(db, input, 'worker_failed')).toEqual({
-      content: held, sources: [], usedSnippets: [], refusalNotice: true,
+      content: '', said: [held], note: 'access_unconfirmed', sources: [], usedSnippets: [], refusalNotice: true,
     })
     expect(queries.some(query => query.sql.includes('from "chat_turn"'))).toBe(true)
     expect(calls.model).not.toHaveBeenCalled()
@@ -181,7 +187,7 @@ describe('10.57 pinned final draft recovery through the existing stopped-reply c
       } }) }
     }
     const { db } = fixture({ steps: [rejected] })
-    expect(await collectStoppedChatReply(db, input, 'worker_failed')).toEqual({ content: held, sources: [], usedSnippets: [], refusalNotice: true,
+    expect(await collectStoppedChatReply(db, input, 'worker_failed')).toEqual({ content: '', said: [held], note: 'access_unconfirmed', sources: [], usedSnippets: [], refusalNotice: true,
       messageParams: { source_status_notice: JSON.stringify({ lines: [notice] }) } })
     expect(calls.model).not.toHaveBeenCalled()
     await db.destroy()
@@ -192,7 +198,8 @@ describe('10.57 pinned final draft recovery through the existing stopped-reply c
     f.turn.active_run_id = null
     f.turn.status = 'cancelled'
     const result = await collectStoppedChatReply(f.db, input, 'cancelled_by_user', [step()])
-    expect(result?.content).toBe([payload.content, 'Unvollständig gespeichert: Der Lauf wurde gestoppt.'].join('\n\n'))
+    expect(result?.content).toBe(payload.content)
+    expect(notesBeside(result)).toEqual(['Unvollständig gespeichert: Der Lauf wurde gestoppt.'])
     expect((result?.messageParams as any)?.source_status_notice).toBe(JSON.stringify({ lines: [notice] }))
     expect(f.queries).toHaveLength(2)
     expect(f.queries.some(query => query.sql.includes('agent_session_step'))).toBe(false)
@@ -205,7 +212,8 @@ describe('10.57 pinned final draft recovery through the existing stopped-reply c
     const { db } = fixture({ legacySteps: [{ ...step(), checkpoint_json: null,
       normalized_input_json: { content: 'Die fertige Antwort.', response_language: 'de' } }] })
     const result = await collectStoppedChatReply(db, input, 'worker_failed')
-    expect(result?.content).toBe('Die fertige Antwort.\n\n' + retained)
+    expect(result?.content).toBe('Die fertige Antwort.')
+    expect(notesBeside(result)).toEqual([retained])
     expect(calls.model).not.toHaveBeenCalled()
     await db.destroy()
   })
@@ -215,7 +223,7 @@ describe('10.57 pinned final draft recovery through the existing stopped-reply c
     const result = await collectStoppedChatReply(db, input, 'worker_failed')
     calls.titleAvailability.mockReturnValue('unavailable')
     expect(await result?.revalidateDisclosure?.(db)).toBe(false)
-    expect(result?.disclosureFailure).toEqual({ content: held, sources: [], usedSnippets: [], refusalNotice: true })
+    expect(result?.disclosureFailure).toEqual({ content: '', said: [held], note: 'access_unconfirmed', sources: [], usedSnippets: [], refusalNotice: true })
     expect(calls.model).not.toHaveBeenCalled()
     await db.destroy()
   })
@@ -227,7 +235,7 @@ describe('10.57 pinned final draft recovery through the existing stopped-reply c
       normalized_input_json: { ...payload, sources: [] }, checkpoint_json: { chat_final_draft: stored } })
     const failed = (message: string) => ({ runtimeFailure: { original_error: { name: 'Error', message } } })
     // No other step is left here, so there is nothing a model could write about.
-    const nothingLeft = (why: string) => ({ content: `Zwischenstand: ${why}\n\nWas ich bis dahin gesammelt hatte, kann ich nicht mehr zeigen. Schick die Frage bitte noch einmal.` })
+    const nothingLeft = (why: string) => ({ content: '', said: [`Zwischenstand: ${why}`, 'Was ich bis dahin gesammelt hatte, kann ich nicht mehr zeigen. Schick die Frage bitte noch einmal.'] })
     const collect = (db: any, message: string) =>
       collectStoppedChatReply(db, input, 'worker_failed', undefined, undefined, undefined, failed(message))
 
@@ -255,7 +263,8 @@ describe('10.57 pinned final draft recovery through the existing stopped-reply c
     ])('delivers an answer that waited for one more round after %s, and says what changed', async (_, message, language, sentence) => {
       const { db } = fixture({ steps: [held4round(language)] })
       const result = await collect(db, message)
-      expect(result?.content).toBe(payload.content + '\n\n' + sentence)
+      expect(result?.content).toBe(payload.content)
+      expect(answerServerNotes(result!.messageParams!, language)).toEqual([sentence])
       expect(calls.model).not.toHaveBeenCalled()
       // A source that was blocked since still takes it back at the moment of storing.
       calls.evidence.mockRejectedValueOnce(new Error('SDK_SOURCE_NOT_AUTHORIZED'))
@@ -280,10 +289,10 @@ describe('10.57 pinned final draft recovery through the existing stopped-reply c
       ['a finished save, then a lost connection', [beside({ code: 'CHAT_ANSWER_UNCHECKED' }, 'error'), save('success')], 'connection lost', false],
     ] as const)('delivers an answer written beside a memory save and corrects its claim unless the save succeeded: %s', async (_, steps, message, corrected) => {
       const { db } = fixture({ steps: steps as never })
-      const text = await collectStoppedChatReply(db, input, 'worker_failed', undefined, undefined, undefined,
-        { ...failed(message), finishedDraftOnly: true } as never).then(r => r?.content ?? '', () => '')
-      expect(text).toContain(payload.content)
-      expect(text.includes('Das Merken zu dieser Antwort ist nicht bestätigt')).toBe(corrected)
+      const result = await collectStoppedChatReply(db, input, 'worker_failed', undefined, undefined, undefined,
+        { ...failed(message), finishedDraftOnly: true } as never).catch(() => null)
+      expect(result?.content).toBe(payload.content)
+      expect(notesBeside(result).some(line => line.startsWith('Das Merken zu dieser Antwort ist nicht bestätigt'))).toBe(corrected)
       expect(calls.model).not.toHaveBeenCalled()
       await db.destroy()
     })
@@ -300,7 +309,9 @@ describe('10.57 pinned final draft recovery through the existing stopped-reply c
       ['a declined website', [declined], 'Dass du keine Website angeben möchtest, ist wegen eines Fehlers nicht gespeichert.'],
     ] as const)('names below a whole text only what else is missing: %s', async (_, steps, missing) => {
       const { db } = fixture({ steps: steps as never })
-      expect((await collect(db, 'connection lost'))?.content).toBe([payload.content, missing].filter(Boolean).join('\n\n'))
+      const result = await collect(db, 'connection lost')
+      expect(result?.content).toBe(payload.content)
+      expect(notesBeside(result)).toEqual(missing ? [missing] : [])
       await db.destroy()
     })
 
@@ -328,7 +339,7 @@ describe('10.57 pinned final draft recovery through the existing stopped-reply c
       ['SDK_SOURCE_NOT_AUTHORIZED', nothingLeft('Eine gelesene Quelle hat sich währenddessen geändert oder ist nicht mehr verfügbar.')],
       ['CHAT_START_EVIDENCE_CHANGED', nothingLeft('Die Frage, die Anweisungen oder der vorige Austausch haben sich währenddessen geändert.')],
       ['CHAT_PREVIOUS_EVIDENCE_CHANGED', nothingLeft('Die Frage, die Anweisungen oder der vorige Austausch haben sich währenddessen geändert.')],
-      ['SDK_PROOF_PIN_MISSING: workspace_read', { content: held, refusalNotice: true }],
+      ['SDK_PROOF_PIN_MISSING: workspace_read', { content: '', said: [held], refusalNotice: true }],
     ])('stays withheld after the refusal %s, also when a later process recovers it', async (refusal, expected) => {
       for (const [row, message] of [[saved(), refusal], [saved({ code: refusal.split(':')[0] }), 'worker restarted']] as const) {
         const { db } = fixture({ steps: [row] })

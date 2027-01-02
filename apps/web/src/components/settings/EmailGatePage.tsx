@@ -119,6 +119,7 @@ import {
   type EmailGateScopeResponse,
   type EmailGateScopeSettings,
 } from '@/lib/api/settings-email-gate'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 const EMPTY_SETTINGS: EmailGateLaneASettings = {
   enabled: true,
@@ -1041,10 +1042,7 @@ function formatModelTimestamp(value: unknown) {
   if (typeof value !== 'string' || !value) return null
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return null
-  return new Intl.DateTimeFormat('de-DE', {
-    dateStyle: 'short',
-    timeStyle: 'short',
-  }).format(date)
+  return formatDisplayStamp(null, date, undefined, { style: STAMP.short })
 }
 
 function ModelComparisonPanel({
@@ -2943,7 +2941,7 @@ export function EmailGatePage() {
                             >
                               <TableCell>
                                 {item.received_at
-                                  ? new Date(item.received_at).toLocaleString()
+                                  ? formatDisplayStamp(null, item.received_at, undefined, { style: STAMP.full })
                                   : '-'}
                               </TableCell>
                               <TableCell>{formatEmailSubject(item.subject)}</TableCell>
@@ -3646,7 +3644,7 @@ export function EmailGatePage() {
                               >
                                 <TableCell>
                                   {item.received_at
-                                    ? new Date(item.received_at).toLocaleString()
+                                    ? formatDisplayStamp(null, item.received_at, undefined, { style: STAMP.full })
                                     : '-'}
                                 </TableCell>
                                 <TableCell>{formatEmailSubject(item.subject)}</TableCell>
@@ -4585,7 +4583,7 @@ export function EmailGatePage() {
                 label="Latest tick"
                 value={
                   laneDRuntime?.freshness?.latest_tick_at
-                    ? new Date(laneDRuntime.freshness.latest_tick_at).toLocaleString()
+                    ? formatDisplayStamp(null, laneDRuntime.freshness.latest_tick_at, undefined, { style: STAMP.full })
                     : '-'
                 }
               />
@@ -4601,7 +4599,7 @@ export function EmailGatePage() {
                 label="Last success"
                 value={
                   laneDRuntime?.freshness?.last_success_at
-                    ? new Date(laneDRuntime.freshness.last_success_at).toLocaleString()
+                    ? formatDisplayStamp(null, laneDRuntime.freshness.last_success_at, undefined, { style: STAMP.full })
                     : '-'
                 }
               />
@@ -4609,7 +4607,7 @@ export function EmailGatePage() {
                 label="Last error"
                 value={
                   laneDRuntime?.freshness?.last_error_at
-                    ? new Date(laneDRuntime.freshness.last_error_at).toLocaleString()
+                    ? formatDisplayStamp(null, laneDRuntime.freshness.last_error_at, undefined, { style: STAMP.full })
                     : '-'
                 }
               />
@@ -4715,12 +4713,12 @@ export function EmailGatePage() {
                         </TableCell>
                         <TableCell>
                           {run.last_started_at
-                            ? new Date(String(run.last_started_at)).toLocaleString()
+                            ? formatDisplayStamp(null, String(run.last_started_at), undefined, { style: STAMP.full })
                             : '-'}
                         </TableCell>
                         <TableCell>
                           {run.last_finished_at
-                            ? new Date(String(run.last_finished_at)).toLocaleString()
+                            ? formatDisplayStamp(null, String(run.last_finished_at), undefined, { style: STAMP.full })
                             : '-'}
                         </TableCell>
                         <TableCell>
@@ -4792,7 +4790,7 @@ export function EmailGatePage() {
                             >
                               <TableCell>
                                 {item.received_at
-                                  ? new Date(item.received_at).toLocaleString()
+                                  ? formatDisplayStamp(null, item.received_at, undefined, { style: STAMP.full })
                                   : '-'}
                               </TableCell>
                               <TableCell>{formatEmailSubject(item.subject)}</TableCell>

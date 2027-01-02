@@ -1,9 +1,10 @@
 'use client'
 
-import { useFormatter, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import { Button } from '@/design-system'
 import type { OutboundDraft } from '@/lib/api/outbound'
 import styles from './composer.module.css'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 interface Props {
   drafts: OutboundDraft[]
@@ -16,7 +17,6 @@ interface Props {
 /** Saved drafts for this contact, newest first, so a reload or a closed dialog loses nothing. */
 export function ComposerDraftList({ drafts, total, onResume, onShowMore }: Props) {
   const t = useTranslations('crm.contactsV2.compose.drafts')
-  const format = useFormatter()
   if (total === 0) return null
   return (
     <section className={styles.draftList} aria-label={t('title')}>
@@ -35,10 +35,7 @@ export function ComposerDraftList({ drafts, total, onResume, onShowMore }: Props
                 : ''}
               {' · '}
               {t('saved', {
-                time: format.dateTime(new Date(draft.updated_at), {
-                  dateStyle: 'short',
-                  timeStyle: 'short',
-                }),
+                time: formatDisplayStamp(null, draft.updated_at, undefined, { style: STAMP.short, plain: true }),
               })}
             </span>
             <Button type="button" variant="ghost" size="sm" onClick={() => onResume(draft)}>

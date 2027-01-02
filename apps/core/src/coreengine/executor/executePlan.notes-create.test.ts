@@ -17,7 +17,7 @@ const state = vi.hoisted(() => ({
   noteUpdateMetadata: vi.fn(),
   noteGetById: vi.fn(),
   knowledgeEnqueue: vi.fn(),
-  owner: null as { user_id: string } | null,
+  owner: null as { user_id: string; role?: string } | null,
   ownerWhere: [] as unknown[][],
   selectedTables: [] as string[],
   db: null as unknown,
@@ -107,7 +107,7 @@ describe('executePlan note.create', () => {
     state.noteGetContent.mockReset()
     state.noteUpdateContent.mockReset()
     state.knowledgeEnqueue.mockReset()
-    state.owner = { user_id: USER_ID }
+    state.owner = { user_id: USER_ID, role: 'user' }
     state.ownerWhere = []
     state.selectedTables = []
     state.noteCreate.mockResolvedValue({ id: NOTE_ID, title: 'Workspace note' })
@@ -230,6 +230,16 @@ describe('executePlan note.create', () => {
     await expect(rename()).rejects.toMatchObject({ code: 'VALIDATION_ERROR' })
     expect(state.noteUpdateMetadata).toHaveBeenCalledTimes(2)
     expect(coreIntentSchema.safeParse({ intent: 'notes.append_content', payload: { requested_by_user_id: USER_ID, note_id: NOTE_ID } }).success).toBe(false)
+  })
+
+  it('writes no note for a member whose role only reads', async () => {
+    state.owner = { user_id: USER_ID, role: 'viewer' }
+    const context = { tenant_id: TENANT_ID, hat_id: HAT_ID, actor: { type: 'agent' as const, id: AGENT_ID }, principal: { type: 'agent' as const, id: AGENT_ID } }
+    for (const plan of [notePlan(), noteAppendPlan()])
+      await expect(executePlan({ context, plan, gate: 'instant', traceId: 'trace-note-viewer', source: 'chat' })).rejects.toMatchObject({ code: 'FORBIDDEN', statusCode: 403 })
+    expect(state.noteCreate).not.toHaveBeenCalled()
+    expect(state.noteGetContent).not.toHaveBeenCalled()
+    expect(state.noteUpdateContent).not.toHaveBeenCalled()
   })
 
   it('rejects an append requester outside the active tenant before reading or writing', async () => {

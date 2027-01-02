@@ -6,6 +6,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger, EmptyStat
 import { getLeaderboard, type LeaderboardSummary, type LeaderboardRow } from './api'
 import styles from './leaderboard.module.css'
 import ui from './playground.module.css'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 const metrics = ['passed', 'firstPass', 'repairedPass', 'finalFail', 'infrastructureInvalid', 'medianDurationMs', 'medianTokens', 'medianCostUsd', 'db'] as const
 
@@ -49,7 +50,7 @@ export function Leaderboard({ locale }: { locale: string }) {
   if (error) return <EmptyState state="failure" errorCode="PLAYGROUND_LEADERBOARD_LOAD" title={t('error')} description={null} />
   if (!rows) return <Skeleton />
   return <section className={ui.stack} aria-label={t('title')}>
-    <p>{t('snapshot', { date: generatedAt ? new Date(generatedAt).toLocaleString(locale) : t('missing') })}</p>
+    <p>{t('snapshot', { date: generatedAt ? formatDisplayStamp(locale, generatedAt, undefined, { style: STAMP.full, plain: true }) : t('missing') })}</p>
     {(rows ?? []).filter(row => row.block === 'routing').map((row, index) => <p key={index}>{blockName(row.block)}: {row.passed == null ? t('missing') : `${row.passed}/${row.classified.passed || row.runs}`} · {row.medianDurationMs == null ? t('missing') : `${format.number(row.medianDurationMs / 1000, { maximumFractionDigits: 1 })} s`}</p>)}
     <label>{t('block')}<Select value={block} onValueChange={setBlock}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent><SelectItem value="all">{t('all')}</SelectItem>{blocks.map(value => <SelectItem key={value} value={value}>{blockName(value)}</SelectItem>)}</SelectContent></Select></label>
     <div className={`${styles.grid} ${styles.heading}`} aria-hidden="true"><span>{t('rank')}</span><span>{t('configuration')}</span><span>{t('series')}</span><span>{t('block')}</span>{metrics.map(name => <span key={name}>{t(`short.${name}`)}</span>)}</div>

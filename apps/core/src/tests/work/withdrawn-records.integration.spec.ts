@@ -34,6 +34,15 @@ vi.mock('../../ai-employees/canonical/round/model', () => ({
     modelReferenceBrokerEnabled: () => true,
   } }),
 }))
+/** `tool` runs after a tool was executed, before its result is taken. */
+vi.mock('../../ai-employees/canonical/tools/executor', async original => {
+  const real = await original<typeof import('../../ai-employees/canonical/tools/executor')>()
+  return { ...real, executeCanonicalAgentTool: async (...args: Parameters<typeof real.executeCanonicalAgentTool>) => {
+    const result = await real.executeCanonicalAgentTool(...args)
+    await (model as { tool?: () => Promise<void> }).tool?.()
+    return result
+  } }
+})
 // This workspace has no provider. Its chat model is named here, everything about the message stays real.
 vi.mock('../../routes/chat/chatEnginePresets', async original => {
   const real = await original<typeof import('../../routes/chat/chatEnginePresets')>()
@@ -246,4 +255,77 @@ it('gives another member neither my step by its handle nor my thread once it is 
   expect(reopened.shown.join(' ')).not.toContain(word)
   await admin.query(`UPDATE chat_threads SET visibility='tenant' WHERE id=$1`, [thread])
   await expect(ask(member, thread, 'Was stand da?', says('Ok.'))).rejects.toThrow('CHAT_START_SOURCE_UNAVAILABLE')
+})
+
+/** Stops a run at its second request, when it has read the task and the reader already sees a beginning of the answer. */
+async function stoppedAfterReading(thread: string, id: string, beginning: string) {
+  const double = model as { sent?: () => Promise<unknown> }
+  let requests = 0
+  double.sent = async () => {
+    if (++requests < 2) return
+    double.sent = undefined
+    const { rows: [turn] } = await admin.query('SELECT id, agent_session_id, active_run_id, user_message_id FROM chat_turn WHERE thread_id = $1 AND active_run_id IS NOT NULL', [thread])
+    await admin.query(`INSERT INTO agent_session_progress_event (id, tenant_id, session_id, event_type, merge_key, event_payload)
+      VALUES (gen_random_uuid(), $1, $2, 'chat.progress', 'chat.reply.stream', $3)`,
+      [alpha.tenantId, turn.agent_session_id, JSON.stringify({ kind: 'reply_delta', tenant_id: alpha.tenantId, session_id: turn.agent_session_id, run_id: turn.active_run_id,
+        thread_id: thread, user_message_id: turn.user_message_id, chat_turn_id: turn.id, stream_id: randomUUID(), offset: 0, content: beginning })])
+    await http.call(alpha, 'POST', `/api/chat/threads/${thread}/cancel-active`, {}, 200)
+  }
+  await ask(alpha, thread, 'Lies.', reads(id)).finally(() => { double.sent = undefined })
+}
+const answersIn = (body: string) => (JSON.parse(body).messages as { role: string; content?: string | null }[])
+  .flatMap(message => message.role === 'assistant' && message.content ? [message.content] : []).join('\n')
+const WITHHELD = 'The user was shown a text of yours for the message above'
+const gone: [string, (id: string) => Promise<unknown>] = ['GONE', id => admin.query('DELETE FROM task WHERE id=$1', [id])]
+
+it.each([...losses, gone])('shows her the text a stopped turn left, and withholds it once what it had read is closed: %s', async (loss, lose) => {
+  const word = 'SCHLEHE' + loss, beginning = 'Huber bekommt ' + word
+  const lost = await task('Gehaltsliste', beginning), thread = await open(alpha)
+  await stoppedAfterReading(thread, lost.id, beginning)
+  const shown = (await ask(alpha, thread, 'Was hattest du?', says('Ok.'))).bodies[0]!
+  expect(answersIn(shown)).toContain(beginning)
+  await lose(lost.id)
+  const after = (await ask(alpha, thread, 'Und jetzt?', says('Ok.'))).bodies[0]!
+  expect(after).not.toContain(word)
+  expect(after).toContain(WITHHELD)
+})
+
+it('gives another member of the thread nothing of the text a stopped turn left', async () => {
+  const word = 'SCHLEHEMEMBER', beginning = 'Huber bekommt ' + word
+  const lost = await task('Gehaltsliste', beginning), thread = await open(alpha)
+  await stoppedAfterReading(thread, lost.id, beginning)
+  await admin.query(`UPDATE chat_threads SET visibility = 'tenant' WHERE id = $1`, [thread])
+  // No run of theirs starts in this chat: nothing of it leaves, the text the stopped turn left included.
+  await expect(ask(alpha.member, thread, 'Was stand hier?', says('Ok.'))).rejects.toThrow('CHAT_START_SOURCE_UNAVAILABLE')
+  expect(model.bodies).toEqual([])
+})
+
+it.each([...losses, gone])('leaves no word of a withdrawn record in a call that a stop cut off: %s', async (loss, lose) => {
+  const word = 'HAGEBUTTE' + loss, lost = await task('Gehaltsliste', 'Huber bekommt ' + word), thread = await open(alpha)
+  await ask(alpha, thread, 'Lies.', reads(lost.id))
+  const double = model as { tool?: () => Promise<void> }
+  double.tool = async () => { double.tool = undefined; await http.call(alpha, 'POST', `/api/chat/threads/${thread}/cancel-active`, {}, 200) }
+  await ask(alpha, thread, 'Suche weiter.', finds('Nachtrag ' + word)).finally(() => { double.tool = undefined })
+  const shown = (await ask(alpha, thread, 'Weiter.', says('Ok.'))).bodies[0]!
+  expect(shown).toContain('Nachtrag ' + word)
+  await lose(lost.id)
+  const after = (await ask(alpha, thread, 'Und jetzt?', says('Ok.'))).bodies[0]!
+  expect(after).not.toContain(word)
+  const next = (await ask(alpha, thread, 'Noch etwas?', says('Ok.'))).bodies[0]!
+  const messages = (body: string) => JSON.parse(body).messages as unknown[]
+  expect(messages(next).slice(1, messages(after).length - 1)).toEqual(messages(after).slice(1, -1))
+})
+
+// The stopped turn reads another record. Its text cites nothing and can repeat what an earlier turn had read.
+it.each([...losses, gone])('withholds a stopped text once something an earlier turn had read is closed: %s', async (loss, lose) => {
+  const word = 'PREISEL' + loss, beginning = 'Huber bekommt ' + word
+  const earlier = await task('Gehaltsliste', beginning), other = await task('Obst', 'Heuer viele Birnen'), thread = await open(alpha)
+  await ask(alpha, thread, 'Lies den Lohn.', reads(earlier.id))
+  await stoppedAfterReading(thread, other.id, beginning)
+  const shown = (await ask(alpha, thread, 'Was hattest du?', says('Ok.'))).bodies[0]!
+  expect(answersIn(shown)).toContain(beginning)
+  await lose(earlier.id)
+  const after = (await ask(alpha, thread, 'Und jetzt?', says('Ok.'))).bodies[0]!
+  expect(after).not.toContain(word)
+  expect(after).toContain(WITHHELD)
 })

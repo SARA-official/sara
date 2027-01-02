@@ -87,13 +87,15 @@ export async function prepareChatStart(db: Kysely<Database>, input: AgentLoopRun
   }
   const turn = () => filesRead ? receipt.prepared.input.turn.replace(NOTHING_READ, ONLY_FILES_READ) : receipt.prepared.input.turn
   const question = '## Current user message\n' + unmarkSources(prepared.input.userText)
-  let userText = () => turn() + noteOfChangedRules(receipt) + (filesText && '\n\n' + filesText) + '\n\n' + question
+  // What the server has to say about the exchange before stands first, as it will when this turn is history.
+  const front = (text: string) => [...receipt.prepared.history?.pending ?? [], text].join('\n\n')
+  let userText = () => front(turn() + noteOfChangedRules(receipt) + (filesText && '\n\n' + filesText) + '\n\n' + question)
   if (onboarding) {
     const { prompt } = await readOnboardingPromptSettings(db)
     system = renderOnboardingChatPrompt({ onboarding_prompt: prompt, currentInteraction: {
       display_name: source.displayName }, user_language: { primary_language: source.primaryLanguage } }, onboarding)
     // A click keeps its own instruction. Any other message of the setup stands alone behind the turns.
-    if (!source.feedback) userText = () => filesText ? filesText + '\n\n' + question : prepared.input.userText
+    if (!source.feedback) userText = () => front(filesText ? filesText + '\n\n' + question : prepared.input.userText)
   }
   const receipt: StartReceipt = { key, prepared }
   async function historyFiles(allowed: ReadonlySet<string>, withdrawn = false) {
@@ -123,7 +125,7 @@ export async function prepareChatStart(db: Kysely<Database>, input: AgentLoopRun
     get sentTurn(): SentTurn | undefined {
       if (onboarding || source.feedback || prepared.proactive_snapshot) return
       const header = receipt.prepared.input.header
-      return { header: filesRead ? header.replace(NOTHING_READ, ONLY_FILES_READ) : header, files: originals, copies: attachedCopies }
+      return { front: true, header: filesRead ? header.replace(NOTHING_READ, ONLY_FILES_READ) : header, files: originals, copies: attachedCopies }
     },
     restored, historyFiles, copies, readImages,
     exchangeVisible() {

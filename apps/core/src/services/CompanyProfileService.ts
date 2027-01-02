@@ -810,6 +810,10 @@ export class CompanyProfileService {
     `.execute(trx)
   }
 
+  private inTransaction<T>(within: Transaction<Database> | undefined, run: (trx: Transaction<Database>) => Promise<T>): Promise<T> {
+    return within ? run(within) : getDatabase().transaction().execute(run)
+  }
+
   async addAddress(
     tenantId: string,
     companyId: string,
@@ -822,11 +826,12 @@ export class CompanyProfileService {
       country_code?: string | null
       label?: string | null
       primary?: boolean
-    }
+    },
+    within?: Transaction<Database>
   ): Promise<string> {
     const values = addressValues(input)
     try {
-      return await getDatabase().transaction().execute(async (trx) => {
+      return await this.inTransaction(within, async (trx) => {
         await this.lockActiveCompany(trx, companyId, tenantId)
         const active = await this.activeAddresses(trx, companyId, tenantId)
         const primary = input.primary ?? !active.some((address) => address.primary)
@@ -862,10 +867,11 @@ export class CompanyProfileService {
       label: string | null
       primary: true
       expected_current_fingerprint: string
-    }>
+    }>,
+    within?: Transaction<Database>
   ): Promise<void> {
     try {
-      await getDatabase().transaction().execute(async (trx) => {
+      await this.inTransaction(within, async (trx) => {
         await this.lockActiveCompany(trx, companyId, tenantId)
         const row = await sql<CompanyProfileAddress>`
           SELECT id, company_id, value_raw, line_1, line_2, locality, region, postal_code,
@@ -912,8 +918,8 @@ export class CompanyProfileService {
     }
   }
 
-  async endAddress(tenantId: string, companyId: string, addressId: string): Promise<void> {
-    await getDatabase().transaction().execute(async (trx) => {
+  async endAddress(tenantId: string, companyId: string, addressId: string, within?: Transaction<Database>): Promise<void> {
+    await this.inTransaction(within, async (trx) => {
       await this.lockActiveCompany(trx, companyId, tenantId)
       const row = await sql<{ id: string }>`
         UPDATE public.company_postal_address
@@ -929,13 +935,14 @@ export class CompanyProfileService {
   async addPhone(
     tenantId: string,
     companyId: string,
-    input: { value: string; label?: string | null; primary?: boolean; verified?: boolean | null }
+    input: { value: string; label?: string | null; primary?: boolean; verified?: boolean | null },
+    within?: Transaction<Database>
   ): Promise<string> {
     const raw = input.value.trim()
     const normalized = normalizeChannel('phone', raw)
     if (!normalized) throw new ValidationError('Phone number is required', 'value')
     try {
-      return await getDatabase().transaction().execute(async (trx) => {
+      return await this.inTransaction(within, async (trx) => {
         await this.lockActiveCompany(trx, companyId, tenantId)
         const active = await this.activePhones(trx, companyId, tenantId)
         const duplicate = active.find((phone) => phone.value_norm === normalized)
@@ -969,10 +976,12 @@ export class CompanyProfileService {
       label?: string | null
       primary?: true
       verified?: boolean | null
-      expected_current_fingerprint: string
-    }
+      /** The page sends it. A change in the chat is bound to what was read there. */
+      expected_current_fingerprint?: string
+    },
+    within?: Transaction<Database>
   ): Promise<void> {
-    await getDatabase().transaction().execute(async (trx) => {
+    await this.inTransaction(within, async (trx) => {
       await this.lockActiveCompany(trx, companyId, tenantId)
       const result = await sql<CompanyProfilePhone>`
         SELECT l.id, l.company_id, l.contact_point_id, l.type, l.value_raw,
@@ -986,7 +995,7 @@ export class CompanyProfileService {
       `.execute(trx)
       const current = result.rows[0]
       if (!current) throw new NotFoundError('Active company phone')
-      if (fingerprintPhoneRow(current) !== input.expected_current_fingerprint) {
+      if (input.expected_current_fingerprint !== undefined && fingerprintPhoneRow(current) !== input.expected_current_fingerprint) {
         throw new OperationError('Company phone changed; reload before saving', 'COMPANY_PROFILE_STALE', 409)
       }
       if (input.label !== undefined) {
@@ -1007,8 +1016,8 @@ export class CompanyProfileService {
     })
   }
 
-  async endPhone(tenantId: string, companyId: string, phoneId: string): Promise<void> {
-    await getDatabase().transaction().execute(async (trx) => {
+  async endPhone(tenantId: string, companyId: string, phoneId: string, within?: Transaction<Database>): Promise<void> {
+    await this.inTransaction(within, async (trx) => {
       await this.lockActiveCompany(trx, companyId, tenantId)
       const result = await sql<{ id: string }>`
         UPDATE public.company_channel_link

@@ -1,15 +1,16 @@
 'use client'
 
 import { useId, useState } from 'react'
-import { useFormatter, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import { useQueryClient } from '@tanstack/react-query'
 import { Alert } from '@/design-system'
 import { restoreContactsV2, type ContactsV2DetailRead } from '@/lib/api/contacts'
 import { invalidateContactsV2, type ContactsAuthIdentity } from '@/lib/queries/contacts'
 import { toast } from '@/lib/toast'
 import { ContactLifecycleActions } from '../../list/ContactLifecycleActions'
-import { contactLifecycleFailureKey, lifecycleInstantFormat } from './lifecycle-model'
+import { contactLifecycleFailureKey } from './lifecycle-model'
 import styles from './lifecycle.module.css'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 interface Props {
   read: ContactsV2DetailRead
@@ -22,7 +23,6 @@ interface Props {
  */
 export function ContactTrashBanner({ read, identity }: Props) {
   const t = useTranslations('crm.contactsV2.lifecycle2')
-  const format = useFormatter()
   const queryClient = useQueryClient()
   const titleId = useId()
   const [pending, setPending] = useState(false)
@@ -33,8 +33,8 @@ export function ContactTrashBanner({ read, identity }: Props) {
   const canRestore = detail.capability.action_types.includes('restore')
   // A role that only reads is offered no action at all: the deadline is not why it can't restore.
   const readOnlyRole = detail.capability.reason_code === 'role_read_only'
-  const deletedLabel = format.dateTime(new Date(deletedAt), lifecycleInstantFormat)
-  const purgeLabel = format.dateTime(new Date(purgeAt), lifecycleInstantFormat)
+  const deletedLabel = formatDisplayStamp(null, deletedAt, undefined, { style: STAMP.long, plain: true })
+  const purgeLabel = formatDisplayStamp(null, purgeAt, undefined, { style: STAMP.long, plain: true })
 
   async function restore() {
     if (!detail || pending) return

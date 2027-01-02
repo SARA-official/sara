@@ -4,7 +4,7 @@ import { createContext, useContext } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 
 import { DEFAULT_UI_LOCALE, isUiLocale } from '@/i18n/config'
-import { formatDisplayDate, formatDisplayTime, formatRelative } from '@/i18n/formats'
+import { formatDisplayDate, formatDisplayStamp, formatRelative } from '@/i18n/formats'
 import type { OrderProject, WorkMilestone } from '@/lib/api/work-orders'
 
 import { useClock } from './first-paint'
@@ -51,12 +51,9 @@ export function useWorkDates() {
   return {
     date: (value: string) => formatDisplayDate(locale, value),
     /** The clock time today, the date with it on any other day. */
-    since: (value: string) => {
-      const day = formatDisplayDate(locale, value)
-      return `${day === formatDisplayDate(locale, now()) ? '' : `${day}, `}${formatDisplayTime(locale, value)}`
-    },
-    /** Date and clock time, for a history. */
-    stamp: (value: string) => `${formatDisplayDate(locale, value)}, ${formatDisplayTime(locale, value)}`,
+    since: (value: string) => formatDisplayStamp(locale, value, undefined, { now: now(), separator: ', ' }),
+    /** The same stamp, for a history. */
+    stamp: (value: string) => formatDisplayStamp(locale, value, undefined, { now: now(), separator: ', ' }),
     ago: (value: string, style: 'long' | 'short' = 'long') => {
       const minutes = Math.round((Date.parse(value) - now()) / 60_000)
       if (Math.abs(minutes) < 60) return formatRelative(locale, minutes, 'minute', style)

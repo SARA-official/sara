@@ -42,6 +42,8 @@ export interface AnswerOptions {
   language?: string
   focus?: unknown
   onboardingWebsiteDeclined?: boolean
+  /** The options of a choice that cannot be shown as buttons, empty when none is readable. */
+  missingChoices?: string[]
   requestText?: string
   mailboxStatuses?: readonly MailboxReadStatus[]
   /** Numbers that earlier answers stored for this very chat. */
@@ -68,6 +70,7 @@ export async function saveAnswer(owner: ChatOwner, content: string, options: Ans
     ...(options.responseChoices ? { response_choices: options.responseChoices } : {}),
     ...(options.language ? { response_language: options.language } : {}),
     ...(options.onboardingWebsiteDeclined ? { onboarding_website_declined: true } : {}),
+    ...(options.missingChoices ? { missing_choices: options.missingChoices } : {}),
     ...(options.focus ? { focus: options.focus } : {}),
   }
   const referenceStore = options.referenceStore ?? createCanonicalAgentToolReferenceStore()

@@ -22,6 +22,7 @@ import { WorkRealProjectsList } from './WorkReadSections'
 import { dateOnlyZone, GridCell, GridRow, GridTable, Pager, useShortDate } from './WorkTable'
 import lists from './WorkLists.module.css'
 import styles from './WorkProjectTimeline.module.css'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 type Sources = ReturnType<typeof useWorkSources>
 type InitiativeProject = NonNullable<Sources['projects']['data']>['items'][number]
@@ -299,11 +300,7 @@ export function WorkProjectTimeline({
     .join(', ')})`
   const asOf =
     query.data && query.dataUpdatedAt > 0
-      ? formatter.dateTime(new Date(query.dataUpdatedAt), {
-          hour: '2-digit',
-          minute: '2-digit',
-          ...(timezone ? { timeZone: timezone } : {}),
-        })
+      ? formatDisplayStamp(null, query.dataUpdatedAt, timezone, { style: STAMP.clock, plain: true })
       : null
   const quarter = Math.floor(new Date(window.start).getUTCMonth() / 3) + 1
   const year = new Date(window.start).getUTCFullYear()

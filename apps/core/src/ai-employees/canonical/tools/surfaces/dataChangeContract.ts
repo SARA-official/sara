@@ -1,5 +1,9 @@
 // The one contract of data.change. Every rule stands once, beside the fields it is about. The two deliveries differ
 // only in how a record is named: a run without a chat names issued handles, the chat the signs its reads print.
+import { companyContract } from '../../../../records/company/contract'
+import { contactProfileContract } from '../../../../records/contact/contract'
+import { taskChangeContract } from '../../../../records/task/fields'
+
 type Naming = { reference: string; ids: string; sign: string }
 
 const contract = ({ reference, ids, sign }: Naming) => `Operation data.change creates or changes ONE record of SARA: execute(operation="data.change", arguments={entity, reference?, fields}). Beside fields, field_provenance goes only with a contact or contact_company, and evidence only with a contact. Leave both out for any other record.
@@ -10,17 +14,18 @@ Deleting: load task_delete or crm_contact_trash. No action deletes a company, pr
 The receipt names the stored values, old and new, and if a call needed several steps, which fields were saved and which were not. No read is needed to check it. In the answer give names, values and state in the reply language, never references, raw status values or the operation name.
 
 Fields
-- task: title, description, due_date, priority, status, board_id, assignee_user_profile_id (null = nobody; a new task without this field goes to the user). Only when creating: initiative_id, contact_id, company_id, parent_task_id, assigned_agent_id. A new task gets no status or priority unless the user states them.
-- contact: first_name, last_name, title_before, title_after, email, phone, linkedin_url, gender (male|female|non-binary|other|unknown), preferred_language (de|en|fr|es|it|unknown), postal_addresses [{value_raw, line_1?, postal_code?, locality?, country_code?}], source_urls (returned by a source tool this turn), notes, company_id or company_record {name, website?, uid?}, role_title. Only when creating: nickname, tags.
+- task: title, description, due_date, priority, status, board_id, assignee_user_profile_id (null = nobody; a new task without this field goes to the user). Only when creating: parent_task_id, assigned_agent_id. initiative_id, contact_id and company_id link it when creating and changing. A new task gets no status or priority unless the user states them.
+  - ${taskChangeContract}
+- contact: first_name, last_name, title_before, title_after, email, phone, linkedin_url, gender (male|female|non-binary|other|unknown), preferred_language (de|en|fr|es|it|unknown), nickname, tags {group: [tag]}, source_urls (returned by a source tool this turn), notes, company_id or company_record {name, website?, uid?}, role_title.
   - role_title only together with company_id or company_record. A role without a company cannot be stored: leave it out, save the rest and say so.
   - Replacing a filled field needs replace_quote, the literal words of the current user message that ask for it. Filling an empty field does not, nor does any change of a task, company or note.
-  - A further phone or email beside the main one: fields {add_channel: {type: phone|email, value}} and nothing else in the call.
+${contactProfileContract}
   - From a mail you read: salutation (du|Sie), address, role, company with evidence {mail_id, excerpt, proof}. salutation rests on actual correspondence only.
   - notes hold only literal text the user wrote for them, no research, sources or summaries. Titles never go into names.
   - Fill missing fields of a contact that exists, never create it again.
 - contact_company, reference = the contact: company_id, role_title, department, is_primary.
-- company: name, website, domain, industry, size, vat_id, services, contact_id. An exact match returns the existing company, an ambiguous one is refused.
-- initiative: name, definition. Only when changing: status (active|paused|completed|archived), start_date, target_date, end_date, hat_id, notes, priority, risk_level. archived needs replace_quote too; active takes the project back.
+${companyContract}
+- initiative: name, definition, start_date, target_date, end_date, hat_id, notes, priority (a number), risk_level. Only when changing: status (active|paused|completed|archived). archived needs replace_quote too; active takes the project back.
 - note: title, initial_markdown. When changing: title (new title) and markdown (added below).
 - custom_entity_record: first list the record types and read schema and record with the board reader. entity_type_id and title when creating, then <field key>. Use exact keys, option names and ${sign} for relations, never invented ones. Number fields take localized text with their unit ('7.500 Euro', '15 Prozent'); locale and numeric_unit (default EUR) decide, percent is 0..100. Phone fields are text.
 

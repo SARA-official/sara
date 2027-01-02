@@ -16,12 +16,13 @@ import { EntityKnowledgePanel } from '@/components/knowledge/EntityKnowledgePane
 
 import { DashboardFrame } from './DashboardFrame'
 import styles from './dashboard.module.css'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 function formatTs(value: unknown): string {
   if (typeof value !== 'string' || value.length === 0) return 'n/a'
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return value
-  return date.toLocaleString()
+  return formatDisplayStamp(null, date, undefined, { style: STAMP.full })
 }
 
 function text(value: unknown, fallback = 'n/a'): string {

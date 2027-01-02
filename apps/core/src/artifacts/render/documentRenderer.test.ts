@@ -159,8 +159,8 @@ describe('document-pdf renderer adapter', () => {
           { block: 'paragraph', text: "quoted ' & <b>bold</b>" },
           {
             block: 'paragraph',
-            text: 'visit https://getsara.pro now',
-            marks: [{ type: 'link', start: 6, end: 25, href: 'https://getsara.pro' }],
+            text: 'visit https://example.org now',
+            marks: [{ type: 'link', start: 6, end: 25, href: 'https://example.org' }],
           },
           { block: 'table', columns: ['<th x>'], rows: [['<td onmouseover=1>']] },
           { block: 'list', items: ['"><svg onload=alert(1)>'], ordered: false },
@@ -176,7 +176,7 @@ describe('document-pdf renderer adapter', () => {
     expect(html).toContain('&lt;img src=x onerror=alert(1)&gt;')
     expect(html).toContain('&#39;')
     // A legitimate link survives — escaping must not neuter the inline-mark feature.
-    expect(html).toContain('<a href="https://getsara.pro">https://getsara.pro</a>')
+    expect(html).toContain('<a href="https://example.org">https://example.org</a>')
   })
 
   it('renders a Markdown section as headings, emphasis, lists and a complete three-row table', async () => {

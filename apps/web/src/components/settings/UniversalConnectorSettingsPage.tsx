@@ -89,6 +89,7 @@ import {
   type UconnectorWriteOperationRole,
   type UconnectorWriteRequest,
 } from '@/lib/api/uconnector'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 interface FormState {
   display_name: string
@@ -2210,9 +2211,7 @@ export function UniversalConnectorSettingsPage() {
                     </Badge>
                     {selectedConnection.last_discovered_at
                       ? t('page.discoveredAt', {
-                          date: new Date(selectedConnection.last_discovered_at).toLocaleString(
-                            locale
-                          ),
+                          date: formatDisplayStamp(locale, selectedConnection.last_discovered_at, undefined, { style: STAMP.full, plain: true }),
                         })
                       : t('page.notDiscovered')}
                   </div>
@@ -3071,7 +3070,7 @@ export function UniversalConnectorSettingsPage() {
                             <SelectContent>
                               {setupRuns.map((run) => (
                                 <SelectItem key={run.id} value={run.id}>
-                                  {run.status} · {new Date(run.created_at).toLocaleString(locale)}
+                                  {run.status} · {formatDisplayStamp(locale, run.created_at, undefined, { style: STAMP.full, plain: true })}
                                 </SelectItem>
                               ))}
                             </SelectContent>
@@ -3863,7 +3862,7 @@ export function UniversalConnectorSettingsPage() {
                             selected={selectedRecordDetail?.record.id === record.id}
                             onClick={() => void handleSelectRecord(record)}
                             title={record.display_name || record.external_id}
-                            meta={`${record.external_id} · ${new Date(record.last_synced_at).toLocaleString(locale)}`}
+                            meta={`${record.external_id} · ${formatDisplayStamp(locale, record.last_synced_at, undefined, { style: STAMP.full, plain: true })}`}
                           />
                         ))
                       )}
@@ -4176,7 +4175,7 @@ export function UniversalConnectorSettingsPage() {
                                   {request.status}
                                 </Badge>
                                 <span className={styles.hint}>
-                                  {new Date(request.created_at).toLocaleString(locale)}
+                                  {formatDisplayStamp(locale, request.created_at, undefined, { style: STAMP.full, plain: true })}
                                 </span>
                               </div>
                               <div className={styles.inline}>

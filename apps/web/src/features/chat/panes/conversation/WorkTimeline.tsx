@@ -1,7 +1,6 @@
 'use client'
 
-import { DEFAULT_UI_LOCALE, isUiLocale } from '@/i18n/config'
-import { formatDisplayTime } from '@/i18n/formats'
+import { formatDisplayStamp } from '@/i18n/formats'
 import type { ChatAnsweredBy } from '@sara/contracts'
 
 /**
@@ -330,7 +329,7 @@ export function RunDetails({ details, loading = false, error = null, onRetry }: 
           <li key={call.id} data-sara-call-route={callRoute(call)} className={styles.debugEvent} data-failed={callFailed(call.status) || undefined}>
             <strong>{callLabel(call)} · {thinking(call.thinking.enabled)}</strong>
             {call.created_at && Number.isFinite(Date.parse(call.created_at)) ? <time dateTime={call.created_at}>
-              {formatDisplayTime(isUiLocale(locale) ? locale : DEFAULT_UI_LOCALE, call.created_at)}
+              {formatDisplayStamp(locale, call.created_at)}
             </time> : null}
             <dl className={styles.debugFields}>
               <div><dt>{t('runDetails.provider')}</dt><RunDetailValue value={call.provider} unknown={unknown} /></div>
@@ -768,7 +767,7 @@ export interface GroupedWorkStep extends PreparedWorkStep {
 /**
  * Collapses a run of consecutive, identical, detail-free rows into one, carrying a count.
  *
- * Measured on dev.getsara.pro 2026-08-19: a broker-level progress key such as `toolBrokerExpand`
+ * Measured on dev.hosted-sara.example 2026-08-19: a broker-level progress key such as `toolBrokerExpand`
  * ("Expanding workspace search") can legitimately fire many times in one turn, and five identical
  * rows in a row reads as a stuck loop, not as progress — the opposite of what the trace is for.
  *

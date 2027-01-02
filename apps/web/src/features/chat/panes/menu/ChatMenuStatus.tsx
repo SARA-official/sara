@@ -126,5 +126,9 @@ function Runs({ locale, first, last }: { locale: UiLocale; first: string | null;
   }
   const start = formatDisplayTime(locale, first, timeZone)
   const end = formatDisplayTime(locale, last, timeZone)
-  return t('runsOnDay', { day: day(first), time: start === end ? start : t('runsRange', { from: start, to: end }) })
+  const time = start === end ? start : t('runsRange', { from: start, to: end })
+  // Runs of today need no day; another year needs it.
+  if (date(first) === date(new Date().toISOString())) return time
+  const otherYear = date(first).slice(-4) !== date(new Date().toISOString()).slice(-4)
+  return t('runsOnDay', { day: otherYear ? date(first) : day(first), time })
 }

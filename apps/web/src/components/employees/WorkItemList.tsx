@@ -21,6 +21,7 @@ import {
   type IconName,
 } from '@/design-system'
 import styles from './employees.module.css'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 interface WorkItemListProps {
   agentId: string
@@ -155,13 +156,13 @@ export function WorkItemList({ agentId }: WorkItemListProps) {
                   {item.started_at && (
                     <div className={styles.fact}>
                       <dt>Started at</dt>
-                      <dd>{new Date(item.started_at).toLocaleString()}</dd>
+                      <dd>{formatDisplayStamp(null, item.started_at, undefined, { style: STAMP.full })}</dd>
                     </div>
                   )}
                   {item.completed_at && (
                     <div className={styles.fact}>
                       <dt>Completed at</dt>
-                      <dd>{new Date(item.completed_at).toLocaleString()}</dd>
+                      <dd>{formatDisplayStamp(null, item.completed_at, undefined, { style: STAMP.full })}</dd>
                     </div>
                   )}
                 </dl>

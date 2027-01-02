@@ -7,6 +7,7 @@ import { agentSessionScope, compactionOriginalQuery, type getCompactionLookupSte
 import { asWritten } from './chatContinuity'
 import { withheldChatSource, type ChatSourceKey } from './chatSource'
 import { originalClosed } from './copiedMessages'
+import { runEndNotice } from './runEndNotice'
 
 export type StoredSteps = Awaited<ReturnType<typeof getCompactionLookupStepDetails>>
 export type StoredConversation = { steps: StoredSteps; checkpoints: Record<string, any>[]; held?: HeldHistory }
@@ -29,6 +30,10 @@ export type ChatHistoryRow = {
   copied?: boolean
   bound?: boolean
   partial?: boolean
+  /** The text a stopped turn left: its question, and the sources the text names. */
+  stopped?: { question: string; own: boolean; cites: string[] } | null
+  /** What the server says about an answer. It stands in the parameters of the message, never in its words. */
+  said?: { server_notes?: string; retained_cause?: string; missing_choices?: string; proactive_topic_title?: string } | null
   feedback?: boolean
   attachments?: number
   /** False: deleted, closed to AI or somebody else's. The words are not read then. */
@@ -85,8 +90,16 @@ export async function readChatHistory(db: Kysely<Database>, key: ChatSourceKey, 
       AND x.metadata->>'schema' = 'sara.chat-sent-transcript.v1'
       AND x.metadata->>'thread_id' = ${key.threadId} AND x.metadata->>'actor_user_id' = ${key.actorId}
       AND coalesce(x.metadata->>'transcript_kind', x.metadata#>>'{transcript_storage,values,transcript_kind}') = 'logical_source_checkpoint'`
+  // What a turn that runs or was stopped had sent so far. The checkpoint at its end takes the place of these.
+  const pieces = sql`
+    SELECT v.version, CASE WHEN v.version = ANY(${heldCheckpoints}::text[]) THEN NULL ELSE c.metadata END AS metadata, c.created_at, c.id
+    FROM agent_session_context_block c
+    CROSS JOIN LATERAL (SELECT c.id::text || ':' || c.xmin::text AS version OFFSET 0) v
+    WHERE c.tenant_id = ${key.tenantId}::uuid AND c.session_id = ${key.sessionId}::uuid AND c.block_type = 'chat_sent_piece'
+      AND c.metadata->>'thread_id' = ${key.threadId} AND c.metadata->>'actor_user_id' = ${key.actorId}
+      AND c.metadata->>'source_message_id' IN (SELECT question::text FROM selected WHERE active AND question_open)`
   // ordering and parent only order the rows.
-  const columns = sql`id, role, at, copied, bound, sender, partial, feedback, attachments, open, content, digest, omissions, "tookMs"`
+  const columns = sql`id, role, at, copied, bound, sender, partial, stopped, feedback, attachments, open, content, digest, omissions, said, "tookMs"`
   const { rows } = await sql<ChatHistoryRow & { omissions: string | null; steps?: (StoredSteps[number] & { version?: string })[]; checkpoints?: { version: string; metadata: Record<string, any> | null }[] }>`
     WITH anchor AS MATERIALIZED (
       SELECT t.tenant_id, t.thread_id, t.requested_by_user_id, asked.created_at AS asked_at, asked.id AS asked_id
@@ -100,7 +113,15 @@ export async function readChatHistory(db: Kysely<Database>, key: ChatSourceKey, 
       p.id IS NOT NULL AND m.id IN (p.user_message_id,p.final_message_id) AS bound, CASE WHEN m.message_params #>> '{sender,user_id}' <> a.requested_by_user_id::text THEN 'other_member'
         WHEN m.message_params->>'origin' IN ('acceptance','lane_test') THEN 'test_sender'
         ELSE m.message_params #>> '{sender,class}' END AS sender,
-      m.role = 'assistant' AND p.status IN ('failed','cancelled') AS partial,
+      m.role = 'assistant' AND (p.status IN ('failed','cancelled') OR EXISTS (SELECT FROM public.chat_messages n
+        WHERE n.chat_turn_id = p.id AND n.thread_id = m.thread_id AND ${runEndNotice('n')})) AS partial,
+      CASE WHEN m.role = 'assistant' AND p.status = 'cancelled' THEN jsonb_build_object('question', p.user_message_id,
+        -- What it was written from is the owner's to check. For anybody else there is no proof.
+        'own', EXISTS (SELECT FROM public.chat_threads h WHERE h.id = m.thread_id AND h.owner_user_id = a.requested_by_user_id),
+        'cites', jsonb_path_query_array(coalesce(to_jsonb(m.sources), '[]'), '$[*].entity_id')) END AS stopped,
+      CASE WHEN m.role = 'assistant' AND permission.allowed THEN nullif(jsonb_strip_nulls(jsonb_build_object(
+        'server_notes', m.message_params->>'server_notes', 'retained_cause', m.message_params->>'retained_cause',
+        'missing_choices', m.message_params->>'missing_choices', 'proactive_topic_title', m.message_params->>'proactive_topic_title')), '{}') END AS said,
       m.message_key IS NOT NULL AS feedback,
       ${words ? sql`(SELECT count(*)::int FROM public.chat_message_attachments att
         WHERE att.tenant_id = a.tenant_id AND att.message_id = m.id)` : sql`0`} AS attachments, permission.allowed AS open,
@@ -126,7 +147,7 @@ export async function readChatHistory(db: Kysely<Database>, key: ChatSourceKey, 
         : sql`AND coalesce(q.id, m.id) = ANY(${[...part.questions]}::uuid[])`}
     )
     ${steps ? sql`, selected AS MATERIALIZED (SELECT * FROM (${steps}) step_rows WHERE NOT memory_pass),
-      checkpoints AS (${projections(false)} UNION ALL ${projections(true)})
+      checkpoints AS (${projections(false)} UNION ALL ${projections(true)} UNION ALL ${pieces})
       SELECT ${columns},
         CASE WHEN row_number() OVER () = 1 THEN (SELECT json_agg(selected) FROM selected) END AS steps,
         CASE WHEN row_number() OVER () = 1 THEN (SELECT json_agg(json_build_object('version', version, 'metadata', metadata)

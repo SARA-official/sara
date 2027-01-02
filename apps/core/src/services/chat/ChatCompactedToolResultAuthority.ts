@@ -2,6 +2,7 @@ import { normalizeLegacyToolName, WorkCaptureTriageResultSchema } from '@sara/co
 import type { Kysely } from 'kysely'
 import type { Database } from '../../config/database'
 import { parseExactJson } from '../../ai-employees/canonical/runtime/chatToolReceiptModelView'
+import { failureInOwnWords } from '../../ai-employees/canonical/runtime/ownFailureSentences'
 
 type JsonObject = Record<string, unknown>
 type Scope = { tenantId: string; userId: string; threadId: string; sessionId: string }
@@ -412,7 +413,14 @@ export async function compactedStepSources(db: Kysely<Database>, scope: Scope, r
     const result = object(value)
     const refs = new Set(proofs.get(id)?.sourceRefs)
     if (key !== 'code.run') embeddedSources(row.input_json, refs, field(resultKinds, key))
-    if (row.result_status === 'error') {
+    const ended = row.result_status === 'success' || row.result_status === 'error'
+    if (row.result_status === 'error' && failureInOwnWords(decode(row.input_json), result ?? undefined)) {
+      // No source was read. What the call itself names is checked like any other source.
+      verified.add(id)
+    } else if (ended && key === 'code.run' && chat && proofs.has(id)) {
+      // A failed program can tell what it had read. The same receipt of its reads decides as for a finished one.
+      verified.add(id)
+    } else if (row.result_status === 'error') {
       // A diagnostic may quote unrelated content. A request binding alone is
       // never proof for it, nor does a code authenticate free-form prose.
       const body = new Set<string>()
@@ -420,11 +428,9 @@ export async function compactedStepSources(db: Kysely<Database>, scope: Scope, r
       if (!result || !body.size || result.message != null || result.what_went_wrong != null) continue
       for (const ref of body) refs.add(ref)
     } else if (row.result_status !== 'success') continue
-    else if (key === 'code.run') {
-      // A stored host receipt also proves a computation that read no records.
-      if (!chat || !proofs.has(id)) continue
-      verified.add(id)
-    } else if (Object.hasOwn(receiptReaders, key)) {
+    // A stored host receipt also proves a computation that read no records. Without one nothing of a program is shown.
+    else if (key === 'code.run') continue
+    else if (Object.hasOwn(receiptReaders, key)) {
       const candidate = compactedToolReceipt(key, row.result_json, row.result_status)
       if (!candidate || !result) continue
       const reader = receiptReaders[key]!

@@ -56,6 +56,7 @@ import {
 } from './PresentationMasterEditor'
 import styles from './processes.module.css'
 import { PresentationNativeEditor } from './PresentationNativeEditor'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 type Translate = ReturnType<typeof useTranslations>
 
@@ -259,7 +260,7 @@ function dateTimeText(locale: string, value: string | null): string | null {
   if (!value) return null
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return null
-  return new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(date)
+  return formatDisplayStamp(locale, date, undefined, { style: STAMP.medium, plain: true })
 }
 
 function dateText(locale: string, value: string | null): string | null {

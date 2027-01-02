@@ -46,7 +46,7 @@ vi.mock('../../../onboarding/onboardingChatRuntime', async original => ({ ...awa
 vi.mock('../runtime/stepRecovery', async original => ({ ...await original<object>(), beginStepRecord: async () => 'step', settleStepRecord: async () => 'step' }))
 vi.mock('../tools/executor', async original => ({ ...await original<object>(),
   executeCanonicalAgentTool: async () => { await turn.remember!(); return '{"status":"success"}' } }))
-vi.mock('../session/memory', () => ({ captureChatMemory: () => ({ chatWire: {}, save: async () => {} }) }))
+vi.mock('../session/memory', () => ({ captureChatMemory: () => ({ chatWire: {}, save: async () => {}, keep: async () => {}, drop: async () => {} }) }))
 vi.mock('../round/thinking', () => ({ createThinkingStream: () => null }))
 vi.mock('../promptContext', async original => ({ ...await original<object>(), loadCanonicalPromptPreferences: async () => ({}) }))
 // The provider. A request counts once it has left.
@@ -423,7 +423,9 @@ describe.skipIf(!url)('a turn that saves something for the owner', () => {
     await attach(receipt)
     await bind(third, old)
     const prepared = await start()
-    expect(prepared.history!.turns[1]!.content).toBe('[Selected answer]\n' + body)
+    // Her answer stays as she wrote it. Which one was selected stands with the current message.
+    expect(prepared.history!.turns[1]!.content).toBe(body)
+    expect(prepared.input.turn).toContain('## Selected answer')
     expect(prepared.input.turn.match(/SELECTEDORIGINAL/g)).toHaveLength(1)
     expect(prepared.input.turn).toContain('ENDOFREPLY')
     expect(prepared.exchange?.answer?.id).toBe(recent)
@@ -955,9 +957,9 @@ describe.skipIf(!url)('a turn that saves something for the owner', () => {
       const result = await run(at)
       expect(turn.prompts[0], JSON.stringify(result)).toContain('- [1] ')
       if (lost === 'the subject') expect(subject).toEqual({ ref: 'chat_thread:' + at.threadId })
-      // The source is the preceding message, the subject this chat itself. Since 58879a38e4 the start asks for the owner of both
-      // as well, before the evidence. The turn ends for the same loss as before, one gate earlier and under its name.
-      const error = { 'the source': 'CHAT_START_PREVIOUS_EXCHANGE_CHANGED', 'the subject': 'CHAT_START_SOURCE_UNAVAILABLE' }[lost] ?? 'CHAT_PREVIOUS_EVIDENCE_CHANGED'
+      // The source is the preceding message, the subject this chat itself, whose owner the start asks for first. An earlier
+      // message that disappears ends no turn by itself since 23189ddc97. The answer that cites it does, as evidence.
+      const error = lost === 'the subject' ? 'CHAT_START_SOURCE_UNAVAILABLE' : 'CHAT_PREVIOUS_EVIDENCE_CHANGED'
       expect(result).toEqual(lost === 'nothing' ? { status: 'completed', text: 'Erledigt.' } : { status: 'failed', error })
     })
   })
@@ -2488,7 +2490,7 @@ describe.skipIf(!url)('a turn that saves something for the owner', () => {
       expect(await runWith(at, () => close('task', task))).toEqual(done)
       expect(turn.prompts).toHaveLength(2)
       expect(turn.prompts[0]).toContain('NAMEDANSWER about the offer')
-      expect(turn.prompts[1]).toContain('Your answer stood here')
+      expect(turn.prompts[1]).toContain('Your answer to the message above is not shown to you')
       expect(turn.prompts[1]).toContain('Independent reply')
       expect(JSON.stringify(turn.messages)).not.toMatch(/NAMEDANSWER|about the offer|Angebot schicken/)
     })
@@ -2559,7 +2561,7 @@ describe.skipIf(!url)('a turn that saves something for the owner', () => {
       const { task, person, first } = await answered(true), at = await openTurn('And now?', first)
       await exec(sql`UPDATE task SET deleted_at=now() WHERE id=${task}::uuid`)
       const deleted = (await start(at)).input.turn
-      expect(deleted).toContain('What is open with Ada?\n[Your answer stood here.')
+      expect(deleted).toContain('What is open with Ada?\n[Your answer to the message above is not shown to you')
       expect(deleted).toContain('You answered the message before this one, but that answer is no longer shown to you: a task was deleted. Do not guess its words.')
       expect(deleted).not.toMatch(/NAMEDANSWER|Angebot schicken/)
       await exec(sql`UPDATE task SET deleted_at=NULL WHERE id=${task}::uuid`)
@@ -2722,6 +2724,6 @@ async function loadAsShown() {
   return async (...args: Parameters<typeof loadCurrentChatInput>) => {
     const prepared = await loadCurrentChatInput(...args)
     const turns = prepared.history?.turns.map(turn => turn.content) ?? []
-    return { ...prepared, input: { ...prepared.input, turn: [...turns, prepared.input.turn].join('\n') } }
+    return { ...prepared, input: { ...prepared.input, turn: [...turns, ...prepared.history?.pending ?? [], prepared.input.turn].join('\n') } }
   }
 }

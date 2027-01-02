@@ -58,6 +58,7 @@ import {
   type TaskResultValidation,
   type TaskResult,
 } from '@/lib/api/tasks'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 const TABS = [
   'Overview',
@@ -185,7 +186,7 @@ function formatSourceType(value?: string | null) {
 function formatDateTime(value?: string | null) {
   if (!value) return 'not recorded'
   const date = new Date(value)
-  return Number.isNaN(date.getTime()) ? value : date.toLocaleString()
+  return Number.isNaN(date.getTime()) ? value : formatDisplayStamp(null, date, undefined, { style: STAMP.full })
 }
 
 function formatRelativeTime(value?: string | null) {

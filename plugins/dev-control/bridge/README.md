@@ -92,7 +92,7 @@ unidentified process are refused. `SARA_PLUGIN_HOST_BRIDGE_CONFIG` names the enr
 must be owned by Core's user and writable only by it; the command key file must be owner-only.
 `SARA_PLUGIN_HOST_BRIDGE_CONFIG` is not yet in the internal deployment runtime allowlist,
 so dev-preview cannot be configured through a deploy until it is. `/bridge/v1/*` is not routed by
-Caddy on dev.getsara.pro; the bridge reaches the dev-preview Core on loopback `3041`.
+Caddy on dev.hosted-sara.example; the bridge reaches the dev-preview Core on loopback `3041`.
 
 Still deferred: the enrollment endpoint (Core enrolls a host by static configuration), heartbeat
 scheduling separate from polling, cancel/waiver messages, run/job identities, service templates,

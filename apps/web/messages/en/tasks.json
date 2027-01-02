@@ -187,7 +187,7 @@
     "execution": {
       "chooseRun": "Choose a run",
       "currentRun": "Current manual run",
-      "runAt": "Run on {date} at {time}",
+      "runAt": "Run {today, select, yes {at {time}} other {on {date} at {time}}}",
       "runDuplicate": "{label} ({ordinal})",
       "runsLoading": "Reading task runs…",
       "runsError": "Task runs could not be read.",

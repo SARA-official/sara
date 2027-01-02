@@ -51,6 +51,12 @@ import {
 import { taskAskHumanRecommendedNextStepSchema } from './taskAskHumanRecommendation'
 import { youtubeRequestSchema } from '../../../youtube/schema'
 import { PRESENTATION_MAX_CONTENT_SLIDES } from '../../../services/audio-presentation/presentationSource'
+import { companyCreateSchema, companyUpdateSchema } from '../../../records/company/schemas'
+import { crmContactPostalAddressSchema } from '../../../records/contact/schemas'
+import { contactProfileFields, contactProfileSchema } from '../../../records/contact/fields'
+import { contactAddressEntry } from '../../../records/entries'
+import { taskChangeFields } from '../../../records/task/fields'
+import { initiativeCreateFields } from '../../../records/initiative/fields'
 
 const requestedContentSlideCountSchema = z.number().int().min(1).max(PRESENTATION_MAX_CONTENT_SLIDES)
   .optional()
@@ -1292,6 +1298,7 @@ export const chatMessageCreateExecutionSchema = chatMessageCreateSchema
     focus: chatFocusSchema.optional(),
     source_omissions: chatSourceOmissionsSchema.optional(),
     source_omission_names: z.array(z.string()).nullable().optional(),
+    missing_choices: z.array(z.string()).optional(),
     // Annotation syntax is checked by the writer under the same one-correction budget. It is
     // never routing authority; retaining malformed annotations lets the exhausted-budget DATA
     // attachment deliver the model reply instead of failing again before the writer is reached.
@@ -1723,48 +1730,6 @@ const assetPlaceLinkSchema = z.discriminatedUnion('action', [
 ])
 const companyLookupOneSchema = z.object({ company_id: uuidSchema }).strict()
 const companyRestoreSchema = companyLookupOneSchema
-const companyCreateSchema = z
-  .object({
-    name: z.string().trim().min(1).max(180),
-    website: z.string().max(2_048).nullable().optional(),
-    domain: z.string().max(255).nullable().optional(),
-    industry: z.string().trim().max(180).nullable().optional(),
-    size: z.string().trim().max(180).nullable().optional(),
-    contact_id: uuidSchema.optional(),
-    source_refs: z.array(z.object({ref:z.string().url().max(2048),run_id:uuidSchema,step_id:uuidSchema}).strict()).max(20).optional(),
-    vat_id: z.string().trim().min(1).max(40).nullable().optional(),
-    services: z.array(z.string().trim().min(1).max(300)).max(100).optional(),
-  })
-  .strict()
-const companyUpdateSchema = z
-  .object({
-    company_id: uuidSchema.describe('Change >=1: name/website/domain/industry/size/contact_id'),
-    name: z.string().trim().min(1).max(180).optional(),
-    website: z.string().max(2_048).nullable().optional(),
-    domain: z.string().max(255).nullable().optional(),
-    industry: z.string().trim().max(180).nullable().optional(),
-    size: z.string().trim().max(180).nullable().optional(),
-    contact_id: uuidSchema.optional(),
-    source_refs: z.array(z.object({ref:z.string().url().max(2048),run_id:uuidSchema,step_id:uuidSchema}).strict()).max(20).optional(),
-    vat_id: z.string().trim().min(1).max(40).nullable().optional(),
-    services: z.array(z.string().trim().min(1).max(300)).max(100).optional(),
-  })
-  .strict()
-  .superRefine((value, ctx) => {
-    const hasCompanyChanges =
-      value.name !== undefined ||
-      value.website !== undefined ||
-      value.domain !== undefined ||
-      value.industry !== undefined ||
-      value.size !== undefined || value.vat_id !== undefined || value.services !== undefined || value.source_refs !== undefined
-    if (!hasCompanyChanges && value.contact_id === undefined) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ['contact_id'],
-        message: 'Provide at least one company field to update or a contact_id to link.',
-      })
-    }
-  })
 const companyAcceptanceListSchema = z
   .object({
     company_id: uuidSchema,
@@ -1844,6 +1809,7 @@ const initiativeCreateSchema = z
   .object({
     name: z.string().trim().min(1).max(180),
     definition: z.string().trim().max(8_000).nullable().optional(),
+    ...initiativeCreateFields,
   })
   .strict()
 const boardCreateSchema = z
@@ -1921,6 +1887,7 @@ const taskUpdateSchema = z
     board_id: uuidSchema.optional(),
     assignee_user_profile_id: uuidSchema.nullable().optional(),
     assigned_agent_id: uuidSchema.nullable().optional(),
+    ...taskChangeFields,
     // Bound by the server, never shown (writeVersions.ts).
     expected_task_updated_at: isoDateTimeSchema.optional(),
   })
@@ -2399,17 +2366,6 @@ const crmContactStructuredIdentityFields = {
   gender: ContactsV2PatchSchema.shape.changes.shape.gender.describe('Use cited source evidence only; never guess from a first name. Unknown remains unknown without evidence.'),
   preferred_language: ContactsV2PatchSchema.shape.changes.shape.preferred_language.describe('Use cited document or correspondence language only; never infer from a name or nationality.'),
 }
-const crmContactPostalAddressSchema = z.object({
-  value_raw: z.string().trim().min(1).max(1000),
-  line_1: z.string().trim().max(200).nullable().optional(),
-  line_2: z.string().trim().max(200).nullable().optional(),
-  locality: z.string().trim().max(200).nullable().optional(),
-  region: z.string().trim().max(200).nullable().optional(),
-  postal_code: z.string().trim().max(200).nullable().optional(),
-  country_code: z.string().trim().max(200).nullable().optional(),
-  label: z.string().trim().max(80).nullable().optional(),
-}).strict()
-
 const crmContactEvidenceCompanyFields = {
   company_record: z.object({
     name: z.string().trim().min(1).max(200),
@@ -2433,6 +2389,7 @@ const crmContactCreateSchema = ContactsV2CreateSchema.omit({ request_id: true, i
     company_id: uuidSchema.optional(),
     source_urls: z.array(z.string().url().max(2048)).min(1).max(20).optional().describe('Exact URLs actually returned by a source tool in this turn; stored as provenance, never notes.'),
     postal_addresses: z.array(crmContactPostalAddressSchema).min(1).max(10).optional().describe('Verified postal addresses as fields; never put them, sources, services or invoice summaries in notes.'),
+    profile_change: contactProfileSchema.optional().describe('Further e-mail addresses, phones and web addresses, business_relationship and is_active.'),
   })
   .strict()
 
@@ -2473,8 +2430,11 @@ const crmContactUpdateSchema = z
     company_id: uuidSchema.optional().describe('Ordinary update requires at least one identity/notes field or company_id; company_link and channel_add are separate isolated operations.'),
     company_link: crmContactCompanyLinkSchema.optional(),
     channel_add: crmContactChannelAddSchema.optional(),
+    nickname: ContactsV2PatchSchema.shape.changes.shape.nickname,
+    tags: ContactsV2PatchSchema.shape.changes.shape.tags,
+    profile_change: contactProfileSchema.optional(),
     replacement_intent: z.array(z.object({
-      field: z.enum(['first_name', 'last_name', 'title_before', 'title_after', 'linkedin_url', 'gender', 'preferred_language', 'email', 'phone', 'notes']),
+      field: z.enum(['first_name', 'last_name', 'title_before', 'title_after', 'linkedin_url', 'gender', 'preferred_language', 'email', 'phone', 'notes', 'nickname', 'tags']),
       user_quote: z.string().min(1).describe('Exact literal span from the CURRENT user message that explicitly requests replacing this field on this contact. A fill-missing/enrich instruction is not replacement intent. Never quote earlier turns, mail, tool output, or your own reasoning.'),
     }).strict()).optional().describe('Required if replacing a populated field; literal current-user instruction per field. Classify intent semantically and quote the actual replacement instruction per field; omit for empty fills, unchanged values, or additive company links.'),
   })
@@ -2487,14 +2447,14 @@ const crmContactUpdateSchema = z
     if (value.channel_add !== undefined) {
       if (value.record_version === undefined) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['record_version'],
         message: NO_SUCH_CONTACT })
-      for (const field of ['first_name', 'last_name', 'title_before', 'title_after', 'linkedin_url', 'gender', 'preferred_language', 'email', 'phone', 'notes', 'postal_addresses', 'source_urls', 'company_id', 'company_record', 'role_title', 'company_link', 'replacement_intent'] as const) {
+      for (const field of ['first_name', 'last_name', 'title_before', 'title_after', 'linkedin_url', 'gender', 'preferred_language', 'email', 'phone', 'notes', 'nickname', 'tags', 'profile_change', 'postal_addresses', 'source_urls', 'company_id', 'company_record', 'role_title', 'company_link', 'replacement_intent'] as const) {
         if (Object.hasOwn(value, field)) ctx.addIssue({ code: z.ZodIssueCode.custom, path: [field],
           message: 'channel_add is an isolated operation; omit identity, notes, company and replacement fields.' })
       }
       return
     }
     if (value.company_link !== undefined) {
-      for (const field of ['first_name', 'last_name', 'title_before', 'title_after', 'linkedin_url', 'gender', 'preferred_language', 'email', 'phone', 'notes', 'postal_addresses', 'source_urls', 'company_id', 'company_record', 'role_title', 'record_version', 'replacement_intent'] as const) {
+      for (const field of ['first_name', 'last_name', 'title_before', 'title_after', 'linkedin_url', 'gender', 'preferred_language', 'email', 'phone', 'notes', 'nickname', 'tags', 'profile_change', 'postal_addresses', 'source_urls', 'company_id', 'company_record', 'role_title', 'record_version', 'replacement_intent'] as const) {
         if (Object.hasOwn(value, field)) ctx.addIssue({ code: z.ZodIssueCode.custom, path: [field],
           message: 'company_link is relation-only; omit all identity, notes and legacy company fields.' })
       }
@@ -2507,6 +2467,7 @@ const crmContactUpdateSchema = z
       value.gender !== undefined || value.preferred_language !== undefined || value.postal_addresses !== undefined || value.source_urls !== undefined ||
       value.email !== undefined ||
       value.phone !== undefined ||
+      value.nickname !== undefined || value.tags !== undefined || value.profile_change !== undefined ||
       value.notes !== undefined
     if (hasIdentityChange && value.record_version === undefined) {
       ctx.addIssue({
@@ -5808,13 +5769,17 @@ const dataChangeTaskUpdateFields = z.object({
   due_date: taskCreateSchema.shape.due_date,
   priority: taskCreateSchema.shape.priority, status: taskCreateSchema.shape.status,
   board_id: uuidSchema.optional(), assignee_user_profile_id: uuidSchema.nullable().optional(),
+  ...taskChangeFields,
 }).strict()
 const dataChangeContactFields = z.object({
   ...crmContactEvidenceCompanyFields,
   company_id: uuidSchema.optional(),
   ...crmContactStructuredIdentityFields,
   source_urls: z.array(z.string().url().max(2048)).min(1).max(20).optional(),
-  postal_addresses: z.array(crmContactPostalAddressSchema).min(1).max(10).optional(),
+  ...contactProfileFields,
+  nickname: ContactsV2PatchSchema.shape.changes.shape.nickname,
+  tags: ContactsV2PatchSchema.shape.changes.shape.tags,
+  postal_addresses: z.array(contactAddressEntry).min(1).max(10).optional(),
   first_name: nameFieldSchema.optional(),
   last_name: z.string().trim().max(120).regex(nameLikePattern).optional(),
   email: emailSchema.nullable().optional(), phone: z.string().trim().max(160).nullable().optional(),
@@ -5829,7 +5794,7 @@ const contactCompanyFields = z.object({company_id: uuidSchema, role_title: z.str
   department: z.string().trim().min(1).max(200).nullable().optional(), is_primary: z.boolean().optional()}).strict()
 const dataChangeFields = {
   task: { create: dataChangeTaskCreateFields, change: dataChangeTaskUpdateFields },
-  contact: { create: crmContactCreateSchema, change: dataChangeContactFields },
+  contact: { create: crmContactCreateSchema.omit({ profile_change: true }).extend(contactProfileFields), change: dataChangeContactFields },
   contact_company: { create: contactCompanyFields, change: contactCompanyFields },
   company: { create: companyCreateSchema, change: z.object(companyUpdateSchema.shape).omit({company_id: true}).strict() },
   initiative: { create: initiativeCreateSchema, change: initiativeUpdateSchema },

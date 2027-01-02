@@ -26,6 +26,7 @@ import {
 } from '@/lib/api/settings-semantic-memory'
 import styles from '../AiSettings.module.css'
 import { SemanticMemorySettingsEditor } from './SemanticMemorySettingsEditor'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 interface SemanticMemoryScopePanelProps {
   initialSettings?: SemanticMemoryEffectiveSettingsResponse | null
@@ -147,9 +148,7 @@ export function SemanticMemoryScopePanel({
     return detail.count === undefined ? t('sourceReasonScope',{source,reason}) : t('sourceReasonCount',{source,reason,count:detail.count})
   }
   const dateText = (value: string) =>
-    new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(
-      new Date(value)
-    )
+    formatDisplayStamp(locale, value, undefined, { style: STAMP.medium, plain: true })
 
   return (
     <div className={styles.sections}>

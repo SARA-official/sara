@@ -66,6 +66,7 @@ import {
 import { getAutomationById, updateAutomation, type Automation } from '@/lib/api/automations'
 import { getHats, getPolicies, type HatOption, type PolicyOption } from '@/lib/api/autonomy'
 import css from './builder.module.css'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 const DEFAULT_GRAPH: WorkflowGraph = { nodes: [], edges: [] }
 const WORLD_SIZE = 120000
@@ -228,7 +229,7 @@ function formatDateTime(value: unknown): string {
   if (typeof value !== 'string' || value.trim().length === 0) return 'n/a'
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return value
-  return date.toLocaleString()
+  return formatDisplayStamp(null, date, undefined, { style: STAMP.full })
 }
 
 function toDateInputValue(value: unknown): string {
@@ -2218,7 +2219,7 @@ export default function WorkflowBuilderCanvasPage() {
             </StatusDot>
             {lastAutosaveAt ? (
               <span className={css.meta}>
-                Autosaved {new Date(lastAutosaveAt).toLocaleTimeString()}
+                Autosaved {formatDisplayStamp(null, lastAutosaveAt, undefined, { style: { hour: 'numeric', minute: '2-digit', second: '2-digit' } })}
               </span>
             ) : null}
           </span>

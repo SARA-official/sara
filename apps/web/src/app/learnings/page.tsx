@@ -15,6 +15,7 @@ import {
   rejectAutonomyLearning,
   type LearningItem,
 } from '@/lib/api/autonomy'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 type LearningStatus = LearningItem['status']
 
@@ -112,7 +113,7 @@ export default function LearningsPage() {
             <div className={styles.entry}>
               <div className={styles.badges}>
                 <Badge tone={STATUS_TONE[item.status]}>{t(`status.${item.status}`)}</Badge>
-                <span className={styles.meta}>{new Date(item.created_at).toLocaleString()}</span>
+                <span className={styles.meta}>{formatDisplayStamp(null, item.created_at, undefined, { style: STAMP.full })}</span>
                 <span className={styles.meta}>{t('role', { id: item.hat_id })}</span>
               </div>
               <AutonomyJson label={t('listTitle')} value={item.proposal_json} />

@@ -85,6 +85,7 @@ function loaders(options?: {
 
 describe('InboundEmailOverviewPanel', () => {
   it('renders German copy, plural counts and dates with the active locale', async () => {
+    document.documentElement.lang = 'de'
     const { loadSummary, loadMessages } = loaders({
       summaryValue: {
         ...summary,

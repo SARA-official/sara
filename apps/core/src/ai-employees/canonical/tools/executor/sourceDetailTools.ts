@@ -43,6 +43,7 @@ import {
   type PreparedObjectMailboxAccess,
 } from '../../../../services/prepared-metadata/PreparedObjectReadService'
 import type { ContactCompanyTable, ContactTable } from '../../../../config/database'
+import { readCompanyProfile } from '../../../../records/company/readProfile'
 import { CompanyAssigneeService } from '../../../../services/CompanyAssigneeService'
 import { actingUserRefusalError, policyDeniedError } from './errors'
 import { resolveCompanySetupTaskContext } from './companySetupReadContext'
@@ -2687,6 +2688,7 @@ async function executeCompanyLookupOne(ctx: CanonicalAgentExecutorContext, compa
       ),
       company: {
         ...company,
+        ...await readCompanyProfile(ctx.db, ctx.input.tenantId, companyId, company.contacts),
         created_at: dateIso(company.created_at),
         updated_at: dateIso(company.updated_at),
       },

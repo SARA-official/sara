@@ -44,6 +44,7 @@ import {
   type AudioPresentationTemplateChoices,
   useAudioPresentationTemplateChoices,
 } from './work-audio-presentation'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 type PresentationT = ReturnType<typeof useTranslations<'work.presentation'>>
 
@@ -281,7 +282,7 @@ export function WorkAudioPresentationStatus({
     const date = new Date(value)
     return Number.isNaN(date.getTime())
       ? null
-      : formatter.dateTime(date, { hour: '2-digit', minute: '2-digit' })
+      : formatDisplayStamp(null, date, undefined, { style: STAMP.clock, plain: true })
   }
   const running = audioPresentationIsRunning(job)
   const finished = job?.status === 'done' || job?.status === 'partial'

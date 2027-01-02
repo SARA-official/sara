@@ -26,7 +26,7 @@ import {
 const FORWARDING_HEADERS = [
   ['forwarded', 'for=203.0.113.9'],
   ['x-forwarded-for', '203.0.113.9'],
-  ['x-forwarded-host', 'dev.getsara.pro'],
+  ['x-forwarded-host', 'dev.hosted-sara.example'],
   ['x-forwarded-proto', 'https'],
   ['x-forwarded-port', '443'],
   ['x-forwarded-prefix', '/x'],

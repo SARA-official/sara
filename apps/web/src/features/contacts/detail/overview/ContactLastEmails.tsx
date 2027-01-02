@@ -13,6 +13,7 @@ import { contactOverviewMessagesQuery } from '@/lib/queries/contacts/read-keys'
 import { CountValue, DetailCard, LoadingRows, TextAction } from '../DetailBlocks'
 import { useMailWindow } from '../../shared/MailWindow'
 import styles from '../detail.module.css'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 const PREVIEW = 4
 
@@ -126,7 +127,7 @@ export function ContactLastEmails({
                     <time
                       className={styles.rowWhen}
                       dateTime={item.occurred_at}
-                      title={format.dateTime(when, { dateStyle: 'medium', timeStyle: 'short' })}
+                      title={formatDisplayStamp(null, when, undefined, { style: STAMP.medium, plain: true })}
                     >
                       {format.relativeTime(when, now)}
                     </time>

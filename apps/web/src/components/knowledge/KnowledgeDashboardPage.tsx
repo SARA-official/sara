@@ -30,6 +30,7 @@ import { KnowledgeSemanticStatusPanel } from '@/components/knowledge/KnowledgeSe
 import { KnowledgeTracePanel } from '@/components/knowledge/KnowledgeTracePanel'
 import { KnowledgeUnitInspectorPanel } from '@/components/knowledge/KnowledgeUnitInspectorPanel'
 import styles from './knowledge.module.css'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 const DESCRIPTION =
   'Canonical AI knowledge records, freshness, retrieval traces, and background generation jobs.'
@@ -64,7 +65,7 @@ function formatTs(value: string | null): string {
   if (!value) return 'n/a'
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return 'n/a'
-  return date.toLocaleString()
+  return formatDisplayStamp(null, date, undefined, { style: STAMP.full })
 }
 
 function getBatchPhase(batch: KnowledgeEmbeddingBatchRow): string | null {
@@ -173,7 +174,7 @@ export function KnowledgeDashboardPage() {
       setOverview(nextOverview)
       setJobs(nextJobs)
       setEmbeddingBatches(nextEmbeddingBatches)
-      setLastLoadedAt(new Date().toLocaleString())
+      setLastLoadedAt(new Date().toISOString())
       setLastLoadedInstant(new Date())
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load knowledge dashboard')
@@ -304,7 +305,7 @@ export function KnowledgeDashboardPage() {
       <div className={`${styles.meta} ${styles.spread} text-sara-color-text-muted`}>
         <span>
           {lastLoadedAt
-            ? `Last updated: ${lastLoadedAt}`
+            ? `Last updated: ${formatDisplayStamp(null, lastLoadedAt, undefined, { style: STAMP.full })}`
             : 'Waiting for first dashboard refresh...'}
         </span>
         <span>

@@ -8,12 +8,13 @@ import { Transform } from 'node:stream'
 import { parseArgs } from 'node:util'
 
 const { values } = parseArgs({ options: {
-  base: { type: 'string', default: 'https://demo.getsara.pro' },
+  base: { type: 'string', default: process.env.PUBLIC_URL },
   tenant: { type: 'string' }, status: { type: 'string' }, file: { type: 'string' }, 'asset-id': { type: 'string' },
   'login-file': { type: 'string', default: '/srv/sara/tmp_sara/demo-owner-login.env' },
 } })
 
 async function main() {
+  if (!values.base) throw new Error('IMPORT_BASE_OR_PUBLIC_URL_REQUIRED')
   if (!values.tenant || (!values.file && !values['asset-id'] && !values.status)) throw new Error('IMPORT_TENANT_AND_FILE_OR_ASSET_REQUIRED')
   const base = new URL(values.base).origin
   const login = Object.fromEntries(readFileSync(values['login-file'], 'utf8').split(/\r?\n/)

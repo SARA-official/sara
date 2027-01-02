@@ -208,7 +208,8 @@ it('says in a refusal which fields the change could have used, and what archivin
   const refusal = (value: unknown) => { try { decodeDataChange(value) } catch (error) { return (error as Error).message } return 'accepted' }
   const reference = '11111111-1111-4111-8111-111111111111'
   expect(refusal({ entity: 'task', reference, fields: { assignee: null } })).toBe(
-    'Nothing was changed because "assignee" is unknown in fields (choose from title, description, due_date, priority, status, board_id, assignee_user_profile_id).')
+    // A task change also takes its links, start date, effort and the two reasons.
+    'Nothing was changed because "assignee" is unknown in fields (choose from title, description, due_date, priority, status, board_id, assignee_user_profile_id, contact_id, company_id, initiative_id, start_date, effort_minutes, waiting_reason, blocked_reason).')
   expect(refusal({ entity: 'note', reference, fields: { name: 'x' } })).toBe(
     'Nothing was changed because "name" is unknown in fields (choose from markdown, title).')
   expect(refusal({ entity: 'contact', reference, fields: { job_title: 'Boss' } })).toMatch(/"job_title".*role_title/)

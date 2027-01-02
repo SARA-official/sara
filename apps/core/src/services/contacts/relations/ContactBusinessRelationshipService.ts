@@ -5,7 +5,7 @@ import { getDatabase, type Database } from '../../../config/database'
 import { getRequestActorContext } from '../../../middleware/request-context'
 import { OperationError } from '../../../utils/errors'
 import { auditLogService } from '../../logging/AuditLogService'
-import { resolveMutationContext } from '../../logging/types'
+import { resolveMutationContext, type RequestActorContext } from '../../logging/types'
 import { canWriteContacts } from '../identity/access'
 
 export const BusinessRelationshipSchema = z.enum(['customer', 'supplier', 'partner', 'private', 'unclear'])
@@ -62,24 +62,29 @@ export class ContactBusinessRelationshipService {
   async write(request: FastifyRequest, id: string, input: z.infer<typeof BusinessRelationshipWriteSchema>) {
     const { tenantId } = this.scope(request)
     if (!canWriteContacts(request)) throw new OperationError('Contact is read-only', 'FORBIDDEN', 403)
+    return this.present(request, await this.store(tenantId, id, input, getRequestActorContext(request, 'contacts.business_relationship')))
+  }
+
+  /** The write of the page, for a caller that has checked the role itself. */
+  async store(tenantId: string, id: string, input: z.infer<typeof BusinessRelationshipWriteSchema>, actor: RequestActorContext): Promise<RelationshipRow> {
     return this.db.transaction().execute(async (trx) => {
       const before = await this.row(trx, tenantId, id, true)
       if (before.deleted_at) throw new OperationError('Contact is in the trash', 'CONTACT_IN_TRASH', 409)
       if (before.merged) throw new OperationError('Contact has been merged', 'VERSION_CONFLICT', 409)
       if (before.record_version !== input.expected_version)
         throw new OperationError('Contact changed; reload before saving', 'VERSION_CONFLICT', 409)
-      if (before.business_relationship === input.business_relationship) return this.present(request, before)
+      if (before.business_relationship === input.business_relationship) return before
       await sql`UPDATE contact SET business_relationship=${input.business_relationship}, updated_at=now()
         WHERE tenant_id=${tenantId}::uuid AND id=${id}::uuid`.execute(trx)
       const after = await this.row(trx, tenantId, id)
       await auditLogService.logMutation(trx,
-        resolveMutationContext(tenantId, getRequestActorContext(request, 'contacts.business_relationship')), {
+        resolveMutationContext(tenantId, actor), {
           action: 'update', entityType: 'contact', entityId: id,
           revisions: [{ tableName: 'contact', recordPk: id, op: 'U',
             before: { business_relationship: before.business_relationship },
             after: { business_relationship: after.business_relationship } }],
         })
-      return this.present(request, after)
+      return after
     })
   }
 }

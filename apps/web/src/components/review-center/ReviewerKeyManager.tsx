@@ -27,6 +27,7 @@ import {
 } from '@/lib/api/review-center-admin'
 import { ReviewCenterState } from './ReviewCenterState'
 import { TechnicalDisclosure, TechnicalValue } from './advanced/shared'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 interface ReviewerKeyManagerProps {
   /** False where the page above already carries the title; it then stays for assistive technology only. */
@@ -59,7 +60,7 @@ function formatDate(
   if (!value) return notRecorded
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return unavailable
-  return new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(date)
+  return formatDisplayStamp(locale, date, undefined, { style: STAMP.medium, plain: true })
 }
 
 function reviewerDescription(reviewer: ReviewerCandidate): string {

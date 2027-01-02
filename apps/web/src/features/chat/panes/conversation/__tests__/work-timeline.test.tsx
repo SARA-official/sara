@@ -310,7 +310,7 @@ describe('WorkTimeline', () => {
   })
 
   /*
-   * Measured on dev.getsara.pro 2026-08-19: `toolBrokerExpand` ("Expanding workspace search")
+   * Measured on dev.hosted-sara.example 2026-08-19: `toolBrokerExpand` ("Expanding workspace search")
    * fired five times in one turn, printing five identical rows with no detail to open. That reads
    * as a stuck loop, not as progress, so consecutive identical detail-free rows collapse into one
    * with a count — without dropping anything a reader could previously see, because there was

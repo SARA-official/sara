@@ -23,6 +23,17 @@
   line-height: inherit;
 }
 
+/* The phone list stands on the paper of Notes, Today and Chat; the app bar above it stays white.
+   `--mail-list-ground` is what the load-more fade in the list runs into. */
+.shell[data-phone] {
+  --mail-list-ground: var(--sara-color-bg-canvas);
+}
+
+.shell[data-phone],
+.shell[data-phone] .listPane {
+  background: hsl(var(--sara-color-bg-canvas));
+}
+
 /* Nothing selected, or the mail cannot be shown: the message stands in the middle of the reading pane. */
 .paneEmpty {
   display: grid;

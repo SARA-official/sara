@@ -50,3 +50,43 @@ export function AnswerNotes({ notice, gaps = [], children }: {
     </section>
   )
 }
+
+const SERVER_NOTES = ['newer_version', 'save_unconfirmed', 'receipt_missing', 'mail_card_missing', 'decline_missing'] as const
+
+function listed(value: unknown): string[] | null {
+  if (typeof value !== 'string') return null
+  try {
+    const parsed: unknown = JSON.parse(value)
+    return Array.isArray(parsed) ? parsed.map(String) : null
+  } catch {
+    return null
+  }
+}
+
+/** What the system says about an answer: under it, never inside SARA's words (decided 2027-01-01). All of it shows. */
+export function ServerNotes({ params }: { params: Record<string, unknown> }) {
+  const t = useTranslations('chat.answerFooter.server')
+  const cause = useTranslations('chat.runtime.causes')
+  const text = (key: string) => (typeof params[key] === 'string' && params[key] ? params[key] as string : null)
+  const retained = text('retained_cause') ?? 'ended'
+  const notes = (listed(params.server_notes) ?? []).flatMap((code) => {
+    if (code === 'retained') return [t('retained', { cause: cause(cause.has(retained) ? retained : 'ended') })]
+    return SERVER_NOTES.some((known) => known === code) ? [t(code)] : []
+  })
+  const choices = listed(params.missing_choices)
+  const title = text('proactive_topic_title')
+  const lines = [
+    title ? t('proactiveTopic', { title }) : null,
+    ...notes,
+    choices ? (choices.length ? t('choicesAsText') : t('choicesLost')) : null,
+    ...(choices ?? []).map((label, index) => `${index + 1}. ${label}`),
+    ...(listed(params.remember_receipts) ?? []),
+    text('fresh_reexecution_notice'),
+  ].filter((line): line is string => Boolean(line))
+  if (!lines.length) return null
+  return (
+    <div className={styles.answerMetadata} data-chat-server-notes="" role="note">
+      {lines.map((line, index) => <p key={index} className={styles.metadataLine}>{line}</p>)}
+    </div>
+  )
+}

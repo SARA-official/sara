@@ -43,6 +43,7 @@ import {
   type SettingsSaveState,
 } from '../shared/settings-save'
 import { DayTimeRange, describeWeekdays } from '../shared/SettingsSchedule'
+import { formatDisplayStamp } from '@/i18n/formats'
 
 const FREQUENCIES = ['immediate', 'hourly', 'daily'] as const
 type Frequency = (typeof FREQUENCIES)[number]
@@ -380,13 +381,7 @@ export function NotificationsSettingsPage() {
   }
 
   const formatMoment = (value: Date) =>
-    value.toLocaleString(locale, {
-      weekday: 'short',
-      day: 'numeric',
-      month: 'short',
-      hour: '2-digit',
-      minute: '2-digit',
-    })
+    formatDisplayStamp(locale, value, undefined, { style: { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }, plain: true })
 
   const pauseUntil = async (end: Date) => {
     setPauseBusy(true)

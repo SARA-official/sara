@@ -6,6 +6,7 @@ import { SaraIcon, cn } from '@/design-system'
 import type { SettingsReleaseMetadata } from '@/lib/release-metadata.server'
 import { compareStands, isOwnBuild, type ReleaseStand } from '@/lib/release-stands'
 import styles from './SettingsReleaseFooter.module.css'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 const ENVIRONMENTS = ['hot', 'stable', 'both'] as const
 
@@ -21,14 +22,13 @@ export function SettingsReleaseFooter({ metadata, className }: { metadata: Setti
     return () => window.clearTimeout(timer)
   }, [expiresAt])
   const stale = metadata.stale || (expiresAt !== null && expired === expiresAt)
-  const formatTime = new Intl.DateTimeFormat(locale, { dateStyle: 'short', timeStyle: 'short', timeZone: 'Europe/Vienna' })
   const names = (rows: readonly ReleaseStand[]) => new Intl.ListFormat(locale).format(
     rows.map(({ environment, part }) => (environment === 'both' ? t(part) : t(environment) + ' ' + t(part))))
   const { deviating, missing } = release ? compareStands(stands, release) : { deviating: [], missing: [] }
 
   function verdict(): string[] {
     if (!observedAt) return [t('noReceipt')]
-    if (stale) return [t('stale', { time: formatTime.format(new Date(observedAt)) })]
+    if (stale) return [t('stale', { time: formatDisplayStamp(locale, observedAt, undefined, { style: STAMP.short, plain: true }) })]
     const found = [
       ...deviating.map(({ commit, older, stands: rows }) =>
         t('deviates', { names: names(rows), count: rows.length, age: older ? 'older' : 'other', commit: commit.slice(0, 10) })),
@@ -66,7 +66,7 @@ export function SettingsReleaseFooter({ metadata, className }: { metadata: Setti
           t('unknownCommit')
         )}
         {isOwnBuild(stand) && commit && commit !== release?.commit ? ' · ' + t('ownBuild') : null}
-        {at ? <time dateTime={at}>{formatTime.format(new Date(at))}</time> : <span className={styles.time}>{t('unknownTime')}</span>}
+        {at ? <time dateTime={at}>{formatDisplayStamp(locale, at, undefined, { style: STAMP.short, plain: true })}</time> : <span className={styles.time}>{t('unknownTime')}</span>}
       </p>
     )
   }

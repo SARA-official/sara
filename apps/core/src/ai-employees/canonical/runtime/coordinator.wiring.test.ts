@@ -19,7 +19,7 @@ vi.mock('../start/prepareChatStart', async () => {
       { tenantId: 'tenant', threadId: 'thread', sessionId: 'session', turnId: 'turn' }, run as () => Promise<unknown>),
     prepareChatStart: async () => ({ key, system: '', input: { userText: 'Hi' }, source: { sentAt: '2026-12-29T18:00:00Z' },
       wireTools: ['execute', 'workspace_read', 'get_my_capabilities', 'chat_message_create', 'web_browse', 'web_page_read', 'connected_system_read', 'knowledge_correct', 'task_status_move'].map(name => ({ name, description: '', inputSchema: schema })),
-      authorizedTools: availableTools.map(name => ({ name, description: '', inputSchema: schema })), availableTools, revalidate: async () => {}, foreignRuleChanges: 0 }),
+      authorizedTools: availableTools.map(name => ({ name, description: '', inputSchema: schema })), availableTools, originals: [], revalidate: async () => {}, foreignRuleChanges: 0 }),
   }
 })
 vi.mock('../session', () => ({ openChatRun: async () => ({
@@ -31,7 +31,7 @@ vi.mock('../session', () => ({ openChatRun: async () => ({
     await options.beforeCommit(); return { status: 'completed', text }
   },
 }) }))
-vi.mock('../round/dispatch', () => ({ createDispatch: () => ({ messages: [], saveMemory: async () => {}, ask: ports.ask, thinkingText: async () => null, linesStored: async () => {},
+vi.mock('../round/dispatch', () => ({ createDispatch: () => ({ messages: [], saveMemory: async () => {}, keepRequest: async () => {}, dropRequest: async () => {}, ask: ports.ask, thinkingText: async () => null, linesStored: async () => {},
   quotes: { capture: (_: unknown, build: (quotes: undefined) => unknown) => build(undefined) } }) }))
 vi.mock('../round/model', () => ({ bindChatModel: async () => ({ modelId: 'm' }), answerIdentity: () => null }))
 vi.mock('../round/workspacePin', () => ({ prepareWorkspacePin: async () => {} }))

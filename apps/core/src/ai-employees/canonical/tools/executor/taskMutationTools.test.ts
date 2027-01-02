@@ -15,6 +15,7 @@ vi.mock('../../../../services/read-adapters/KnowledgeAtomicReadGateway', () => (
   KnowledgeAtomicReadGateway: class { readExactSubject = state.readExactSubject },
 }))
 
+vi.mock('../../../../records/task/links', () => ({ refusedTaskLink: async () => undefined }))
 import {
   canonicalTaskMutationIdempotencyKey,
   executeCanonicalAgentTaskMutationTool,
@@ -177,7 +178,8 @@ describe('canonical task mutation tools', () => {
     })
     const result = await executeCanonicalAgentTaskMutationTool(context('task_update',
       { task_id: TASK, priority: 'high', contact_id: FOREIGN }))
-
+    // A contact named in the change is linked (after the check that task creation makes too). The
+    // agreements are still those of the stored contact.
     expect(state.readTaskContactIds).toHaveBeenCalledWith(expect.anything(), TENANT, TASK)
     for (const subject of [{ type: 'task', id: TASK }, { type: 'contact', id: CONTACT }]) {
       expect(state.readExactSubject).toHaveBeenCalledWith(expect.objectContaining({
@@ -185,7 +187,7 @@ describe('canonical task mutation tools', () => {
       }))
     }
     expect(state.execute.mock.calls[0][0].raw_intent).toEqual({
-      intent: 'tasks.update', payload: { task_id: TASK, priority: 'high' },
+      intent: 'tasks.update', payload: { task_id: TASK, priority: 'high', contact_id: FOREIGN },
     })
     expect(JSON.parse(result!)).toMatchObject({
       status: 'updated', state_after: { priority: 'high' },

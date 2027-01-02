@@ -5,6 +5,7 @@ import { z } from 'zod'
 import { getDatabase } from '../config/database'
 import { readChatMessageIds } from '../services/chat/chatMessageContext'
 import { chatService } from '../services/ChatService'
+import { runFailedSemanticFields } from '../services/chat/chatSemanticMessages'
 import { requireAuth } from '../middleware/auth'
 import {
   requirePlatformDiagnostics,
@@ -302,8 +303,9 @@ export async function buildConversationalTelegramReply(input: {
     }
   )
   const messages = trimmed.map((msg) => ({
-    role: msg.role === 'system' ? 'assistant' : msg.role,
-    content: msg.content || '',
+    // What the server wrote is never a statement of the assistant.
+    role: msg.role === 'system' ? 'user' : msg.role,
+    content: msg.role === 'system' ? `[Server, not from the user] ${msg.content || ''}` : msg.content || '',
   }))
 
   const completion = await aiService.chatCompletion(messages, { type: 'none' }, 'standard')
@@ -563,7 +565,7 @@ export async function telegramIntegrationRoutes(fastify: FastifyInstance) {
                   threadId,
                   binding.tenant_id,
                   {
-                    role: 'assistant',
+                    role: 'system',
                     content: text,
                     reasoning_content: null,
                     used_snippets: [],
@@ -597,6 +599,7 @@ export async function telegramIntegrationRoutes(fastify: FastifyInstance) {
 
                 // No keyword routing: every plain message goes to the conversational model reply.
                 let text: string
+                let failed = false
                 try {
                   text = await buildConversationalTelegramReply({
                     tenantId: binding.tenant_id,
@@ -604,6 +607,7 @@ export async function telegramIntegrationRoutes(fastify: FastifyInstance) {
                     userId: binding.user_id,
                   })
                 } catch {
+                  failed = true
                   text =
                     'I could not use the conversational model right now. Ask again in plain language and I will continue from there.'
                 }
@@ -612,7 +616,8 @@ export async function telegramIntegrationRoutes(fastify: FastifyInstance) {
                   threadId,
                   binding.tenant_id,
                   {
-                    role: 'assistant',
+                    // Where no model answered, the server says so in a message of its own.
+                    ...(failed ? { role: 'system' as const, ...runFailedSemanticFields('worker_failed') } : { role: 'assistant' as const }),
                     content: text,
                     reasoning_content: null,
                     used_snippets: [],

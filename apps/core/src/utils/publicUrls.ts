@@ -1,6 +1,6 @@
 import { AsyncLocalStorage } from 'node:async_hooks'
 
-type DemoOrigin = 'https://demo.getsara.pro' | 'https://dev.getsara.pro'
+type DemoOrigin = 'https://demo.hosted-sara.example' | 'https://dev.hosted-sara.example'
 const demoOrigin = new AsyncLocalStorage<DemoOrigin>()
 
 /** Only the Demo API ingress selects the public site. Never mutate the process URL between requests. */
@@ -28,7 +28,6 @@ export function getAllowedAppRedirectOrigins(): Set<string> {
     publicUrl,
     'http://localhost:3000',
     'http://127.0.0.1:3000',
-    'https://app.getsara.pro',
   ])
 
   try {
@@ -63,9 +62,9 @@ export function rewriteSupabasePublicUrl(url: string): string {
  * The OAuth flow is environment-blind.
  *
  * Measured on the running host 2026-08-18: `sara-core-dev-preview` starts with
- * `SARA_RUNTIME_ENVIRONMENT=dev` AND `PUBLIC_URL=https://app.getsara.pro`. Every OAuth callback
+ * `SARA_RUNTIME_ENVIRONMENT=dev` AND `PUBLIC_URL=https://app.hosted-sara.example`. Every OAuth callback
  * builds its redirect from `getPublicAppUrl()` above, so a user who connects an account on
- * dev.getsara.pro is handed back to production - which is deliberately frozen on the 2026-07-22
+ * dev.hosted-sara.example is handed back to production - which is deliberately frozen on the 2026-07-22
  * build. The connection did happen; the user is looking at a different system, so it reads as
  * though nothing occurred.
  *
@@ -86,9 +85,9 @@ export type PublicUrlEnvironmentVerdict =
 
 /** Hosts whose environment is known, so a mismatch can be asserted rather than guessed. */
 const KNOWN_HOSTS: Readonly<Record<string, 'production' | 'dev' | 'demo'>> = Object.freeze({
-  'app.getsara.pro': 'production',
-  'dev.getsara.pro': 'dev',
-  'demo.getsara.pro': 'demo',
+  'app.hosted-sara.example': 'production',
+  'dev.hosted-sara.example': 'dev',
+  'demo.hosted-sara.example': 'demo',
 })
 
 /**
@@ -162,9 +161,9 @@ export function describePublicUrlEnvironment(input: {
  *
  * The redirect URI is stored per tenant (`integration_oauth_client_config.redirect_uri`), but App
  * and Dev share one database and therefore one tenant row: a URI stored as
- * https://app.getsara.pro/... sent a reconnect started on dev.getsara.pro back to App. The stored
+ * https://app.hosted-sara.example/... sent a reconnect started on dev.hosted-sara.example back to App. The stored
  * value keeps its PATH and query; the ORIGIN becomes this Core's own public origin, but only when
- * that origin is configured explicitly and is one of ours (https on getsara.pro / *.getsara.pro,
+ * that origin is configured explicitly and is one of ours (https on hosted-sara.example / *.hosted-sara.example,
  * or localhost). Anything else returns the stored URI unchanged.
  *
  * The authorize request and the code exchange must both call this, so they send the identical
@@ -175,7 +174,7 @@ export function isOwnPublicOrigin(url: URL): boolean {
   if (host === 'localhost' || host === '127.0.0.1') {
     return url.protocol === 'https:' || url.protocol === 'http:'
   }
-  return url.protocol === 'https:' && (host === 'getsara.pro' || host.endsWith('.getsara.pro'))
+  return url.protocol === 'https:' && (host === 'hosted-sara.example' || host.endsWith('.hosted-sara.example'))
 }
 
 export function resolveOAuthRedirectUri(

@@ -30,7 +30,7 @@ vi.mock('../session', () => ({ openChatRun: async () => ({
 vi.mock('../round/broker', () => ({ createChatBroker: () => ({ referenceStore: { currentTurnWorkspaceSources: ports.issued },
   mayWrite: ports.mayWrite, admit: async (wire: { name: string; arguments: { operation?: string; arguments?: object } }) =>
     wire.name === 'execute' ? { ...wire, name: wire.arguments.operation, arguments: wire.arguments.arguments } : wire }) }))
-vi.mock('../round/dispatch', () => ({ createDispatch: () => ({ messages: ports.messages, saveMemory: ports.save,
+vi.mock('../round/dispatch', () => ({ createDispatch: () => ({ messages: ports.messages, saveMemory: ports.save, keepRequest: async () => {}, dropRequest: async () => {},
   quotes: createKnowledgeQuotes({ tenantId: 't', actorId: 'a', runId: 'run', turnId: 'turn' }),
   ask: ports.ask, thinkingText: async () => 'Shown thinking', linesStored: ports.lines }) }))
 vi.mock('../round/model', () => ({ bindChatModel: async () => ({ modelId: 'm' }), answerIdentity: () => undefined }))
@@ -224,7 +224,7 @@ describe('an answer and what it leaves to remember', () => {
 describe('an unusable field beside a finished answer', () => {
   it.each([
     ['focus', { subject: 'Only a subject' }, 'Answer'],
-    ['response_choices', ['Yes', 'No'], 'Answer\n\nDie Auswahlknöpfe'],
+    ['response_choices', ['Yes', 'No'], 'Answer'],
   ])('sends the answer without %s and without another model call', async (field, value, start) => {
     vi.spyOn(console, 'warn').mockImplementation(() => {})
     ports.ask.mockRejectedValue(new Error('SECOND_MODEL_CALL'))

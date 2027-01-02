@@ -12,7 +12,7 @@ import type { ChangedField } from './writeVersions'
 type Row = Record<string, unknown>
 export interface ContactState { id: string; name: string; fields: Row }
 const WRITERS = new Set(['crm_contact_update', 'crm_contact_enrich_from_mail'])
-const FIELDS = ['title_before', 'first_name', 'last_name', 'title_after', 'nickname', 'gender', 'formality', 'preferred_language', 'linkedin_url', 'notes'] as const
+const FIELDS = ['title_before', 'first_name', 'last_name', 'title_after', 'nickname', 'gender', 'formality', 'preferred_language', 'linkedin_url', 'notes', 'business_relationship', 'is_active'] as const
 const UUID = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
 
 async function stateOf(db: Kysely<Database>, tenantId: string, id: string): Promise<ContactState | undefined> {
@@ -49,7 +49,7 @@ export async function withContactChanges(input: CanonicalAgentExecutorInput, db:
     const after = await stateOf(db, input.tenantId, before.id)
     if (!after) return result
     const changed_fields = Object.entries(after.fields).flatMap(([field, to]): ChangedField[] =>
-      (before.fields[field] || null) === (to || null) ? [] : [{ record: after.name, field, from: before.fields[field] || null, to: to || null }])
+      (before.fields[field] ?? '') === (to ?? '') ? [] : [{ record: after.name, field, from: before.fields[field] ?? null, to: to ?? null }])
     return JSON.stringify({ ...receipt, changed_fields })
   } catch { return result } // The change is made. What cannot be read again only leaves the receipt.
 }

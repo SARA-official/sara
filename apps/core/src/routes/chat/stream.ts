@@ -32,6 +32,7 @@ import {
 } from '../../services/ChatRuntimeToolDisplay'
 import { listenForChatMessageWake } from '../../services/chat/ChatMessageWakeListener'
 import {
+  listenForChatPhases,
   subscribeChatPhaseRealtimeEvents,
   type ChatPhaseRealtimeEvent,
 } from '../../services/chat/ChatPhaseRealtimeService'
@@ -969,6 +970,8 @@ async function waitForCanonicalAgentChatReply(params: {
         (params.turnId && event.chatTurnId !== params.turnId) ||
         (params.sessionId && event.sessionId !== params.sessionId) ||
         (params.afterMessageId && event.sourceMessageId && event.sourceMessageId !== params.afterMessageId)) return
+    if (event.read && (params.signal?.aborted || event.read.userId !== params.userId ||
+        (params.runId && params.runId !== event.read.runId))) return
     emittedLivePhaseIds.add(event.eventId)
     eventsEmitted += 1
     // A reconnect replays the last phase it missed; date it now so it replaces the deterministic
@@ -1060,6 +1063,7 @@ async function waitForCanonicalAgentChatReply(params: {
         replayingLivePhase = true
         try {
           closeLivePhase = subscribeChatPhaseRealtimeEvents({
+            userId: params.userId,
             tenantId: params.tenantId,
             threadId: params.threadId,
             sessionId: params.sessionId,
@@ -1340,12 +1344,16 @@ function chatLiveStatusWorkingState(event: ChatPhaseRealtimeEvent) {
     label: event.label ?? describeChatToolActivity(event.toolName).label,
     phase: event.phase,
     status: event.status,
+    ...(event.read ? { liveness: 'healthy' as const } : {}),
+    ...(event.read && event.phase === 'errored' ? chatStepFailureContract(null) : {}),
     step_index: 0,
     progress_key: progressKey,
     detail: event.detail,
     error: null,
     params: {
       runtime_event_id: event.eventId,
+      ...(event.read ? { read_number: String(event.read.number) } : {}),
+      ...(event.read?.key ? { workspace_read_key: event.read.key } : {}),
       status_source: event.preflight ? 'preflight' : 'live',
       ...(event.preflight ? { preflight: 'true' } : {}),
       ...(event.statusMessage ? { status_message: event.statusMessage } : {}),
@@ -1405,6 +1413,9 @@ function isAcceptedTurnAwaitingReply(turn: {
 
 export async function chatStreamRoutes(fastify: FastifyInstance): Promise<void> {
   registerChatErrorContract(fastify)
+  let stopPhases: (() => void) | undefined
+  fastify.addHook('onReady', async () => { stopPhases = listenForChatPhases() })
+  fastify.addHook('onClose', async () => { stopPhases?.() })
   const clientTimingParams = z.object({ turnId: z.string().uuid() })
   const clientTimingBody = z.object({
     message_request_key: z.string().min(8).max(200).optional(),

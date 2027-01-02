@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useFormatter, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 
 import {
   Alert,
@@ -28,6 +28,7 @@ import {
 import { PanelLoading } from './PanelParts'
 import panelStyles from './detail-panels.module.css'
 import styles from './company-assignments.module.css'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 interface CompanyAssignmentsPanelProps {
   companyId: string
@@ -55,7 +56,6 @@ function AssignmentRow({
   onChanged: () => Promise<void>
 }) {
   const t = useTranslations('crm.companiesWorkspace.assignments')
-  const format = useFormatter()
   const [role, setRole] = useState(assignment.role ?? '')
   const [primary, setPrimary] = useState(assignment.is_primary)
   const [saving, setSaving] = useState(false)
@@ -130,10 +130,7 @@ function AssignmentRow({
           <span className={panelStyles.rowMeta}>
             {t('createdMeta', {
               actor: assignment.created_by?.display_name || t('actorUnknown'),
-              date: format.dateTime(new Date(assignment.created_at), {
-                dateStyle: 'medium',
-                timeStyle: 'short',
-              }),
+              date: formatDisplayStamp(null, assignment.created_at, undefined, { style: STAMP.medium, plain: true }),
             })}
           </span>
         </span>

@@ -17,7 +17,7 @@ import {
 } from '@/components/proposals/ProposalDetailDialog'
 import { Badge, ListRow, PanelCard, StateNotice } from '@/design-system'
 import { DEFAULT_UI_LOCALE, isUiLocale } from '@/i18n/config'
-import { formatDisplayDate, formatDisplayTime } from '@/i18n/formats'
+import { formatDisplayStamp } from '@/i18n/formats'
 import { PanelLoading } from './PanelParts'
 import styles from './detail-panels.module.css'
 
@@ -195,10 +195,7 @@ export function CompanySuggestionsPanel({
                     <span className={styles.rowMeta}>
                       {t('decisions.decidedByAt', {
                         actor: proposal.decided_by_name || t('decisions.actorUnknown'),
-                        date: `${formatDisplayDate(locale, proposal.decided_at)} ${formatDisplayTime(
-                          locale,
-                          proposal.decided_at
-                        )}`,
+                        date: formatDisplayStamp(locale, proposal.decided_at, undefined, { separator: ' ' }),
                       })}
                     </span>
                   ) : ['accepted', 'rejected', 'executed'].includes(proposal.status) ? (

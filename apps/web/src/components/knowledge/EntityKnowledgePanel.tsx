@@ -1,7 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { useFormatter, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import {
   Alert,
   StateNotice,
@@ -23,6 +23,7 @@ import {
 } from '@/lib/api/knowledge'
 import { readUnitGeneratedDisclosure } from '@/lib/knowledge/unit-generated-disclosure'
 import styles from './knowledge.module.css'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 type WriterStageState =
   | { status: 'loading' }
@@ -73,12 +74,11 @@ export function EntityKnowledgePanel({
   description?: string
 }) {
   const t = useTranslations('knowledge')
-  const format = useFormatter()
   const formatTs = (value: string | null): string => {
     if (!value) return t('entityPanel.notAvailable')
     const date = new Date(value)
     if (Number.isNaN(date.getTime())) return t('entityPanel.notAvailable')
-    return format.dateTime(date, { dateStyle: 'medium', timeStyle: 'short' })
+    return formatDisplayStamp(null, date, undefined, { style: STAMP.medium, plain: true })
   }
   const [records, setRecords] = useState<EntityKnowledgePayload[]>([])
   const [jobs, setJobs] = useState<KnowledgeJobRow[]>([])

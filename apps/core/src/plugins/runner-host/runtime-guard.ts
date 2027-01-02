@@ -2,7 +2,7 @@
  * Decides whether this Core process may host the runner-host probe route at all — a plugin
  * execution path a published release never takes.
  *
- * `NODE_ENV` cannot answer that question on its own: dev-preview (dev.getsara.pro) runs a
+ * `NODE_ENV` cannot answer that question on its own: dev-preview (dev.hosted-sara.example) runs a
  * production build, so it reports `NODE_ENV=production` exactly like production Core, and a
  * `NODE_ENV`-only guard would keep the route hard-off on the one shared environment meant to
  * exercise it. The deployment identity lives in `SARA_RUNTIME_ENVIRONMENT`, but it is not set on

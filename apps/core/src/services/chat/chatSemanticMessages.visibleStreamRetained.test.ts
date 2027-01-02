@@ -122,8 +122,11 @@ describe('visible Chat stream retention', () => {
       const reply = await collectStoppedChatReply(trx, { ...input, cancelledAt }, reason, [])
       return { reply, allowed: await reply?.revalidateDisclosure?.(trx) }
     })
+    // The words are the model's beginning alone. That it is only one is said by the stop line, or beside a failure.
+    expect(reply?.said).toEqual(cancelledAt ? undefined : [notice])
+    expect(reply?.note).toBe(cancelledAt ? undefined : 'interrupted')
     expect(reply).toMatchObject({
-      content: `Hi🙂 text \n\n${notice}`,
+      content: 'Hi🙂 text ',
       sources: [], usedSnippets: [],
       messageParams: { sara_writer: 'visible_stream_retained', sara_writer_source: 'agent_session_run:run' },
     })
@@ -150,9 +153,9 @@ describe('visible Chat stream retention', () => {
   it('keeps interim synthesis when no visible deltas exist', async () => {
     const { db } = fixture()
     const reply = await db.transaction().execute(trx => collectStoppedChatReply(trx, input, 'worker_failed', [readStep]))
-    // The server writes why the turn ended, so the text can never pass for a finished answer.
+    // The server says why the turn ended, in its own line, so the words can never pass for a finished answer.
     expect(reply).toMatchObject({
-      content: 'Zwischenstand: Der Lauf endete vor der Zustellung der Antwort.\n\nInterim result.',
+      content: 'Interim result.', said: ['Zwischenstand: Der Lauf endete vor der Zustellung der Antwort.'], cause: 'ended',
       messageParams: { sara_writer: 'interim_reply' },
     })
     expect(mocks.model).toHaveBeenCalledOnce()
@@ -165,7 +168,8 @@ describe('visible Chat stream retention', () => {
       tool_key: 'chat_message_create', result_status: 'success', result_json: null,
       normalized_input_json: { content: 'Die fertige Antwort.', response_language: 'de' } }
     const reply = await db.transaction().execute(trx => collectStoppedChatReply(trx, input, 'worker_failed', [draft]))
-    expect(reply?.content).toBe('Die fertige Antwort.\n\nUnvollständig gespeichert: Der Lauf endete vor der Zustellung der Antwort.')
+    expect(reply).toMatchObject({ content: 'Die fertige Antwort.', finished: true,
+      messageParams: { server_notes: '["retained"]', retained_cause: 'ended' } })
     expect(queries.some(query => query.sql.includes('agent_session_progress_event'))).toBe(false)
     expect(mocks.model).not.toHaveBeenCalled()
     await db.destroy()

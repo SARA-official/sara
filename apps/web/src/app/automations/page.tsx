@@ -34,21 +34,17 @@ import { WindowTopBar, windowTopBarStyles as topBar } from '@/components/layout/
 import { ProcessesSection } from '@/components/processes/ProcessesSection'
 import { RunInventorySection } from '@/components/processes/RunInventorySection'
 import processStyles from '@/components/processes/processes.module.css'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 type StatusFilter = 'all' | 'enabled' | 'disabled'
 type SortKey = 'updated_at' | 'created_at' | 'name' | 'trigger' | 'status'
 type SortDir = 'asc' | 'desc'
 
-const DATE_FORMATTER = new Intl.DateTimeFormat(undefined, {
-  dateStyle: 'medium',
-  timeStyle: 'short',
-})
-
 function formatDate(value: string | null | undefined): string {
   if (!value) return 'n/a'
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return 'n/a'
-  return DATE_FORMATTER.format(date)
+  return formatDisplayStamp(null, date, undefined, { style: STAMP.medium })
 }
 
 function triggerLabel(triggerType: AutomationTriggerType | null | undefined): string {

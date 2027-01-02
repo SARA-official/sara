@@ -8,13 +8,12 @@ import { toChatAppError } from '@/features/chat/data/api-errors'
 import { Button } from '@/design-system/primitives/Button'
 import { Skeleton } from '@/design-system/primitives/Skeleton'
 import type { UiLocale } from '@/i18n/config'
-import { formatDisplayDate } from '@/i18n/formats'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 import {
   fetchChatNotebook,
   deleteChatNotebookLine,
   type ChatNotebookLine,
 } from '@/lib/api/chat-notebook'
-import { resolveClientTimezone } from '@/lib/locale-cookie'
 import { useToast } from '@/lib/toast'
 import styles from './ChatNotebook.module.css'
 
@@ -108,7 +107,7 @@ export function ChatNotebook({ threadId, onChanged }: {
             <li key={note.unit_id} className={styles.line}>
               <div className={styles.note}>
                 <time dateTime={note.observed_at}>
-                  {formatDisplayDate(locale, note.observed_at, 'stamp', resolveClientTimezone())}
+                  {formatDisplayStamp(locale, note.observed_at, undefined, { style: STAMP.short })}
                 </time>
                 <p className={styles.text}>{note.text}</p>
               </div>

@@ -26,6 +26,7 @@ import {
   OperationsPage,
   ops,
 } from '../../_parts/OperationsParts'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 type RunDetailPayload = {
   run: {
@@ -115,7 +116,7 @@ function formatDate(value?: string | null): string {
   if (!value) return '—'
   const d = new Date(value)
   if (Number.isNaN(d.getTime())) return value
-  return d.toLocaleString()
+  return formatDisplayStamp(null, d, undefined, { style: STAMP.full })
 }
 
 function formatBudget(limit?: number | null): string {

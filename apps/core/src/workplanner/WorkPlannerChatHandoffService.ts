@@ -2529,9 +2529,6 @@ export class WorkPlannerChatHandoffService {
         currentWebSources,
         ownerMatchesOrigin
       )
-      if (freshReexecution) {
-        evidenceFinal.answer = `${freshReexecution.message}\n\n${evidenceFinal.answer}`
-      }
       const direct = await this.chatTurns.finalizeBackgroundDependencyResult({
         tenantId: input.tenantId,
         turnId: originRun.chat_turn_id,
@@ -2542,6 +2539,8 @@ export class WorkPlannerChatHandoffService {
         brokerRunId: broker.id,
         content: evidenceFinal.answer,
         sources: evidenceSources,
+        // That the research read again is said by the server, beside the answer.
+        ...(freshReexecution ? { messageParams: { fresh_reexecution_notice: freshReexecution.message } } : {}),
         evidenceResearchRunId: evidenceProjection.handoff_message_id ? null : evidenceProjection.id,
       })
       if (direct.message) {

@@ -94,7 +94,7 @@ function turnLine(turn: UnansweredTurn, closed: ReadonlySet<string>) {
   const writes = (turn.writes ?? []).map(written).map(write => writeLine(write, closed))
   return '- The turn for the message of ' + asked + (turn.status === 'cancelled' ? ' was stopped' : ' ended without your answer') +
     (turn.endedAt ? ' at ' + messageMoment(turn.endedAt) : '') + ': ' + why(turn) + '. ' +
-    (writes.length ? 'Its writes: ' + writes.join('; ') + '. Do not do a finished one again, check an unknown one first.' : 'It had written nothing.') +
+    (writes.length ? 'Its writes: ' + writes.join('; ') + '. Do not do a finished one again, check an unknown one first.' : 'It had changed no data.') +
     (turn.notice ? ' The user was shown: ' + quoted(turn.notice) : '')
 }
 

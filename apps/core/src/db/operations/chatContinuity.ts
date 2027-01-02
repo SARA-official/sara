@@ -7,6 +7,7 @@ import { sql, type Kysely } from 'kysely'
 import type { Database } from '../../config/database'
 import { chatTurnOwnership, countsAsExchange, withheldChatSource, type readChatSource } from './chatSource'
 import { broughtAlong, broughtExchange, originalClosed } from './copiedMessages'
+import { runEndNotice } from './runEndNotice'
 
 type Source = Awaited<ReturnType<typeof readChatSource>>
 type Exchange = {
@@ -103,7 +104,8 @@ export async function readChatContinuity(db: Kysely<Database>, source: Source, b
     LEFT JOIN public.chat_messages r ON (q.id IS NOT NULL OR p.user_message_id IS NULL) AND p.status = 'completed'
       AND r.id = p.final_message_id AND r.thread_id = p.thread_id AND r.chat_turn_id IS NOT DISTINCT FROM p.id
       AND r.role = 'assistant'
-      ${rated ? sql`` : sql`AND r.semantic_type = 'plain' AND r.message_key IS NULL`}
+      ${rated ? sql`` : sql`AND r.semantic_type = 'plain' AND r.message_key IS NULL AND NOT EXISTS (SELECT FROM public.chat_messages n
+        WHERE n.chat_turn_id = p.id AND n.thread_id = p.thread_id AND ${runEndNotice('n')})`}
       AND r.deleted_at IS NULL AND r.superseded_by_message_id IS NULL
       AND r.ai_context_enabled IS TRUE
       AND NOT EXISTS (SELECT FROM public.object_ref withheld WHERE withheld.tenant_id = p.tenant_id

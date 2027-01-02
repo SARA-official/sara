@@ -3,6 +3,7 @@
 import { Fragment, useMemo, useState } from 'react'
 import { Badge, Button, PanelCard, type IconName } from '@/design-system'
 import styles from './ux.module.css'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 type RunStatus =
   | 'idle'
@@ -144,12 +145,12 @@ export function RunStatusPanel({
           ) : null}
           {startedAt ? (
             <span>
-              {labels.started}: {new Date(startedAt).toLocaleString()}
+              {labels.started}: {formatDisplayStamp(null, startedAt, undefined, { style: STAMP.full })}
             </span>
           ) : null}
           {finishedAt ? (
             <span>
-              {labels.finished}: {new Date(finishedAt).toLocaleString()}
+              {labels.finished}: {formatDisplayStamp(null, finishedAt, undefined, { style: STAMP.full })}
             </span>
           ) : null}
         </div>

@@ -1,6 +1,6 @@
 'use client'
 
-import { useFormatter, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 import {
@@ -71,7 +71,6 @@ export function SemanticSourceStatusList({
   loadAggregate = getSourceStatus,
 }: SemanticSourceStatusListProps) {
   const t = useTranslations(SETTINGS_SEMANTIC_MEMORY_NAMESPACE)
-  const format = useFormatter()
   const [sources, setSources] = useState<readonly SemanticMemorySourceStatusEntry[] | null>(null)
   const [aggregate, setAggregate] = useState<SemanticMemorySourceStatusAggregate | null>(null)
   const [loading, setLoading] = useState(true)
@@ -228,13 +227,13 @@ export function SemanticSourceStatusList({
                     ) : null}
                   </TableCell>
                   <TableCell>
-                    {formatDateTime(format, entry.history_start_at) ?? t('history.notRecorded')}
+                    {formatDateTime(entry.history_start_at) ?? t('history.notRecorded')}
                   </TableCell>
                   <TableCell>
-                    {formatDateTime(format, entry.history_end_at) ?? t('history.notRecorded')}
+                    {formatDateTime(entry.history_end_at) ?? t('history.notRecorded')}
                   </TableCell>
                   <TableCell>
-                    {formatDateTime(format, entry.updated_at) ?? t('history.notRecorded')}
+                    {formatDateTime(entry.updated_at) ?? t('history.notRecorded')}
                   </TableCell>
                 </TableRow>
               ))}

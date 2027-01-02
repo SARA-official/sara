@@ -4,7 +4,7 @@ import type { ChatMessage, NativeToolCall } from '../../../ai-runtime/messages/c
 import type { CanonicalAgentExecutorInput } from '../tools/executor'
 import { executeCanonicalAgentTool } from '../tools/executor'
 import { admitChatRecordChangeCalls, hasChatRecordChangeContract } from '../runtime/chatRecordChangeRuntime'
-import { recordFieldKinds } from '../runtime/dataChangeHandles'
+import { recordFieldKinds, UNHELD_SOURCE } from '../runtime/dataChangeHandles'
 import { findCanonicalAgentToolRegistryEntry } from '../tools/registry'
 import { readRecordsSeenInChat, recordsClosedToChat } from '../../../db/operations/chatSeenRecords'
 import { readForChange } from './readForChange'
@@ -52,6 +52,7 @@ export function createRecordChanges(input: Pick<Admission, 'db' | 'tenantId' | '
         if (!item.stale && item.names?.some(name => name.trim().toLowerCase() === value.trim().toLowerCase())) bound.add(item.kind + ':' + item.id.toLowerCase())
       return value
     }
+    if (key === 'source_ref' && prefix && UNHELD_SOURCE.test(prefix + ':' + known)) return prefix + ':' + known
     const held = bindings(known.toLowerCase()), read = held.find(item => item.read)
     for (const item of held) bound?.add(item.kind + ':' + known.toLowerCase())
     const kind = prefix ?? (key === 'reference' ? entity : recordFieldKinds[key])
@@ -77,7 +78,10 @@ export function createRecordChanges(input: Pick<Admission, 'db' | 'tenantId' | '
       tool => findCanonicalAgentToolRegistryEntry(tool)?.metadata.side_effects !== true)
     // Closed to AI, deleted or private to somebody else since: as unknown as a record the chat never showed.
     const closed = await recordsClosedToChat(input.db as never, chat, [...unread].map(([record, kind]) => kind + ':' + record))
-    const open = [...unread].filter(([record, kind]) => shown.has(record) && !closed.has(kind + ':' + record))
+    // Her own change one step before shows the record too. What somebody else changed since then is refused by the
+    // version she has seen (writeVersions.ts), not by this read.
+    const written = (record: string) => bindings(record).some(item => !item.read && item.runId === runtime.runId)
+    const open = [...unread].filter(([record, kind]) => (shown.has(record) || written(record)) && !closed.has(kind + ':' + record))
     if (!open.length) return
     const reader = { tenantId: input.tenantId, agentId: input.agentId, userId: input.userId, referenceStore: input.referenceStore, toolName: 'workspace_read',
       payload: {}, runtime: { ...runtime, toolBrokerSessionId: await input.brokerSession() } } as unknown as CanonicalAgentExecutorInput

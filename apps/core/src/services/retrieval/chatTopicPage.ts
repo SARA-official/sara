@@ -99,13 +99,16 @@ export async function chatTopicReading(ranked: readonly ChatRankedMessage[], inp
     const held = rows.map(({ row }) => words.get(row.message_id) ?? [])
     return held[0]!.length > 0 && held[0]!.every((_, word) => held.some(flags => flags[word]))
   }
-  const candidates = [...groups].filter(([, rows]) => holds(hits(rows)))
+  const holding = [...groups].filter(([, rows]) => holds(hits(rows)))
+  // Own conversations are counted and named. The others keep their place behind them: checking those as well would make
+  // every search wait for material nobody asked about. They are counted only where there are no own ones.
+  const own = holding.some(([id]) => !later(id))
+  const candidates = own ? holding.filter(([id]) => !later(id)) : holding
   const answersOf = (rows: Group) => rows.filter(({ row }) => row.review_answer).map(({ row }) => row.message_id)
   // The user's own words need no check: where they already hold every word, the conversation counts without one.
   const unproven = candidates.filter(([, rows]) => !holds(hits(rows).filter(({ row }) => !row.review_answer)))
   const [first, second] = [false, true].map(group => unproven.filter(([id]) => later(id) === group).flatMap(([, rows]) => answersOf(hits(rows)))) as [string[], string[]]
-  // The own conversations are counted first. The others are counted where one check still holds both.
-  const counted = { own: first.length <= COUNTED_ANSWERS, later: first.length + second.length <= COUNTED_ANSWERS }
+  const counted = { own: first.length <= COUNTED_ANSWERS, later: own ? holding.length === candidates.length : second.length <= COUNTED_ANSWERS }
   const lines = unproven.filter(([id]) => !(later(id) ? counted.later : counted.own) && !skip(id)).slice(0, LINES_ASKED)
   await ask([...counted.own ? first : [], ...counted.later ? second : [], ...lines.flatMap(([, rows]) => answersOf(hits(rows))),
     ...[...groups.values()].slice(0, count).flatMap(answersOf)])

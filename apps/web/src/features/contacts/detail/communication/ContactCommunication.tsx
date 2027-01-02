@@ -32,6 +32,7 @@ import {
 } from './CommunicationSectionList'
 import { CommunicationSends } from './CommunicationSends'
 import css from './communication.module.css'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 type Choice = { id: string; label: string }
 
@@ -310,9 +311,7 @@ export function ContactCommunication({
   const coverage = messages?.data ? messages.coverage : null
   const freshness = messages?.data ? messages.freshness : null
   const syncTime = (value: string) =>
-    new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(
-      new Date(value)
-    )
+    formatDisplayStamp(locale, value, undefined, { style: STAMP.medium, plain: true })
   const otherReasons = (coverage?.reason_codes ?? []).filter(
     (code) => !['source_sync_incomplete', 'continuation_available'].includes(code)
   )

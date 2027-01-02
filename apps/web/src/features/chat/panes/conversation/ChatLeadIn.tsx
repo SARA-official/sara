@@ -29,7 +29,9 @@ import { useUserPreferencesQuery } from '@/lib/user-preferences-query'
 
 import { SARA_PORTRAIT_SRC } from '../../model/portrait'
 import {
+  collapseRuntimeEvents,
   latestRuntimeEvent,
+  TERMINAL_RUNTIME_PHASES,
   runtimeStepIdentity,
   type ChatRuntimeActivity,
   type ChatRuntimeEventView,
@@ -432,9 +434,13 @@ export function ChatLeadIn({
   }, [isArriving, releaseTurn, waitStageLeaving])
   useEffect(() => releaseTurn(), [releaseTurn])
 
-  const latestPrimaryEvent = latestRuntimeEvent(
-    runtimeEvents.filter((event) => event.presentationScope === 'primary')
-  )
+  const primary = runtimeEvents.filter(event => event.presentationScope === 'primary')
+  const latest = latestRuntimeEvent(primary)
+  const readEnded = latest?.params.read_number && TERMINAL_RUNTIME_PHASES.has(latest.phase)
+  const latestPrimaryEvent = readEnded
+    ? collapseRuntimeEvents(primary).reverse().find(event =>
+        event.params.read_number && !TERMINAL_RUNTIME_PHASES.has(event.phase))
+    : latest
   const isWriting = hasContent
   const answerVisible = hasContent
   // Primary text belongs to the backend's current content step. No local acknowledgement,
@@ -443,7 +449,7 @@ export function ChatLeadIn({
     ? t('turn.answerLoading')
     : !answerVisible && latestPrimaryEvent
     ? renderHeadline(workStepHeadline(latestPrimaryEvent), latestPrimaryEvent.sequence).name
-    : null
+    : !answerVisible && readEnded ? t('stage.thinking') : null
   const repeatsLeadingText = Boolean(
     leadingContent && leadingText && statusText &&
     leadingText.trim().replace(/\s+/gu, ' ') === statusText.trim().replace(/\s+/gu, ' ')
@@ -628,6 +634,7 @@ export function ChatLeadIn({
                 data-leaving={waitStageLeaving || undefined}
               >
                 <WaitStage
+                  leaving={waitStageLeaving}
                   events={runtimeEvents}
                   reasoningLength={reasoning?.length ?? 0}
                   reasoning={streamingOff ? null : reasoning}

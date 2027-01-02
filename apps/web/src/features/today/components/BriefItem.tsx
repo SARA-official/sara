@@ -7,7 +7,7 @@ import { useLocale, useTranslations } from 'next-intl'
 import { markdownToPlainText } from '@/components/markdown/markdown-renderer'
 import { PreparedApprovalContent } from '@/features/chat/panes/conversation/ChatUserApprovalBlock'
 import { MarkdownBody } from '@/features/chat/panes/conversation/MarkdownBody'
-import { formatDisplayDate, formatDisplayTime } from '@/i18n/formats'
+import { formatDisplayDate, formatDisplayStamp, formats } from '@/i18n/formats'
 
 import {
   Badge,
@@ -43,8 +43,9 @@ function deadlineText(item: TodayBriefItem, locale: UiLocale) {
   const date = new Date(wallTime ? `${value}Z` : value)
   if (Number.isNaN(date.getTime())) return undefined
   const zone = dayOnly || wallTime ? 'UTC' : item.deadline_time_zone
-  const label = formatDisplayDate(locale, date, 'long', zone)
-  return dayOnly ? label : `${label} · ${formatDisplayTime(locale, date, zone)}`
+  if (dayOnly) return formatDisplayDate(locale, date, 'long', zone)
+  // The zone is the deadline's own (UTC for a wall time without offset).
+  return formatDisplayStamp(locale, date, zone, { style: formats.dateTime.long, separator: ' · ' })
 }
 
 export interface BriefItemProps {

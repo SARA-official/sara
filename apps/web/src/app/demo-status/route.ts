@@ -7,7 +7,7 @@ const headers = { 'Cache-Control': 'no-store' }
 export async function GET(request: Request) {
   // The slot check runs only at handover. Normal browser polling stays file-only.
   if (request && new URL(request.url).searchParams.get('check') === 'release' &&
-      ['demo.getsara.pro','dev.getsara.pro'].includes(process.env.SARA_WEB_RELEASE_HOST ?? '')) {
+      ['demo.hosted-sara.example','dev.hosted-sara.example'].includes(process.env.SARA_WEB_RELEASE_HOST ?? '')) {
     const { getSettingsReleaseMetadata } = await import('@/lib/release-metadata.server')
     const seen = await getSettingsReleaseMetadata()
     const shared = process.env.SARA_CORE_API_URL === 'http://127.0.0.1:3121'

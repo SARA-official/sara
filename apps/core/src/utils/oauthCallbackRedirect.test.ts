@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 import { resolveOAuthCallbackEntry, withOAuthCallbackError } from './oauthCallbackRedirect'
 import { describePublicUrlEnvironment, resolveOAuthRedirectUri } from './publicUrls'
 import { MicrosoftAuthService } from '../services/MicrosoftAuthService'
@@ -6,14 +6,17 @@ import { MicrosoftAuthService } from '../services/MicrosoftAuthService'
 const { providerFetchMock } = vi.hoisted(() => ({ providerFetchMock: vi.fn() }))
 vi.mock('../services/providerEgress', () => ({ providerFetch: providerFetchMock }))
 
-const fallbackSuccess = 'https://app.getsara.pro/account/connections?success=google_connected'
-const fallbackError = 'https://app.getsara.pro/account/connections?error=google_oauth_failed'
+const fallbackSuccess = 'https://app.hosted-sara.example/account/connections?success=google_connected'
+const fallbackError = 'https://app.hosted-sara.example/account/connections?error=google_oauth_failed'
 
 describe('OAuth callback redirects', () => {
+  beforeAll(() => { vi.stubEnv('PUBLIC_URL', 'https://app.hosted-sara.example') })
+  afterAll(() => { vi.unstubAllEnvs() })
+
   it('consumes valid denial state and returns to its safe destination with the provider error', () => {
     const consumeState = vi.fn().mockReturnValue({
       redirect:
-        'https://app.getsara.pro/operations/imports?provider=google&success=google_connected',
+        'https://app.hosted-sara.example/operations/imports?provider=google&success=google_connected',
     })
 
     const result = resolveOAuthCallbackEntry({
@@ -72,14 +75,14 @@ describe('OAuth callback redirects', () => {
     })
 
     const redirect = new URL(result.action === 'redirect' ? result.redirect : '')
-    expect(redirect.origin).toBe('https://app.getsara.pro')
+    expect(redirect.origin).toBe('https://app.hosted-sara.example')
     expect(redirect.pathname).toBe('/account/connections')
     expect(redirect.searchParams.get('error')).toBe('consent-required')
     expect(redirect.searchParams.has('success')).toBe(false)
   })
 
   it('continues only when valid state and an authorization code are both present', () => {
-    const stateData = { redirect: 'https://app.getsara.pro/account/connections', tenantId: 't1' }
+    const stateData = { redirect: 'https://app.hosted-sara.example/account/connections', tenantId: 't1' }
     const result = resolveOAuthCallbackEntry({
       stateToken: 'signed-state',
       code: 'authorization-code',
@@ -99,7 +102,7 @@ describe('OAuth callback redirects', () => {
   it('normalizes error values and appends redacted callback error codes', () => {
     const redirect = new URL(
       withOAuthCallbackError(
-        'https://app.getsara.pro/account/connections?success=connected&tab=mail',
+        'https://app.hosted-sara.example/account/connections?success=connected&tab=mail',
         ' Interaction Required! ',
         'Token Exchange Failed'
       )
@@ -121,7 +124,7 @@ describe('describePublicUrlEnvironment', () => {
   it('reports the exact misconfiguration running on dev-preview today', () => {
     const verdict = describePublicUrlEnvironment({
       runtimeEnvironment: 'dev',
-      publicUrl: 'https://app.getsara.pro',
+      publicUrl: 'https://app.hosted-sara.example',
     })
     expect(verdict.state).toBe('mismatch')
     // The message has to say what the user will experience, not just that two strings differ.
@@ -132,19 +135,19 @@ describe('describePublicUrlEnvironment', () => {
     expect(
       describePublicUrlEnvironment({
         runtimeEnvironment: 'dev',
-        publicUrl: 'https://dev.getsara.pro',
+        publicUrl: 'https://dev.hosted-sara.example',
       }).state
     ).toBe('ok')
     expect(
       describePublicUrlEnvironment({
         runtimeEnvironment: 'production',
-        publicUrl: 'https://app.getsara.pro',
+        publicUrl: 'https://app.hosted-sara.example',
       }).state
     ).toBe('ok')
     expect(
       describePublicUrlEnvironment({
         runtimeEnvironment: 'demo',
-        publicUrl: 'https://demo.getsara.pro',
+        publicUrl: 'https://demo.hosted-sara.example',
       }).state
     ).toBe('ok')
   })
@@ -153,7 +156,7 @@ describe('describePublicUrlEnvironment', () => {
     expect(
       describePublicUrlEnvironment({
         runtimeEnvironment: 'production',
-        publicUrl: 'https://dev.getsara.pro',
+        publicUrl: 'https://dev.hosted-sara.example',
       }).state
     ).toBe('mismatch')
   })
@@ -162,13 +165,13 @@ describe('describePublicUrlEnvironment', () => {
     expect(
       describePublicUrlEnvironment({
         runtimeEnvironment: 'demo',
-        publicUrl: 'https://dev.getsara.pro',
+        publicUrl: 'https://dev.hosted-sara.example',
       }).state
     ).toBe('mismatch')
     expect(
       describePublicUrlEnvironment({
         runtimeEnvironment: 'dev',
-        publicUrl: 'https://demo.getsara.pro',
+        publicUrl: 'https://demo.hosted-sara.example',
       }).state
     ).toBe('mismatch')
   })
@@ -181,7 +184,7 @@ describe('describePublicUrlEnvironment', () => {
   it('never folds "cannot determine" into "ok"', () => {
     const unsetEnvironment = describePublicUrlEnvironment({
       runtimeEnvironment: '',
-      publicUrl: 'https://app.getsara.pro',
+      publicUrl: 'https://app.hosted-sara.example',
     })
     expect(unsetEnvironment.state).toBe('unknown')
     expect(unsetEnvironment.state).not.toBe('ok')
@@ -207,13 +210,13 @@ describe('describePublicUrlEnvironment', () => {
     expect(
       describePublicUrlEnvironment({
         runtimeEnvironment: 'prod',
-        publicUrl: 'https://app.getsara.pro',
+        publicUrl: 'https://app.hosted-sara.example',
       }).state
     ).toBe('ok')
     expect(
       describePublicUrlEnvironment({
         runtimeEnvironment: 'prod',
-        publicUrl: 'https://dev.getsara.pro',
+        publicUrl: 'https://dev.hosted-sara.example',
       }).state
     ).toBe('mismatch')
   })
@@ -221,26 +224,26 @@ describe('describePublicUrlEnvironment', () => {
 
 describe('resolveOAuthRedirectUri', () => {
   // App and Dev share one database, so both read this one stored value.
-  const stored = 'https://app.getsara.pro/api/integrations/microsoft/callback'
+  const stored = 'https://app.hosted-sara.example/api/integrations/microsoft/callback'
 
   it('sends a Dev reconnect back to Dev', () => {
-    expect(resolveOAuthRedirectUri(stored, { PUBLIC_URL: 'https://dev.getsara.pro' })).toBe(
-      'https://dev.getsara.pro/api/integrations/microsoft/callback'
+    expect(resolveOAuthRedirectUri(stored, { PUBLIC_URL: 'https://dev.hosted-sara.example' })).toBe(
+      'https://dev.hosted-sara.example/api/integrations/microsoft/callback'
     )
   })
 
   it('keeps App on App and Demo on Demo, preserving path and query', () => {
-    expect(resolveOAuthRedirectUri(stored, { PUBLIC_URL: 'https://app.getsara.pro/' })).toBe(stored)
+    expect(resolveOAuthRedirectUri(stored, { PUBLIC_URL: 'https://app.hosted-sara.example/' })).toBe(stored)
     expect(
-      resolveOAuthRedirectUri('https://dev.getsara.pro/api/integrations/google/callback?x=1', {
-        PUBLIC_URL: 'https://demo.getsara.pro',
+      resolveOAuthRedirectUri('https://dev.hosted-sara.example/api/integrations/google/callback?x=1', {
+        PUBLIC_URL: 'https://demo.hosted-sara.example',
       })
-    ).toBe('https://demo.getsara.pro/api/integrations/google/callback?x=1')
+    ).toBe('https://demo.hosted-sara.example/api/integrations/google/callback?x=1')
   })
 
   it('falls back to APP_PUBLIC_URL and NEXT_PUBLIC_APP_URL like getPublicAppUrl', () => {
-    expect(resolveOAuthRedirectUri(stored, { APP_PUBLIC_URL: 'https://dev.getsara.pro' })).toBe(
-      'https://dev.getsara.pro/api/integrations/microsoft/callback'
+    expect(resolveOAuthRedirectUri(stored, { APP_PUBLIC_URL: 'https://dev.hosted-sara.example' })).toBe(
+      'https://dev.hosted-sara.example/api/integrations/microsoft/callback'
     )
     expect(resolveOAuthRedirectUri(stored, { NEXT_PUBLIC_APP_URL: 'http://localhost:3000' })).toBe(
       'http://localhost:3000/api/integrations/microsoft/callback'
@@ -250,21 +253,21 @@ describe('resolveOAuthRedirectUri', () => {
   it('returns the stored URI unchanged for an unset, foreign, non-https or invalid origin', () => {
     expect(resolveOAuthRedirectUri(stored, {})).toBe(stored)
     expect(resolveOAuthRedirectUri(stored, { PUBLIC_URL: 'https://evil.example.com' })).toBe(stored)
-    expect(resolveOAuthRedirectUri(stored, { PUBLIC_URL: 'https://getsara.pro.evil.com' })).toBe(
+    expect(resolveOAuthRedirectUri(stored, { PUBLIC_URL: 'https://hosted-sara.example.evil.com' })).toBe(
       stored
     )
-    expect(resolveOAuthRedirectUri(stored, { PUBLIC_URL: 'http://dev.getsara.pro' })).toBe(stored)
+    expect(resolveOAuthRedirectUri(stored, { PUBLIC_URL: 'http://dev.hosted-sara.example' })).toBe(stored)
     expect(resolveOAuthRedirectUri(stored, { PUBLIC_URL: 'not a url' })).toBe(stored)
     // A stored URI on someone else's host is not ours to re-point.
     const foreign = 'https://oauth.customer.example/callback'
-    expect(resolveOAuthRedirectUri(foreign, { PUBLIC_URL: 'https://dev.getsara.pro' })).toBe(
+    expect(resolveOAuthRedirectUri(foreign, { PUBLIC_URL: 'https://dev.hosted-sara.example' })).toBe(
       foreign
     )
   })
 
   it('sends the identical derived value in the authorize URL and the code exchange', async () => {
     const previous = process.env.PUBLIC_URL
-    process.env.PUBLIC_URL = 'https://dev.getsara.pro'
+    process.env.PUBLIC_URL = 'https://dev.hosted-sara.example'
     try {
       // Built once per request in each route; both call sites pass the same derivation.
       const authorizeService = new MicrosoftAuthService({
@@ -298,7 +301,7 @@ describe('resolveOAuthRedirectUri', () => {
       await exchangeService.exchangeCodeForTokens('code')
       const body = providerFetchMock.mock.calls[0][1].body as URLSearchParams
 
-      expect(authorizeUri).toBe('https://dev.getsara.pro/api/integrations/microsoft/callback')
+      expect(authorizeUri).toBe('https://dev.hosted-sara.example/api/integrations/microsoft/callback')
       expect(body.get('redirect_uri')).toBe(authorizeUri)
     } finally {
       if (previous === undefined) delete process.env.PUBLIC_URL

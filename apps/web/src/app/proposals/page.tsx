@@ -20,6 +20,7 @@ import {
   StatTile,
 } from '@/design-system'
 import { getAutonomyProposals } from '@/lib/api/autonomy'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 type ProposalRow = {
   id: string
@@ -189,7 +190,7 @@ export default function ProposalsPage() {
                     : proposal.status}
                 </Badge>
                 <span className={styles.meta}>
-                  {new Date(proposal.created_at).toLocaleString()}
+                  {formatDisplayStamp(null, proposal.created_at, undefined, { style: STAMP.full })}
                 </span>
               </div>
               <h3 className={styles.entryTitle}>{proposal.title}</h3>

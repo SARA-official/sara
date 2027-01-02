@@ -33,7 +33,7 @@ import { readArtifactRevisionParams } from '../../../artifacts/artifactSemanticR
 import { isPlannerQuestionMessage, type SemanticMessagePresentation } from '../../model/semantic-message'
 import { chatMessageAuthorKind, type ChatMessageView, type ChatSourceView } from '../../model/read-model'
 import { toTranslationValues } from '../../model/translation-values'
-import { formatDisplayTime } from '@/i18n/formats'
+import { formatDisplayStamp } from '@/i18n/formats'
 import {
   AudioPresentationCardActions,
   AudioPresentationCardDetails,
@@ -101,7 +101,7 @@ const CHAT_LIFECYCLE_TOOLS: ReadonlySet<string> = new Set([
  * catalogue gives no narrowing advice. That is intentionally less specific than misdiagnosing a
  * provider outage as over-broad research.
  */
-export function runFailureTranslationParams(
+function runFailureTranslationParams(
   message: ChatMessageView,
   params: ChatMessageView['messageParams']
 ): ChatMessageView['messageParams'] {
@@ -156,9 +156,13 @@ export interface SemanticMessageProps {
 export const RunEndDetailsToggle = createContext<{ toggle: () => void; expanded: boolean } | null>(null)
 
 const STOPPED_LISTS = ['carriedOut', 'notCarriedOut', 'unclear'] as const
-const STOPPED_NOTES = ['nothing_showable', 'rest_not_showable', 'access_unconfirmed'] as const
+const STOPPED_NOTES = ['nothing_showable', 'rest_not_showable', 'access_unconfirmed', 'interrupted'] as const
+/** Why a run ended, where Core says more than the line itself: a stop and "ended" are what the line already says. */
+const ADDED_CAUSES = ['budget', 'provider_connection', 'provider_timeout', 'provider_rate_limit', 'source_changed',
+  'start_changed', 'time_limit', 'stalled', 'queue_wait', 'context_capacity', 'delivery_failed',
+  'closing_delivery_failed', 'step_limit'] as const
 
-/** What Core knows about a stopped run. It stands under the stop line, never in SARA's answer. */
+/** What Core knows about an ended run. It stands under its line, never in SARA's answer. */
 function StoppedFacts({ params }: { params: ChatMessageView['messageParams'] }) {
   const t = useTranslations('chat.runtime.stoppedFacts')
   const note = STOPPED_NOTES.find((code) => code === params.note)
@@ -204,7 +208,7 @@ function RunEndLine({ message, presentation, interimBelow = false }: {
   const runDetails = useContext(RunEndDetailsToggle)
   const t = useTranslations()
   const locale = useLocale()
-  const time = message.createdAt ? formatDisplayTime(locale, message.createdAt) : null
+  const time = message.createdAt ? formatDisplayStamp(locale, message.createdAt) : null
   const translated = presentation.body.kind === 'translated' ? presentation.body : null
   const stopped = translated?.messageKey === 'chat.runtime.stopped'
   // Completed work is an informational partial outcome, not a failure.
@@ -213,12 +217,11 @@ function RunEndLine({ message, presentation, interimBelow = false }: {
 
   let words: Array<string | null>
   let details: ReactNode = null
+  let budget: ReactNode = null
   let partialReply: string | null = null
+  const interim = interimBelow ? t('chat.runtime.stoppedInterim') : null
   if (translated && stopped) {
-    words = [t('chat.runtime.stopped'), time, interimBelow ? t('chat.runtime.stoppedInterim') : null]
-    if (STOPPED_LISTS.some((list) => translated.params[list]) || translated.params.note) {
-      details = <StoppedFacts params={translated.params} />
-    }
+    words = [t('chat.runtime.stopped'), time, interim]
   } else if (translated) {
     const params = translated.messageKey === 'chat.notice.runFailed'
       ? runFailureTranslationParams(message, translated.params)
@@ -235,11 +238,11 @@ function RunEndLine({ message, presentation, interimBelow = false }: {
     if (messageKey === 'chat.notice.providerFailed' && typeof params.partialReply === 'string') {
       partialReply = params.partialReply
     }
-    words = [RUN_ENDED_KEYS.has(messageKey) ? t('chat.notice.runEnded') : null, time,
+    words = [RUN_ENDED_KEYS.has(messageKey) ? t('chat.notice.runEnded') : null, time, interim,
       t(messageKey, toTranslationValues(params))]
     if (['chat.notice.aiBudgetExceeded', 'chat.notice.aiBudgetExceededUnavailable',
       'chat.notice.aiTestBudgetExceeded', 'chat.notice.aiTestBudgetExceededUnavailable'].includes(messageKey)) {
-      details = (
+      budget = (
         <>
           <p>
             <Link href={messageKey === 'chat.notice.aiTestBudgetExceeded' || messageKey === 'chat.notice.aiTestBudgetExceededUnavailable'
@@ -254,6 +257,22 @@ function RunEndLine({ message, presentation, interimBelow = false }: {
     }
   } else {
     words = [time, presentation.body.kind === 'verbatim' ? presentation.body.content : '']
+  }
+
+  if (translated) {
+    // The sentence of a provider failure is its cause already.
+    const cause = translated.messageKey === 'chat.notice.providerFailed'
+      ? undefined : ADDED_CAUSES.find((code) => code === translated.params.cause)
+    const facts = STOPPED_LISTS.some((list) => translated.params[list]) || translated.params.note
+    if (cause || facts || budget) {
+      details = (
+        <>
+          {cause ? <p>{t(`chat.runtime.causes.${cause}`)}</p> : null}
+          {facts ? <StoppedFacts params={translated.params} /> : null}
+          {budget}
+        </>
+      )
+    }
   }
 
   return (
@@ -504,7 +523,7 @@ export function SemanticMessage({
     }
 
     case 'errorNotice':
-      return <RunEndLine message={message} presentation={presentation} />
+      return <RunEndLine message={message} presentation={presentation} interimBelow={interimBelow} />
 
     case 'runtimeStatus': {
       // Core's typed terminal key ends the run. Do not infer state from translated prose.

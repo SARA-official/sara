@@ -86,6 +86,7 @@ import {
   type AIRuntimeSaveResponse,
   type AIRuntimeSaveWarning,
 } from './aiRuntimeSaveWarnings'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 interface ApiKeyRow {
   id: string
@@ -999,7 +1000,7 @@ export function AIRuntimeModelSettingsPanel({
       const date = new Date(iso)
       return Number.isNaN(date.getTime())
         ? null
-        : date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+        : formatDisplayStamp(null, date, undefined, { style: STAMP.clock })
     }
     const at = clock(state.last_at) ?? '–'
     if (state.last_status === 'ok') return t('core.voiceInput.providerStateOk', { time: at })
@@ -1788,7 +1789,7 @@ export function AIRuntimeModelSettingsPanel({
   const catalogNotices = capabilityGroups.flatMap((group) => (group.catalog_credentials ?? []).flatMap((credential) => {
     const provider = group.catalog_models?.find((model) => model.provider_label)?.provider_label || group.label
     const date = credential.listed_at && Number.isFinite(Date.parse(credential.listed_at))
-      ? new Intl.DateTimeFormat(modelLocale, { timeZone: 'Europe/Vienna', dateStyle: 'short', timeStyle: 'short' }).format(new Date(credential.listed_at))
+      ? formatDisplayStamp(modelLocale, credential.listed_at, undefined, { style: STAMP.short, plain: true })
       : t('modelCatalog.dateUnknown')
     if (credential.status === 'unavailable') return [{ key: credential.credential_id,
       text: t('modelCatalog.unavailable', { provider, date }) }]

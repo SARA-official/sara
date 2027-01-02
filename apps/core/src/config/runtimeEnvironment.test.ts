@@ -25,7 +25,7 @@ describe('trusted runtime environment', () => {
       SARA_PROCESS_NAME: 'sara-core-worker-dev',
       SARA_WORKER_LEGACY_GLOBAL_COMPATIBILITY_ENABLED: 'true',
       SARA_PRODUCTION_WORKER_CUTOVER_ENABLED: 'false',
-      host: 'app.getsara.pro',
+      host: 'app.hosted-sara.example',
       tenant_id: 'untrusted-tenant-value',
     })
 

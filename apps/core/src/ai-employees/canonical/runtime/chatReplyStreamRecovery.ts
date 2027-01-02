@@ -24,21 +24,3 @@ export async function validateRecoveredChatReply(input: {
     throw new ProviderVisiblePartialError(new Error('Recovery changed the already visible reply prefix.'))
   }
 }
-
-/** Technical delivery notice only; no new business claim or fabricated model continuation. */
-export function interruptedChatReplyText(prefix: string, language: string): string {
-  return `${prefix}\n\n${language.toLowerCase().startsWith('de')
-    ? 'Die Antwort wurde unterbrochen. Der bereits sichtbare Teil bleibt erhalten; diese Antwort ist unvollständig.'
-    : 'The reply was interrupted. The visible part is retained; this answer is incomplete.'}`
-}
-
-const streamSilenceNotices = {
-  de: 'Das Modell hat 3 Minuten lang nichts geliefert; bisheriger Text bleibt stehen. Diese Antwort ist unvollständig.',
-  en: 'The model delivered nothing for 3 minutes; any existing text is retained. This answer is incomplete.',
-} as const
-
-/** Localized technical stop notice, also used when no public prefix was delivered. */
-export function silentChatReplyText(prefix: string, language: string): string {
-  const locale = language.toLowerCase().startsWith('de') ? 'de' : 'en'
-  return [prefix, streamSilenceNotices[locale]].filter(Boolean).join('\n\n')
-}

@@ -31,7 +31,8 @@ export async function bindDataChangeOwnerStatement(value: unknown, input: Canoni
   for (const item of evidence) {
     const quote = (item as Record<string, unknown>).quote_or_reason
     if (typeof quote !== 'string' || !quote.trim() || !source.content.includes(quote))
-      refuse('For current_owner_statement, quote_or_reason must quote literal text from the current owner message.')
+      refuse('For current_owner_statement, quote_or_reason must quote literal text from the current owner message. ' +
+        'Copy words of the message the user has just sent; for words of an earlier message cite a source you read instead.')
   }
   const handle = `record_owner_statement_${store.recordChangeReferenceSequence = (store.recordChangeReferenceSequence ?? 0) + 1}`
   store.recordChangeReferences ??= new Map()

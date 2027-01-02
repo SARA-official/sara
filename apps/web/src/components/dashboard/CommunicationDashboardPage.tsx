@@ -37,12 +37,13 @@ import {
 
 import { DashboardFrame } from './DashboardFrame'
 import styles from './dashboard.module.css'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 function formatTs(value: string | null): string {
   if (!value) return 'n/a'
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return 'n/a'
-  return date.toLocaleString()
+  return formatDisplayStamp(null, date, undefined, { style: STAMP.full })
 }
 
 function truncate(value: string | null | undefined, fallback: string): string {

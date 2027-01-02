@@ -29,6 +29,7 @@ import {
 } from '@/lib/api/calendar'
 import { toast } from '@/lib/toast'
 import styles from './calendar-settings.module.css'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 function fields(calendar: CalendarDefinition): Required<CalendarOwnerSettings> {
   return {
@@ -270,7 +271,7 @@ function CalendarSettingsRow({
           {item.event_id ? <Link href={'/calendar?event=' + encodeURIComponent(item.event_id)}>
             {item.title || t('hidden.untitled')}
           </Link> : t('hidden.unavailable')}
-          {' · '}{t(`hidden.${item.scope}`, { date: new Intl.DateTimeFormat(undefined, item.original.length === 10 ? { dateStyle: 'medium', timeZone: 'UTC' } : { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(item.original)) })}
+          {' · '}{t(`hidden.${item.scope}`, { date: item.original.length === 10 ? new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeZone: 'UTC' }).format(new Date(item.original)) : formatDisplayStamp(null, item.original, undefined, { style: STAMP.medium }) })}
           <Button size="sm" variant="secondary" disabled={busy || !baseline.version}
             onClick={() => void restore(item.id)}>{t('hidden.restore')}</Button>
         </div>)}

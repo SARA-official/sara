@@ -11,6 +11,7 @@ import { useTranslations } from 'next-intl'
 import { Badge, Button, Dialog, DialogContent, DialogFooter, type IconName } from '@/design-system'
 import styles from './employees.module.css'
 import { WorkItem, WorkItemStatus, approveRequest, rejectRequest } from '@/lib/api/work-items'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 interface WorkItemDetailDialogProps {
   workItem: WorkItem | null
@@ -125,18 +126,18 @@ export function WorkItemDetailDialog({
           )}
           <div className={styles.fact}>
             <dt>Created at</dt>
-            <dd>{new Date(workItem.created_at).toLocaleString()}</dd>
+            <dd>{formatDisplayStamp(null, workItem.created_at, undefined, { style: STAMP.full })}</dd>
           </div>
           {workItem.started_at && (
             <div className={styles.fact}>
               <dt>Started at</dt>
-              <dd>{new Date(workItem.started_at).toLocaleString()}</dd>
+              <dd>{formatDisplayStamp(null, workItem.started_at, undefined, { style: STAMP.full })}</dd>
             </div>
           )}
           {workItem.completed_at && (
             <div className={styles.fact}>
               <dt>Completed at</dt>
-              <dd>{new Date(workItem.completed_at).toLocaleString()}</dd>
+              <dd>{formatDisplayStamp(null, workItem.completed_at, undefined, { style: STAMP.full })}</dd>
             </div>
           )}
           {workItem.final_post_id && (

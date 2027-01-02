@@ -26,7 +26,7 @@ const triggerSchema = z
 /**
  * Decides whether this Core process may host the probe supervisor.
  *
- * `NODE_ENV` cannot answer that question: dev-preview (dev.getsara.pro) runs a production build,
+ * `NODE_ENV` cannot answer that question: dev-preview (dev.hosted-sara.example) runs a production build,
  * so it reports `NODE_ENV=production` exactly like production Core, and a `NODE_ENV` guard kept the
  * probe hard-off on the one shared environment meant to show it. The deployment identity lives in
  * `SARA_RUNTIME_ENVIRONMENT`, but it is not set on every process — production Core does not carry

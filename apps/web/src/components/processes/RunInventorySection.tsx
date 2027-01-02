@@ -40,6 +40,7 @@ import {
 } from '@/lib/api/run-inventory'
 import { Field } from './ProcessCard'
 import styles from './processes.module.css'
+import { STAMP, formatDisplayStamp, formatDisplayStampParts } from '@/i18n/formats'
 
 /** Unknown is a bare question mark, never zero and never a dash. */
 const UNKNOWN = '?'
@@ -91,36 +92,25 @@ function useFormatters() {
   const locale = useLocale()
   return useMemo(() => {
     const number = new Intl.NumberFormat(locale)
-    const day = new Intl.DateTimeFormat(locale, { dateStyle: 'medium' })
-    const time = new Intl.DateTimeFormat(locale, { timeStyle: 'short' })
-    const full = new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' })
     const money = new Intl.NumberFormat(locale, {
       style: 'currency',
       currency: 'USD',
       minimumFractionDigits: 2,
       maximumFractionDigits: 4,
     })
-    const parse = (value: string | null): Date | null => {
-      if (!value) return null
-      const date = new Date(value)
-      return Number.isNaN(date.getTime()) ? null : date
-    }
+    const parts = (value: string | null, style: Intl.DateTimeFormatOptions) =>
+      value && !Number.isNaN(Date.parse(value))
+        ? formatDisplayStampParts(locale, value, undefined, { style, plain: true })
+        : null
     return {
       number: (value: number | null) => (value === null ? UNKNOWN : number.format(value)),
       /** Today as a time, any other day as a date: the cell answers "how long ago" at a glance. */
       when: (value: string | null): string | null => {
-        const date = parse(value)
-        if (!date) return null
-        return Date.now() - date.getTime() < 20 * 60 * 60 * 1000 ? time.format(date) : day.format(date)
+        const stamp = parts(value, STAMP.medium)
+        return stamp ? (stamp.today ? stamp.time : stamp.date) : null
       },
-      time: (value: string | null): string | null => {
-        const date = parse(value)
-        return date ? time.format(date) : null
-      },
-      full: (value: string | null): string | null => {
-        const date = parse(value)
-        return date ? full.format(date) : null
-      },
+      time: (value: string | null): string | null => parts(value, STAMP.clockShort)?.stamp ?? null,
+      full: (value: string | null): string | null => parts(value, STAMP.medium)?.stamp ?? null,
       money: (micros: number | null) => (micros === null ? UNKNOWN : money.format(micros / 1_000_000)),
     }
   }, [locale])
@@ -198,9 +188,6 @@ function EmailExtractionLimits({ entry, t, f }: { entry: RunInventoryEntry; t: T
   const [busy, setBusy] = useState(true)
   const [failed, setFailed] = useState(false)
   const [expanded, setExpanded] = useState<Record<string, boolean>>({})
-  const when = useMemo(() => new Intl.DateTimeFormat(locale, {
-    dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Vienna',
-  }), [locale])
   const load = useCallback(async (cursor?: string, signal?: AbortSignal) => {
     setBusy(true)
     setFailed(false)
@@ -248,7 +235,7 @@ function EmailExtractionLimits({ entry, t, f }: { entry: RunInventoryEntry; t: T
         {jobs.map(job => <AccordionItem key={job.id} value={job.id}>
           <AccordionTrigger description={job.status === 'available' && job.statement_count !== null
             ? t('extractionLimits.completed', { count: job.statement_count }) : t('extractionLimits.unavailable')}>
-            {job.source_title || t(`extractionLimits.${job.source_type}`)} · {when.format(new Date(job.completed_at))}
+            {job.source_title || t(`extractionLimits.${job.source_type}`)} · {formatDisplayStamp(locale, job.completed_at, undefined, { style: STAMP.medium, plain: true })}
           </AccordionTrigger>
           <AccordionContent>
             {job.status === 'available' ? <><p>{t('extractionLimits.sourceText')}</p>

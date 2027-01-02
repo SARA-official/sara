@@ -1,10 +1,10 @@
 'use client'
 
-import { DEFAULT_TIME_ZONE } from '@sara/contracts'
 import { useLocale, useTranslations } from 'next-intl'
 import type { ChatRunDetails, KnowledgeReceiptEntry } from '@/lib/api/chat-run-details'
 import { objectTypeCitationLabel } from '@/lib/knowledge/citation-labels'
 import styles from './KnowledgeReceipt.module.css'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 /** Receipts, not answer prose, are the only source of write counts. */
 export function knowledgeReceiptSummary(details: ChatRunDetails | null | undefined) {
@@ -55,12 +55,10 @@ function valueText(value: unknown): string | null {
 }
 
 function receiptDateFormatter(locale: string) {
-  return new Intl.DateTimeFormat(locale, {
-    timeZone: DEFAULT_TIME_ZONE, dateStyle: 'medium', timeStyle: 'short',
-  })
+  return { format: (value: Date) => formatDisplayStamp(locale, value, undefined, { style: STAMP.medium, plain: true }) }
 }
 
-function validityValues(from: string, until: string | null, format: Intl.DateTimeFormat) {
+function validityValues(from: string, until: string | null, format: ReturnType<typeof receiptDateFormatter>) {
   return {
     from: format.format(new Date(from)),
     endStyle: until === null ? 'withdrawal' : 'date',

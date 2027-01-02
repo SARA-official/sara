@@ -136,7 +136,7 @@ export function createDispatch(start: ChatStart, active: ActiveChat, broker: Cha
   return { messages, ask, quotes,
     /** Where the rounds of this turn begin in `messages`. */
     shownBefore: () => history.length + 1,
-    saveMemory: memory.save, thinkingText: async () => await thinking?.text() ?? null,
+    saveMemory: memory.save, keepRequest: memory.keep, dropRequest: memory.drop, requestsWritten: memory.written, thinkingText: async () => await thinking?.text() ?? null,
     /** Every thinking line so far is stored. To await before the run writes anything that must follow them, or ends. */
     linesStored: async () => { await lines } }
 }

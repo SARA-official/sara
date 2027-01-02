@@ -64,7 +64,7 @@ function readPolicyDatabase(environment, regular) {
   const target = parseTargetConfiguration(environment)
   if (regular) {
     if (environment.SARA_FOSS_PROFILE !== 'regular' || target.targetClass !== 'shared' ||
-        ['54322', '55322'].includes(target.port) || ['getsara.pro'].includes(target.host) || target.host.endsWith('.getsara.pro')) {
+        ['54322', '55322'].includes(target.port) || ['hosted-sara.example'].includes(target.host) || target.host.endsWith('.hosted-sara.example')) {
       reject('Use the explicit regular FOSS profile and its own Schema V1 database.')
     }
     let servingUrl

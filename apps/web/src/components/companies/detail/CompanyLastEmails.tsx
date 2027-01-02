@@ -13,6 +13,7 @@ import { useMailWindow } from '@/features/contacts/shared/MailWindow'
 import { PanelLoading } from './PanelParts'
 import panelStyles from './detail-panels.module.css'
 import styles from './company-details.module.css'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 const PREVIEW_SIZE = 3
 
@@ -126,7 +127,7 @@ function MailRows({ items, nested }: { items: CommunicationItem[]; nested?: bool
             <time
               className={panelStyles.rowMeta}
               dateTime={item.occurred_at}
-              title={format.dateTime(when, { dateStyle: 'medium', timeStyle: 'short' })}
+              title={formatDisplayStamp(null, when, undefined, { style: STAMP.medium, plain: true })}
             >
               {format.relativeTime(when, now)}
             </time>

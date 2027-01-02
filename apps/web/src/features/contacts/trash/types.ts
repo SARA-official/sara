@@ -1,5 +1,6 @@
 import type { ContactsV2TrashResponseSchema } from '@sara/contracts'
 import type { z } from 'zod'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 export type ContactsTrashRead = z.output<typeof ContactsV2TrashResponseSchema>
 export type ContactsTrashItem = NonNullable<ContactsTrashRead['data']>['items'][number]
@@ -60,7 +61,5 @@ export const defaultContactsTrashCopy: ContactsTrashCopy = {
 }
 
 export function formatServerDate(value: string, locale = 'en'): string {
-  return new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(
-    new Date(value)
-  )
+  return formatDisplayStamp(locale, value, undefined, { style: STAMP.medium, plain: true })
 }

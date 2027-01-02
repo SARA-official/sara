@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useFormatter, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import {
   Button,
   Checkbox,
@@ -29,6 +29,7 @@ import {
   type ReconcileSource,
 } from './composer-state'
 import styles from './composer.module.css'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 interface Props {
   /** Core's read of the send; absent while it loads or when it could not be read. */
@@ -80,7 +81,6 @@ export function ComposerDeliveryPanel({
   bare = false,
 }: Props) {
   const t = useTranslations('crm.contactsV2.compose')
-  const format = useFormatter()
   const state = status?.state ?? receiptState
   const [acknowledged, setAcknowledged] = useState(false)
   const commands = status?.commands
@@ -126,7 +126,7 @@ export function ComposerDeliveryPanel({
       <p role="status" className={styles.deliveryState} data-state={state}>
         {(bare || state === 'sent') && STATE_ICON[state] ? <SaraIcon name={STATE_ICON[state]!} size="md" decorative /> : null}
         {state === 'sent' && status?.sent_at
-          ? t('delivery.sentAt', { time: format.dateTime(new Date(status.sent_at), { timeStyle: 'short' }) })
+          ? t('delivery.sentAt', { time: formatDisplayStamp(null, status.sent_at, undefined, { style: STAMP.clockShort, plain: true }) })
           : counting
             ? remaining! > 0
               ? t('delivery.countdown', { count: remaining })
@@ -158,10 +158,7 @@ export function ComposerDeliveryPanel({
       {status?.state === 'failed' && status.retry_eligible && status.next_retry_at ? (
         <p className={styles.hint}>
           {t('nextRetry', {
-            time: format.dateTime(new Date(status.next_retry_at), {
-              dateStyle: 'short',
-              timeStyle: 'short',
-            }),
+            time: formatDisplayStamp(null, status.next_retry_at, undefined, { style: STAMP.short, plain: true }),
           })}
         </p>
       ) : null}

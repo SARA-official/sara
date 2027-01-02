@@ -11,19 +11,8 @@
  * mark the reply interrupted so it can be resumed manually. A completed session
  * refuses further attaches and ignores late deltas.
  *
- * ## Two tabs on one thread
- *
- * A session is created only by the tab that sends the turn, and `ownsTurn` records that. A second
- * tab open on the same thread never opens a stream of its own, so the two tabs cannot start
- * competing runs or interleave two drafts into one message. The observing tab sees the turn through
- * the shared read model: the persisted message and the thread's runtime events, which it picks up
- * from the query cache under `chatScreenQueryKeys`. Consequences, stated so they are not
- * rediscovered later: the observing tab shows no character-by-character draft, only progress and
- * then the finished reply; both tabs converge on the same persisted message because the backend
- * persists exactly one; a cancel from either tab cancels the shared run server-side and both tabs
- * observe the same terminal runtime event; and duplicate sends are prevented by the transport's
- * per-message `Idempotency-Key`, not by any cross-tab lock. There is no `BroadcastChannel` and no
- * leader election.
+ * A cold open can observe the actor's admitted turn. It uses the same session and
+ * the resume header, with no second message POST. The backend owns the run.
  */
 
 import type { ErrorCode } from '@sara/contracts'
@@ -133,8 +122,12 @@ export interface ChatStreamSessionState {
   threadId: string | null
   /** The user message this turn answers, and the key the server resumes against. */
   turnMessageId: string | null
-  /** True when this session issued the turn. A tab that only observes never opens a session. */
+  /** True when this session is responsible for a local send or its admitted turn on reopen. */
   ownsTurn: boolean
+  /** A cold attachment can yield to a real send. Transport retries of a send still own it. */
+  observing: boolean
+  /** Public text already shown while observing, until the transcript supplies its final row. */
+  previousDraft?: { question: string; text: string }
   /** In-flight assistant text. Cleared the moment the persisted message arrives. */
   draft: string
   /** Retained visible text is incomplete, never an authoritative completed reply. */
@@ -174,7 +167,7 @@ export type ChatStreamResumeOutcome =
 export interface ChatStreamSession {
   getState(): ChatStreamSessionState
   subscribe(listener: (state: ChatStreamSessionState) => void): () => void
-  /** Opens the turn. Refused while a turn is already in flight in this session. */
+  /** A new send takes over an observation. An in-flight send cannot be replaced. */
   start(request: ChatStreamRequest): Promise<boolean>
   /** Re-attaches to a run that was interrupted before it finished. */
   resume(acceptedMessageId?: string): Promise<ChatStreamResumeOutcome>
@@ -198,6 +191,8 @@ export interface ChatStreamSession {
   reconcilePersistedReply(message: ChatTransportMessageRow, tenantId: string): boolean
   /** Mark the first visible reply after the chat screen has had a chance to paint it. */
   markFirstTextRendered(): void
+  /** Release a read-only attachment on navigation. A local send retains its own lifetime. */
+  leaveObservation(): void
   /** Aborts the transport and marks the session cancelled. */
   cancel(): void
 }
@@ -239,6 +234,7 @@ function initialState(): ChatStreamSessionState {
     threadId: null,
     turnMessageId: null,
     ownsTurn: false,
+    observing: false,
     draft: '',
     partialDraft: false,
     reasoningDraft: '',
@@ -256,7 +252,7 @@ function initialState(): ChatStreamSessionState {
 function lastBackendFailure(events: readonly ChatRuntimeEventView[]): ChatRuntimeEventView | null {
   const ordered = orderRuntimeEvents(events)
   for (let index = ordered.length - 1; index >= 0; index -= 1) {
-    if (ordered[index].phase === 'errored') return ordered[index]
+    if (ordered[index].phase === 'errored' && !ordered[index].params.read_number) return ordered[index]
   }
   return null
 }
@@ -278,6 +274,7 @@ export function createChatStreamSession(options: ChatStreamSessionOptions = {}):
   let runScope: Pick<ChatReplyDeltaEvent, 'session_id' | 'run_id'> | null = null
   let streams: Partial<Record<Channel, string>> = {}
   let replyTenantId: string | null = null
+  let replyActorId: string | null = null
   let replyTurnId: string | null = null
   let replyStopped = false
   let terminalStreamFailure = false
@@ -604,7 +601,12 @@ export function createChatStreamSession(options: ChatStreamSessionOptions = {}):
         },
         onConnected: () => {
           triesToReconnect = 0
-          if (isCurrent() && state.reconnecting) publish({ reconnecting: false })
+          if (!isCurrent()) return
+          // Every socket replays active reads, even for background turns without a preflight.
+          const history = state.runtimeEvents.filter(event => !event.params.read_number || event.phase !== 'started')
+          if (state.reconnecting || history.length !== state.runtimeEvents.length) {
+            publish({ reconnecting: false, runtimeEvents: history })
+          }
         },
         abortSignal: activeAbort.signal,
       })
@@ -633,22 +635,24 @@ export function createChatStreamSession(options: ChatStreamSessionOptions = {}):
    * Awaiting the transport is what guarantees one request at a time.
    */
   const attachUntilSettled = async (resumeActiveRun = false) => {
-    const timing = clientTiming
+    // Observations have no timing sample. Their request remains stable across reattachments.
+    const identity = clientTiming ?? request
+    const sameTurn = () => (clientTiming ?? request) === identity
     await invoke(resumeActiveRun)
 
-    while (clientTiming === timing && awaitsBackgroundReply() &&
+    while (sameTurn() && awaitsBackgroundReply() &&
         state.backgroundReattachCount < BACKGROUND_REATTACH_LIMIT) {
       publish({ backgroundReattachCount: state.backgroundReattachCount + 1 })
       await delay(BACKGROUND_REATTACH_DELAY_MS)
       // A cancel, an error or a reply that landed during the wait ends the turn its own way.
-      if (clientTiming !== timing || state.phase !== 'resuming' || state.answerStored) return
+      if (!sameTurn() || state.phase !== 'resuming' || state.answerStored) return
       await invoke(true)
     }
 
     /* Out of attaches with the run still going. Interrupted, not completed: the reader is told the
        answer did not arrive, and `resume()` — which only acts on an interrupted turn — can ask
        again. Claiming completion here would repeat the defect this loop exists to fix. */
-    if (clientTiming === timing && awaitsBackgroundReply()) {
+    if (sameTurn() && awaitsBackgroundReply()) {
       publish({ phase: 'interrupted', error: buildError(null) })
     }
   }
@@ -664,14 +668,20 @@ export function createChatStreamSession(options: ChatStreamSessionOptions = {}):
     },
 
     async start(nextRequest) {
-      if (IN_FLIGHT_PHASES.includes(state.phase)) return false
+      const observing = nextRequest.resume_active_run === true
+      if (IN_FLIGHT_PHASES.includes(state.phase) && (!state.observing || observing)) return false
+      const owner = options.getTimingOwner?.() ?? null
+      const previousDraft = state.observing && !observing && state.threadId === nextRequest.threadId &&
+        state.turnMessageId && state.draft && owner && replyTenantId === owner.tenantId && replyActorId === owner.actorId
+        ? { question: state.turnMessageId, text: state.draft } : undefined
+      if (state.observing) closeTransport()
 
       if (clientTiming) reportClientTiming(clientTiming)
       transportGeneration += 1
       request = nextRequest
-      clientTiming = {
+      clientTiming = observing ? null : {
         submittedAt: performance.now(),
-        owner: options.getTimingOwner?.() ?? null,
+        owner,
         messageRequestKey: nextRequest.message_request_key,
         firstAcceptedChannel: null,
         firstTextSource: null,
@@ -687,7 +697,8 @@ export function createChatStreamSession(options: ChatStreamSessionOptions = {}):
       storedFinalId = null
       runScope = null
       streams = {}
-      replyTenantId = clientTiming.owner?.tenantId ?? null
+      replyTenantId = owner?.tenantId ?? null
+      replyActorId = owner?.actorId ?? null
       replyTurnId = null
       replyStopped = false
       state = {
@@ -696,6 +707,8 @@ export function createChatStreamSession(options: ChatStreamSessionOptions = {}):
         threadId: nextRequest.threadId,
         turnMessageId: nextRequest.message_id ?? null,
         ownsTurn: true,
+        observing,
+        previousDraft,
       }
       for (const listener of listeners) listener(state)
 
@@ -765,8 +778,17 @@ export function createChatStreamSession(options: ChatStreamSessionOptions = {}):
     },
 
     reconcilePersistedReply(message, tenantId) {
+      // Once the saved row replaces the previous prefix, a later removal must never revive it.
+      if (state.previousDraft && tenantId === replyTenantId && message.thread_id === state.threadId &&
+          message.chat_turn_user_message_id === state.previousDraft.question &&
+          message.role === 'assistant' && message.semantic_type !== 'understanding') {
+        publish({ previousDraft: undefined })
+      }
       if (!state.ownsTurn || !state.turnMessageId || message.thread_id !== state.threadId ||
-          message.role !== 'assistant' || (message.semantic_type !== 'plain' && message.id !== storedFinalId) ||
+          // A run that ended without words of the model ends in a line of the system.
+          (message.role !== 'assistant' && !(message.role === 'system' && message.semantic_type === 'error_notice' &&
+            message.id === storedFinalId)) ||
+          (message.semantic_type !== 'plain' && message.id !== storedFinalId) ||
           message.chat_turn_user_message_id !== state.turnMessageId ||
           typeof message.chat_turn_id !== 'string' || !message.chat_turn_id.trim() ||
           typeof message.id !== 'string' || !message.id.trim() || message.id.startsWith('pending-') ||
@@ -795,6 +817,16 @@ export function createChatStreamSession(options: ChatStreamSessionOptions = {}):
       clientTiming.firstTextRenderedMs = performance.now() - clientTiming.submittedAt
       // Reconnects after the first paint still belong to this turn's one report.
       if (TERMINAL_PHASES.includes(state.phase)) reportClientTiming(clientTiming)
+    },
+
+    leaveObservation() {
+      if (state.previousDraft) publish({ previousDraft: undefined })
+      if (!request?.resume_active_run) return
+      closeTransport()
+      request = null
+      clientTiming?.visibilityCleanup?.()
+      clientTiming = null
+      publish(initialState())
     },
 
     cancel() {

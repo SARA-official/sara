@@ -22,6 +22,7 @@ import {
   type AgentRuntimeRunListStatus,
 } from '@/lib/api/agent-runtime'
 import { LoadingRows, OperationsPage, SelectField, ops } from '../../_parts/OperationsParts'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 type SourceFilter = 'all' | 'chat' | 'task' | 'chore' | 'research'
 type StatusFilter = 'all' | AgentRuntimeRunListStatus
@@ -33,7 +34,7 @@ function formatTimestamp(value: string | null) {
   const date = new Date(value)
   return Number.isNaN(date.getTime())
     ? value
-    : new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'medium' }).format(date)
+    : formatDisplayStamp(null, date, undefined, { style: STAMP.mediumSeconds })
 }
 
 function formatDuration(milliseconds: number) {

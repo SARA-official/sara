@@ -89,15 +89,15 @@ const nextConfig = {
   // address again means adding it here, which Next.js announces as a blocked origin
   // rather than failing silently.
   allowedDevOrigins: [
-    'app.getsara.pro',
-    'api.getsara.pro',
-    'board.getsara.pro',
-    'demo.getsara.pro',
+    'app.hosted-sara.example',
+    'api.hosted-sara.example',
+    'board.hosted-sara.example',
+    'demo.hosted-sara.example',
     'localhost:3000',
     '127.0.0.1:3000',
-    'https://app.getsara.pro',
-    'https://api.getsara.pro',
-    'https://demo.getsara.pro',
+    'https://app.hosted-sara.example',
+    'https://api.hosted-sara.example',
+    'https://demo.hosted-sara.example',
     'http://localhost:3000',
     'http://127.0.0.1:3000',
   ],

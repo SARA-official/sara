@@ -2,7 +2,7 @@
 
 import { useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { useFormatter, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import { useQueryClient } from '@tanstack/react-query'
 import {
   deleteContactsV2,
@@ -13,7 +13,8 @@ import {
 import { invalidateContactsV2 } from '@/lib/queries/contacts'
 import { toast } from '@/lib/toast'
 import { DeleteContactDialog } from '../../editors/DeleteContactDialog'
-import { contactLifecycleFailureKey, lifecycleInstantFormat } from './lifecycle-model'
+import { contactLifecycleFailureKey } from './lifecycle-model'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 interface Props {
   read: ContactsV2DetailRead
@@ -35,7 +36,6 @@ interface TrashedState {
  */
 export function ContactDeleteFlow({ read, returnHref, open, onOpenChange }: Props) {
   const t = useTranslations('crm.contactsV2.lifecycle2')
-  const format = useFormatter()
   const router = useRouter()
   const queryClient = useQueryClient()
   const [trashed, setTrashed] = useState<TrashedState | null>(null)
@@ -86,7 +86,7 @@ export function ContactDeleteFlow({ read, returnHref, open, onOpenChange }: Prop
   const trashedNote = trashed?.purgeAt
     ? t('trashedUntil', {
         name: contact.display_name,
-        purgeAt: format.dateTime(new Date(trashed.purgeAt), lifecycleInstantFormat),
+        purgeAt: formatDisplayStamp(null, trashed.purgeAt, undefined, { style: STAMP.long, plain: true }),
       })
     : t('trashedNoDeadline', { name: contact.display_name })
 

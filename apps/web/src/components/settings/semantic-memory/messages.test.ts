@@ -94,13 +94,10 @@ describe('settings.semanticMemory messages', () => {
     )
   })
 
-  it('formats timestamps with the active-locale formatter and reports absence as null', () => {
-    const formatter = {
-      dateTime: (value: Date, options?: Intl.DateTimeFormatOptions) =>
-        new Intl.DateTimeFormat('de-DE', options).format(value),
-    }
-    expect(formatDateTime(formatter, '2026-08-08T09:15:00.000Z')).toMatch(/08\.08\.2026/u)
-    expect(formatDateTime(formatter, null)).toBeNull()
-    expect(formatDateTime(formatter, 'not-a-date')).toBeNull()
+  it('formats timestamps as stamps and reports absence as null', () => {
+    document.documentElement.lang = 'de'
+    expect(formatDateTime('2026-08-08T09:15:00.000Z')).toMatch(/08\.08\.2026/u)
+    expect(formatDateTime(null)).toBeNull()
+    expect(formatDateTime('not-a-date')).toBeNull()
   })
 })

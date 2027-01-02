@@ -6,6 +6,7 @@ import { Button, Card, Skeleton, toast } from '@/design-system'
 import { listWikiRevisionPage, newWikiRequestId, revertWikiRevision } from '@/lib/api/object-wiki'
 import type { ObjectWikiPage, WikiRevision } from '@sara/contracts'
 import styles from './knowledge.module.css'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 export function ObjectWikiEditorYours({
   page,
@@ -124,7 +125,7 @@ export function ObjectWikiEditorYours({
             </p>
             <p className={`${styles.meta} mt-1 text-sara-color-text-muted`}>
               {t(`historyAction.${revision.action}`)} · {t(`historyStatus.${revision.status}`)} ·{' '}
-              {new Date(revision.created_at).toLocaleString()}
+              {formatDisplayStamp(null, revision.created_at, undefined, { style: STAMP.full })}
             </p>
             {canRestore ? (
               <Button

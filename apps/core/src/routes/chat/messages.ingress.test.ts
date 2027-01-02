@@ -100,7 +100,7 @@ describe('committed user-message ingress before synchronous arrival', () => {
       return result()
     })
     const log = vi.spyOn(console, 'info').mockImplementation(() => undefined)
-    const headers = { host: 'demo.getsara.pro', 'idempotency-key': 'ingress-key-example' }
+    const headers = { host: 'demo.hosted-sara.example', 'idempotency-key': 'ingress-key-example' }
     const payload = { content: message.content }
     const accept = async (pending: Promise<any>) => {
       const response = await pending

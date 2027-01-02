@@ -6,6 +6,7 @@ import { SettingsGroup } from '@/components/settings/shared/SettingsControls'
 import { Alert, Button, Skeleton, StatTile } from '@/design-system'
 import { getUploadQuotaUsage, type UploadQuotaUsage } from './api'
 import styles from './upload-limits.module.css'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 interface UploadQuotaUsageCardProps {
   initialUsage?: UploadQuotaUsage | null
@@ -150,7 +151,7 @@ export function UploadQuotaUsageCard({
             </div>
             <p className={styles.note}>
               {t('measuredNote', {
-                datetime: new Date(snapshot.measuredAt).toLocaleString(locale),
+                datetime: formatDisplayStamp(locale, snapshot.measuredAt, undefined, { style: STAMP.full, plain: true }),
               })}
             </p>
           </>

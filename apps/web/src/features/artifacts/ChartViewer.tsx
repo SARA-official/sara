@@ -43,7 +43,7 @@ import {
 import { Button, SegmentedControl, Skeleton } from '@/design-system'
 import { formatFileSize } from '@/lib/file-size'
 import { DEFAULT_UI_LOCALE, isUiLocale, type UiLocale } from '@/i18n/config'
-import { formatDisplayDate, formatDisplayTime } from '@/i18n/formats'
+import { formatDisplayStamp } from '@/i18n/formats'
 import {
   ARTIFACT_FORMAT_LABEL,
   type ArtifactOutputSlot,
@@ -423,7 +423,7 @@ function RevisionFacts({
       {created === null ? null : (
         <>
           <dt>{t('artifact.details.createdAt')}</dt>
-          <dd>{`${formatDisplayDate(locale, created)} · ${formatDisplayTime(locale, created)}`}</dd>
+          <dd>{formatDisplayStamp(locale, created, undefined, { separator: ' · ' })}</dd>
         </>
       )}
     </dl>

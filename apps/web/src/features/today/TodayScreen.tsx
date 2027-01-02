@@ -4,8 +4,7 @@ import Link from 'next/link'
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type UIEvent } from 'react'
 import { useLocale, useTranslations } from 'next-intl'
 import type { TodayEditorialRun } from '@sara/contracts'
-import type { UiLocale } from '@sara/contracts/src/locale'
-import { formatDisplayDate, formatDisplayTime } from '@/i18n/formats'
+import { formatDisplayStamp, formats } from '@/i18n/formats'
 
 import { useQueryClient } from '@tanstack/react-query'
 import { dismissNotification, reopenNotification } from '@/lib/api/notifications'
@@ -177,8 +176,7 @@ export function TodayScreen({ page, bootstrap, mailPreview = null, initialRail, 
       ? Date.parse(deferredEdition.nextDueAt) <= Date.parse(nowIso) + 60_000
         ? t('stand.deferral.dueNextCycle')
         : t('stand.deferral.retryAt', {
-          date: formatDisplayDate(locale as UiLocale, deferredEdition.nextDueAt, 'weekday', 'Europe/Vienna'),
-          time: formatDisplayTime(locale as UiLocale, deferredEdition.nextDueAt, 'Europe/Vienna'),
+          stamp: formatDisplayStamp(locale, deferredEdition.nextDueAt, undefined, { style: formats.dateTime.weekday, separator: ', ' }),
         })
       : t('stand.deferral.startUnknown'),
     t(`stand.deferral.${deferredEdition.condition}`),
@@ -197,8 +195,7 @@ export function TodayScreen({ page, bootstrap, mailPreview = null, initialRail, 
     return nextWorkdayStartIso(hours?.from, deferZone)
   }, [preferences, deferZone])
   const deferLabel = deferUntil ? t('item.laterAt', {
-    date: formatDisplayDate(locale as UiLocale, deferUntil, 'weekday', deferZone),
-    time: formatDisplayTime(locale as UiLocale, deferUntil, deferZone),
+    stamp: formatDisplayStamp(locale, deferUntil, deferZone, { style: formats.dateTime.weekday, separator: ', ' }),
   }) : t('item.laterUnset')
   const editorialHead = useMemo(() => resolveEditorialHead(data.editorial_greeting, data.editorial_intro), [data.editorial_greeting, data.editorial_intro])
   const reusedGreetingIsStale = useMemo(() => {
@@ -227,8 +224,7 @@ export function TodayScreen({ page, bootstrap, mailPreview = null, initialRail, 
     : overview === 'preparing' || requestingOverview ? t('stand.preparingOverview')
     : overview && response?.editorial_run?.state === 'failed' ? t('stand.overviewFailed')
     : !response?.refreshing ? undefined : refreshingSince ? t('stand.refreshing', {
-    date: formatDisplayDate(locale as UiLocale, refreshingSince, 'weekday', 'Europe/Vienna'),
-    time: formatDisplayTime(locale as UiLocale, refreshingSince, 'Europe/Vienna'),
+    stamp: formatDisplayStamp(locale, refreshingSince, undefined, { style: formats.dateTime.weekday, separator: ', ' }),
   }) : t('stand.pending')
   const [expanded, setExpanded] = useState<ReadonlySet<TodayBriefSectionKey>>(new Set())
   const [closed, setClosed] = useState(false)
@@ -551,8 +547,7 @@ export function TodayScreen({ page, bootstrap, mailPreview = null, initialRail, 
                     ) : !unread && (editorialAsOf || greetingStandNote || refreshingLine || overview) ? <div className={styles.standRow}>
                       <StandInfo parts={[]} asOf={editorialAsOf} inline={refreshingLine} note={greetingStandNote} className={styles.stand}>
                         {editorialAsOf ? t('stand.editionAt', {
-                          date: formatDisplayDate(locale as UiLocale, editorialAsOf, 'long', 'Europe/Vienna'),
-                          time: formatDisplayTime(locale as UiLocale, editorialAsOf, 'Europe/Vienna'),
+                          stamp: formatDisplayStamp(locale, editorialAsOf, undefined, { style: formats.dateTime.long, separator: ', ' }),
                         }) : null}
                       </StandInfo>
                       {overview && overview !== 'no_model' && response?.state !== 'pending' && (

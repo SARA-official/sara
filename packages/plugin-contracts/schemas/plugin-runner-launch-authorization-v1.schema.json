@@ -39,7 +39,7 @@
       "type": "string"
     }
   },
-  "$id": "https://getsara.pro/schemas/plugin-runner-launch-authorization-v1.schema.json",
+  "$id": "urn:sara:plugin:runner-launch-authorization:v1",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
   "properties": {

@@ -29,6 +29,7 @@ import {
   Textarea,
 } from '@/design-system'
 import styles from './page.module.css'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 type Item = {
   index: number
   video_id: string
@@ -398,7 +399,7 @@ export default function YouTubeIntelligencePage() {
                 key={h.id}
                 selected={h.id === runId}
                 divider={index === history.length - 1 ? 'none' : 'line'}
-                title={`${new Date(h.created_at).toLocaleString()} · ${h.video_count} Videos`}
+                title={`${formatDisplayStamp(null, h.created_at, undefined, { style: STAMP.full })} · ${h.video_count} Videos`}
                 trailing={statusBadge(h.status)}
                 onClick={() => selectRun(h.id)}
               />
@@ -415,7 +416,7 @@ export default function YouTubeIntelligencePage() {
           {run.planner_status === 'waiting_for_background' && (
             <p className={styles.note}>
               {run.resume_at
-                ? `Fortsetzung geplant für ${new Date(run.resume_at).toLocaleString()}.`
+                ? `Fortsetzung geplant für ${formatDisplayStamp(null, run.resume_at, undefined, { style: STAMP.full })}.`
                 : 'Endzeit der Wartephase derzeit nicht verfügbar.'}
             </p>
           )}

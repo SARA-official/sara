@@ -789,7 +789,7 @@ export function InboundEmailExpertPreviewDrawer({
                           data-selected={selectedRow || undefined}
                         >
                           <span className={styles.previewDate}>
-                            {formatDateTime(format, row.received_at) ?? t('advanced.notRecorded')}
+                            {formatDateTime(row.received_at) ?? t('advanced.notRecorded')}
                           </span>
                           <span className={styles.previewCut}>
                             {senderLabel(row, t('overview.unknownSender'))}

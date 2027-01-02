@@ -30,6 +30,7 @@ import { CommunicationTransparencyCard } from './CommunicationTransparencyCard'
 
 import { DashboardFrame } from './DashboardFrame'
 import styles from './dashboard.module.css'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 function formatNumber(value: number): string {
   return new Intl.NumberFormat().format(value)
@@ -53,7 +54,7 @@ function formatTimestamp(value: string | null): string {
   if (!value) return '-'
   const parsed = new Date(value)
   if (Number.isNaN(parsed.getTime())) return value
-  return parsed.toLocaleString()
+  return formatDisplayStamp(null, parsed, undefined, { style: STAMP.full })
 }
 
 /** — see `resolveSyncRunProgress`: a percentage needs a real expected total. */

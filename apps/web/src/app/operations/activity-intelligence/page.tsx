@@ -27,11 +27,12 @@ import {
   type ActivityQualitySummary,
 } from '@/lib/api/activity-intelligence'
 import { JsonBlock, LoadingRows, MetricGrid, OperationsPage, ops } from '../_parts/OperationsParts'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 function formatDateTime(value: string): string {
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return value
-  return date.toLocaleString()
+  return formatDisplayStamp(null, date, undefined, { style: STAMP.full })
 }
 
 function formatDuration(value: number | null): string {

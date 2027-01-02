@@ -302,3 +302,27 @@ it('says why a call failed only in sentences of the product, and never repeats a
   expect(told('unheard_of', { error_code: 'SOMETHING_ELSE', message: secret })).toBe('This call failed (SOMETHING_ELSE). Its details are not shown here. Do not guess. Check the present state with workspace_read. Do not repeat a write.')
   expect(ownFailureReason('workspace_read', {}, undefined)).toBeUndefined()
 })
+
+it('shows a failed call again only where its words are the product’s and no right is in it', async () => {
+  const { failureInOwnWords } = await import('./ownFailureReason')
+  const refusal = { error_code: 'SCHEMA_VALIDATION_FAILED', message: 'coverage_goal: received string; expected a declared field.', detected: { argument_refusal: true } }
+  expect(failureInOwnWords({ domain: 'note' }, refusal)).toBe(true)
+  expect(failureInOwnWords({}, { error_code: 'TOOL_NOT_OFFERED' })).toBe(true)
+  expect(failureInOwnWords({ operation: 'data.query' }, refusal)).toBe(false)
+  expect(failureInOwnWords({}, { ...refusal, detected: { argument_refusal: true, model_visible_identifier_candidates: ['task:x'] } })).toBe(false)
+  // A code alone says nothing about who wrote the words beside it.
+  expect(failureInOwnWords({}, { error_code: 'SCHEMA_VALIDATION_FAILED', message: 'Quoted from a record: Quince' })).toBe(false)
+  for (const error_code of ['NOT_FOUND', 'SDK_SOURCE_NOT_AUTHORIZED', 'POLICY_DENIED', 'UPSTREAM_ERROR', 'STALE_CONTEXT'])
+    expect(failureInOwnWords({}, { ...refusal, error_code }), error_code).toBe(false)
+})
+
+it('decides about a failed program by the receipt of what it had read, as about a finished one', async () => {
+  const { compactedStepSources } = await import('../../../services/chat/ChatCompactedToolResultAuthority')
+  const step = { id: id(9), tool_key: 'code.run', input_json: {}, result_status: 'error',
+    result_json: { tool_result: JSON.stringify({ error_code: 'incomplete_read', message: 'Quince' }) } }
+  const read = 'task:' + id(8)
+  const proven = await compactedStepSources({} as never, { ...scope, threadId: scope.conversationId }, [step], new Map([[id(9), { sourceRefs: [read] }]]), true)
+  expect([...proven.sources.get(id(9))!]).toEqual([read])
+  const unproven = await compactedStepSources({} as never, { ...scope, threadId: scope.conversationId }, [step], new Map(), true)
+  expect(unproven.sources.has(id(9))).toBe(false)
+})

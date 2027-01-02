@@ -4,6 +4,7 @@
 import { sql, type Kysely } from 'kysely'
 import type { Database } from '../../config/database'
 import { COMPANION_CONTEXT_KEY } from '../../services/chat/ChatContextNoticeKeys'
+import { runEndNotice } from './runEndNotice'
 import { withheldChatSource, withdrawnFeedback, type ChatSourceKey } from './chatSource'
 
 export type TurnWrite = { tool: string; status: string; result: string; receipt: string | null; input: unknown; retracted?: boolean }
@@ -23,10 +24,13 @@ const openMessage = (message: 'q' | 'f' | 'm', tenantId: string, userId: string)
 const unansweredFields = sql`SELECT p.id, q.id AS message_id, q.created_at AS asked_at, p.completed_at, p.status,
              CASE WHEN ${withdrawnFeedback('p')} THEN 'owner_feedback_withdrawn' ELSE p.terminal_reason END AS terminal_reason,
              p.requested_by_user_id, p.final_message_id,
-             f.message_key, f.message_params, CASE WHEN f.semantic_type = 'error_notice' THEN f.content END AS content`
+             f.id AS notice_id, f.message_key, f.message_params, CASE WHEN f.semantic_type = 'error_notice' THEN f.content END AS content`
 const unansweredMessages = (tenantId: string, actorId: string) => sql`
       JOIN public.chat_messages q ON q.id = p.user_message_id AND q.thread_id = p.thread_id AND ${openMessage('q', tenantId, actorId)}
-      LEFT JOIN public.chat_messages f ON f.id = p.final_message_id AND f.thread_id = p.thread_id AND ${openMessage('f', tenantId, actorId)}`
+      -- The line that ended the turn, else the message the turn ended with.
+      LEFT JOIN public.chat_messages f ON f.id = coalesce((SELECT n.id FROM public.chat_messages n
+          WHERE n.chat_turn_id = p.id AND n.thread_id = p.thread_id AND ${runEndNotice('n')} ORDER BY n.created_at DESC LIMIT 1), p.final_message_id)
+        AND f.thread_id = p.thread_id AND ${openMessage('f', tenantId, actorId)}`
 
 // The click's count cannot say which save was withdrawn. Bind the exact AU7 request and its completed transition.
 const retractedSave = sql`CASE WHEN u.terminal_reason = 'owner_feedback_withdrawn'
@@ -76,6 +80,8 @@ export async function readSinceAnswer(db: Kysely<Database>, key: ChatSourceKey, 
       LEFT JOIN public.chat_messages f ON f.id = p.final_message_id AND f.thread_id = p.thread_id
       LEFT JOIN public.agent_session_run r ON r.id = f.agent_session_run_id AND r.tenant_id = p.tenant_id AND r.chat_turn_id = p.id
       WHERE p.status = 'completed' AND f.semantic_type = 'plain'
+        -- Under a failure the words are only a beginning, no answer.
+        AND NOT EXISTS (SELECT FROM public.chat_messages n WHERE n.chat_turn_id = p.id AND n.thread_id = p.thread_id AND ${runEndNotice('n')})
       ORDER BY p.created_at DESC, p.id DESC LIMIT 1
     ), border AS MATERIALIZED (
       SELECT coalesce(greatest((SELECT at FROM answered), max(b.created_at)), '-infinity') AS at
@@ -126,7 +132,7 @@ export async function readSinceAnswer(db: Kysely<Database>, key: ChatSourceKey, 
           -- The page a message was written on is shown with that message, and a wake is the message of its own turn.
           AND NOT (m.message_key IS NOT DISTINCT FROM ${COMPANION_CONTEXT_KEY} AND m.message_params #>> '{companion_context,send_bound}' IS NOT DISTINCT FROM 'true')
           AND NOT EXISTS (SELECT FROM public.chat_turn x WHERE x.tenant_id = a.tenant_id AND x.user_message_id = m.id)
-          AND NOT EXISTS (SELECT FROM unanswered u WHERE u.final_message_id = m.id)) AS notices,
+          AND NOT EXISTS (SELECT FROM unanswered u WHERE u.final_message_id = m.id OR u.notice_id = m.id)) AS notices,
       (SELECT jsonb_build_object('startedAt', p.created_at, 'endedAt', p.completed_at, 'status', p.status,
           'totalMs', round(extract(epoch FROM p.completed_at - p.created_at) * 1000),
           'modelMs', model.ms, 'modelRequests', model.requests, 'readMs', steps.read_ms, 'reads', steps.reads,

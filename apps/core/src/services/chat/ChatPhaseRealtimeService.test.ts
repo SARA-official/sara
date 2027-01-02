@@ -93,3 +93,26 @@ describe('chat phase realtime hub', () => {
     expect(listener).not.toHaveBeenCalled()
   })
 })
+
+it('replays only for the actor even without a source ID and expires orphaned reads', () => {
+  vi.useFakeTimers()
+  try {
+    const hub = new ChatPhaseRealtimeHub(100)
+    const read = event({ read: { userId: 'actor', runId: 'run', number: 1 }, createdAt: new Date().toISOString() })
+    const actor = { ...scope, userId: 'actor', sourceMessageId: null }
+    const replay = (target = actor) => {
+      const events: ChatPhaseRealtimeEvent[] = []
+      hub.subscribe(target, e => events.push(e))()
+      return events.filter(e => e.read)
+    }
+    hub.publish(read)
+    expect(replay()).toEqual([read])
+    expect(replay({ ...actor, userId: 'other' })).toEqual([])
+    vi.advanceTimersByTime(101)
+    expect(replay()).toEqual([])
+    hub.publish({ ...read, createdAt: new Date().toISOString() })
+    expect(replay()).toHaveLength(1)
+    hub.publish(event({ toolName: 'chat_message_create', createdAt: new Date().toISOString() }))
+    expect(replay()).toEqual([])
+  } finally { vi.useRealTimers() }
+})

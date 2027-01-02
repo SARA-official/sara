@@ -48,7 +48,7 @@ describe('Demo version in Settings', () => {
   beforeEach(() => {
     vi.useFakeTimers()
     vi.setSystemTime(new Date('2026-12-29T13:24:00.000Z'))
-    vi.stubEnv('SARA_WEB_RELEASE_HOST', 'demo.getsara.pro')
+    vi.stubEnv('SARA_WEB_RELEASE_HOST', 'demo.hosted-sara.example')
     vi.stubEnv('BUILD_COMMIT', sha)
     origin.mockReturnValue('http://127.0.0.1:3121')
     files(record)
@@ -105,7 +105,7 @@ describe('Demo version in Settings', () => {
   })
 
   it('judges the chat by the backend and takes another Web of Stable, or an older background worker, for what it is', async () => {
-    vi.stubEnv('SARA_WEB_RELEASE_HOST', 'dev.getsara.pro')
+    vi.stubEnv('SARA_WEB_RELEASE_HOST', 'dev.hosted-sara.example')
     vi.stubEnv('BUILD_COMMIT', other)
     vi.stubEnv('SARA_WEB_BUILD_SLOT', 'demo-' + other)
     readFile.mockImplementation(async (path: string) => path.endsWith('/BUILD_ID') ? 'complete' : path.endsWith('/current.json') ? JSON.stringify(current)
@@ -127,7 +127,7 @@ describe('Demo version in Settings', () => {
   })
 
   it('requires the complete active slot on Stable', async () => {
-    vi.stubEnv('SARA_WEB_RELEASE_HOST', 'dev.getsara.pro')
+    vi.stubEnv('SARA_WEB_RELEASE_HOST', 'dev.hosted-sara.example')
     vi.stubEnv('SARA_WEB_BUILD_SLOT', 'demo-' + sha)
     origin.mockReturnValue('http://127.0.0.1:3122')
     files(record, '')
@@ -137,7 +137,7 @@ describe('Demo version in Settings', () => {
   })
 
   it('does not read release files or health outside Demo', async () => {
-    vi.stubEnv('SARA_WEB_RELEASE_HOST', 'app.getsara.pro')
+    vi.stubEnv('SARA_WEB_RELEASE_HOST', 'app.hosted-sara.example')
     expect(await getSettingsReleaseMetadata()).toBeUndefined()
     expect(readFile).not.toHaveBeenCalled()
     expect(fetch).not.toHaveBeenCalled()

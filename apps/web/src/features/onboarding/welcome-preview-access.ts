@@ -3,7 +3,7 @@ import 'server-only'
 import { headers } from 'next/headers'
 import { getCurrentUser } from '@/lib/supabase/server'
 
-const demoOrigin = 'https://demo.getsara.pro'
+const demoOrigin = 'https://demo.hosted-sara.example'
 export const onboardingPreviewReturnPath = '/settings/routes'
 
 export async function canOpenWelcomePreview(): Promise<boolean> {

@@ -5,20 +5,19 @@
  */
 
 import Link from 'next/link'
-import { useFormatter } from 'next-intl'
 import { Badge, PanelCard } from '@/design-system'
 import { employeeStatusTone } from '../status'
 import styles from '../employees.module.css'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 interface OverviewTabProps {
   agent: any
 }
 
 export function OverviewTab({ agent }: OverviewTabProps) {
-  const format = useFormatter()
   // Locale and time zone of the app, so the server and the browser write the same text.
   const formatTimestamp = (value: string) =>
-    format.dateTime(new Date(value), { dateStyle: 'medium', timeStyle: 'medium' })
+    formatDisplayStamp(null, value, undefined, { style: STAMP.mediumSeconds, plain: true })
   const roleDescriptions: Record<string, string> = {
     executive: 'Reviews and approves decisions',
     planner: 'Creates plans and strategies',

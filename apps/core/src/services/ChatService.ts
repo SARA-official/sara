@@ -52,6 +52,7 @@ import { wrapPastedBlocks } from './chat/pastedBlocks'
 import {
   chatSourceOmissionMessageParams,
   chatSourceStatusNoticeMessageParams,
+  chatServerReplyParams,
   loadChatSourceOmissions,
   projectChatSourceOmissionsToContent,
 } from './chat/chatSemanticMessages'
@@ -2384,6 +2385,7 @@ export class ChatService {
     if (data.role === 'assistant' && replyAuthority?.sourceStatusNotice && data.content !== null) {
       Object.assign(messageParams, chatSourceStatusNoticeMessageParams(replyAuthority.sourceStatusNotice))
     }
+    if (data.role === 'assistant') Object.assign(messageParams, chatServerReplyParams(replyAuthority))
     if (options?.operationalNoticeKey) {
       if (data.role !== 'system') throw new Error('Operational notices require the system role.')
       messageParams.operational_notice_key = options.operationalNoticeKey

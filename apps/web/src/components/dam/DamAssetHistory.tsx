@@ -1,6 +1,6 @@
 'use client'
 
-import { useFormatter, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import { useQuery } from '@tanstack/react-query'
 import {
   AccordionContent,
@@ -12,6 +12,7 @@ import {
 import { assetsAPI, isLinkableEntityType, type AssetHistoryEntry } from '@/lib/api/assets'
 import { DamLoading } from './DamLoading'
 import styles from './DamDetailInspector.module.css'
+import { formatDisplayStamp } from '@/i18n/formats'
 
 /** Plain words for the recorded actions (never the raw action code). */
 const HISTORY_ACTION_KEYS: Record<
@@ -35,7 +36,6 @@ const HISTORY_ACTION_KEYS: Record<
  */
 export function DamAssetHistory({ assetId, open }: { assetId: string; open: boolean }) {
   const t = useTranslations('dam')
-  const format = useFormatter()
   const history = useQuery({
     queryKey: ['dam-asset-history', assetId],
     queryFn: () => assetsAPI.getHistory(assetId),
@@ -87,12 +87,7 @@ export function DamAssetHistory({ assetId, open }: { assetId: string; open: bool
                   ) : null}
                 </span>
                 <time dateTime={entry.created_at}>
-                  {format.dateTime(new Date(entry.created_at), {
-                    day: '2-digit',
-                    month: '2-digit',
-                    hour: '2-digit',
-                    minute: '2-digit',
-                  })}
+                  {formatDisplayStamp(null, entry.created_at, undefined, { style: { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }, plain: true })}
                 </time>
               </li>
             ))}

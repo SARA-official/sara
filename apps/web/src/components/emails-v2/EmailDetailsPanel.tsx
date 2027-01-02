@@ -19,22 +19,14 @@ import {
 import { getCommunicationThreadDetail } from '@/lib/api/communication'
 import { EmailIncomingOnly } from './EmailMessageSummary'
 import styles from './EmailDetailsPanel.module.css'
+import { formatDisplayStamp } from '@/i18n/formats'
 
-const TIME_ZONE = 'Europe/Vienna'
 
 function formatStamp(value: string | null | undefined, locale: string): string | null {
   if (!value) return null
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return null
-  return new Intl.DateTimeFormat(locale, {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-    hour12: false,
-    timeZone: TIME_ZONE,
-  }).format(date)
+  return formatDisplayStamp(locale, date, undefined, { plain: true })
 }
 
 // Core scales: lane_a.trust_score is an INTEGER 0..100 (already a percent);

@@ -59,6 +59,7 @@ import {
   SelectField,
   ops,
 } from '../_parts/OperationsParts'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 type RuntimeMode = 'off' | 'propose' | 'auto'
 
@@ -523,7 +524,7 @@ export default function AutonomySettingsPage() {
                         {item.trigger?.event_key || item.trigger?.trigger_type || 'manual'} · last
                         run{' '}
                         {item.last_run?.started_at
-                          ? new Date(item.last_run.started_at).toLocaleString()
+                          ? formatDisplayStamp(null, item.last_run.started_at, undefined, { style: STAMP.full })
                           : 'never'}
                       </p>
                     </div>
@@ -884,7 +885,7 @@ export default function AutonomySettingsPage() {
             {bindingHistory.map((item) => (
               <AccordionItem key={item.id} value={item.id}>
                 <AccordionTrigger>
-                  {new Date(item.created_at).toLocaleString()}{' '}
+                  {formatDisplayStamp(null, item.created_at, undefined, { style: STAMP.full })}{' '}
                   <span className={ops.meta}>
                     · actor={item.actor_type} · source={item.source} · status={item.status}
                   </span>
@@ -1008,7 +1009,7 @@ export default function AutonomySettingsPage() {
                     ) : null}
                     <span className={ops.meta}>
                       received_at=
-                      {item.received_at ? new Date(item.received_at).toLocaleString() : '—'}
+                      {item.received_at ? formatDisplayStamp(null, item.received_at, undefined, { style: STAMP.full }) : '—'}
                     </span>
                   </div>
                 </li>
@@ -1105,7 +1106,7 @@ export default function AutonomySettingsPage() {
                   <p className={ops.meta}>
                     status={String(proposal.status || 'unknown')} · created_at=
                     {proposal.created_at
-                      ? new Date(String(proposal.created_at)).toLocaleString()
+                      ? formatDisplayStamp(null, String(proposal.created_at), undefined, { style: STAMP.full })
                       : '—'}
                   </p>
                 </li>

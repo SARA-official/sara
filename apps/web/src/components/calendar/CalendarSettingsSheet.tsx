@@ -31,6 +31,7 @@ import type {
 } from '@/lib/api/calendar'
 import { cn } from '@/lib/utils'
 import styles from './calendar-panels.module.css'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 interface CalendarSettingsSheetProps {
   mobile: boolean
@@ -392,10 +393,7 @@ export function CalendarSettingsSheet({
         <p className={styles.meta}>
           {semanticsStatus?.latest_prepared_at
             ? t('settings.semantics.lastPrepared', {
-                when: new Intl.DateTimeFormat(locale, {
-                  dateStyle: 'medium',
-                  timeStyle: 'short',
-                }).format(new Date(semanticsStatus.latest_prepared_at)),
+                when: formatDisplayStamp(locale, semanticsStatus.latest_prepared_at, undefined, { style: STAMP.medium, plain: true }),
               })
             : t('settings.semantics.neverPrepared')}
         </p>

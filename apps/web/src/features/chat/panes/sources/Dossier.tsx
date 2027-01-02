@@ -11,7 +11,7 @@
  * never translated and never re-formatted. Only the card's chrome is translated.
  */
 
-import { useFormatter, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import { Button, Popover, PopoverTrigger, PopoverContent, SaraIcon } from '@/design-system'
 
 import type {
@@ -24,6 +24,7 @@ import type {
 import { GapPanel, type GapPanelItem } from './GapPanel'
 import { MarkdownBody } from '../conversation/MarkdownBody'
 import styles from './Dossier.module.css'
+import { formatDisplayStamp } from '@/i18n/formats'
 
 export interface DossierProps {
   dossier: DossierView
@@ -61,7 +62,6 @@ export function Dossier({
   onDismiss = null,
 }: DossierProps) {
   const t = useTranslations('chat')
-  const format = useFormatter()
   const scope = dossier.sourceCoverage
   const emptyResult = dossier.coverage.sourceCount !== 0 ? '' : scope
     ? t('dossier.coverage.zeroSourcesReadable', {
@@ -133,10 +133,7 @@ export function Dossier({
           <>
             <p className={styles.meta}>{t('run.reportStand', {
               revision: dossier.report.revision,
-              at: format.dateTime(new Date(dossier.report.at), {
-                day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit',
-                hourCycle: 'h23', timeZone: 'Europe/Vienna',
-              }),
+              at: formatDisplayStamp(null, dossier.report.at, undefined, { plain: true }),
             })}</p>
             <MarkdownBody content={dossier.summary} />
             <section aria-label={t('run.reportCoverage')}>

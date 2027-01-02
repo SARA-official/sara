@@ -5,8 +5,8 @@
  *
  * Operating values bound by the owner decision
  * `decision:PLG:plugin-gateway-betriebswerte-zu-deiner-a-a01c5423` (option `bind-values`):
- * loopback `127.0.0.1:3042`, public origin `https://plugins-dev.getsara.pro`, product origin
- * `https://dev.getsara.pro` (the only one allowed to bootstrap), Core over loopback on
+ * loopback `127.0.0.1:3042`, public origin `https://plugins-dev.hosted-sara.example`, product origin
+ * `https://dev.hosted-sara.example` (the only one allowed to bootstrap), Core over loopback on
  * the dev-preview Core port `3041`, built by dev CD into the immutable dev-preview release directory.
  * dev-preview only; App stays reserved and has no entry.
  *
@@ -50,8 +50,8 @@ const OPTIONAL_KEYS = [
 const BOUND_VALUES = {
   PLUGIN_GATEWAY_LISTEN_HOST: '127.0.0.1',
   PLUGIN_GATEWAY_LISTEN_PORT: '3042',
-  PLUGIN_GATEWAY_PUBLIC_ORIGIN: 'https://plugins-dev.getsara.pro',
-  PLUGIN_GATEWAY_PRODUCT_ORIGINS: 'https://dev.getsara.pro',
+  PLUGIN_GATEWAY_PUBLIC_ORIGIN: 'https://plugins-dev.hosted-sara.example',
+  PLUGIN_GATEWAY_PRODUCT_ORIGINS: 'https://dev.hosted-sara.example',
   PLUGIN_GATEWAY_CORE_BASE_URL: 'http://127.0.0.1:3041',
 }
 

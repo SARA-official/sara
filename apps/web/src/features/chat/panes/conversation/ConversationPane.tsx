@@ -57,7 +57,7 @@ import {
 import type { RateMessage } from './MessageActions'
 import { MessageTurn, type AnswerVersionNavigation, type AnswerVersionTarget } from './MessageTurn'
 import { RouterNotice, type RouterNoticeChoice } from './RouterNotice'
-import { SemanticMessage, isRunEndLine, runFailureTranslationParams } from './SemanticMessage'
+import { SemanticMessage, isRunEndLine } from './SemanticMessage'
 import { JumpArrow } from './JumpArrow'
 import { QueuedNote, QueuedTurn } from './QueuedTurn'
 import { useAutoFollow, type ConversationReading, type OwnSend } from './use-auto-follow'
@@ -80,14 +80,11 @@ function terminalNoticeRunId(message: ChatMessageView): string | null {
   return typeof runId === 'string' && runId.trim() ? runId : null
 }
 
-/** A run's end is never an inline block in the stream (owner rule: no inline status): the current
- * failure belongs to the input, other notices to the toast and the acknowledgement details. */
+/** A runtime status is never an inline block in the stream (owner rule: no inline status): it is announced as a
+ * toast and noted in the (i). A failed or stopped run is a line of its own (decided 2027-01-01). */
 function isRuntimeStatusRow(message: ChatMessageView): boolean {
   if (message.isSuperseded) return false
-  const presentation = presentSemanticMessage(message)
-  if (message.role === 'system' && presentation.rendererId === 'runtimeStatus') return true
-  return presentation.rendererId === 'errorNotice' &&
-    presentation.body.kind === 'translated' && presentation.body.messageKey === 'chat.notice.runFailed'
+  return message.role === 'system' && presentSemanticMessage(message).rendererId === 'runtimeStatus'
 }
 
 function terminalNoticePriority(message: ChatMessageView): number {
@@ -154,10 +151,11 @@ function ThreadPresentationJobs({
   )
 }
 
-/** Only a live error can offer to join the same run again. */
-export type ChatStreamFault =
-  | { error: ChatStreamError; onRetry: (() => void) | null }
-  | { storedNotice: string }
+/** What went wrong with the running answer and is not stored yet. `onRetry` joins the same run again. */
+export interface ChatStreamFault {
+  error: ChatStreamError
+  onRetry: (() => void) | null
+}
 
 export interface ConversationPaneProps {
   /** Supersede chain already resolved. Render `message.isSuperseded === false` as live state. */
@@ -188,6 +186,7 @@ export interface ConversationPaneProps {
   streamError: ChatStreamError | null
   /** Exact user message the live stream answers; durable terminal ownership is scoped to it. */
   streamTurnMessageId?: string | null
+  previousDraft?: { question: string; text: string }
   feedbackRun?: boolean
   waitingTurns?: readonly ChatWaitingTurn[]
   nowMs?: number
@@ -200,7 +199,7 @@ export interface ConversationPaneProps {
   onOpenAnswerVersion?: (target: AnswerVersionTarget, direction?: 'previous' | 'next') => void
   /** Non-null only when the backend marked the failure retryable. Never decided client-side. */
   onRetry: (() => void) | null
-  /** The input owns failures without a visible answer or a separate error row. */
+  /** What went wrong with the running answer, and the second try where there is one. Null once its row is stored. */
   onStreamFault?: (fault: ChatStreamFault | null) => void
   /** Fills the sources rail from one turn. */
   onSelectMessageSources: (messageId: string) => void
@@ -286,6 +285,11 @@ export interface ConversationPaneProps {
   } | null
 }
 
+function answersQuestion(message: ChatMessageView, id: string | null) {
+  return message.role === 'assistant' && message.semanticType !== 'understanding' &&
+    (!message.chatTurnUserMessageId || message.chatTurnUserMessageId === id)
+}
+
 /** SARA's own words about a stopped run, as Core stores them directly after the stop line. */
 function isInterimReply(message: ChatMessageView | undefined): boolean {
   return message?.role === 'assistant' &&
@@ -306,6 +310,7 @@ export function ConversationPane({
   runtimeActivity,
   streamError,
   streamTurnMessageId = null,
+  previousDraft,
   feedbackRun = false,
   waitingTurns,
   nowMs,
@@ -356,7 +361,7 @@ export function ConversationPane({
   /* Runs that ended without any answer: one entry per run, its sentence, and the 'understanding'
      acknowledgement of the same request, whose (i) carries the state. */
   const unansweredRuns = useMemo(() => {
-    const byRun = new Map<string, { key: string; text: string; ackId: string | null; specific: boolean; message: ChatMessageView }>()
+    const byRun = new Map<string, { key: string; text: string; ackId: string | null }>()
     messages.forEach((message, index) => {
       if (!isRuntimeStatusRow(message)) return
       const presentation = presentSemanticMessage(message)
@@ -369,12 +374,8 @@ export function ConversationPane({
           row.chatTurnId === turnId
       ))
       if (answered) return
-      const specific = presentation.body.messageKey === 'chat.notice.runFailed'
-      const params = specific ? runFailureTranslationParams(message, presentation.body.params) : presentation.body.params
-      if (specific && params.reason === 'cancelled') return
-      const text = specific
-        ? t('notice.runFailed', { hasPartialReply: 'no', partialReply: '', ...toTranslationValues(params) })
-        : t('runtime.terminalStatus', toTranslationValues(params))
+      const params = presentation.body.params
+      const text = t('runtime.terminalStatus', toTranslationValues(params))
       let ackId: string | null = null
       for (let back = index - 1; back >= 0; back -= 1) {
         const row = messages[back]
@@ -385,8 +386,7 @@ export function ConversationPane({
         }
       }
       const runId = typeof params.runId === 'string' && params.runId ? params.runId : message.id
-      const current = byRun.get(runId)
-      if (!current || (specific && !current.specific)) byRun.set(runId, { key: runId, text, ackId, specific, message })
+      if (!byRun.has(runId)) byRun.set(runId, { key: runId, text, ackId })
     })
     return [...byRun.values()]
   }, [messages, t])
@@ -536,10 +536,7 @@ export function ConversationPane({
       currentLiveTurnIndex >= 0
         ? (turns
             .slice(currentLiveTurnIndex + 1, nextUserTurnIndex >= 0 ? nextUserTurnIndex : undefined)
-            .find(
-              (message) =>
-                message.role === 'assistant' && message.semanticType !== 'understanding'
-            ) ?? null)
+            .find(message => answersQuestion(message, streamTurnMessageId)) ?? null)
         : null
     const persistedReply = ownedReply ?? (hasPersistedReply ? canonicalReply : null)
 
@@ -551,41 +548,14 @@ export function ConversationPane({
     }
   }, [feedbackRun, hasPersistedReply, messages, persistedReplyMessage, streamError, streamTurnMessageId, streamPhase])
 
-  /*
-   * The work timeline belongs under the message that started the work — the user turn, not a
-   * trailing sibling of the whole transcript. `runtimeEvents` is a single flat list describing
-   * only the thread's current run, so there is at most one anchor: the most recent user turn.
-   * When no user turn is live yet (e.g. an edge case before the optimistic send lands), the
-   * timeline falls back to rendering at the end so it is never silently dropped.
-   */
-  const lastUserTurn = useMemo(() => {
-    for (let index = liveTurns.length - 1; index >= 0; index -= 1) {
-      if (liveTurns[index].role === 'user' && liveTurns[index].semanticType !== 'artifact_revision') {
-        return liveTurns[index]
-      }
-    }
-    return null
-  }, [liveTurns])
-  const lastUserTurnId = lastUserTurn?.id ?? null
-  // A stored terminal notice completes the stream and clears its transient error. Keep the
-  // exact latest question's failure in the same input line, including on a fresh history read.
-  const currentFailure = lastUserTurn && !isSending && !feedbackRun &&
-    (!streamTurnMessageId || streamTurnMessageId === lastUserTurn.id)
-    ? unansweredRuns.find(({ specific, message }) => specific && message.role === 'assistant' &&
-        message.threadId === lastUserTurn.threadId && message.chatTurnUserMessageId === lastUserTurn.id &&
-        message.chatTurnId && (!lastUserTurn.chatTurnId || lastUserTurn.chatTurnId === message.chatTurnId))
-    : null
-  const storedNotice = streamPhase !== 'cancelled' ? currentFailure?.text : undefined
-
   /* A stored failure that shows no row of its own, only a short notice: the line in the input stands on
      instead of that notice (decided 2026-12-30). */
   const storedRow = persistedTerminalOwnerId
     ? liveTurns.find((message) => message.id === persistedTerminalOwnerId) ?? null : null
   const saidByLine = streamError && streamError.kind !== 'transport' && storedRow && isRuntimeStatusRow(storedRow)
     ? storedRow : null
-  const saidRunKey = currentFailure && (onStreamFault || streamPhase === 'cancelled')
-    ? currentFailure.key
-    : saidByLine ? terminalNoticeRunId(saidByLine) ?? saidByLine.id : null
+  const saidRunKey = saidByLine
+    ? terminalNoticeRunId(saidByLine) ?? saidByLine.id : null
   useEffect(() => {
     const seen = seenTerminalKeys.current
     if (seen === null) {
@@ -613,18 +583,32 @@ export function ConversationPane({
   const streamFault = transientStreamError ?? transportStatus
   const retryStream = transientStreamError?.retryable ? onRetry : null
   useLayoutEffect(() => {
-    onStreamFault?.(streamFault ? { error: streamFault, onRetry: retryStream }
-      : storedNotice ? { storedNotice } : null)
+    onStreamFault?.(streamFault && { error: streamFault, onRetry: retryStream })
     return () => onStreamFault?.(null)
-  }, [onStreamFault, retryStream, storedNotice, streamFault])
+  }, [onStreamFault, retryStream, streamFault])
 
+  /*
+   * The work timeline belongs under the message that started the work — the user turn, not a
+   * trailing sibling of the whole transcript. `runtimeEvents` is a single flat list describing
+   * only the thread's current run, so there is at most one anchor: the most recent user turn.
+   * When no user turn is live yet (e.g. an edge case before the optimistic send lands), the
+   * timeline falls back to rendering at the end so it is never silently dropped.
+   */
+  const lastUserTurnId = useMemo(() => {
+    for (let index = liveTurns.length - 1; index >= 0; index -= 1) {
+      if (liveTurns[index].role === 'user' && liveTurns[index].semanticType !== 'artifact_revision') {
+        return liveTurns[index].id
+      }
+    }
+    return null
+  }, [liveTurns])
   /* A send begins a moment before its own row is in the list. Until then the newest question is the one
      before, and once that is answered SARA does not wait under it: her row there would push the answer
      down just when the view is placed at its beginning. */
   const lastUserTurnIsAnswered = useMemo(() => {
     const index = liveTurns.findIndex(message => message.id === lastUserTurnId)
     return index >= 0 && liveTurns.slice(index + 1).some(
-      later => later.role === 'assistant' && later.semanticType !== 'understanding')
+      later => answersQuestion(later, lastUserTurnId))
   }, [lastUserTurnId, liveTurns])
   // Feedback has no transcript row to own the shared run display.
   const liveCascadeMessageId = feedbackRun ? null : streamTurnMessageId &&
@@ -846,7 +830,7 @@ export function ConversationPane({
         !(showLiveCascade && message.id === persistedReply?.id) &&
         message.id !== persistedTerminalOwnerId &&
         /* The runtime status is never an inline block in the stream (owner rule: no inline status);
-           a run that ended without an answer is announced once. */
+           a run that ended without an answer is announced once as a toast. */
         !isRuntimeStatusRow(message)
     )
   )
@@ -932,7 +916,7 @@ export function ConversationPane({
     }
     return (
       <MessageTurn
-        key={transient ? 'stream-answer' : 'message:' + message.id}
+        key={transient ? message.id : 'message:' + message.id}
         message={message}
         showUserApprovals={!transient}
         onRateMessage={transient ? undefined : onRateMessage}
@@ -982,11 +966,11 @@ export function ConversationPane({
       </MessageTurn>
     )
   }
-  const liveAnswerMessage: ChatMessageView | null = persistedReply ?? (activeAssistantContent ? {
-    id: 'stream-answer',
+  const draftMessage = (content: string, id: string): ChatMessageView => ({
+    id,
     threadId: latestUserTurn?.threadId ?? '',
     role: 'assistant',
-    content: activeAssistantContent,
+    content,
     semanticType: 'plain',
     messageKey: null,
     messageParams: {},
@@ -994,7 +978,8 @@ export function ConversationPane({
     isSuperseded: false,
     createdAt: null,
     sources: [],
-  } : null)
+  })
+  const liveAnswerMessage = persistedReply ?? (activeAssistantContent ? draftMessage(activeAssistantContent, 'stream-answer') : null)
   const liveAnswer = liveAnswerMessage
     ? renderMessageTurn(liveAnswerMessage, { sharedTurn: true, transient: !persistedReply })
     : null
@@ -1105,7 +1090,7 @@ export function ConversationPane({
           }
           // The send time belongs to this wait only while no answer follows the message.
           const unanswered = turnsForRendering.slice(index + 1).every(
-            later => later.role !== 'assistant' || later.semanticType === 'understanding')
+            later => !answersQuestion(later, message.id))
           const ownsLeavingStage =
             stageLeaving && !ownsLiveCascade && message.id === liveCascadeMessageId
           const liveCascade = ownsLiveCascade || ownsSharedUnderstanding || waiting || ownsLeavingStage ? (
@@ -1133,6 +1118,9 @@ export function ConversationPane({
               onHandover={ownsLiveCascade ? handleCascadeHandover : undefined}
             />
           ) : null
+          if (previousDraft?.question === message.id && unanswered) {
+            return [turn, renderMessageTurn(draftMessage(previousDraft.text, 'observed-answer'), { transient: true }), liveCascade]
+          }
           return [turn, liveCascade]
         })}
 

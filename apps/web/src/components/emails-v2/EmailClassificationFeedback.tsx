@@ -1,7 +1,7 @@
 'use client'
 
 import { type ReactNode, useEffect, useRef, useState } from 'react'
-import { useFormatter, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import {
   Accordion,
   AccordionContent,
@@ -45,7 +45,6 @@ export function EmailClassificationFeedback({
   onChanged: (mail: EmailWorkspaceDetail) => void | Promise<void>
 }) {
   const t = useTranslations('email.classification')
-  const formatter = useFormatter()
   const [feedback, setFeedback] = useState<Feedback | null>(null)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState(false)
@@ -329,7 +328,7 @@ export function EmailClassificationFeedback({
                   value: label(item.field, item.value),
                 })}
               </p>
-              <p>{formatDateTime(formatter, item.created_at)}</p>
+              <p>{formatDateTime(item.created_at)}</p>
               {item.reasons.map((reason) => (
                 <p key={reason.id}>
                   {reason.missing ? t('missingReason', { id: reason.id }) : reason.label}

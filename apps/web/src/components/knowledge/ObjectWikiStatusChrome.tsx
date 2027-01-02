@@ -23,6 +23,7 @@ import {
 import { cn } from '@/lib/utils'
 import type { ObjectWikiGenerationState, ObjectWikiPage } from '@sara/contracts'
 import styles from './knowledge.module.css'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 export type ObjectWikiChromeState = 'loading' | ObjectWikiGenerationState['state']
 
@@ -210,10 +211,7 @@ export function ObjectWikiStatusChrome({
         >
           {generatedAtValid
             ? t('wiki.status.generatedAt', {
-                datetime: format.dateTime(generatedAtValid, {
-                  dateStyle: 'medium',
-                  timeStyle: 'short',
-                }),
+                datetime: formatDisplayStamp(null, generatedAtValid, undefined, { style: STAMP.medium, plain: true }),
               })
             : t('wiki.status.generatedAtUnknown')}
         </p>

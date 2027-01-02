@@ -1,3 +1,4 @@
+import { formatDisplayStamp } from '@/i18n/formats'
 /**
  * Date Formatting Utilities
  *
@@ -43,13 +44,14 @@ export function formatTime(date: Date | string): string {
 }
 
 /**
- * Format date and time together
- *
- * @param date - Date object or date string
- * @returns Formatted date and time string in YYYY-MM-DD HH:MM format
+ * A moment as "HH:MM" today, "MM-DD HH:MM" this year and "YYYY-MM-DD HH:MM" otherwise.
  */
 export function formatDateTime(date: Date | string): string {
-  return `${formatDate(date)} ${formatTime(date)}`
+  return formatDisplayStamp('en-CA', date, undefined, {
+    style: { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' },
+    separator: ' ',
+    plain: true,
+  })
 }
 
 /**

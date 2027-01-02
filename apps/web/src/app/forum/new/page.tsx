@@ -10,7 +10,7 @@ import { useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useQuery } from '@tanstack/react-query'
 import Link from 'next/link'
-import { useFormatter, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import { useCreateThread } from '@/lib/forum-queries'
 import type { CreateThreadInput } from '@/lib/forum-types'
 import { AuthGuard } from '@/components/auth/AuthGuard'
@@ -34,6 +34,7 @@ import {
 import { getAuthHeaders } from '@/lib/auth-utils'
 
 import styles from '@/components/forum/forum.module.css'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 interface Entity {
   id: string
@@ -50,7 +51,6 @@ function entityHint(entity: Entity): string | undefined {
 
 function NewThreadPageContent() {
   const t = useTranslations('common')
-  const format = useFormatter()
   const router = useRouter()
   const createThread = useCreateThread()
   const { user } = useAuth()
@@ -144,7 +144,7 @@ function NewThreadPageContent() {
       description:
         entityHint(entity) ??
         (created && !Number.isNaN(created.getTime())
-          ? format.dateTime(created, { dateStyle: 'medium', timeStyle: 'short' })
+          ? formatDisplayStamp(null, created, undefined, { style: STAMP.medium, plain: true })
           : undefined),
     }
   })

@@ -43,6 +43,7 @@ import {
 } from '@/lib/api/review-center'
 import { ReviewCenterState } from './ReviewCenterState'
 import { ReviewNotice, TechnicalDisclosure, TechnicalValue } from './advanced/shared'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 interface ReviewQueueProps {
   tenantId?: string
@@ -95,7 +96,7 @@ function formatQueueTimestamp(
   if (!value) return t('states.dateUnavailable')
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return t('states.dateUnavailable')
-  return format.dateTime(date, { dateStyle: 'medium', timeStyle: 'short' })
+  return formatDisplayStamp(null, date, undefined, { style: STAMP.medium, plain: true })
 }
 
 function dateRangeBounds(

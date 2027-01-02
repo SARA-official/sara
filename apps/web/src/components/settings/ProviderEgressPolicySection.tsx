@@ -20,6 +20,7 @@ import {
   cn,
 } from '@/design-system'
 import styles from './AiSettings.module.css'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 const KNOWN_FIXED_RULES = new Set([
   'private_and_reserved_addresses_blocked',
@@ -55,11 +56,7 @@ export function ProviderEgressPolicySection() {
     if (!value) return t('unknown')
     const date = new Date(value)
     if (Number.isNaN(date.getTime())) return t('unknown')
-    return new Intl.DateTimeFormat(locale, {
-      dateStyle: 'medium',
-      timeStyle: 'short',
-      ...(timeZone ? { timeZone } : {}),
-    }).format(date)
+    return formatDisplayStamp(locale, date, timeZone, { style: STAMP.medium, plain: true })
   }
 
   const forbidden =

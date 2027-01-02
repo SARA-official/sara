@@ -7275,7 +7275,7 @@
         "warning": "Warning threshold",
         "full": "Full view"
       },
-      "period": "{from} to {until} (UTC)",
+      "period": "{from} to {until}",
       "utilisationKnown": "{percent} of the known cost",
       "committedValue": "Today {day} · month {month}",
       "unknownValue": "Today {dayAttempts} requests and {dayReservations} reservations, this month {monthAttempts} and {monthReservations}. Their amount is unknown and appears as a question mark next to the known one.",

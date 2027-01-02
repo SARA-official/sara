@@ -54,6 +54,7 @@ import {
 import { cn } from '@/lib/utils'
 import styles from './hats.module.css'
 import { SuggestionCandidateCard } from './SuggestionCandidateCard'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 function toSafeNumber(value: unknown): number {
   return Number.isFinite(Number(value)) ? Number(value) : 0
@@ -63,7 +64,7 @@ function formatTs(value: string | null): string {
   if (!value) return 'n/a'
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return 'n/a'
-  return date.toLocaleString()
+  return formatDisplayStamp(null, date, undefined, { style: STAMP.full })
 }
 
 function formatDurationSeconds(seconds: number | null): string {

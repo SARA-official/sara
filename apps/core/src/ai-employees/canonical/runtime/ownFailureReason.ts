@@ -2,38 +2,10 @@
 // page or a record, so it is never repeated because it looks harmless. Three sources speak: a sentence that one named
 // place writes without filling anything in, the names of the arguments SARA had sent, and the table of the tool contract.
 import { failureDefinition } from '../tools/executor/executionToolErrors'
+import { CALL, sentences } from './ownFailureSentences'
 
-/** Sentences without a variable part, by the file that throws them. The test reads those files and compares. */
-export const OWN_FAILURE_SENTENCES: Readonly<Record<string, readonly string[]>> = {
-  'ai-employees/canonical/round/operations.ts': [
-    'This result was withheld. Coverage is unknown. Use other authorized results, state the gap and do not retry this request or repeat writes.'],
-  'ai-employees/canonical/sources/mail-compose/validation.ts': [
-    'The mail draft contains an unfilled bracket placeholder. Read the thread and, for dates or times, the calendar. Propose evidenced concrete options or use user_info_send to ask for the missing fact instead. Nothing was saved or sent.'],
-  'ai-employees/canonical/tools/executor/knowledgeRetractionTools.ts': [
-    'Withdrawal requires a literal quote from the current user request; the model must establish explicit forget intent.'],
-  'services/read-adapters/ChatReadAdapter.ts': [
-    'No authorized measurement is available for this answer.',
-    'Chat topic_search requires question for domain-local meaning search.'],
-  'services/read-adapters/EmailReadAdapter.ts': [
-    'Email read_mode=thread requires thread_ref or literal subject topic_terms.'],
-  'services/read-adapters/WorkspaceDocumentReadGateway.ts': [
-    "No readable document exists for that record_ref in this workspace: it is unknown, deleted, or excluded from AI usage by its owner, or it is an attachment from another member's mail. These are deliberately not distinguishable. Nothing was read, so do not describe the document."],
-  'services/read-adapters/KnowledgeReadAdapter.ts': [
-    'workspace_read knowledge about_me takes no subject or section selector; only the authenticated acting user is read.',
-    'workspace_read knowledge_cursor was issued for a different read: the page itself changed since it was minted, so continuing would mix two renderings. Read the page again from the top without the cursor.'],
-  'services/read-adapters/CanonicalCalendarReadGateway.ts': [
-    'The calendar Read Adapter request does not match the canonical calendar tool contract.'],
-  'toolbroker/internal/InternalCapabilityExecutors.ts': [
-    "Document retrieval requires sort={semantic_field:'created_at',direction:'desc'}, matching the canonical asset read model."],
-  'toolbroker/ToolBrokerService.ts': ['The same Tool Broker request is already running.'],
-}
-const sentences = new Set(Object.values(OWN_FAILURE_SENTENCES).flat())
+export { failureInOwnWords, OWN_FAILURE_SENTENCES } from './ownFailureSentences'
 
-/** Codes that only this product gives, before anything was executed (round/broker.ts, ToolCallNormalizer.ts) or for a program. */
-const CALL: Record<string, string> = {
-  TOOL_ARGUMENTS_INVALID_JSON: 'The arguments were not one complete JSON object. Nothing was executed.',
-  TOOL_NOT_OFFERED: 'The tool was not offered in that run. Nothing was executed.',
-}
 const PROGRAM: Record<string, string> = {
   wall_time_limit: 'The program reached its time limit.',
   incomplete_read: 'A read inside the program failed or did not finish.',

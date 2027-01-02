@@ -3,6 +3,7 @@ import type {
   AIUsageAccountingReport,
   AIUsageQualityLabel,
 } from '@/lib/api/ai-usage-accounting'
+import { formatDisplayStamp } from '@/i18n/formats'
 
 export function qualityLabel(quality: AIUsageQualityLabel): string {
   if (quality === 'complete') return 'Complete'
@@ -73,16 +74,7 @@ export function formatLag(seconds: number | null, unknown = 'Unknown', locale?: 
 }
 
 export function formatUtcDateTime(value: string, locale = 'en-US'): string {
-  return new Intl.DateTimeFormat(locale, {
-    year: 'numeric',
-    month: 'short',
-    day: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-    timeZone: 'UTC',
-    timeZoneName: 'short',
-  }).format(new Date(value))
+  return formatDisplayStamp(locale, value, undefined, { style: { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit', timeZoneName: 'short' }, plain: true })
 }
 
 export interface AIUsageDisplayCost {

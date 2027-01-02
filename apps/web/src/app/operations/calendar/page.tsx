@@ -20,6 +20,7 @@ import {
   type CalendarTriageStatus,
 } from '@/lib/api/calendar'
 import { LoadingRows, MetricGrid, OperationsPage, ops } from '../_parts/OperationsParts'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 function formatNumber(value: number | null | undefined): string {
   return new Intl.NumberFormat().format(value ?? 0)
@@ -29,7 +30,7 @@ function formatDate(value: string | null | undefined): string {
   if (!value) return 'Never'
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return 'Unknown'
-  return date.toLocaleString()
+  return formatDisplayStamp(null, date, undefined, { style: STAMP.full })
 }
 
 function formatDuration(value: number | null | undefined): string {

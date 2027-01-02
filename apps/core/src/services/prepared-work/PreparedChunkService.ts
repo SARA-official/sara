@@ -1,4 +1,3 @@
-import { uncategorizedChatThread } from '../ProactivePrivacy'
 import { mailboxSourcePredicate, type MailboxUse } from '../MailboxReadAccess'
 import { emailMessageCorrespondencePredicate } from '../MailIdentityService'
 import {
@@ -17,6 +16,7 @@ import {
 } from '../chat/ChatAtomicUnitSourceRegistrationService'
 import { getDatabaseTenantContext } from '../DatabaseTenantContext'
 import {
+  currentPreparedChatMessages,
   preparedSourceAuthorizationQuery,
   withPreparedSourceStatementTimeout,
 } from './PreparedSourceVisibility'
@@ -215,9 +215,7 @@ async function readCurrentChatMessage(
   const userId = actor?.userId ?? input.sourceOwnerUserId
   if (!userId || (actor?.tenantId && actor.tenantId !== input.tenantId)) return null
 
-  let query = db
-    .selectFrom('chat_messages as message')
-    .innerJoin('chat_threads as thread', 'thread.id', 'message.thread_id')
+  let query = currentPreparedChatMessages(db, input.tenantId, userId)
     .select([
       'message.id',
       'message.thread_id',
@@ -236,26 +234,7 @@ async function readCurrentChatMessage(
       'thread.visibility as thread_visibility',
       'thread.is_archived as thread_is_archived',
     ])
-    .where('thread.tenant_id', '=', input.tenantId)
-    .where(uncategorizedChatThread('thread'))
     .where('message.id', '=', input.messageId)
-    .where('message.role', 'in', ['user', 'assistant'])
-    .where(sql<boolean>`message.deleted_at IS NULL`)
-    .where('message.superseded_by_message_id', 'is', null)
-    .where('message.ai_context_enabled', '=', true)
-    .where(
-      sql<boolean>`(
-        thread.owner_user_id = ${userId}::uuid OR thread.visibility = 'tenant'
-      )`
-    )
-    .where(
-      sql<boolean>`EXISTS (
-        SELECT 1 FROM user_roles membership
-        WHERE membership.tenant_id = thread.tenant_id
-          AND membership.user_id = ${userId}::uuid
-          AND membership.role IN ('admin', 'user')
-      )`
-    )
   // A reader of the message: FOR NO KEY UPDATE keeps every change and delete of it waiting, and lets a
   // foreign key check of the turn that names it pass (scripts/architecture/lock-order.json).
   if (input.lockForWrite) query = query.forNoKeyUpdate('message')

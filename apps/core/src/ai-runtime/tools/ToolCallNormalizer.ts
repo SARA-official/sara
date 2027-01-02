@@ -1059,6 +1059,12 @@ function normalizeToolArgumentsImpl(toolName: string, payload: unknown, schema: 
           detail: 'angepasst: Ein leerer optionaler Firmenfilter wurde weggelassen; vorhandene Verweise und alle übrigen Filter bleiben unverändert.' })
         return { ...read, task_filters: filters }
       }
+      // Another name for the number of entries asked for. The schema refuses it if this domain has no count.
+      if (Number.isInteger(read.max_results) && read.count === undefined) {
+        const { max_results: count, ...rest } = read
+        read = { ...rest, count }
+        selectorRepairs.push({ kind: 'read_count_alias', detail: 'angepasst: max_results wurde als count übernommen.' })
+      }
       if (read.domain !== 'company' || read.read_mode !== 'detail') return read
       // The existing company book is the supported name lookup; it retains all matches
       // and supplies canonical refs for a subsequent detail read. Never invent an identity.

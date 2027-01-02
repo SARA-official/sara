@@ -17,6 +17,7 @@ import {
   type OwnIdentityEvidence,
 } from '@/lib/api/own-identity'
 import styles from './OwnIdentitySection.module.css'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 /**
  * Settings > Workspace: "Wer wir sind — eigene Marken und Domains".
@@ -599,10 +600,7 @@ export function OwnIdentitySection({
             })}
             {' · '}
             {t('footer.computedAt', {
-              time: new Intl.DateTimeFormat(locale, {
-                dateStyle: 'medium',
-                timeStyle: 'short',
-              }).format(new Date(identity.computed_at)),
+              time: formatDisplayStamp(locale, identity.computed_at, undefined, { style: STAMP.medium, plain: true }),
             })}
           </p>
           <p className={styles.hint}>

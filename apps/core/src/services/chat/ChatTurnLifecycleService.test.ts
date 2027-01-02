@@ -1620,8 +1620,10 @@ describe('ChatTurnLifecycleService invariants', () => {
     expect(message.content).toMatch(/cannot show this answer|kann diese Antwort gerade nicht anzeigen/u)
     expect(message.content).not.toContain('Posteingang konnte nicht geprüft werden.')
     expect(message.content).not.toContain('Inbox: 0 new messages.')
-    expect(message).toMatchObject({ semantic_type: 'plain', message_key: null,
-      message_params: { source_status_notice: JSON.stringify({ lines: ['Posteingang konnte nicht geprüft werden.'] }) } })
+    // A sentence of the server alone is a line of the system, never a message of the assistant.
+    expect(message).toMatchObject({ role: 'system', semantic_type: 'error_notice', message_key: 'chat.notice.runFailed',
+      message_params: { note: 'access_unconfirmed', source_status_notice: JSON.stringify({ lines: ['Posteingang konnte nicht geprüft werden.'] }) } })
+    expect(fixture.insertions.filter(table => table === 'chat_messages')).toHaveLength(1)
     expect(result).toMatchObject({ kind: 'created', turn: { status: 'failed', final_message_id: FINAL_MESSAGE_ID } })
     expect(fixture.patches.find(row => row.table === 'chat_turn')?.patch).toMatchObject({
       status: 'failed', terminal_reason: 'chat_reply_persistence_failed',

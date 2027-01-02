@@ -9,7 +9,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger, Button, C
 import { WorkCaptureRoutineCadenceSchema, type CalendarSummary, type PreparedApproval, type PreparedApprovalDecision } from '@sara/contracts'
 import { STATUS_TRANSLATION_KEY, type StatusKey } from '@sara/contracts/src/status-keys'
 import type { UiLocale } from '@sara/contracts/src/locale'
-import { formatDisplayDate, formatDisplayTime, formatRoutineCadence } from '@/i18n/formats'
+import { formatDisplayDate, formatDisplayStamp, formatRoutineCadence } from '@/i18n/formats'
 import { postChatUserApprovalDecision, postPreparedApprovalDecision, reconcileChatUserApproval } from '@/lib/chat-queries'
 import { useToast } from '@/lib/toast'
 import { useNotifications } from '@/lib/hooks/useNotifications'
@@ -242,7 +242,8 @@ function usePreparedApprovalText() {
       (_, y, m, d, h, min, s, utc) => `${y}-${m}-${d}${h ? `T${h}:${min}:${s}${utc || ''}` : ''}`)
     if (!Number.isFinite(Date.parse(stamp))) return t('invalidDate')
     if (stamp.length === 10) return formatDisplayDate(locale, stamp, 'long', 'UTC')
-    return `${formatDisplayDate(locale, stamp, 'dense', zone)} · ${formatDisplayTime(locale, stamp, zone)}`
+    // Proposed times stay in the event's own zone, which is printed next to them.
+    return formatDisplayStamp(locale, stamp, zone, { separator: ' · ' })
   }
   function recurrence(rule: string, zone: string | null) {
     const split = rule.indexOf(':')

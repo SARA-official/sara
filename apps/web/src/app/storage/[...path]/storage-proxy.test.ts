@@ -45,28 +45,28 @@ describe('Storage proxy storage-base selection', () => {
   })
 
   it('refuses a storage base that is the forwarded origin the request arrived on', async () => {
-    process.env.SUPABASE_URL = 'https://demo.getsara.pro'
+    process.env.SUPABASE_URL = 'https://demo.hosted-sara.example'
 
     await GET(
       request('http://127.0.0.1:3010/storage/.env', {
         'x-forwarded-proto': 'https',
-        'x-forwarded-host': 'demo.getsara.pro',
-        host: 'demo.getsara.pro',
+        'x-forwarded-host': 'demo.hosted-sara.example',
+        host: 'demo.hosted-sara.example',
       }),
       context(['.env'])
     )
 
     expect(requested).toEqual(['http://127.0.0.1:54321/storage/.env'])
-    expect(requested.some((url) => url.includes('demo.getsara.pro'))).toBe(false)
+    expect(requested.some((url) => url.includes('demo.hosted-sara.example'))).toBe(false)
   })
 
   it('refuses a self origin written with a trailing slash', async () => {
-    process.env.SUPABASE_URL = 'https://demo.getsara.pro/'
+    process.env.SUPABASE_URL = 'https://demo.hosted-sara.example/'
 
     await GET(
       request('http://127.0.0.1:3010/storage/.env', {
         'x-forwarded-proto': 'https',
-        'x-forwarded-host': 'demo.getsara.pro',
+        'x-forwarded-host': 'demo.hosted-sara.example',
       }),
       context(['.env'])
     )
@@ -75,10 +75,10 @@ describe('Storage proxy storage-base selection', () => {
   })
 
   it('refuses the self origin derived from Host when no forwarded host is present', async () => {
-    process.env.SUPABASE_URL = 'http://uconnector.getsara.pro'
+    process.env.SUPABASE_URL = 'http://uconnector.hosted-sara.example'
 
     await GET(
-      request('http://127.0.0.1:3010/storage/.env', { host: 'uconnector.getsara.pro' }),
+      request('http://127.0.0.1:3010/storage/.env', { host: 'uconnector.hosted-sara.example' }),
       context(['.env'])
     )
 
@@ -91,7 +91,7 @@ describe('Storage proxy storage-base selection', () => {
     const response = await GET(
       request(`http://127.0.0.1:3010/${PUBLIC_AVATAR_OBJECT_PATH}?width=64`, {
         'x-forwarded-proto': 'https',
-        'x-forwarded-host': 'app.getsara.pro',
+        'x-forwarded-host': 'app.hosted-sara.example',
       }),
       context(['v1', 'object', 'public', 'avatars', 'a.png'])
     )
@@ -104,7 +104,7 @@ describe('Storage proxy storage-base selection', () => {
     const response = await GET(
       request(`http://127.0.0.1:3010/${PUBLIC_AVATAR_OBJECT_PATH}`, {
         'x-forwarded-proto': 'https',
-        'x-forwarded-host': 'app.getsara.pro',
+        'x-forwarded-host': 'app.hosted-sara.example',
       }),
       context(['v1', 'object', 'public', 'avatars', 'a.png'])
     )
@@ -138,10 +138,10 @@ function signedRequest(method: string, path: string, headers: Record<string, str
     }),
     signal: new AbortController().signal,
     headers: new Headers({
-      host: 'demo.getsara.pro', 'x-forwarded-proto': 'https',
+      host: 'demo.hosted-sara.example', 'x-forwarded-proto': 'https',
       'x-signature': 'TEST-signature', ...headers,
     }),
-    nextUrl: new URL(`https://demo.getsara.pro/storage/${path}`),
+    nextUrl: new URL(`https://demo.hosted-sara.example/storage/${path}`),
   } as unknown as NextRequest
 }
 
@@ -191,7 +191,7 @@ describe('Storage proxy signed uploads', () => {
     }), context(path))
     expect(response.status).toBe(201)
     expect(response.headers.get('location')).toBe(
-      'https://demo.getsara.pro/storage/v1/upload/resumable/sign/VEVTVC1yZXNvdXJjZQ'
+      'https://demo.hosted-sara.example/storage/v1/upload/resumable/sign/VEVTVC1yZXNvdXJjZQ'
     )
     expect(response.headers.get('upload-offset')).toBe('3')
     expect(response.headers.get('tus-resumable')).toBe('1.0.0')
@@ -241,7 +241,7 @@ describe('Storage proxy signed uploads', () => {
   })
 
   it('does not use the App read fallback when both configured origins are missing or self', async () => {
-    process.env.SUPABASE_URL = 'https://demo.getsara.pro'
+    process.env.SUPABASE_URL = 'https://demo.hosted-sara.example'
     delete process.env.NEXT_PUBLIC_SUPABASE_URL
     const path = ['v1', 'upload', 'resumable', 'sign']
     const response = await POST(signedRequest('POST', path.join('/')), context(path))

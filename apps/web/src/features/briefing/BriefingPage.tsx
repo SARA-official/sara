@@ -19,6 +19,7 @@ import {
   type StoredBriefingRow,
 } from './briefing-display'
 import styles from './BriefingPage.module.css'
+import { formatDisplayStamp } from '@/i18n/formats'
 
 type Translate = ReturnType<typeof useTranslations<'briefing'>>
 type SourceIndex = Map<string, StoredBriefingRow>
@@ -211,7 +212,7 @@ function SectionCard({ section, index, localizedLimitations, localizedHintLimita
   const changes = storedRows(payload.change_history)
   const limitations = localizedLimitations ?? storedStrings(payload.limitations)
   const asOf = section.as_of && Number.isFinite(Date.parse(section.as_of))
-    ? new Intl.DateTimeFormat(locale, { hour: '2-digit', minute: '2-digit', hourCycle: 'h23', timeZone: 'Europe/Vienna' }).format(new Date(section.as_of))
+    ? formatDisplayStamp(locale, section.as_of)
     : null
   return <StoredDisclosure id={`section:${section.section}`} defaultOpen label={t(`sections.${section.section}`)}
     aside={<span className={styles.stamp}>{asOf ? t('asOf', { time: asOf }) : t('noSavedAsOf')}</span>}>

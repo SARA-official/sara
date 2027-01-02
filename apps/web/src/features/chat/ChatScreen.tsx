@@ -46,7 +46,7 @@ import {
 
 import { InputDock, SplitLayout, ToastAction, useInputDock, useInputDockAway, type IconName } from '@/design-system'
 import { DEFAULT_UI_LOCALE, isUiLocale } from '@/i18n/config'
-import { formatDisplayDate, formatDisplayTime } from '@/i18n/formats'
+import { formatDisplayDate, formatDisplayStamp, formatDisplayStampParts } from '@/i18n/formats'
 import { getAuthenticatedSession, isAbortError } from '@/lib/auth-utils'
 import { CHAT_NEW_CONVERSATION_EVENT, startNewConversation } from '@/lib/chat-navigation'
 import { copyTextToClipboard } from '@/lib/clipboard'
@@ -83,6 +83,7 @@ import {
   useDeleteMessage,
   useToggleMessageContext,
   watchChatTurn,
+  isChatStreamOpen,
   type ChatControlledWriteProposal,
   type ChatMessage,
   type ChatUploadAttachment,
@@ -216,6 +217,12 @@ const SCREEN_EVENT_ICON: Readonly<Record<string, IconName>> = {
 const NO_ASSET_IDS: readonly string[] = []
 
 /** Re-renders on a fixed cadence so the stall timer advances without a runtime event. */
+/** The placeholders of "Answer from today 14:05" / "Answer on 02/01 at 14:05". */
+function answerStamp(locale: string, at: Date | string) {
+  const { today, date, time } = formatDisplayStampParts(locale, at)
+  return { today: today ? 'yes' : 'no', date, time }
+}
+
 function useRuntimeTick(enabled: boolean): number {
   const [nowMs, setNowMs] = useState(() => Date.now())
 
@@ -877,7 +884,7 @@ export function ChatScreen({
   const messages = useMemo(
     () => allMessages.filter((message) => pendingDeleteIds.indexOf(message.id) < 0)
       .map((message) => nameChatAnswers(message, (chat, at) => t('sources.chatAnswer',
-        { chat, date: formatDisplayDate(locale, at), time: formatDisplayTime(locale, at) }))),
+        { chat, stamp: formatDisplayStamp(locale, at, undefined, { separator: ' ' }) }))),
     [allMessages, pendingDeleteIds, t, locale]
   )
 
@@ -1416,18 +1423,20 @@ export function ChatScreen({
   const sessionHandoverPending = Boolean(
     persistedReplyId && !messages.some((message) => message.id === persistedReplyId)
   )
-  const isTurnInFlight = sessionHasInFlightTurn || sessionHandoverPending
+  const isTurnInFlight = !streamState.observing && (sessionHasInFlightTurn || sessionHandoverPending)
   const selectedThreadAgentStatus = selectedThreadIsAuthoritative
     ? selectedThreadQuery.data?.agent_status
     : null
   /* A durable transcript outcome outranks a stale thread-status cache. This matters after Fast
      Refresh or a background reconciliation: the assistant answer/error can already be canonical
-     while an older `processing`/`yielding` detail row still claims that Stop is available. A new
-     run always appends its user turn first, so a terminal tail cannot mask a genuinely new turn. */
+     while an older `processing`/`yielding` detail row still claims that Stop is available.
+     A queued question may precede the answer to an earlier turn. Respect its exact attribution. */
   const latestLiveMessage = [...messages].reverse().find((message) => !message.isSuperseded)
   const transcriptOwnsTerminalOutcome = Boolean(
     latestLiveMessage &&
-    (latestLiveMessage.role === 'assistant' ||
+    (!storedTurn || !latestLiveMessage.chatTurnUserMessageId ||
+      latestLiveMessage.chatTurnUserMessageId === storedTurn.user_message_id) &&
+    ((latestLiveMessage.role === 'assistant' && latestLiveMessage.semanticType !== 'understanding') ||
       latestLiveMessage.semanticType === 'error_notice' ||
       latestLiveMessage.semanticType === 'runtime_status' ||
       (latestLiveMessage.semanticType === 'system_notice' &&
@@ -1987,6 +1996,54 @@ export function ChatScreen({
   const composerDelivering = useRef(false)
   composerDelivering.current = sendController.isSending || sendController.awaitingAcceptance
 
+  // Core already owns dispatch. Both a feedback click and a cold open attach to
+  // the admitted message without posting a question or replacing a local send.
+  const observeTurn = useCallback((messageId: string, feedback: boolean) => {
+    const actorId = user?.id
+    const current = session.getState()
+    if (!threadId || !tenantScopeId || !actorId || composerDelivering.current || isChatStreamOpen(threadId) ||
+        current.phase === 'starting' || current.phase === 'streaming' || current.phase === 'resuming' ||
+        (current.threadId === threadId && current.turnMessageId === messageId)) return
+    const workspaceId = getActiveWorkspaceId(actorId)
+    const isCurrent = () => timingOwnerRef.current?.actorId === actorId &&
+      visibleConversationIdRef.current === threadId && visibleTenantScopeIdRef.current === tenantScopeId &&
+      getActiveWorkspaceId(actorId) === workspaceId
+    feedbackStreamMessageId.current = feedback ? messageId : null
+    void session.start({
+      threadId,
+      message_id: messageId,
+      messages: [],
+      context_type: 'none',
+      context_id: null,
+      resume_active_run: true,
+      sessionGetter: async () => {
+        const auth = await getAuthenticatedSession()
+        return isCurrent() && auth?.user.id === actorId ? auth : null
+      },
+      onTurnAccepted: event => isCurrent() && event.thread_id === threadId &&
+        event.tenant_id === tenantScopeId && event.user_message_id === messageId,
+    }).catch(() => undefined).finally(() => {
+      if (isCurrent()) void queryClient.invalidateQueries({ queryKey: chatQueryKeys.thread(threadId) })
+    })
+  }, [queryClient, session, tenantScopeId, threadId, user?.id])
+
+  useEffect(() => () => session.leaveObservation(), [session, threadId, tenantScopeId, user?.id])
+
+  useEffect(() => {
+    if (!serverRunIsCancellable || !storedTurn || storedTurn.final_message_id ||
+        (storedTurn.status !== 'running' && storedTurn.status !== 'background') ||
+        selectedThreadQuery.data?.tenant_id !== tenantScopeId ||
+        latestStartedUserMessage?.id !== storedTurn.user_message_id) return
+    // Only the committed screen attaches, including when React immediately replays the effect.
+    let visible = true
+    queueMicrotask(() => {
+      if (visible) observeTurn(storedTurn.user_message_id, serverFeedbackRunning)
+    })
+    return () => { visible = false }
+  }, [serverRunIsCancellable, storedTurn, selectedThreadQuery.data?.tenant_id, tenantScopeId,
+    latestStartedUserMessage?.id, serverFeedbackRunning, observeTurn, streamState.phase,
+    sendController.isSending, sendController.awaitingAcceptance])
+
   const handleRateMessage = useCallback(async (messageId: string, request: ChatOwnerFeedbackRequest) => {
     const actorId = user?.id
     if (!threadId || !tenantScopeId || !actorId) return
@@ -1998,32 +2055,11 @@ export function ChatScreen({
       const isCurrent = () => ownsConversation() && getActiveWorkspaceId(actorId) === workspaceId
       const accepted = await rateChatMessage(queryClient, { actorId, threadId, messageId, isCurrent }, request)
       if (!accepted?.message_id || !accepted.chat_turn_id || !isCurrent()) return
-      // Core already owns dispatch. Observe an admitted feedback turn through the same stream,
-      // leaving an existing stream alone while Core drains the queued click.
-      const phase = session.getState().phase
-      if (composerDelivering.current || phase === 'starting' || phase === 'streaming' || phase === 'resuming') return
-      const feedbackMessageId = accepted.message_id
-      feedbackStreamMessageId.current = feedbackMessageId
-      void session.start({
-        threadId,
-        message_id: feedbackMessageId,
-        messages: [],
-        context_type: 'none',
-        context_id: null,
-        resume_active_run: true,
-        sessionGetter: async () => {
-          const auth = await getAuthenticatedSession()
-          return isCurrent() && auth?.user.id === actorId ? auth : null
-        },
-        onTurnAccepted: event => isCurrent() && event.thread_id === threadId &&
-          event.tenant_id === tenantScopeId && event.user_message_id === feedbackMessageId,
-      }).catch(() => undefined).finally(() => {
-        if (ownsConversation()) void queryClient.invalidateQueries({ queryKey: chatQueryKeys.thread(threadId) })
-      })
+      observeTurn(accepted.message_id, true)
     } catch {
       if (ownsConversation()) toast({ variant: 'destructive', title: t('feedback.failed') })
     }
-  }, [queryClient, session, t, tenantScopeId, threadId, toast, user?.id])
+  }, [observeTurn, queryClient, t, tenantScopeId, threadId, toast, user?.id])
 
   const { unconfirmedSend } = sendController
   // Show the preserved draft when the user has not started writing another one. Keep it separate
@@ -2137,7 +2173,8 @@ export function ChatScreen({
   // that transport wait, while an error on an accepted turn still belongs to the conversation.
   const showingBackgroundFeedback = !isStreaming && !visibleIsSending && serverFeedbackRunning &&
     latestStartedUserMessage.id !== feedbackStreamMessageId.current
-  const streamOwnsVisibleThread = !showingBackgroundFeedback && !visibleIsSending && sessionOwnsVisibleThread &&
+  const streamOwnsVisibleThread = !showingBackgroundFeedback && (!visibleIsSending || streamState.observing) &&
+    sessionOwnsVisibleThread &&
     !(sendController.awaitingAcceptance && streamState.phase === 'interrupted')
   const runtimeEvents = streamOwnsVisibleThread ? streamState.runtimeEvents : NO_RUNTIME_EVENTS
   const visibleLatestEvent = latestRuntimeEvent(runtimeEvents)
@@ -2565,9 +2602,7 @@ export function ChatScreen({
 
   /* A question that never got through has no answer that could break off: its own line has said it. */
   /* A run the reader stopped has not broken off: nothing is said about it (decided 2026-12-30). */
-  const answerFault = streamState.turnMessageId && streamState.phase !== 'cancelled' &&
-    streamFault && 'error' in streamFault ? streamFault : null
-  const storedNotice = streamFault && 'storedNotice' in streamFault ? streamFault.storedNotice : null
+  const answerFault = streamState.turnMessageId && streamState.phase !== 'cancelled' ? streamFault : null
   const isReconnecting = streamOwnsVisibleThread && streamState.reconnecting
   /* One line at a time: the reader's own message, then SARA's answer, then the connection. Red is what the
      reader can act on, amber what goes on by itself. */
@@ -2584,7 +2619,6 @@ export function ChatScreen({
         }
       : visibleSendError
         ? undefined
-        : storedNotice ? { tone: 'error', text: storedNotice }
         : answerFault && answerFault.error.kind !== 'transport'
           ? {
               tone: 'error',
@@ -2731,6 +2765,7 @@ export function ChatScreen({
               scrollToLatestRequest={messagesQuery.isSuccess || unansweredRead ? composerFocusRequest : undefined}
               currentUserAvatarUrl={readerAvatarUrl}
               streamingDraft={streamOwnsVisibleThread ? streamState.draft : null}
+              previousDraft={sessionOwnsVisibleThread ? streamState.previousDraft : undefined}
               streamingReasoning={streamOwnsVisibleThread ? streamState.reasoningDraft : null}
               persistedReplyContent={
                 streamOwnsVisibleThread && typeof persistedReplyMessage?.content === 'string'
@@ -2903,10 +2938,9 @@ export function ChatScreen({
           onChange={handleComposerChange}
           discussionKey={discussion?.draftKey}
           answerSelection={selectedAnswerId ? {
-            name: selectedAnswer?.createdAt ? t('actions.selectedAnswer', {
-              date: formatDisplayDate(locale, selectedAnswer.createdAt),
-              time: formatDisplayTime(locale, selectedAnswer.createdAt),
-            }) : t('actions.referToAnswer'),
+            name: selectedAnswer?.createdAt
+              ? t('actions.selectedAnswer', answerStamp(locale, selectedAnswer.createdAt))
+              : t('actions.referToAnswer'),
             text: selectedAnswer?.content ?? t('actions.referToAnswer'),
             onRemove: () => setAnswerPick(null),
           } : undefined}

@@ -17,6 +17,7 @@ import { onConnectionWithPlan } from '../../config/tenant-context-pool'
 
 export const DISCLOSURE_PLAN = 'chat_disclosure_rows_v1'
 import { chatTurnOwnership, type ChatSourceKey } from './chatSource'
+import { runEndNotice } from './runEndNotice'
 
 /** A help article is part of the release. What the others rest on is named beside them. */
 export const withoutRow = /^(?:(?:https?|product_help|chat_run_answer|chat_run|chat_turn|background_action):|own_background_work$)/
@@ -358,7 +359,8 @@ export async function disclosureQuery(db: Kysely<Database>, key: ChatSourceKey, 
       (SELECT md5(string_agg(s.id||':'||s.xmin,',' ORDER BY s.id)) FROM turns t
         JOIN public.agent_session_run r ON r.tenant_id=${tenant} AND r.session_id=t.agent_session_id AND r.chat_turn_id=t.id
         JOIN public.agent_session_step s ON s.tenant_id=${tenant} AND s.session_id=r.session_id AND s.run_id=r.id
-        WHERE t.status<>'completed' OR EXISTS (SELECT FROM public.chat_messages f WHERE f.id=t.final_message_id AND f.semantic_type='error_notice')) AS writes,
+        WHERE t.status<>'completed' OR EXISTS (SELECT FROM public.chat_messages f WHERE f.id=t.final_message_id AND f.semantic_type='error_notice')
+          OR EXISTS (SELECT FROM public.chat_messages n WHERE n.chat_turn_id=t.id AND ${runEndNotice('n')})) AS writes,
       ${steps} AS steps, knowledge.stamps AS units,
       (SELECT json_agg(c) FROM (${instructionCounters(tenantId)}) c) AS counters
     FROM knowledge CROSS JOIN (SELECT md5(string_agg(kind||id||':'||version,',' ORDER BY kind COLLATE "C",id) FILTER (WHERE NOT asked)) AS earlier,

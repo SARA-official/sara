@@ -39,6 +39,7 @@ import {
   useSaveBriefingSettings,
 } from './briefing-queries'
 import styles from './BriefingSettingsPage.module.css'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 const HINT_TYPES = ['holiday', 'overlap', 'mail', 'calendar_change'] as const
 /** Radix does not allow an empty item value; this word stands for "no own profile". */
@@ -223,7 +224,7 @@ function BriefingSettingsForm() {
   const canShowPrep = typeof baseline?.prep_lead_minutes === 'number' && typeof baseline.sections.prep === 'boolean'
   const formatDate = (value: string) => {
     const date = new Date(value)
-    return Number.isNaN(date.getTime()) ? t('notRecorded') : new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short', timeZone: 'Europe/Vienna' }).format(date)
+    return Number.isNaN(date.getTime()) ? t('notRecorded') : formatDisplayStamp(locale, date, undefined, { style: STAMP.medium, plain: true })
   }
 
   return (

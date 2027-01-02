@@ -439,7 +439,7 @@ describe('work timeline rows', () => {
 
   it('keeps a lifecycle step at its first-reported position, even after a later update raises its sequence', () => {
     /*
-     * Measured on dev.getsara.pro 2026-08-19: `chat_background_handoff` reported first (sequence
+     * Measured on dev.hosted-sara.example 2026-08-19: `chat_background_handoff` reported first (sequence
      * 2), then re-reported later in the same run at sequence 8 while the run "continued in the
      * background". Sorting the collapsed row by its *latest* sequence moved it from first to
      * fourth between two renders of the same turn — the reader watched the row jump while reading

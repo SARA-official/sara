@@ -60,7 +60,7 @@ test('Web E2E sources contain no production hosts, unsafe fallbacks, or live cre
     ...STANDALONE_AUTH_SOURCES.map((sourcePath) => path.join(WEB_ROOT, sourcePath)),
   ]
   const findings: string[] = []
-  const productionDomainPattern = new RegExp(['getsara', 'pro'].join('\\.'))
+  const productionDomainPattern = new RegExp(['hosted-sara', 'example'].join('\\.'))
   const legacyEnvironmentNames = [
     ['process', 'env', 'BASE_URL'].join('\\.'),
     ['process', 'env', 'E2E_EMAIL'].join('\\.'),

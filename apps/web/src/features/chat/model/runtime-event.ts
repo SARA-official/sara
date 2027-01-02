@@ -376,6 +376,7 @@ const CHAT_LIFECYCLE_TOOLS: ReadonlySet<string> = new Set([
 
 /** The identity two events must share to be the same step. */
 export function runtimeStepIdentity(event: ChatRuntimeEventView): string {
+  if (event.params.read_number) return `read#${event.params.read_number}`
   if (event.toolName !== null && CHAT_LIFECYCLE_TOOLS.has(event.toolName)) return event.toolName
   return `${event.toolName ?? event.progressKey}#${event.sequence}`
 }
@@ -395,7 +396,7 @@ export function collapseRuntimeEvents(
   /*
    * The sequence a step is first seen at, kept apart from the state it currently holds.
    *
-   * Measured on dev.getsara.pro 2026-08-19: a lifecycle step collapsed by name alone (§ above) can
+   * Measured on dev.hosted-sara.example 2026-08-19: a lifecycle step collapsed by name alone (§ above) can
    * legitimately report more than once — `chat_background_handoff` sends a fresh update as the run
    * continues. Sorting the collapsed row by the sequence of its *latest* event moved that row from
    * first to fourth between two renders of the very same turn, because its latest-known sequence
@@ -481,8 +482,8 @@ export function runtimeActivity({
 }: RuntimeActivityInput): ChatRuntimeActivity {
   const latest = latestRuntimeEvent(events)
   if (!latest) return 'idle'
-  if (latest.liveness === 'terminal') return 'terminal'
-  if (latest.phase === 'completed' || latest.phase === 'errored') return 'terminal'
+  // A read ends independently of the turn and of its neighbours.
+  if (!latest.params.read_number && (latest.liveness === 'terminal' || TERMINAL_RUNTIME_PHASES.has(latest.phase))) return 'terminal'
   if (latest.liveness === 'stale') return 'stalled'
 
   const occurredAtMs = Date.parse(latest.occurredAt)

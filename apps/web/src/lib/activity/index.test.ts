@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 const getAuthenticatedAuthHeaders = vi.hoisted(() => vi.fn())
 
 vi.mock('@/lib/api-config', () => ({
-  getApiBaseUrl: () => 'https://dev.getsara.pro',
+  getApiBaseUrl: () => 'https://dev.hosted-sara.example',
 }))
 
 vi.mock('@/lib/auth-utils', () => ({

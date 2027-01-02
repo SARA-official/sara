@@ -14,12 +14,12 @@ export function registerDemoHotIngress(api: FastifyInstance) {
     const { host, 'x-forwarded-host': forwarded, 'x-forwarded-proto': protocol } = request.raw.headers
     if (isLoopbackPeer(request.raw.socket.remoteAddress) && protocol === 'https' && host === forwarded) {
       switch (host?.toLowerCase()) {
-        case 'demo.getsara.pro':
-        case 'demo.getsara.pro:443':
-          return withDemoPublicOrigin('https://demo.getsara.pro', done)
-        case 'dev.getsara.pro':
-        case 'dev.getsara.pro:443':
-          return withDemoPublicOrigin('https://dev.getsara.pro', done)
+        case 'demo.hosted-sara.example':
+        case 'demo.hosted-sara.example:443':
+          return withDemoPublicOrigin('https://demo.hosted-sara.example', done)
+        case 'dev.hosted-sara.example':
+        case 'dev.hosted-sara.example:443':
+          return withDemoPublicOrigin('https://dev.hosted-sara.example', done)
       }
     }
     done()

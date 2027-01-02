@@ -35,7 +35,7 @@ vi.mock('../round/dispatch', () => ({ createDispatch: (start: {
   turn.input = start.userText
   turn.offered = start.wireTools.map(tool => tool.name)
   turn.authorized = start.authorizedTools.map(tool => tool.name)
-  return { quotes: createKnowledgeQuotes({ ...start.key, runId: active.runId }), messages: turn.messages, saveMemory: async () => {}, thinkingText: async () => null, linesStored: async () => {},
+  return { quotes: createKnowledgeQuotes({ ...start.key, runId: active.runId }), messages: turn.messages, saveMemory: async () => {}, keepRequest: () => {}, dropRequest: async () => {}, thinkingText: async () => null, linesStored: async () => {},
     ask: async (_verify: unknown, beforeSend: () => Promise<void>) => {
       await beforeSend()
       return { ...(await turn.rounds.next()).value as Round, servedRuntime: { provider: 'script', model: 'script', promptVersion: 'script' } }

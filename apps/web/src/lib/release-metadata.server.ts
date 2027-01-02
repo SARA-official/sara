@@ -81,8 +81,8 @@ function problemsOf({ checks, stable_web_state: web }: { checks?: Record<string,
 
 export async function getSettingsReleaseMetadata(): Promise<SettingsReleaseMetadata | undefined> {
   const host = process.env.SARA_WEB_RELEASE_HOST
-  const hot = host === 'demo.getsara.pro'
-  if (!hot && host !== 'dev.getsara.pro') return undefined
+  const hot = host === 'demo.hosted-sara.example'
+  if (!hot && host !== 'dev.hosted-sara.example') return undefined
 
   const environment = hot ? 'hot' : 'stable'
   let known: SettingsReleaseMetadata = { number: null, status: 'unknown', performance: 'NB', expiresAt: null,

@@ -5,6 +5,7 @@ import type { ObjectWikiPage } from '@sara/contracts'
 import { wikiGenerationReasonLabel } from '@/lib/knowledge/wiki-code-labels'
 import local from './dossier.module.css'
 import { parsedTime } from './dossier-model'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 /** The input fingerprint is a sha256 hex; shortened visibly, the full value stays on the element. */
 function shortFingerprint(value: string): string {
@@ -49,7 +50,7 @@ export function DossierAbout({ page, orderLocal }: { page: ObjectWikiPage; order
         <span data-generated-at={generation.generated_at ?? ''}>
           {generatedAt
             ? wiki('wiki.status.generatedAt', {
-                datetime: format.dateTime(generatedAt, { dateStyle: 'medium', timeStyle: 'short' }),
+                datetime: formatDisplayStamp(null, generatedAt, undefined, { style: STAMP.medium, plain: true }),
               })
             : wiki('wiki.status.generatedAtUnknown')}
         </span>

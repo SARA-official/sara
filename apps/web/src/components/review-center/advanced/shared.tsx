@@ -18,6 +18,7 @@ import type {
   MissingEvidence,
   TechnicalDetail,
 } from '@/lib/api/review-center-advanced'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 export function formatReviewDate(
   value: string | null,
@@ -28,7 +29,7 @@ export function formatReviewDate(
   if (!value) return notRecorded
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return unavailable
-  return new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(date)
+  return formatDisplayStamp(locale, date, undefined, { style: STAMP.medium, plain: true })
 }
 
 export function EvidenceStatus({ status }: { status: HumanStatus }) {

@@ -29,6 +29,7 @@ import {
 import { getTenantId } from '@/lib/api/tasks'
 import type { Hat } from '@/types/hats'
 import styles from './TimelinePage.module.css'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 type Translate = ReturnType<typeof useTranslations<'navigation.timelinePage'>>
 
@@ -68,7 +69,7 @@ const EVENT_META: Record<
 function formatDateTime(value: string, locale: string): string {
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return value
-  return date.toLocaleString(locale)
+  return formatDisplayStamp(locale, date, undefined, { style: STAMP.full, plain: true })
 }
 
 function toIsoStartOfDay(dateValue: string | null): string | undefined {

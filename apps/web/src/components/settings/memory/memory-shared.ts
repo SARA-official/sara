@@ -1,4 +1,5 @@
 import type { MemoryObjectType } from '@/lib/api/memory-inspection'
+import { formatDisplayStamp } from '@/i18n/formats'
 
 /** Human labels for the inspectable subject types; English, like the sibling settings pages. */
 export const MEMORY_OBJECT_TYPE_LABELS: Record<MemoryObjectType, string> = {
@@ -20,14 +21,7 @@ export function formatUtcMinute(value: string | null | undefined): string {
   if (!value) return '—'
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return '—'
-  return new Intl.DateTimeFormat('de-AT', {
-    timeZone: 'Europe/Vienna',
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(date)
+  return formatDisplayStamp(null, date)
 }
 
 /** Text rendering keeps stored values readable without exposing JSON serialization. */

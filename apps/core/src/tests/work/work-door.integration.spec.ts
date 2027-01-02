@@ -107,7 +107,7 @@ describe('door of the external employees', { timeout: 180_000 }, () => {
     // From outside: another machine, a proxy in front, or an address that is not a local one. No header makes it inside.
     const outside: Array<[Record<string, string>, string?]> = [
       [{}, '203.0.113.7'], [{ host: '127.0.0.1' }, '203.0.113.7'], [{ 'x-forwarded-for': '198.51.100.1' }], [{ 'x-forwarded-for': '127.0.0.1' }], [{ 'x-forwarded-for': '' }],
-      [{ 'x-real-ip': '127.0.0.1' }], [{ forwarded: 'for=127.0.0.1' }], [{ via: '1.1 x' }], [{ 'x-forwarded-host': 'localhost' }], [{ host: 'board.getsara.pro' }],
+      [{ 'x-real-ip': '127.0.0.1' }], [{ forwarded: 'for=127.0.0.1' }], [{ via: '1.1 x' }], [{ 'x-forwarded-host': 'localhost' }], [{ host: 'board.hosted-sara.example' }],
     ]
     for (const [headers, address] of outside) expect([headers, await knock(key, headers, address)]).toEqual([headers, refused])
     await set('Astra', 'external_login = true')
@@ -168,7 +168,7 @@ describe('door of the external employees', { timeout: 180_000 }, () => {
     await new Promise<void>((done) => { other.listen(0, '127.0.0.1', done) })
     const { port } = other.address() as AddressInfo
     const file = (name: string, address: string, secret = key) => writeFileSync(join(folder, name), `SARA_BASE_URL="${address}"\nSARA_GUEST_KEY="${secret}"\n`, { mode: 0o600 })
-    file('plain', 'http://board.getsara.pro'); file('short', url, 'abc'); file('moved', `http://127.0.0.1:${port}`); file('open', url); chmodSync(join(folder, 'open'), 0o644)
+    file('plain', 'http://board.hosted-sara.example'); file('short', url, 'abc'); file('moved', `http://127.0.0.1:${port}`); file('open', url); chmodSync(join(folder, 'open'), 0o644)
     for (const [who, says, env] of [
       ['Astra', 'SARA_GUEST sagt nicht, wer du bist', { SARA_GUEST_FILE: '' }], ['nobody', 'nobody fehlt', {}], ['open', 'können andere lesen', {}],
       ['plain', 'muss sie mit https:// beginnen', {}], ['short', 'fehlt ein gültiger Schlüssel', {}], ['moved', 'leitet weiter', {}],

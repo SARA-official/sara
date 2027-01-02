@@ -15,6 +15,7 @@ import type { ActivityDestinationType } from '@sara/contracts'
 import { getActivityRecents, type RecentActivityItem } from '@/lib/api/activity-intelligence'
 
 import styles from './dashboard.module.css'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 const RECENTS_LIMIT = 8
 
@@ -33,7 +34,7 @@ const OBJECT_TYPE_ICON: Record<ActivityDestinationType, IconName> = {
 function formatTs(value: string): string {
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return value
-  return date.toLocaleString()
+  return formatDisplayStamp(null, date, undefined, { style: STAMP.full })
 }
 
 export function RecentActivityCard() {

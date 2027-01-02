@@ -17,10 +17,13 @@ import type { ChatSigns } from '../session/knowledgeCitations'
 import type { StoredConversation, StoredSteps } from '../../../db/operations/chatHistory'
 import type { ChatProgramMemoryEvidence } from './chatMemoryPassWire'
 import { STOPPED_STEP, type Original } from './compactedTurns'
+import { joinSentPieces, SENT_PIECE_SCHEMA } from '../session/sentPiecesJoin'
 import { compactToolText } from './compactProjection'
 import { unmarkSources } from '../start/previousMarks'
 
 export type SentTurn = {
+  /** The server's words about the exchange before stood in front of this turn. Turns sent earlier had them under the assistant. */
+  front?: true
   header: string
   projected?: [number, string][]
   copies?: [string, string, string][]
@@ -74,7 +77,21 @@ export async function storedViews(db: Db, tenantId: string, stored: StoredConver
   // A part is named by the digest of its bytes: one that the start already read cannot have changed.
   const parts = stored.held?.parts ?? new Map<string, unknown>()
   for (const [hash, part] of await readChatTranscriptParts(db, tenantId, hashes.filter(hash => !parts.has(hash)))) parts.set(hash, part)
-  for (const metadata of stored.checkpoints) {
+  // A turn that is still running, or was stopped, may be there only in the pieces it stored as it left.
+  const pieces = new Map<string, Record<string, any>[]>()
+  const whole = stored.checkpoints.filter(metadata => {
+    if (metadata.schema !== SENT_PIECE_SCHEMA) return true
+    const run = metadata.run_ids[0]
+    pieces.set(run, [...pieces.get(run) ?? [], metadata])
+    return false
+  })
+  // The checkpoint of a run stands in place of its pieces, unless they went on after it: an answer that was not sent yet
+  // had its checkpoint, and the run continued.
+  const joined = [...pieces].flatMap(([run, own]) => {
+    const turn = joinSentPieces(own), full = whole.find(metadata => metadata.run_ids?.[0] === run)
+    return turn && (!full || turn.messages.length > (full.transcript_storage?.arrays?.messages?.length ?? full.messages?.length ?? 0)) ? [turn] : []
+  })
+  for (const metadata of [...whole, ...joined]) {
     if (typeof metadata.reserved === 'number') {
       // Only occupied slots. No title, body, file or usable document grant.
       reserved.set(metadata.source_message_id, { runId: '', numberCeiling: metadata.reserved, records: metadata.records ?? [],

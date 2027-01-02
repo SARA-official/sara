@@ -51,6 +51,7 @@ import { RecordDetailPanel, type RecordDetailSubject } from '@/features/boards/R
 import type { BoardEntitySchemaState } from '@/features/boards/useBoardEntitySchema'
 import type { BoardFieldOptionCatalog } from '@/features/boards/boardFieldOptions'
 import styles from './BoardDateView.module.css'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 export interface BoardDateViewProps {
   readonly boardId: string
@@ -309,11 +310,7 @@ function TimelineBar({
         ) : null}
         {item.instant ? (
           <time className="sr-only" dateTime={item.instant}>
-            {new Intl.DateTimeFormat(locale, {
-              timeZone,
-              dateStyle: 'medium',
-              timeStyle: 'short',
-            }).format(new Date(item.instant))}
+            {formatDisplayStamp(locale, item.instant, timeZone, { style: STAMP.medium, plain: true })}
           </time>
         ) : null}
       </div>

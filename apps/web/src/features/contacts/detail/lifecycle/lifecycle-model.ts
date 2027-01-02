@@ -23,6 +23,3 @@ const failureKeys: Record<ContactLifecycleFailure, string> = {
 export function contactLifecycleFailureKey(cause: unknown): string {
   return failureKeys[contactLifecycleFailure(cause)]
 }
-
-/** Display options for Core instants; formatting uses the viewer's configured time zone only. */
-export const lifecycleInstantFormat = { dateStyle: 'long', timeStyle: 'short' } as const

@@ -35,7 +35,7 @@ vi.mock('../services/DatabaseTenantContext', () => ({
   runWithDatabaseTenantContext: mocks.tenantContext,
 }))
 vi.mock('../utils/publicUrls', () => ({
-  getPublicAppUrl: () => 'https://demo.getsara.pro',
+  getPublicAppUrl: () => 'https://demo.hosted-sara.example',
   resolveOAuthRedirectUri: (value: string) => value,
 }))
 vi.mock('./connections', () => ({ requestConnectorContext: () => ({ tenant_id: '00000000-0000-4000-8000-000000000001', principal: { kind: 'human', id: '00000000-0000-4000-8000-000000000002', on_behalf_of_user_id: null } }) }))
@@ -73,7 +73,7 @@ describe('Pipedrive OAuth callback state boundary', () => {
       ])),
       expectedConfigRevision: 1,
       oauthClientConfigVersion: 1,
-      redirectUri: 'https://demo.getsara.pro/api/connectors/oauth/pipedrive/callback',
+      redirectUri: 'https://demo.hosted-sara.example/api/connectors/oauth/pipedrive/callback',
       browserBindingFlowId: binding.flowId,
       browserBindingDigest: binding.digest,
       exp: Date.now() + 60_000,
@@ -99,7 +99,7 @@ describe('Pipedrive OAuth callback state boundary', () => {
     const account = { id: state.connectionId, provider: null, scope_type: 'tenant', user_id: null,
       connector_key: 'hubspot', connector_definition_revision_id: 'TEST-revision', config_revision: 1, status: 'active' }
     const config = { id: state.oauthClientConfigId, version: 1, provider: 'hubspot', scope: 'tenant',
-      redirect_uri: 'https://demo.getsara.pro/api/connectors/oauth/hubspot/callback' }
+      redirect_uri: 'https://demo.hosted-sara.example/api/connectors/oauth/hubspot/callback' }
     mocks.resolve.mockResolvedValue(account)
     mocks.definition.mockResolvedValue({ connector_key: 'hubspot', owner_scope: 'platform',
       manifest_json: { profile: 'managed', auth_profiles: [{ kind: 'oauth2', provider_profile: 'hubspot' }] } })

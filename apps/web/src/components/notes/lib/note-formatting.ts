@@ -1,5 +1,5 @@
 import type { UiLocale } from '@/i18n/config'
-import { formatDisplayDate } from '@/i18n/formats'
+import { STAMP, formatDisplayDate, formatDisplayStamp } from '@/i18n/formats'
 import type { Note, NoteDetail } from '@/lib/api/notes'
 
 const LEGACY_UNTITLED_NOTE_SENTINEL = 'Untitled note'
@@ -22,7 +22,7 @@ export function formatDate(value: string | null | undefined): string {
   if (!value) return '-'
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return value
-  return date.toLocaleString()
+  return formatDisplayStamp(null, date, undefined, { style: STAMP.full })
 }
 
 export function previewLine(note: Note): string {

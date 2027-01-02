@@ -1,4 +1,5 @@
 import { resolveDataChangeHandles } from './dataChangeHandles'
+import { shapeDataChange } from '../../../records/dataChangeShapes'
 import { bindDataChangeOwnerStatement } from './dataChangeOwnerStatement'
 import { dataChangeRejectedCall } from './dataChange'
 import { bindDataChangeObservationContract, type DataChangeObservationContract } from './dataChangeProvenance'
@@ -46,8 +47,9 @@ export async function admitChatRecordChangeCalls(calls: NativeToolCall[], input:
           toolName: call.name as CanonicalAgentExecutorInput['toolName'], payload: call.arguments, referenceStore: state.referenceStore,
           runtime: input.buildExecutorRuntime(call.id),
         }
-        await bindDataChangeOwnerStatement(call.arguments.arguments, executorInput, input.db)
-        held = resolveDataChangeHandles(call.arguments.arguments, executorInput)
+        const asked = shapeDataChange(call.arguments.arguments)
+        await bindDataChangeOwnerStatement(asked, executorInput, input.db)
+        held = resolveDataChangeHandles(asked, executorInput)
         canonicalCall = {...call, arguments:{...call.arguments, arguments:held.change}}
         const wire = state.chatToolWireCalls?.get(call.id)
         if (wire) { wire.resolvedDataChange = held.change; wire.sourceVersions = held.sourceVersions }

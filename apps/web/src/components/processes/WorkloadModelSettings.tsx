@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
-import { useFormatter, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import {
   Accordion,
   AccordionContent,
@@ -36,6 +36,7 @@ import {
 } from '@/lib/api/workload-model'
 import { isWorkspaceAdminTenant } from '@/components/settings/settings-route-policy'
 import styles from './processes.module.css'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 type Capabilities = Awaited<ReturnType<typeof getAiRuntimeCapabilities>>['data']
 
@@ -82,7 +83,6 @@ export function WorkloadModelSettings({
   onChanged?: () => void
 }) {
   const t = useTranslations('settings.processesPage.workloadModel')
-  const format = useFormatter()
   const thinkingT = useTranslations('settings.aiRuntime.core.thinking.options')
   const runtimeT = useTranslations('settings.aiRuntime.shared')
   const baseId = useId()
@@ -230,7 +230,7 @@ export function WorkloadModelSettings({
       : row.credential_missing ? t('credentialMissing', { provider: effective.provider })
         : row.configured_route ? t('route', { route: routeName(row.configured_route, effective.provider) }) : null,
     lastCall ? t(lastCall.fallback_from ? 'lastCallFallback' : 'lastCall', {
-      time: format.dateTime(new Date(lastCall.at), { dateStyle: 'medium', timeStyle: 'short' }),
+      time: formatDisplayStamp(null, lastCall.at, undefined, { style: STAMP.medium, plain: true }),
       model: lastCall.model, route: routeName(lastCall.route, lastCall.provider), from: lastCall.fallback_from ?? '',
     }) : null,
     row.follows ? t.rich('followsWork', { name: workloadName(row.follows),

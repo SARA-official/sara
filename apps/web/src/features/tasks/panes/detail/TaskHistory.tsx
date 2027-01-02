@@ -21,8 +21,7 @@ import { useLocale, useTranslations } from 'next-intl'
 
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/design-system'
 import { DEFAULT_UI_LOCALE, isUiLocale } from '@/i18n/config'
-import { formatDisplayDate, formatDisplayTime } from '@/i18n/formats'
-import { resolveClientTimezone } from '@/lib/locale-cookie'
+import { formatDisplayStamp } from '@/i18n/formats'
 import { STATUS_TRANSLATION_KEY } from '@sara/contracts'
 
 import { useTaskHistory } from '../../data/use-task-history'
@@ -67,8 +66,7 @@ export function TaskHistoryLine({ row }: { row: TaskHistoryRow }) {
                   })}
           </span>
           <time className={styles.time} dateTime={row.at}>
-            {formatDisplayDate(locale, row.at)} ·{' '}
-            {formatDisplayTime(locale, row.at, resolveClientTimezone())}
+            {formatDisplayStamp(locale, row.at, undefined, { separator: ' · ' })}
           </time>
         </div>
       </div>

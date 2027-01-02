@@ -13,6 +13,7 @@ import { requestContactCompose } from '../ContactComposeEntry'
 import { CountValue, LoadingRows, TextAction } from '../DetailBlocks'
 import styles from '../detail.module.css'
 import css from './communication.module.css'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 /** Why Core could not read the source at all; decided once by the tab from the messages count. */
 export type CommunicationUnknownState = 'noMailbox' | 'noAddress' | 'unknown'
@@ -231,7 +232,7 @@ export function CommunicationSectionList({
               <time
                 className={styles.rowWhen}
                 dateTime={item.occurred_at}
-                title={new Date(item.occurred_at).toLocaleString(locale)}
+                title={formatDisplayStamp(locale, item.occurred_at, undefined, { style: STAMP.full, plain: true })}
               >
                 {dateFormat.format(new Date(item.occurred_at))}
               </time>

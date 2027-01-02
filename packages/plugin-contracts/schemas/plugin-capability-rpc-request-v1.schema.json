@@ -415,7 +415,7 @@
       "type": "string"
     }
   },
-  "$id": "https://getsara.pro/schemas/plugin-capability-rpc-request-v1.schema.json",
+  "$id": "urn:sara:plugin:capability-rpc-request:v1",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "oneOf": [
     {

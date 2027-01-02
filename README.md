@@ -223,6 +223,7 @@ To try SARA on one machine without a domain, run `configure` without an address.
 - SARA and the other AI employees do not carry out tasks or routines on their own yet. If you assign a task to SARA or start it, she says so and the task stays with you. This comes with an update.
 - There are no private notes. Every member of a workspace can read all notes, and SARA can use them in every member's chat.
 - A mail server inside your own network cannot be connected.
+- I do not yet support installing your own plugins on your server.
 - Condensing long chats and running on a small model on your own machine are new and work only in part.
 
 [All known limitations](scripts/foss/README.md#known-limitations), from local models and long chats to search and smaller gaps.

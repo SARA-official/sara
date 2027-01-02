@@ -1,3 +1,4 @@
+import { AsyncLocalStorage } from 'node:async_hooks'
 import { createHash, randomUUID } from 'node:crypto'
 import { afterAll, beforeAll, expect, it, vi } from 'vitest'
 
@@ -15,6 +16,10 @@ const model = vi.hoisted(() => {
   process.env.SARA_RUNTIME_ENVIRONMENT ??= 'dev'
   return { latest: undefined as NativeToolTurnInput | undefined, rounds: undefined as undefined | Iterator<object>, during: undefined as undefined | (() => Promise<void>), shown: [] as string[], bodies: [] as string[],
     turns: [] as { role: string; content: string }[][],
+    /** Writes the interim paragraph of an ended run, when set. */
+    utility: undefined as undefined | (() => string),
+    /** Runs after a tool was executed, before its result is taken. */
+    tool: undefined as undefined | ((input: { payload: Record<string, unknown> }) => Promise<void>),
     /** Set to compact a long chat; `note` then writes the working note, and `notes` counts the calls for one. */
     policy: undefined as undefined | object, note: undefined as undefined | ((request: NativeToolTurnInput) => Promise<object>), notes: 0, selected: 'chat-model:v1:deepseek:deepseek_chat_completions:tLDnI965-vfsdjRMRjHQGia-YxYkk9oPGLHq8B0j04A:ZGVlcHNlZWstZmxhc2g' }
 })
@@ -39,6 +44,30 @@ vi.mock('../../ai-employees/canonical/round/model', () => ({
     modelReferenceBrokerEnabled: () => true,
   } }),
 }))
+vi.mock('../../ai-employees/canonical/tools/executor', async original => {
+  const real = await original<typeof import('../../ai-employees/canonical/tools/executor')>()
+  return { ...real, executeCanonicalAgentTool: async (...args: Parameters<typeof real.executeCanonicalAgentTool>) => {
+    const result = await real.executeCanonicalAgentTool(...args)
+    await model.tool?.(args[0] as never)
+    return result
+  } }
+})
+vi.mock('../../services/AIService', async original => {
+  const real = await original<typeof import('../../services/AIService')>()
+  return { ...real, createProfiledAIService: (...args: Parameters<typeof real.createProfiledAIService>) => model.utility
+    ? Promise.resolve({ chatCompletionWithTools: async () => ({ content: model.utility!(), stopReason: 'stop' }) } as never) : real.createProfiledAIService(...args) }
+})
+vi.mock('../../ai-runtime/workloads', async original => {
+  const real = await original<typeof import('../../ai-runtime/workloads')>()
+  return { ...real, persistentAIWorkloadResolver: new Proxy(real.persistentAIWorkloadResolver, { get: (target, key) => key === 'resolve' && model.utility
+    ? async () => ({ execution: { provider_name: 'p', provider: 'p', model: 'm', apiKey: 'k' } })
+    : (typeof Reflect.get(target, key) === 'function' ? (Reflect.get(target, key) as Function).bind(target) : Reflect.get(target, key)) }) }
+})
+vi.mock('../../ai-runtime/RuntimeProfileResolverFacade', async original => {
+  const real = await original<typeof import('../../ai-runtime/RuntimeProfileResolverFacade')>()
+  return { ...real, resolveRuntimeProfile: (...args: Parameters<typeof real.resolveRuntimeProfile>) => model.utility
+    ? Promise.resolve(testResolvedProfile({ max_tokens: 500 }, { contextWindow: 128_000, maxInputTokens: 128_000 })) : real.resolveRuntimeProfile(...args) }
+})
 // This workspace has no provider. Its chat model is named here, everything about the message stays real.
 vi.mock('../../routes/chat/chatEnginePresets', async original => {
   const real = await original<typeof import('../../routes/chat/chatEnginePresets')>()
@@ -54,6 +83,7 @@ import { runCanonicalTurn } from '../../ai-employees/canonical/runtime/coordinat
 import { closeDatabase, getDatabase } from '../../config/database'
 import { readChatHistory } from '../../db/operations/chatHistory'
 import { CURRENT_CHAT_NOT_READ } from '../../ai-employees/canonical/start/liveInput'
+import { UNFINISHED_CALL } from '../../ai-employees/canonical/runtime/compactedTurns'
 import { messageRoutes } from '../../routes/chat/messages'
 import { threadRoutes } from '../../routes/chat/threads'
 import { chatAdmissionService } from '../../services/chat/ChatAdmissionService'
@@ -274,9 +304,10 @@ it('shows every message of the chat in order, and a later request only appends t
   const fourth = await ask(alpha, thread, asked[3]!, says('Vierte Antwort.'))
   expect(fourth.status, fourth.start).toBe('completed')
   const history = fourth.turns.slice(0, -1)
-  expect(history.map(turn => turn.role)).toEqual(['user', 'assistant', 'user', 'assistant', 'user', 'assistant'])
-  for (const [index, known] of [asked[0]!, 'Erste Antwort.', asked[1]!, 'CHAT_TEST_PROVIDER_GONE', asked[2]!, 'Dritte Antwort.'].entries())
+  expect(history.map(turn => turn.role)).toEqual(['user', 'assistant', 'user', 'user', 'assistant'])
+  for (const [index, known] of [asked[0]!, 'Erste Antwort.', asked[1]!, 'CHAT_TEST_PROVIDER_GONE', 'Dritte Antwort.'].entries())
     expect(history[index]!.content).toContain(known)
+  expect(history[3]!.content).toContain(asked[2]!)
   expect(history[0]!.content).toContain('## Conversation')
   expect(history[0]!.content).toMatch(/## Current time\n\w+, \d{4}-\d\d-\d\d \d\d:\d\d:\d\d Vienna/u)
   expect(history[0]!.content).toContain('## Current user message\n' + asked[0])
@@ -299,8 +330,8 @@ it('keeps the place of a message that is closed to AI, without its words', async
   expect(next.start).not.toContain('Haselnuss')
   expect(next.turns[0]!.content).toContain('It is not shown to you')
   // Its answer rests on that message and is closed with it, as the preceding exchange always did. The rest stands.
-  expect(next.turns[1]!.content).toContain('It is not shown to you')
-  expect(next.turns[3]!.content).toContain('Weiter geht es.')
+  expect(next.turns[1]).toMatchObject({ role: 'user', content: expect.stringContaining('[Your answer to the message above is not shown to you') })
+  expect(next.turns[2]!.content).toContain('Weiter geht es.')
 })
 
 it('shows nothing of the chat of another member', async () => {
@@ -436,6 +467,255 @@ it('says the stop in one line of its own, and leaves the words of the model alon
   // She still knows that she was stopped, from the line of the server and not from her own words.
   await ask(alpha, thread, 'Weiter', says('Gut.'))
   expect(model.shown.at(-1)).toContain('the user stopped it')
+})
+
+/** What the presenter may do to the words of the model before they stand in a message: the signs of sources, links and
+ * blank lines. Named here and nowhere else. Whatever else differs in a text of the assistant is not hers. */
+const asPresented = (text: string) => text.replace(/ ?\[\d+(?:, ?\d+)*\]/g, '').replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/\n\s*\n/g, '\n').trim()
+const isHers = (written: readonly string[], text: string) => written.some(words => asPresented(words).includes(asPresented(text)))
+
+it('never puts a text of the server under the role of the assistant, stored or sent, after a stop, a failure and an interrupted answer', async () => {
+  const thread = await open(alpha)
+  const written: string[][] = []
+  const wrote = (text: string) => { written.at(-1)!.push(text); return text }
+  // Every run has a tool result before it ends.
+  const looks = () => ({ ...calls('workspace_read', { reads: [{ domain: 'chat', read_mode: 'thread_recency', answer_contract: 'list' }] }), content: wrote('Ich sehe in den Chats nach.') })
+  const runs: Awaited<ReturnType<typeof ask>>[] = []
+  const run = async (text: string, rounds: Rounds) => { written.push([]); runs.push(await ask(alpha, thread, text, rounds)) }
+  try {
+    await run('Erste Frage', function* () {
+      model.utility = () => wrote('Die Chats sind gelesen, mehr noch nicht.')
+      model.during = async () => { model.during = undefined; await http.call(alpha, 'POST', `/api/chat/threads/${thread}/cancel-active`, {}, 200) }
+      yield looks()
+      yield { content: wrote('Diese Antwort kommt nach dem Stopp.') }
+    })
+    await run('Zweite Frage', function* () {
+      yield looks()
+      throw new Error('CHAT_TEST_PROVIDER_GONE')
+    })
+    await run('Dritte Frage', function* () {
+      model.during = async () => {
+        model.during = undefined
+        const { rows: [turn] } = await admin.query(`SELECT id, agent_session_id, active_run_id, user_message_id FROM chat_turn WHERE thread_id = $1 AND active_run_id IS NOT NULL`, [thread])
+        await admin.query(`INSERT INTO agent_session_progress_event (id, tenant_id, session_id, event_type, merge_key, event_payload)
+          VALUES (gen_random_uuid(), $1, $2, 'chat.progress', 'chat.reply.stream', $3)`,
+          [alpha.tenantId, turn.agent_session_id, JSON.stringify({ kind: 'reply_delta', tenant_id: alpha.tenantId, session_id: turn.agent_session_id, run_id: turn.active_run_id,
+            thread_id: thread, user_message_id: turn.user_message_id, chat_turn_id: turn.id, stream_id: randomUUID(), offset: 0, content: wrote('Der erste Halbsatz steht schon') })])
+        throw new Error('CHAT_TEST_STREAM_CUT')
+      }
+      yield looks()
+    })
+    model.utility = undefined
+    await run('Vierte Frage', function* () { yield { content: wrote('Vierte Antwort.') } })
+  } finally { model.utility = model.during = undefined }
+
+  // What the model was sent at the fourth message, and whether every request continued the one before. Printed before
+  // any check, so that a run against an older state shows the same.
+  console.info('SARA-39 request', (JSON.parse(runs[3]!.bodies[0]!).messages as { role: string; content?: string | null; tool_calls?: unknown[] }[]).slice(1).map(message => {
+    const text = (message.content ?? '').replace(/\n/g, ' / ')
+    return message.role + (message.tool_calls ? ' +call' : '') + ' | ' + (text.length > 260 ? text.slice(0, 200) + ' … ' + text.slice(-60) : text)
+  }).join('\n'))
+  const continued = [1, 2, 3].map(i => compareContinuation(runs[i - 1]!.bodies.at(-1)!, runs[i]!.bodies[0]!))
+  console.info('SARA-39 continuation', JSON.stringify(continued))
+
+  // Stored: every message of the assistant holds words the model wrote in that turn, and nothing else.
+  const { rows: turns } = await admin.query('SELECT id FROM chat_turn WHERE thread_id = $1 ORDER BY created_at, id', [thread])
+  const { rows: stored } = await admin.query(`SELECT chat_turn_id, content FROM chat_messages WHERE thread_id = $1 AND role = 'assistant' ORDER BY created_at, id`, [thread])
+  expect(stored.length).toBeGreaterThan(0)
+  expect(stored.filter(row => !isHers(written[turns.findIndex(turn => turn.id === row.chat_turn_id)]!, row.content)).map(row => row.content)).toEqual([])
+  // Sent: the same for every message under her role in every request.
+  const sent = runs.flatMap(one => one.bodies).flatMap(body => (JSON.parse(body).messages as { role: string; content?: string | null }[])
+    .flatMap(message => message.role === 'assistant' && message.content ? [message.content] : []))
+  expect(sent.length).toBeGreaterThan(0)
+  expect([...new Set(sent.filter(text => !isHers(written.flat(), text)))]).toEqual([])
+  expect(stored.map(row => row.content)).toEqual(['Die Chats sind gelesen, mehr noch nicht.', 'Die Chats sind gelesen, mehr noch nicht.', 'Der erste Halbsatz steht schon', 'Vierte Antwort.'])
+  // One line of the system for every run that ended, with the sentences that stood in the answers before.
+  const { rows: lines } = await admin.query(`SELECT chat_turn_id, content, message_key, message_params->>'note' AS note FROM chat_messages
+    WHERE thread_id = $1 AND role = 'system' AND superseded_by_message_id IS NULL
+      AND message_key IN ('chat.runtime.stopped', 'chat.runtime.terminalStatus', 'chat.notice.runFailed', 'chat.notice.providerFailed') ORDER BY created_at, id`, [thread])
+  expect(lines.map(line => [turns.findIndex(turn => turn.id === line.chat_turn_id), line.message_key, line.note])).toEqual([
+    [0, 'chat.runtime.stopped', null], [1, 'chat.notice.runFailed', null], [2, 'chat.notice.runFailed', 'interrupted']])
+  expect(lines[1].content).toMatch(/(Zwischenstand|Partial result): /)
+  expect(lines[2].content).toMatch(/Die Antwort wurde unterbrochen\.|The reply was interrupted\./)
+  // She still knows each of it, as text of the server at the beginning of the next turn of the user.
+  const turnOf = (question: string) => runs[3]!.turns.find(turn => turn.role === 'user' && turn.content.includes('## Current user message\n' + question))!.content
+  expect(turnOf('Zweite Frage')).toMatch(/^\[The turn for the message of [^\]]* was stopped at [^\]]*the user stopped it/)
+  for (const question of ['Zweite Frage', 'Dritte Frage', 'Vierte Frage']) expect(turnOf(question)).toContain('[Your answer above is incomplete')
+  for (const question of ['Dritte Frage', 'Vierte Frage']) expect(turnOf(question)).toContain('ended without your answer')
+  // And every request continues the one before unchanged, byte for byte.
+  expect(continued.map(result => result.difference)).toEqual([null, null, null])
+})
+
+type Sent = { role: string; content?: string | null; tool_calls?: unknown[] }
+const requestOf = (body: string) => (JSON.parse(body).messages as Sent[]).slice(1)
+/** A request without its system text, short enough to read in the log. */
+const printed = (body: string) => requestOf(body).map(message => {
+  const text = (message.content ?? '').replace(/\n/g, ' / ')
+  return message.role + (message.tool_calls ? ' +call' : '') + ' | ' + (text.length > 220 ? text.slice(0, 120) + ' … ' + text.slice(-90) : text)
+}).join('\n')
+const both = (label: string, previous: string, next: string) =>
+  console.info('SARA-39 ' + label + '\n' + printed(previous) + '\n--- the next request\n' + printed(next))
+type Turn = { bodies: string[] }
+const eachContinued = (...turns: Turn[]) => turns.slice(1).forEach((turn, i) => assertContinued(turns[i]!.bodies.at(-1)!, turn.bodies[0]!))
+const stop = (thread: string) => http.call(alpha, 'POST', `/api/chat/threads/${thread}/cancel-active`, {}, 200)
+const WORDS = 'Ich sehe in den Chats nach.'
+const looking = () => ({ ...calls('workspace_read', { reads: [{ domain: 'chat', read_mode: 'thread_recency', answer_contract: 'list' }] }), content: WORDS })
+
+it('continues a turn that was stopped while a call ran: her words and the call stay', async () => {
+  const thread = await open(alpha)
+  const first = await ask(alpha, thread, 'Erste Frage', says('Eins.'))
+  model.tool = async () => { model.tool = undefined; await stop(thread) }
+  const stopped = await ask(alpha, thread, 'Sieh nach', function* () { yield looking(); yield { content: 'Zu spät.' } }).finally(() => { model.tool = undefined })
+  const third = await ask(alpha, thread, 'Dritte Frage', says('Drei.'))
+  const fourth = await ask(alpha, thread, 'Vierte Frage', says('Vier.'))
+  both('stop during a call', stopped.bodies.at(-1)!, third.bodies[0]!)
+  expect(stopped.turn.status).toBe('cancelled')
+  expect(stopped.bodies).toHaveLength(1)
+  eachContinued(first, stopped, third, fourth)
+  const sent = requestOf(third.bodies[0]!), at = sent.findIndex(message => message.tool_calls)
+  expect(sent[at]).toMatchObject({ role: 'assistant', content: WORDS })
+  expect(sent[at + 1]).toMatchObject({ role: 'tool', content: expect.stringContaining(UNFINISHED_CALL) })
+})
+
+it('continues a turn that was stopped while she wrote the answer, and shows her the beginning the user saw', async () => {
+  const thread = await open(alpha)
+  const first = await ask(alpha, thread, 'Erste Frage', says('Eins.'))
+  const beginning = 'Der erste Halbsatz steht schon'
+  const stopped = await ask(alpha, thread, 'Sieh nach', function* () {
+    model.during = async () => {
+      model.during = undefined
+      const { rows: [turn] } = await admin.query(`SELECT id, agent_session_id, active_run_id, user_message_id FROM chat_turn WHERE thread_id = $1 AND active_run_id IS NOT NULL`, [thread])
+      await admin.query(`INSERT INTO agent_session_progress_event (id, tenant_id, session_id, event_type, merge_key, event_payload)
+        VALUES (gen_random_uuid(), $1, $2, 'chat.progress', 'chat.reply.stream', $3)`,
+        [alpha.tenantId, turn.agent_session_id, JSON.stringify({ kind: 'reply_delta', tenant_id: alpha.tenantId, session_id: turn.agent_session_id, run_id: turn.active_run_id,
+          thread_id: thread, user_message_id: turn.user_message_id, chat_turn_id: turn.id, stream_id: randomUUID(), offset: 0, content: beginning })])
+      await stop(thread)
+    }
+    yield looking()
+    yield { content: 'Zu spät.' }
+  })
+  const third = await ask(alpha, thread, 'Dritte Frage', says('Drei.'))
+  const fourth = await ask(alpha, thread, 'Vierte Frage', says('Vier.'))
+  both('stop during the answer', stopped.bodies.at(-1)!, third.bodies[0]!)
+  expect(stopped.turn.status).toBe('cancelled')
+  expect(stopped.bodies).toHaveLength(2)
+  eachContinued(first, stopped, third, fourth)
+  const sent = requestOf(third.bodies[0]!)
+  expect(sent.filter(message => message.role === 'assistant').map(message => message.content)).toEqual(['Eins.', WORDS, beginning])
+  expect(third.bodies[0]).toContain('[Your answer above is incomplete')
+})
+
+it.each(['before anything was read', 'after a call'])('continues it also when the next message comes at once after the stop, %s', async when => {
+  // The next run is another job of the worker, outside of what the stopped one holds.
+  const outside = AsyncLocalStorage.snapshot()
+  const thread = await open(alpha)
+  const first = await ask(alpha, thread, 'Erste Frage', says('Eins.'))
+  let next: Awaited<ReturnType<typeof ask>> | undefined, sentByStopped: string[] = []
+  const atOnce = async () => {
+    model.during = undefined
+    const own = model.rounds
+    sentByStopped = [...model.bodies]
+    await stop(thread)
+    // The stopped run has not ended: it runs on when the next one is done.
+    next = await outside(() => ask(alpha, thread, 'Sofort weiter', says('Weiter.')))
+    model.rounds = own
+  }
+  if (when === 'before anything was read') model.during = atOnce
+  await ask(alpha, thread, 'Sieh nach', function* () {
+    if (when === 'after a call') { model.during = atOnce; yield looking() }
+    yield { content: 'Zu spät.' }
+  }).finally(() => { model.during = undefined })
+  const third = await ask(alpha, thread, 'Und dann?', says('Drei.'))
+  both('next message at once, ' + when, sentByStopped.at(-1)!, next!.bodies[0]!)
+  expect(sentByStopped).toHaveLength(when === 'after a call' ? 2 : 1)
+  expect(next!.status, next!.start).toBe('completed')
+  eachContinued(first, { bodies: sentByStopped }, next!, third)
+  const asked = requestOf(sentByStopped.at(-1)!).findIndex(message => message.content?.includes('## Current user message\nSieh nach'))
+  expect(requestOf(next!.bodies[0]!)[asked]).toEqual(requestOf(sentByStopped.at(-1)!)[asked])
+})
+
+it('continues a search of three reads that was stopped while one still ran: two have their results, one none', async () => {
+  const thread = await open(alpha)
+  const first = await ask(alpha, thread, 'Erste Frage', says('Eins.'))
+  const steps = async () => (await admin.query(`SELECT s.status FROM agent_session_step s JOIN agent_session_run r ON r.id = s.run_id AND r.tenant_id = s.tenant_id
+    JOIN chat_turn t ON t.id = r.chat_turn_id WHERE t.thread_id = $1 AND s.tool_key = 'workspace_read' ORDER BY s.status`, [thread])).rows.map(row => row.status)
+  model.tool = async input => {
+    if (input.payload.domain !== 'note') return
+    model.tool = undefined
+    // The two other reads end first, this one still runs when the stop comes.
+    while ((await steps()).filter(status => status !== 'running').length < 2) await new Promise(next => setTimeout(next, 50))
+    await stop(thread)
+  }
+  model.utility = () => 'Zwei Listen sind gelesen.'
+  const stopped = await ask(alpha, thread, 'Sieh dreimal nach', function* () {
+    yield { ...calls('workspace_read', { reads: [{ domain: 'chat', read_mode: 'thread_recency', answer_contract: 'list' },
+      { domain: 'task', read_mode: 'open_enumeration', answer_contract: 'list' }, { domain: 'note', read_mode: 'recency', answer_contract: 'list' }] }), content: WORDS }
+    yield { content: 'Zu spät.' }
+  }).finally(() => { model.tool = model.utility = undefined })
+  const third = await ask(alpha, thread, 'Dritte Frage', says('Drei.'))
+  const fourth = await ask(alpha, thread, 'Vierte Frage', says('Vier.'))
+  both('stop while one of three reads ran', stopped.bodies.at(-1)!, third.bodies[0]!)
+  expect(await steps()).toEqual(['completed', 'completed', 'running'])
+  eachContinued(first, stopped, third, fourth)
+  const sent = requestOf(third.bodies[0]!), at = sent.findIndex(message => message.tool_calls)
+  expect(sent[at]).toMatchObject({ role: 'assistant', content: WORDS })
+  // The words beside the call stand and so does the text about it: nothing was withdrawn.
+  expect(sent[at + 1]!.content!.split(UNFINISHED_CALL)).toHaveLength(2)
+  expect(sent[at + 1]!.content!.length).toBeGreaterThan(UNFINISHED_CALL.length + 100)
+  expect(sent.filter(message => message.role === 'assistant').map(message => message.content)).toEqual(['Eins.', WORDS, 'Zwei Listen sind gelesen.'])
+})
+
+it('continues a completed turn with a refused call in it unchanged', async () => {
+  const thread = await open(alpha)
+  const first = await ask(alpha, thread, 'Zeig die Notizen', function* () {
+    yield { ...calls('workspace_read', { reads: [{ domain: 'note', read_mode: 'recency', answer_contract: 'list', coverage_goal: 'exhaustive' },
+      { domain: 'chat', read_mode: 'thread_recency', answer_contract: 'list' }] }), content: WORDS }
+    yield { content: 'Gelesen.' }
+  })
+  const second = await ask(alpha, thread, 'Und?', says('Zwei.'))
+  const third = await ask(alpha, thread, 'Danke.', says('Gern.'))
+  both('completed turn with a refused call', first.bodies.at(-1)!, second.bodies[0]!)
+  expect([first.status, second.status, third.status], second.start).toEqual(['completed', 'completed', 'completed'])
+  expect(first.bodies.at(-1)).toContain('coverage_goal')
+  eachContinued(first, second, third)
+  expect(second.bodies[0]).not.toContain('not shown here')
+})
+
+it('does not hold the answer back for the write of the request beside it', async () => {
+  const thread = await open(alpha)
+  // The write hangs on a lock of the test, and the statement timeout does not end it.
+  await admin.query(`CREATE FUNCTION zz_hold_piece() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN LOOP BEGIN
+    PERFORM pg_advisory_xact_lock(727272); RETURN NEW; EXCEPTION WHEN query_canceled THEN NULL; END; END LOOP; END $$`)
+  await admin.query(`CREATE TRIGGER zz_hold_piece BEFORE INSERT ON agent_session_context_block FOR EACH ROW
+    WHEN (NEW.block_type = 'chat_sent_piece') EXECUTE FUNCTION zz_hold_piece()`)
+  const holder = await admin.connect()
+  const held = async () => (await admin.query(`SELECT 1 FROM pg_locks WHERE locktype = 'advisory' AND objid = 727272 AND NOT granted`)).rowCount
+  const until = async (done: () => Promise<unknown>) => {
+    for (const end = Date.now() + 20_000; Date.now() < end; await new Promise(resolve => setTimeout(resolve, 20))) if (await done()) return true
+    return false
+  }
+  let turn: ReturnType<typeof ask> | undefined, answered = false, writing = 0
+  try {
+    await holder.query('SELECT pg_advisory_lock(727272)')
+    // As with a real model: the write beside the request runs before the answer is there.
+    model.during = async () => { await until(held) }
+    turn = ask(alpha, thread, 'Hallo', says('Hallo.'))
+    answered = await until(async () => (await admin.query(`SELECT 1 FROM chat_turn WHERE thread_id = $1 AND status = 'completed'`, [thread])).rowCount)
+    writing = await held() ?? 0
+  } finally {
+    model.during = undefined
+    await holder.query('SELECT pg_advisory_unlock(727272)')
+    holder.release()
+    await turn?.catch(() => undefined)
+    await admin.query('DROP TRIGGER zz_hold_piece ON agent_session_context_block')
+    await admin.query('DROP FUNCTION zz_hold_piece()')
+  }
+  expect({ answered, writing }).toEqual({ answered: true, writing: 1 })
+  // The pieces that came late are gone, and the next turn continues this one.
+  const next = await ask(alpha, thread, 'Und?', says('Weiter.'))
+  eachContinued(await turn!, next)
+  expect((await admin.query(`SELECT 1 FROM agent_session_context_block WHERE tenant_id = $1 AND block_type = 'chat_sent_piece'
+    AND metadata->>'source_message_id' = (SELECT user_message_id::text FROM chat_turn WHERE thread_id = $2 ORDER BY created_at LIMIT 1)`, [alpha.tenantId, thread])).rowCount).toBe(0)
 })
 
 it('says it for every message that was stopped before its run began, once each, also if the open stream says it too', async () => {

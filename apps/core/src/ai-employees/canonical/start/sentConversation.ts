@@ -21,7 +21,7 @@ import type { ChatHistory } from './chatHistory'
 const SCHEMA = 'sara.chat-sent-conversation.v1', BLOCK = 'chat_sent_conversation'
 
 type StoredResult = Pick<Original, 'stepId' | 'runId' | 'callId' | 'messageId' | 'tool' | 'at' | 'turn' | 'position' | 'rowBound' | 'closed' | 'disclosure' | 'partial' |
-  'failed' | 'argumentsWithheld'> & { refs: number[]; parents?: number[] }
+  'failed' | 'argumentsWithheld' | 'withdrawn'> & { refs: number[]; parents?: number[] }
 type Stored = {
   schema: typeof SCHEMA
   proof: CarriedProof
@@ -45,11 +45,13 @@ type Stored = {
   images: [string, string, string, string][]
   copies: [string, string, string][]
   shown: string[]
+  /** What the server still has to say after the last turn. The next turn of the user begins with it. */
+  pending?: string[]
   /** Words of withdrawn results, only as digests: a later call that quotes one loses it. */
   salt: string
   lost: string[]
 }
-export type SentConversation = Pick<Stored, 'positions' | 'intact' | 'closed' | 'records' | 'files' | 'images' | 'copies' | 'shown' | 'salt'> & {
+export type SentConversation = Pick<Stored, 'pending' | 'positions' | 'intact' | 'closed' | 'records' | 'files' | 'images' | 'copies' | 'shown' | 'salt'> & {
   proof: CarriedProof
   turns: readonly ChatMessage[]
   rows: readonly ChatHistoryRow[]
@@ -75,14 +77,14 @@ export function conversationToKeep(history: ChatHistory, proof: CarriedProof, re
   const versioned = (ref: string) => !unsettled.has(ref) && (withoutRow.test(ref) || proof.rows[ref] !== undefined)
   const results = (parts.originals ?? []).flatMap((row): StoredResult[] => row.kind !== 'tool_result' ? [] : [{ stepId: row.stepId, runId: row.runId, callId: row.callId,
     messageId: row.messageId, tool: row.tool, at: row.at, turn: row.turn, position: row.position, rowBound: row.rowBound && [...row.sourceRefs, ...row.parents ?? []].every(versioned), closed: row.closed, disclosure: row.disclosure,
-    partial: row.partial, failed: row.failed, argumentsWithheld: row.argumentsWithheld, refs: row.sourceRefs.map(at), ...row.parents && { parents: row.parents.map(at) } }])
+    partial: row.partial, failed: row.failed, argumentsWithheld: row.argumentsWithheld, withdrawn: row.withdrawn, refs: row.sourceRefs.map(at), ...row.parents && { parents: row.parents.map(at) } }])
   const views = [...parts.views?.turns ?? []].filter(([question]) => !history.closed.has(question))
   const salt = sent?.salt ?? randomUUID()
   const lost = new Set([...sent?.lost ?? [], ...[...new Set((parts.lost ?? []).flatMap(wordsOf))].map(word => wordDigest(salt, word))])
   const stored: Stored = { schema: SCHEMA, proof,
     turns: turns.map(({ role, content, image_ref }, index) => ({ role, content: index ? content : content.slice(profile.length), ...image_ref && { image_ref } })),
     written: turns.flatMap((turn, index) => { const shown = historicalArguments(turn); return shown ? [[index, shown] as [number, Record<string, unknown>[]]] : [] }),
-    positions: [...positions], intact: history.intact,
+    positions: [...positions], intact: history.intact, pending: history.pending,
     rows: parts.rows.map(row => ({ ...row, at: row.at.toISOString() })), refs: [], results, signs: [...parts.signs ?? []], lines: [...parts.lines], named: [...parts.named],
     deleted: [...parts.sourceDeleted], refused: parts.refused, closed: [...history.closed], records: [...records],
     files: [...sent?.files ?? [], ...views.flatMap(([question, { sent: own }]) => own?.files ? [[question, own.files.versions] as [string, string[]]] : [])],

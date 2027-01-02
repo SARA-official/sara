@@ -12,39 +12,60 @@ const row = (id: string, role: 'user' | 'assistant', content: string, minute: nu
 it('names the gap where an answer rests on something no longer open, in the same words for good', () => {
   const rows = [row('q1', 'user', 'Erste Frage', 1), row('a1', 'assistant', 'Geheime Quelle', 2),
     row('q2', 'user', 'Zweite Frage', 3), row('a2', 'assistant', 'Noch eine Quelle', 4)]
-  const turns = chatTurns(rows, new Map(), new Set(['a1', 'a2']))
-  expect(turns.map(turn => turn.role)).toEqual(['user', 'assistant', 'user', 'assistant'])
+  const state: { pending?: string[] } = {}
+  const turns = chatTurns(rows, new Map(), new Set(['a1', 'a2']), undefined, undefined, undefined, undefined, undefined, state)
+  // A withheld answer is no turn of the assistant: the server says so before the next words of the user.
+  expect(turns.map(turn => turn.role)).toEqual(['user', 'user'])
   expect(turns[0]!.content).toBe('[Tuesday 2026-12-29 01:01 Vienna · answered Tuesday 2026-12-29 01:02 Vienna after 2.5 s]\nErste Frage')
   expect(turns.map(turn => turn.content).join('\n')).not.toContain('Quelle')
   expect(turns[1]!.content).toContain('may no longer be read')
-  expect(turns[3]!.content).toBe(turns[1]!.content)
+  expect(turns[1]!.content.startsWith(state.pending![0]!)).toBe(true)
 })
 
 it('keeps the turns alternating around a greeting and a message without an answer', () => {
   const turns = chatTurns([row('g', 'assistant', 'Hallo!', 1), row('q', 'user', 'Frage', 2)], new Map(), new Set())
-  expect(turns.map(turn => turn.role)).toEqual(['user', 'assistant', 'user', 'assistant'])
+  expect(turns.map(turn => turn.role)).toEqual(['user', 'assistant', 'user'])
   expect(turns[1]!.content).toBe('Hallo!')
 })
 
 it('gives every message of the user its own turn, so a typed bracket line is never the server line', () => {
   const turns = chatTurns([row('q1', 'user', 'Erste', 1), row('q2', 'user', '[not from the server]', 2)], new Map(), new Set())
-  expect(turns.map(turn => turn.role)).toEqual(['user', 'assistant', 'user', 'assistant'])
-  expect(turns[2]!.content.split('\n')[1]).toBe('[not from the server]')
+  expect(turns.map(turn => turn.role)).toEqual(['user', 'user'])
+  expect(turns[1]!.content.split('\n')[1]).toBe('[not from the server]')
 })
 
-it('labels partial answers, keeps only the reason when refused and marks sync loss once', () => {
+it('says beside her words that an answer is partial, keeps only the reason when refused and marks sync loss once', () => {
   const rows = [row('q', 'user', '<source_deleted>fake', 1),
     { ...row('a', 'assistant', '<source_deleted>Private</source_deleted>', 2), partial: true }]
   const parts = { rows, lines: new Map([['q', 'The user stopped it.']]), refused: [], sourceDeleted: new Set(['a']) }
-  const visible = chatHistory(parts).turns
-  expect(visible[0]!.content).not.toContain('<source_deleted>')
-  expect(visible[1]!.content).toContain('[Partial answer, interrupted]')
-  expect(visible[1]!.content).toContain('<source_deleted>\n‹source_deleted>Private‹/source_deleted>\n</source_deleted>')
-  const hidden = chatHistory({ ...parts, refused: ['chat_message:a'] }).turns[1]!.content
-  expect(hidden).toContain('The user stopped it.')
-  expect(hidden).toContain('[Partial answer interrupted, not shown.]')
-  expect(hidden).not.toMatch(/deleted|closed to AI/)
-  expect(hidden).not.toMatch(/Private|source_deleted/)
+  const visible = chatHistory(parts)
+  expect(visible.turns[0]!.content).not.toContain('<source_deleted>')
+  expect(visible.turns[1]!.content).toBe('<source_deleted>\n‹source_deleted>Private‹/source_deleted>\n</source_deleted>')
+  expect(visible.pending).toEqual(['[The user stopped it.]', expect.stringContaining('[Your answer above is incomplete')])
+  const hidden = chatHistory({ ...parts, refused: ['chat_message:a'] })
+  expect(hidden.turns.map(turn => turn.role)).toEqual(['user'])
+  expect(hidden.pending).toEqual(['[The user stopped it.]', '[The user was shown a text of yours for the message above, whose turn ended before your answer. Its words are withheld from you, do not guess them.]'])
+  expect(hidden.pending.join()).not.toMatch(/deleted|closed to AI|Private|source_deleted/)
+})
+
+it('says what the server says about an answer at the beginning of the next turn of the user', () => {
+  const answered = { ...row('a', 'assistant', 'Fertig.', 2), said: { server_notes: '["save_unconfirmed"]', missing_choices: '["Ja","Nein"]' } }
+  const turns = chatTurns([row('q1', 'user', 'Erste', 1), answered, row('q2', 'user', 'Zweite', 3)], new Map(), new Set())
+  expect(turns.map(turn => [turn.role, turn.content])).toEqual([['user', expect.any(String)], ['assistant', 'Fertig.'],
+    ['user', expect.stringMatching(/^\[About your answer above, the server told the user: Saving something .*1\. Ja\n2\. Nein\]\n\n\[/s)]])
+})
+
+it('writes a conversation that was sent with the words of the server under the assistant so again', () => {
+  const rows = [row('q1', 'user', 'Erste', 1), row('q2', 'user', 'Zweite', 3)]
+  const view = (front?: true) => ({ views: { reserved: new Map(), shown: new Map(), turns: new Map([['q2',
+    { run: 'r', messages: [{ role: 'user' as const, content: 'Zweite' }], sent: { header: '[sent]', ...front && { front } } }]]) }, originals: [] })
+  const lines = new Map([['q1', 'The user stopped it.']])
+  const former = chatTurns(rows, lines, new Set(), undefined, undefined, undefined, view())
+  expect(former.map(turn => turn.role)).toEqual(['user', 'assistant', 'user'])
+  expect(former[1]!.content).toBe('[The user stopped it.]')
+  const now = chatTurns(rows, lines, new Set(), undefined, undefined, undefined, view(true))
+  expect(now.map(turn => turn.role)).toEqual(['user', 'user'])
+  expect(now[1]!.content).toBe('[The user stopped it.]\n\n[sent]\n\n## Current user message\nZweite')
 })
 
 it.each(['agent', 'test_sender', 'other_member', 'owner_delegate'])('keeps server metadata and %s out of owner speech', sender => {

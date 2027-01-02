@@ -39,8 +39,8 @@ export const PLUGIN_TRUST_LEVELS = ['internal', 'verified'] as const
 export type PluginTrustLevel = (typeof PLUGIN_TRUST_LEVELS)[number]
 
 /**
- * The deployments a key can be bound to. `dev-preview` is dev.getsara.pro, `demo` is
- * demo.getsara.pro, `production` is app.getsara.pro.
+ * The deployments a key can be bound to. `dev-preview` is dev.hosted-sara.example, `demo` is
+ * demo.hosted-sara.example, `production` is app.hosted-sara.example.
  */
 export const PLUGIN_KEY_DEPLOYMENTS = ['dev-preview', 'demo', 'production'] as const
 export type PluginKeyDeployment = (typeof PLUGIN_KEY_DEPLOYMENTS)[number]

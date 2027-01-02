@@ -48,7 +48,7 @@ const REQUIRED_DEMO_IDENTITY = {
   TOOL_CATALOG_SYNC_ON_STARTUP: 'false',
   HOST: '127.0.0.1',
   PORT: '3011',
-  PUBLIC_URL: 'https://demo.getsara.pro',
+  PUBLIC_URL: 'https://demo.hosted-sara.example',
 } as const
 
 const ISOLATED_DEMO_CORE_IDENTITIES = [

@@ -62,8 +62,8 @@ describe('PM2 dev-preview entry', () => {
     expect(app.env).toMatchObject({
       PLUGIN_GATEWAY_LISTEN_HOST: '127.0.0.1',
       PLUGIN_GATEWAY_LISTEN_PORT: '3042',
-      PLUGIN_GATEWAY_PUBLIC_ORIGIN: 'https://plugins-dev.getsara.pro',
-      PLUGIN_GATEWAY_PRODUCT_ORIGINS: 'https://dev.getsara.pro',
+      PLUGIN_GATEWAY_PUBLIC_ORIGIN: 'https://plugins-dev.hosted-sara.example',
+      PLUGIN_GATEWAY_PRODUCT_ORIGINS: 'https://dev.hosted-sara.example',
       PLUGIN_GATEWAY_CORE_BASE_URL: 'http://127.0.0.1:3041',
     })
   })
@@ -72,7 +72,7 @@ describe('PM2 dev-preview entry', () => {
     const [app] = build(VALID).apps
     const config = loadGatewayConfig(app.env)
     expect(config.listenPort).toBe(3042)
-    expect(config.productOrigins).toEqual(['https://dev.getsara.pro'])
+    expect(config.productOrigins).toEqual(['https://dev.hosted-sara.example'])
   })
 
   it('covers exactly the gateway environment contract', () => {

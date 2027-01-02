@@ -249,7 +249,8 @@ function rememberReceiptSentence(lineOrParagraph: string): string | null {
   return sentence || null
 }
 
-function appendCanonicalRememberReceipts(content: string, verifiedReceipts: string[]): string {
+/** A save is confirmed beside the answer, in the server's words. A line of the answer that only repeats it is left out. */
+function withoutRememberEchoes(content: string, verifiedReceipts: string[]): string {
   const receipts = new Set(verifiedReceipts)
   const receiptSentences = new Set(verifiedReceipts.map(rememberReceiptSentence))
   function isReceiptEcho(lineOrParagraph: string): boolean {
@@ -282,13 +283,12 @@ function appendCanonicalRememberReceipts(content: string, verifiedReceipts: stri
     .filter((block) => !block.removed || block.value.length > 0)
     .map((block) => block.value)
     .join('\n\n')
-  const canonical = [...receipts].join('\n')
-  return withoutDuplicates.length > 0 ? `${withoutDuplicates}\n\n${canonical}` : canonical
+  return withoutDuplicates
 }
 
 /** Whether a text already carries this receipt, by the comparison above that keeps it from standing there twice. */
 export function showsRememberReceipt(content: string, receipt: string): boolean {
-  return appendCanonicalRememberReceipts(content, [receipt]) !== `${content}\n\n${receipt}`
+  return withoutRememberEchoes(content, [receipt]) !== content
 }
 
 export function resolveCanonicalChatReplySources(
@@ -467,9 +467,8 @@ export async function executeCanonicalAgentChatTool(
       if (completion) content = removePresentationReplyInternalIds(content, completion.facts)
       const rememberedReceipts = await timeStepAwait('writer.remembered_receipts_ms',
         () => verifiedRememberReceipts(ctx))
-      if (rememberedReceipts.length > 0) {
-        content = appendCanonicalRememberReceipts(content, rememberedReceipts)
-      }
+      // An answer that consists of nothing but the repetition stays as she wrote it.
+      if (rememberedReceipts.length > 0) content = withoutRememberEchoes(content, rememberedReceipts) || content
       await timeStepAwait('writer.document_pdf_ready_ms', () => waitForChatDocumentPdfs(ctx))
 
       /*
@@ -582,6 +581,8 @@ export async function executeCanonicalAgentChatTool(
                 ...(sourceOmissions.length ? { sourceOmissions } : {}),
                 sourceOmissionNames,
                 ...(sourceStatusNotice ? { sourceStatusNotice } : {}),
+                ...(rememberedReceipts.length ? { rememberReceipts: rememberedReceipts } : {}),
+                ...(payload.missing_choices ? { missingChoices: payload.missing_choices } : {}),
               }
             : undefined,
           preparedAgentJournalMeta: input.runtime?.preparedAgentJournalMeta,

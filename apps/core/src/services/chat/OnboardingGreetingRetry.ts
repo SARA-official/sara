@@ -3,6 +3,7 @@ import type { ThinkingProfileFields } from '../../ai-runtime/capabilities/thinki
 import type { ChatOverrides, ChatResolvedEvent } from '../../ai-runtime/profiles/chatSettings'
 import type { Database } from '../../config/database'
 import { agentSessionScope, lifecycleFindUnfinishedTurnRun, lifecycleLockChatSession } from '../../db/repositories/agentSession'
+import { runEndNotice } from '../../db/operations/runEndNotice'
 import { resolveOnboardingChatContext } from '../../onboarding/onboardingChatContext'
 
 export interface OnboardingGreetingRetry {
@@ -41,15 +42,17 @@ export function reopenOnboardingGreeting(db: Kysely<Database>, input: Onboarding
     if (!source) return null
 
     if (turn.final_message_id) {
-      // Failure notices are historical receipts. Their run and original turn
-      // remain attributable without occupying the turn's sole final-answer slot.
-      const notice = await trx.updateTable('chat_messages').set({
+      // Failure notices are historical receipts. Their run and original turn remain attributable without
+      // occupying the turn's sole final-answer slot, and so does a beginning of an answer under such a notice.
+      const notice = await trx.selectFrom('chat_messages').select('id').where('thread_id', '=', threadId)
+        .where('chat_turn_id', '=', turn.id).where('semantic_type', '=', 'error_notice')
+        .where(eb => eb.or([eb('role', '=', 'assistant'), runEndNotice('chat_messages')])).executeTakeFirst()
+      if (!notice) return null
+      await trx.updateTable('chat_messages').set({
         chat_turn_id: null,
         message_params: sql`message_params || jsonb_build_object('onboarding_failed_turn_id', ${turn.id}::text)`,
-      }).where('id', '=', turn.final_message_id).where('thread_id', '=', threadId)
-        .where('chat_turn_id', '=', turn.id).where('role', '=', 'assistant')
-        .where('semantic_type', '=', 'error_notice').returning('id').executeTakeFirst()
-      if (!notice) return null
+      }).where('id', 'in', [notice.id, turn.final_message_id]).where('thread_id', '=', threadId)
+        .where('chat_turn_id', '=', turn.id).execute()
     }
 
     const event = await trx.updateTable('agent_session_pending_event')

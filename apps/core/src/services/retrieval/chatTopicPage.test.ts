@@ -116,8 +116,13 @@ describe('the reading order of a search', () => {
     expect(asked.length).toBeLessThanOrEqual(45)
     expect(read.named.length).toBeGreaterThanOrEqual(30)
     expect(ids(read.named)).not.toContain('own3')
-    const few = await chatTopicReading(many.slice(-40), { count: 5, withheld: checker(new Set()).check, later: id => id.startsWith('test') })
-    expect(few).toMatchObject({ counted: { own: true, later: true } })
+    // Next to own conversations the others are neither checked nor counted, alone they are.
+    const few = checker(new Set()), both = await chatTopicReading(many.slice(-40), { count: 5, withheld: few.check, later: id => id.startsWith('test') })
+    expect(both).toMatchObject({ counted: { own: true, later: false } })
+    expect(few.asked.filter(id => id.startsWith('x'))).toEqual([])
+    const alone = await chatTopicReading(many.slice(-20), { count: 5, withheld: checker(new Set()).check, later: id => id.startsWith('test') })
+    expect(alone).toMatchObject({ counted: { own: true, later: true } })
+    expect(alone.complete.size).toBe(20)
   })
 
   it('counts every word match where the searched terms are alternatives', async () => {

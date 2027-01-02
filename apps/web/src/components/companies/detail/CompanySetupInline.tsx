@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { useFormatter, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import {
   Accordion,
   AccordionContent,
@@ -31,6 +31,7 @@ import {
 } from '@/lib/queries/companies'
 import { isCompanyReadDenied } from '@/lib/queries/companies/cache-scope'
 import styles from './company-setup-inline.module.css'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 export interface CompanySetupInlineModel {
   status: CompanySetupStatus | null
@@ -288,12 +289,11 @@ function elapsedMinutes(startedAt: string): number | null {
 
 export function CompanySetupAction({ model }: { model: CompanySetupInlineModel }) {
   const t = useTranslations('crm.companiesWorkspace.setupInline')
-  const format = useFormatter()
   if (model.running || model.status?.state === 'failed') return null
   const previous = model.status?.run?.started_at
   const lastRun = previous
     ? t('lastRun', {
-        datetime: format.dateTime(new Date(previous), { dateStyle: 'medium', timeStyle: 'short' }),
+        datetime: formatDisplayStamp(null, previous, undefined, { style: STAMP.medium, plain: true }),
       })
     : undefined
   return (

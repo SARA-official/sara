@@ -62,6 +62,7 @@ describe('settings.inboundEmail messages', () => {
     expect(formatCount(de, 1234)).toBe('1.234')
     expect(formatScore(de, 1.25)).toBe('1,25')
     expect(formatConfidence(de, 0.86)).toBe('86 %')
-    expect(formatDateTime(de, '2026-08-08T09:15:00.000Z')).toMatch(/08\.08\.2026/u)
+    document.documentElement.lang = 'de'
+    expect(formatDateTime('2026-08-08T09:15:00.000Z')).toMatch(/08\.08\.2026/u)
   })
 })

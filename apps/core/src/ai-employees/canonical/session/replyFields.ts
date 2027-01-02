@@ -1,7 +1,5 @@
 // The text of a reply stands on its own. An unusable field beside it never costs the finished answer or
-// another model round. It is left out and logged by name. What the reader would miss is said in the answer.
-import { chatReplyRetainedCopy } from '../../../services/chat/chatSemanticMessages'
-import { detectCurrentMessageLanguage } from '../promptContext'
+// another model round. It is left out and logged by name. What the reader would miss is kept beside the answer.
 import { isLegacyDeliveredChatMarker } from '../runtime/chatTranscriptReceipt'
 import { chatMessageCreateExecutionSchema, replyFocusInputSchema } from '../tools/schemas'
 
@@ -74,16 +72,15 @@ export function admitReplyFields(content: string, payload: Record<string, unknow
     (sources && typeof sources === 'object' && ('ref' in sources || 'reference' in sources)) ? [sources] : []
   if (sources != null && !Array.isArray(sources)) drop('sources')
 
-  let text = content
+  // The options of a choice that cannot be shown as buttons. The server says so beside the answer.
+  let missingChoices: string[] | undefined
   const parsedChoices = choicesSchema.safeParse(choices ?? undefined)
   if (!parsedChoices.success) {
     drop('response_choices')
-    const copy = chatReplyRetainedCopy(parsedLanguage.data ?? detectCurrentMessageLanguage(content))
-    const labels = optionLines(choices)
-    text += '\n\n' + (labels.length ? [copy.choicesAsText, ...labels.map((label, i) => `${i + 1}. ${label}`)].join('\n') : copy.choicesLost)
+    missingChoices = optionLines(choices)
   }
   return {
-    content: text, dropped,
+    content, dropped,
     fields: {
       language: parsedLanguage.data,
       details,
@@ -91,6 +88,7 @@ export function admitReplyFields(content: string, payload: Record<string, unknow
       focus: focus == null || replyFocusInputSchema.safeParse(focus).success ? focus ?? undefined : drop('focus'),
       sources: Array.isArray(sources) || listed.length ? listed : undefined,
       onboardingWebsiteDeclined: payload.onboarding_website_declined === true,
+      missingChoices,
     },
   }
 }

@@ -53,6 +53,7 @@ import {
 import { RawUnitPages } from './RawUnitPages'
 import { RevisionHistory } from './RevisionHistory'
 import { LoadingRows, TextAction } from '../DetailBlocks'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 // The eleven canonical sections: five chapters' home and view sections plus the source register.
 export const DOSSIER_SECTION_KEYS = [
@@ -90,17 +91,12 @@ interface PeekTarget {
 /** "as of 12:42" today, "as of 5 Sept 2026, 12:42" otherwise; the ISO value stays on the element. */
 function AsOf({ value }: { value: string | null }) {
   const t3 = useTranslations('crm.contactsV2.detail3.dossier')
-  const format = useFormatter()
   const at = parsedTime(value)
   if (!at || !value) return <span>{t3('asOfUnknown')}</span>
-  const today = new Date().toDateString() === at.toDateString()
   return (
     <time dateTime={value} title={value}>
       {t3('asOf', {
-        time: format.dateTime(
-          at,
-          today ? { timeStyle: 'short' } : { dateStyle: 'medium', timeStyle: 'short' }
-        ),
+        time: formatDisplayStamp(null, at, undefined, { style: STAMP.medium, plain: true }),
       })}
     </time>
   )

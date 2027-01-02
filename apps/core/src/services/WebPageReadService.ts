@@ -1,4 +1,5 @@
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto'
+import { getPublicAppUrl } from '../utils/publicUrls'
 import { resolveConfiguredSaraChatLink } from '../utils/saraChatLinks'
 import dns from 'dns/promises'
 import net from 'net'
@@ -214,9 +215,9 @@ interface PublicPageCursorPayload {
 const BLOCKED_HOSTS = new Set([
   'localhost',
   'localhost.localdomain',
-  'getsara.pro',
-  'app.getsara.pro',
-  'api.getsara.pro',
+  'hosted-sara.example',
+  'app.hosted-sara.example',
+  'api.hosted-sara.example',
   'metadata.google.internal',
 ])
 
@@ -449,10 +450,11 @@ function isBlockedHostname(hostname: string): boolean {
   const host = hostname.toLowerCase().replace(/\.$/, '')
   return (
     BLOCKED_HOSTS.has(host) ||
+    host === new URL(getPublicAppUrl()).hostname ||
     host.endsWith('.localhost') ||
     host.endsWith('.local') ||
     host.endsWith('.internal') ||
-    host.endsWith('.getsara.pro')
+    host.endsWith('.hosted-sara.example')
   )
 }
 
@@ -959,7 +961,7 @@ export class WebPageReadService {
           headers: {
             Accept:
               'image/avif,image/webp,image/png,image/jpeg,image/gif,image/x-icon,image/svg+xml;q=0.9,*/*;q=0.1',
-            'User-Agent': 'SARA-WebReader/1.0 (+https://getsara.pro)',
+            'User-Agent': 'SARA-WebReader/1.0 (+https://github.com/SARA-official/sara)',
           },
           signal: controller.signal,
         })
@@ -1222,7 +1224,7 @@ export class WebPageReadService {
           redirect: 'manual',
           headers: {
             Accept: 'text/html,application/xhtml+xml,text/plain;q=0.9,*/*;q=0.5',
-            'User-Agent': 'SARA-WebReader/1.0 (+https://getsara.pro)',
+            'User-Agent': 'SARA-WebReader/1.0 (+https://github.com/SARA-official/sara)',
           },
           signal: controller.signal,
         })

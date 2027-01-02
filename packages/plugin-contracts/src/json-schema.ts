@@ -39,32 +39,32 @@ export interface GeneratedJsonSchemaArtifact {
 export const JSON_SCHEMA_ARTIFACTS: readonly GeneratedJsonSchemaArtifact[] = [
   {
     filename: 'plugin-manifest.schema.json',
-    id: 'https://getsara.pro/schemas/plugin-manifest.schema.json',
+    id: 'urn:sara:plugin:manifest:v1',
     title: 'SARA Plugin Manifest v1',
     schema: PluginManifestStructuralSchema,
     semanticValidator: MANIFEST_SEMANTIC_VALIDATOR,
   },
   {
     filename: 'plugin-event-envelope.schema.json',
-    id: 'https://getsara.pro/schemas/plugin-event-envelope.schema.json',
+    id: 'urn:sara:plugin:event-envelope:v1',
     title: 'SARA Plugin Event Envelope v1',
     schema: PluginEventEnvelopeSchema,
   },
   {
     filename: 'dev-host-protocol.schema.json',
-    id: 'https://getsara.pro/schemas/dev-host-protocol.schema.json',
+    id: 'urn:sara:plugin:dev-host-protocol:v1',
     title: 'SARA Dev Control Host Protocol v1',
     schema: HostProtocolMessageSchema,
   },
   {
     filename: 'plugin-runtime-versions-v1.schema.json',
-    id: 'https://getsara.pro/schemas/plugin-runtime-versions-v1.schema.json',
+    id: 'urn:sara:plugin:runtime-versions:v1',
     title: 'SARA Plugin Runtime Version Set v1',
     schema: PluginRuntimeVersionSetV1Schema,
   },
   {
     filename: 'plugin-capability-rpc-request-v1.schema.json',
-    id: 'https://getsara.pro/schemas/plugin-capability-rpc-request-v1.schema.json',
+    id: 'urn:sara:plugin:capability-rpc-request:v1',
     title: 'SARA Plugin Capability RPC Request v1',
     schema: CapabilityRpcRequestV1Schema,
     semanticValidator: {
@@ -81,7 +81,7 @@ export const JSON_SCHEMA_ARTIFACTS: readonly GeneratedJsonSchemaArtifact[] = [
   },
   {
     filename: 'plugin-capability-rpc-response-v1.schema.json',
-    id: 'https://getsara.pro/schemas/plugin-capability-rpc-response-v1.schema.json',
+    id: 'urn:sara:plugin:capability-rpc-response:v1',
     title: 'SARA Plugin Capability RPC Response v1',
     schema: CapabilityRpcResponseSchema,
     semanticValidator: {
@@ -94,7 +94,7 @@ export const JSON_SCHEMA_ARTIFACTS: readonly GeneratedJsonSchemaArtifact[] = [
   },
   {
     filename: 'plugin-secret-reference-v1.schema.json',
-    id: 'https://getsara.pro/schemas/plugin-secret-reference-v1.schema.json',
+    id: 'urn:sara:plugin:secret-reference:v1',
     title: 'SARA Plugin Opaque Secret Reference v1',
     schema: SecretReferenceV1Schema,
     comment:
@@ -110,7 +110,7 @@ export const JSON_SCHEMA_ARTIFACTS: readonly GeneratedJsonSchemaArtifact[] = [
   },
   {
     filename: 'plugin-event-filter-v1.schema.json',
-    id: 'https://getsara.pro/schemas/plugin-event-filter-v1.schema.json',
+    id: 'urn:sara:plugin:event-filter:v1',
     title: 'SARA Plugin Event Filter v1',
     schema: PluginEventFilterV1Schema,
     semanticValidator: {
@@ -121,7 +121,7 @@ export const JSON_SCHEMA_ARTIFACTS: readonly GeneratedJsonSchemaArtifact[] = [
   },
   {
     filename: 'plugin-trigger-input-v1.schema.json',
-    id: 'https://getsara.pro/schemas/plugin-trigger-input-v1.schema.json',
+    id: 'urn:sara:plugin:trigger-input:v1',
     title: 'SARA Plugin Trigger Input v1',
     schema: PluginTriggerInputV1Schema,
     semanticValidator: {
@@ -132,7 +132,7 @@ export const JSON_SCHEMA_ARTIFACTS: readonly GeneratedJsonSchemaArtifact[] = [
   },
   {
     filename: 'plugin-content-tree-v1.schema.json',
-    id: 'https://getsara.pro/schemas/plugin-content-tree-v1.schema.json',
+    id: 'urn:sara:plugin:content-tree:v1',
     title: 'SARA Plugin Bundle Content Tree v1',
     schema: BundleContentTreeV1Schema,
     semanticValidator: {
@@ -143,7 +143,7 @@ export const JSON_SCHEMA_ARTIFACTS: readonly GeneratedJsonSchemaArtifact[] = [
   },
   {
     filename: 'plugin-detached-bundle-signature-v1.schema.json',
-    id: 'https://getsara.pro/schemas/plugin-detached-bundle-signature-v1.schema.json',
+    id: 'urn:sara:plugin:detached-bundle-signature:v1',
     title: 'SARA Plugin Detached Bundle Signature v1',
     schema: DetachedBundleSignatureV1Schema,
     semanticValidator: {
@@ -156,7 +156,7 @@ export const JSON_SCHEMA_ARTIFACTS: readonly GeneratedJsonSchemaArtifact[] = [
   },
   {
     filename: 'plugin-core-release-verification-attestation-v1.schema.json',
-    id: 'https://getsara.pro/schemas/plugin-core-release-verification-attestation-v1.schema.json',
+    id: 'urn:sara:plugin:core-release-verification-attestation:v1',
     title: 'SARA Core Plugin Release Verification Attestation v1',
     schema: CoreReleaseVerificationAttestationSchema,
     comment:
@@ -178,7 +178,7 @@ export const JSON_SCHEMA_ARTIFACTS: readonly GeneratedJsonSchemaArtifact[] = [
   },
   {
     filename: 'plugin-structural-release-eligibility-v1.schema.json',
-    id: 'https://getsara.pro/schemas/plugin-structural-release-eligibility-v1.schema.json',
+    id: 'urn:sara:plugin:structural-release-eligibility:v1',
     title: 'SARA Plugin Structural Release Eligibility v1',
     schema: StructurallyReleaseEligibleSchema,
     comment:
@@ -196,7 +196,7 @@ export const JSON_SCHEMA_ARTIFACTS: readonly GeneratedJsonSchemaArtifact[] = [
   },
   {
     filename: 'plugin-runner-launch-authorization-v1.schema.json',
-    id: 'https://getsara.pro/schemas/plugin-runner-launch-authorization-v1.schema.json',
+    id: 'urn:sara:plugin:runner-launch-authorization:v1',
     title: 'SARA Plugin Runner Launch Authorization v1',
     schema: RunnerLaunchAuthorizationSchema,
     comment:

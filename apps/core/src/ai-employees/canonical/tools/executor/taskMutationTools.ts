@@ -9,6 +9,7 @@ import type { TaskAgreementBeforeActionInput } from '../../../../services/read-a
 import { findTasksClosedToAi } from '../../../../db/repositories/objectRef'
 import { actingUserRefusalError, executionError, notFoundError, ownRefusal, occError, policyDeniedError, validationError } from './errors'
 import { isSameWorkspaceUser, type CanonicalAgentExecutorContext } from './shared'
+import { refusedTaskLink } from '../../../../records/task/links'
 
 interface TaskMutationPayload {
   task_id: string
@@ -22,6 +23,13 @@ interface TaskMutationPayload {
   ai_assignment_mode?: 'explicit' | 'team_queue'
   ai_routing_keys?: string[]
   expected_task_updated_at?: string
+  contact_id?: string | null
+  company_id?: string | null
+  initiative_id?: string | null
+  start_date?: string | null
+  effort_minutes?: number | null
+  waiting_reason?: string | null
+  blocked_reason?: string | null
 }
 
 export function canonicalTaskMutationIdempotencyKey(
@@ -157,6 +165,9 @@ export async function executeCanonicalAgentTaskMutationTool(
     return ownRefusal('A task may be assigned to a user or an AI employee, not both.')
   }
 
+  const linkRefusal = input.toolName === 'task_update' ? await refusedTaskLink(ctx.db, input.tenantId, payload) : undefined
+  if (linkRefusal) return ownRefusal(linkRefusal)
+
   const protectedText = input.toolName === 'task_update'
     ? await protectCredentialsInWorkspaceText(ctx, { title: payload.title, description: payload.description })
     : { fields: { title: payload.title, description: payload.description }, replaced: false }
@@ -177,6 +188,8 @@ export async function executeCanonicalAgentTaskMutationTool(
       ? { ai_assignment_mode: payload.ai_assignment_mode }
       : {}),
     ...(payload.ai_routing_keys !== undefined ? { ai_routing_keys: payload.ai_routing_keys } : {}),
+    ...Object.fromEntries((['contact_id', 'company_id', 'initiative_id', 'start_date', 'effort_minutes', 'waiting_reason', 'blocked_reason'] as const)
+      .filter(key => payload[key] !== undefined).map(key => [key, payload[key]])),
   }
   if (input.toolName === 'task_update' && Object.keys(updatePayload).length === 1) {
     return ownRefusal('Task update requires at least one field to change.')

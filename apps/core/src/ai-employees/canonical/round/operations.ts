@@ -1,3 +1,4 @@
+import { liveRead } from '../../../services/chat/liveRead'
 // One write-ahead step per provider invocation. Direct and SDK calls enter
 // the same executor. Only the server assigns evidence, actor and lease.
 import { getDatabase } from '../../../config/database'
@@ -174,11 +175,14 @@ async function executeCall(active: ActiveChat, broker: ChatBroker, wire: NativeT
               read = bindDirectReadEvidence(input, result, startedAt)
             }
           } else if (call.name === 'connected_system_read' || call.name === 'connected_result_read') {
-            result = onboarding ?? await withChatRead({ readId: stepId, attempt: 1 }, () => executeCanonicalAgentTool(input, db))
+            result = onboarding ?? await liveRead(input, active.signal, () =>
+              withChatRead({ readId: stepId, attempt: 1 }, () => executeCanonicalAgentTool(input, db)))
           } else if (call.name === 'execute') result = onboarding ??
             // Records of a user-defined type have no command of their own. The board right carries them.
             await executeCustomRecordChange(db, { ...input, toolName: 'board_create' })
-          else result = onboarding ?? await executeCanonicalAgentTool(input, db)
+          else if (onlyReads(call.name, call.arguments)) {
+            result = onboarding ?? await liveRead(input, active.signal, () => executeCanonicalAgentTool(input, db))
+          } else result = onboarding ?? await executeCanonicalAgentTool(input, db)
         }
       }
     } catch (error) {

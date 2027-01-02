@@ -68,6 +68,8 @@ import {
 } from './WorkTable'
 import ui from './WorkUi.module.css'
 import lists from './WorkLists.module.css'
+import { STAMP, formatDisplayStamp, formatDisplayTime } from '@/i18n/formats'
+import { resolveClientTimezone } from '@/lib/locale-cookie'
 
 type Sources = ReturnType<typeof useWorkSources>
 type WorkT = ReturnType<typeof useTranslations<'work'>>
@@ -111,13 +113,12 @@ function StatusSub({ status, t }: { status: string; t: WorkT }) {
 /** Schedule and run history of one routine. Lives in the routine's peek. */
 export function RoutineSchedule({ item, sources }: { item: AutomationListItem; sources: Sources }) {
   const t = useTranslations('work')
-  const fmt = useFormatter()
   const open = sources.routineOpen[item.id] ?? false
   const query = sources.schedules[item.id]
   const runs = sources.routineRuns[item.id]
   const date = (value: string) =>
     !Number.isNaN(Date.parse(value))
-      ? fmt.dateTime(new Date(value), { dateStyle: 'medium', timeStyle: 'short' })
+      ? formatDisplayStamp(null, value, undefined, { style: STAMP.medium, plain: true })
       : t('reads.unknown')
   const trigger = (value: AutomationRunTrigger) =>
     value ? t(`reads.runTriggers.${value}`) : t('reads.triggerUnknown')
@@ -204,11 +205,10 @@ export function RoutineSchedule({ item, sources }: { item: AutomationListItem; s
 
 export function WorkActivity({ sources }: { sources: Sources }) {
   const t = useTranslations('work')
-  const fmt = useFormatter()
   const query = sources.activity
   const date = (value: string | null) =>
     value && !Number.isNaN(Date.parse(value))
-      ? fmt.dateTime(new Date(value), { dateStyle: 'medium', timeStyle: 'short' })
+      ? formatDisplayStamp(null, value, undefined, { style: STAMP.medium, plain: true })
       : null
   if (!sources.scopeReady) return <ScopeState sources={sources} t={t} />
   return (
@@ -311,50 +311,26 @@ function describeRoutineCadence(
 function routineRunLabel(value: string, zone: string, now = new Date()) {
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return null
-  const civil = (day: Date) =>
-    new Intl.DateTimeFormat('en-CA', {
-      timeZone: zone,
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-    }).format(day)
-  const time = new Intl.DateTimeFormat('de-AT', {
-    timeZone: zone,
-    hour: '2-digit',
-    minute: '2-digit',
-  }).format(date)
-  const todayParts = new Intl.DateTimeFormat('en-CA', {
-    timeZone: zone,
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-  }).formatToParts(now)
-  const part = (type: string) => Number(todayParts.find((value) => value.type === type)?.value)
-  const tomorrowCivil = new Date(Date.UTC(part('year'), part('month') - 1, part('day') + 1))
-    .toISOString()
-    .slice(0, 10)
-  const isoCivil = (day: Date) => {
-    const p = new Intl.DateTimeFormat('en-CA', {
-      timeZone: zone,
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-    }).formatToParts(day)
-    return ['year', 'month', 'day']
-      .map((type) => p.find((value) => value.type === type)?.value)
-      .join('-')
-  }
-  if (civil(date) === civil(now)) return `heute ${time}`
-  if (isoCivil(date) === tomorrowCivil) return `morgen ${time}`
-  const weekday = new Intl.DateTimeFormat('de-AT', { timeZone: zone, weekday: 'short' })
-    .format(date)
-    .replace('.', '')
-  if (date.getTime() - now.getTime() < 7 * 24 * 60 * 60_000) return `${weekday} ${time}`
+  // The viewer's own civil day decides what counts as today and tomorrow.
+  const viewerZone = resolveClientTimezone()
+  const civil = new Intl.DateTimeFormat('en-CA', {
+    timeZone: viewerZone, year: 'numeric', month: '2-digit', day: '2-digit',
+  })
+  const today = civil.format(now)
+  const time = formatDisplayTime('de', date, viewerZone)
+  if (civil.format(date) === today) return `heute ${time}`
+  const [year, month, dayOfMonth] = today.split('-').map(Number)
+  const tomorrow = new Date(Date.UTC(year!, month! - 1, dayOfMonth! + 1)).toISOString().slice(0, 10)
   const day = new Intl.DateTimeFormat('de-AT', {
-    timeZone: zone,
+    timeZone: viewerZone,
     day: 'numeric',
     month: 'numeric',
+    ...(civil.format(date).slice(0, 4) === today.slice(0, 4) ? {} : { year: 'numeric' as const }),
   }).format(date)
+  if (civil.format(date) === tomorrow) return `morgen ${day} ${time}`
+  const weekday = new Intl.DateTimeFormat('de-AT', { timeZone: viewerZone, weekday: 'short' })
+    .format(date)
+    .replace('.', '')
   return `${weekday} ${day} ${time}`
 }
 
@@ -366,7 +342,6 @@ function storedRoutinePreparation(item?: Automation): RoutinePreparation {
 
 export function RoutineDetails({ item, sources }: { item: Automation; sources: Sources }) {
   const t = useTranslations('work')
-  const fmt = useFormatter()
   const { toast } = useToast()
   const { refreshNotifications } = useNotifications()
   const { scope } = useWorkReadScope()
@@ -422,14 +397,7 @@ export function RoutineDetails({ item, sources }: { item: Automation; sources: S
           {!deletionRequest && item.next_runs?.length
             ? item.next_runs
                 .map((value) =>
-                  fmt.dateTime(new Date(value), {
-                    timeZone: item.trigger?.schedule_timezone ?? 'Europe/Vienna',
-                    weekday: 'short',
-                    day: 'numeric',
-                    month: 'numeric',
-                    hour: '2-digit',
-                    minute: '2-digit',
-                  })
+                  formatDisplayStamp(null, value, undefined, { style: { weekday: 'short', day: 'numeric', month: 'numeric', hour: '2-digit', minute: '2-digit' }, plain: true })
                 )
                 .join(' · ')
             : t('routine.noNextRun')}
@@ -459,11 +427,7 @@ export function RoutineDetails({ item, sources }: { item: Automation; sources: S
       {item.preparation_summary && item.preparation_finished_at ? (
         <p>
           {t('routine.preparedAt', {
-            date: fmt.dateTime(new Date(item.preparation_finished_at), {
-              timeZone: item.trigger?.schedule_timezone ?? 'Europe/Vienna',
-              dateStyle: 'medium',
-              timeStyle: 'short',
-            }),
+            date: formatDisplayStamp(null, item.preparation_finished_at, undefined, { style: STAMP.medium, plain: true }),
             summary: item.preparation_summary,
           })}
         </p>
@@ -938,7 +902,6 @@ export function WorkRoutines({
 }) {
   const t = useTranslations('work')
   const { scope } = useWorkReadScope()
-  const fmt = useFormatter()
   const mailRoutine = useQuery({
     queryKey: ['work', 'tenant', scope?.tenantId, 'user', scope?.userId, 'mail-routine'],
     queryFn: () => mailRoutineSettingsApi.get(),
@@ -1118,10 +1081,7 @@ export function WorkRoutines({
             <GridCell>{t('reads.mailRoutineOnArrival')}</GridCell>
             <GridCell>
               {mailRoutine.data.settings.updated_at
-                ? fmt.dateTime(new Date(mailRoutine.data.settings.updated_at), {
-                    dateStyle: 'medium',
-                    timeStyle: 'short',
-                  })
+                ? formatDisplayStamp(null, mailRoutine.data.settings.updated_at, undefined, { style: STAMP.medium, plain: true })
                 : t('reads.mailRoutineNotConfigured')}
             </GridCell>
           </GridRow>
@@ -1552,11 +1512,10 @@ export function WorkClosedProjects({
 
 export function WorkClosedAgentRuns({ sources }: { sources: Sources }) {
   const t = useTranslations('work')
-  const fmt = useFormatter()
   const query = sources.closedRuns
   const date = (value: string | null) =>
     value && !Number.isNaN(Date.parse(value))
-      ? fmt.dateTime(new Date(value), { dateStyle: 'medium', timeStyle: 'short' })
+      ? formatDisplayStamp(null, value, undefined, { style: STAMP.medium, plain: true })
       : null
   if (!sources.scopeReady) return <ScopeState sources={sources} t={t} />
   if (query.isError) return <ReadFailure error={query.error} retry={() => void query.refetch()} />

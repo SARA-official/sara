@@ -1,7 +1,7 @@
 'use client'
 
 import { oauthClientIdError } from '@sara/contracts/src/provider-connection'
-import { useFormatter, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import { useCallback, useEffect, useId, useState, type FormEvent } from 'react'
 
 import { Alert, Badge, Button, Field, Input, PanelCard, Skeleton, StateNotice, Textarea } from '@/design-system'
@@ -13,6 +13,7 @@ import {
   type OAuthApplicationProvider,
 } from '@/lib/api/integrations'
 import styles from './IntegrationsHub.module.css'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 /**
  * Workspace OAuth applications (Google, Microsoft 365, Pipedrive, HubSpot): the client ID, write-only client secret,
@@ -83,7 +84,6 @@ function ProviderCredentialCard({ provider, reconnectAccounts, onRotation, onCon
   reconnectAccounts: readonly OAuthReconnectAccount[]
 }) {
   const t = useTranslations('settings.providerCredentials.oauthApplications')
-  const format = useFormatter()
   const fieldId = useId()
   const [state, setState] = useState<LoadState>({ kind: 'loading' })
   const [form, setForm] = useState<FormState>(EMPTY_FORM)
@@ -158,7 +158,7 @@ function ProviderCredentialCard({ provider, reconnectAccounts, onRotation, onCon
   const canEdit = config.can_edit_tenant_override
   const configured = config.configured
   const formatTimestamp = (value: string | null) =>
-    value ? format.dateTime(new Date(value), { dateStyle: 'medium', timeStyle: 'short' }) : t('unavailable')
+    value ? formatDisplayStamp(null, value, undefined, { style: STAMP.medium, plain: true }) : t('unavailable')
 
   const clientId = form.client_id.trim()
   const redirect = form.redirect_uri.trim()

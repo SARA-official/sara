@@ -73,6 +73,7 @@ import {
 } from '@/lib/api/processes'
 import laneInventoryStyles from './lane-inventory.module.css'
 import css from './process-center.module.css'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 const AUTO_REFRESH_MS = 15_000
 
@@ -303,7 +304,7 @@ function formatDateTime(value: string | null): string {
   if (!value) return '-'
   const parsed = new Date(value)
   if (Number.isNaN(parsed.getTime())) return value
-  return parsed.toLocaleString()
+  return formatDisplayStamp(null, parsed, undefined, { style: STAMP.full })
 }
 
 function LaneInventory({ lanes, stale }: { lanes: ProcessLaneOverview[]; stale: boolean }) {
@@ -1286,9 +1287,7 @@ export default function ProcessCenterPage() {
   const overview = canAccessPlatformDiagnostics ? (overviewQuery.data ?? null) : null
   const snapshotTime = overview?.generated_at ? new Date(overview.generated_at) : null
   const standTime = snapshotTime && Number.isFinite(snapshotTime.getTime())
-    ? new Intl.DateTimeFormat(locale.startsWith('de') ? 'de-AT' : 'en-GB', {
-        timeZone: 'Europe/Vienna', hour: '2-digit', minute: '2-digit', hourCycle: 'h23',
-      }).format(snapshotTime)
+    ? formatDisplayStamp(locale, snapshotTime)
     : '—'
   const snapshotStale = overview?.warnings.some(
     (warning) => warning.source === 'process-overview.snapshot'

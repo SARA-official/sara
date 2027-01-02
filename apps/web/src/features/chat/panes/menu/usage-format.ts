@@ -18,8 +18,16 @@ export function useUsageFormat() {
   const numbers = new Intl.NumberFormat(locale, { useGrouping: true, maximumFractionDigits: 20 })
   const unknown = t('unknown')
   const number = (value: number | null) => value === null ? unknown : numbers.format(value)
-  const stamp = (value: string | null) => value
-    ? formatDisplayDate(locale, value, 'dense', zone) + ', ' + time.format(new Date(value)) : unknown
+  // Milliseconds are kept; today drops the date and this year drops the year.
+  const stamp = (value: string | null) => {
+    if (!value) return unknown
+    const day = formatDisplayDate(locale, value, 'dense', zone)
+    const today = formatDisplayDate(locale, new Date(), 'dense', zone)
+    const clock = time.format(new Date(value))
+    if (day === today) return clock
+    const shown = day.slice(-4) === today.slice(-4) ? formatDisplayDate(locale, value, 'dayMonth', zone) : day
+    return `${shown}, ${clock}`
+  }
 
   // Keep the entire decimal string, including trailing zeros and fractions below floating point precision.
   const decimal = (value: string | null) => {

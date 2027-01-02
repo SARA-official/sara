@@ -1,5 +1,5 @@
 {
-  "$id": "https://getsara.pro/schemas/plugin-runtime-versions-v1.schema.json",
+  "$id": "urn:sara:plugin:runtime-versions:v1",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "additionalProperties": false,
   "properties": {

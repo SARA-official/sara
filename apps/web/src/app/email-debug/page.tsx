@@ -93,6 +93,7 @@ import {
   type SyncHealthDisplayRow,
   type SyncHealthTone,
 } from './sync-health-view'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 type WorkspaceSortPreset = EmailWorkspaceSortPreset | 'relationship'
 type BadgeTone = 'neutral' | 'info' | 'success' | 'warning' | 'danger'
@@ -101,7 +102,7 @@ function toDateTime(value: unknown): string {
   if (!value || typeof value !== 'string') return 'n/a'
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return value
-  return date.toLocaleString()
+  return formatDisplayStamp(null, date, undefined, { style: STAMP.full })
 }
 
 function toDateParts(value: unknown): { date: string; time: string } {
@@ -109,7 +110,10 @@ function toDateParts(value: unknown): { date: string; time: string } {
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return { date: String(value), time: '' }
   return {
-    date: date.toLocaleDateString(),
+    date: date.toDateString() === new Date().toDateString() ? '' : date.toLocaleDateString(undefined, {
+      day: 'numeric', month: 'numeric',
+      ...(date.getFullYear() === new Date().getFullYear() ? {} : { year: 'numeric' }),
+    }),
     time: date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
   }
 }

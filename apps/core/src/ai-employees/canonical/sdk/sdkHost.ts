@@ -1,3 +1,4 @@
+import { liveRead } from '../../../services/chat/liveRead'
 import { withChatRead } from '../../../observability/logolytics'
 import { withFilledPages, withKnowledgeFirstPage } from '../../../services/read-adapters/knowledgeFirstPage'
 import type { ProgramWrites } from '../runtime/recoveredProgramView'
@@ -529,7 +530,7 @@ export function dispatchDirectRead(
   const { bound, asPrincipal } = bindSdkPrincipal({ db, input }, true)
   const execute = () => asPrincipal(() => withFilledPages(() => dispatch(bound.input)), signal, true)
   const step = bound.input.runtime?.stepId
-  return step ? withChatRead({ readId: step, attempt: 1 }, execute) : execute()
+  return liveRead(input, signal, () => step ? withChatRead({ readId: step, attempt: 1 }, execute) : execute())
 }
 
 /** What one operation read, the run it belongs to and the tool grant it came through. */
@@ -842,7 +843,7 @@ export async function createSdkHost(
         const pin = surface.operations.some(operation => operation.nativeName === 'connected_system_read') ? ['connected_system_read'] : []
         args = requireCodeModeSafetyArguments(name, args, options.chatCodeRun === true, pin)
         if (isDateTool(name) || name === 'calculate' || name === 'get_my_capabilities') {
-          const value = await asPrincipal(async () => {
+          const inspect = () => asPrincipal(async () => {
             const manifest = await recheckClosedOperation(name, signal)
             if (options.chatCodeRun) await assertCurrentChatSdkRun(bound)
             if (isDateTool(name)) return dateCall(name, args, timeZone)
@@ -854,6 +855,9 @@ export async function createSdkHost(
             return { items: manifest.operations.map(operation => ({ operation })), total: manifest.operations.length,
               nextCursor: null, complete: true, source: { limitations: [] }, manifest }
           }, signal)
+          const value = options.chatCodeRun && name === 'get_my_capabilities'
+            ? await liveRead({ ...bound.input, toolName: name, payload: args }, signal, inspect)
+            : await inspect()
           await assertEvidenceCurrent(signal)
           if (options.chatCodeRun && name === 'get_my_capabilities') {
             const read: SdkReadReceipt = { call: ++callNumber, operation: name, complete: true,
@@ -958,7 +962,7 @@ export async function createSdkHost(
         const readAdapter: SdkAdapter = readBudget
           ? { executeTool: input => adapter.executeTool(input, readBudget) }
           : adapter
-        const dispatch = () => dispatchCanonicalNativeTool(readAdapter, {
+        const request: CanonicalAgentExecutorInput = {
           ...bound.input,
           runtime: { ...runtime, calledByProgram: true, ...(repaired ? { normalizationRepairs: repaired } : {}),
             ...(name === 'artifact_create' ? { toolCallId: `${runtime.toolCallId}:sdk:${number}` } : {}),
@@ -968,7 +972,10 @@ export async function createSdkHost(
           },
           toolName: operation.nativeName as CanonicalAgentExecutorInput['toolName'],
           payload,
-        })
+        }
+        const dispatch = () => options.chatCodeRun && collection
+          ? liveRead(request, signal, () => dispatchCanonicalNativeTool(readAdapter, request))
+          : dispatchCanonicalNativeTool(readAdapter, request)
         const execute = () => asPrincipal(closedProfile ? async () => {
           await recheckClosedOperation(name, signal)
           if (isSdkDealRead(name) && !(await requireSdkRunPin(bound)).availableToolKeys.includes('connected_system_read'))

@@ -50,6 +50,7 @@ import {
   type IntegrationStatus,
   type IntegrationSyncProfile,
 } from '@/lib/api/integrations'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 type ImportTranslate = (key: string, values?: Record<string, string | number>) => string
 
@@ -441,7 +442,7 @@ function productActionLabel(t: ImportTranslate, type: ImportType): string {
 
 function formatLastSync(t: ImportTranslate, value: string | undefined, timeZone?: string): string {
   if (!value) return t('never')
-  return new Intl.DateTimeFormat(t('locale'), { dateStyle: 'medium', timeStyle: 'short', timeZone }).format(new Date(value))
+  return formatDisplayStamp(t('locale'), value, timeZone, { style: STAMP.medium, plain: true })
 }
 
 function badgeTone(status: HealthTone): PrimitiveTone {
@@ -2312,10 +2313,10 @@ export default function ImportsPage() {
           <div className={ops.stack}>
             {lastRunState.runId ? <div className={ops.meta}>{t('runID')}{' '}{lastRunState.runId}</div> : null}
             {lastRunState.startedAt ? (
-              <div className={ops.meta}>{t('started')}{' '}{new Date(lastRunState.startedAt).toLocaleString()}</div>
+              <div className={ops.meta}>{t('started')}{' '}{formatDisplayStamp(null, lastRunState.startedAt, undefined, { style: STAMP.full })}</div>
             ) : null}
             {lastRunState.finishedAt ? (
-              <div className={ops.meta}>{t('finished')}{' '}{new Date(lastRunState.finishedAt).toLocaleString()}</div>
+              <div className={ops.meta}>{t('finished')}{' '}{formatDisplayStamp(null, lastRunState.finishedAt, undefined, { style: STAMP.full })}</div>
             ) : null}
             {lastRunState.diagnostics ? (
               <JsonBlock label={t('showTechnicalDetails')} value={lastRunState.diagnostics} />

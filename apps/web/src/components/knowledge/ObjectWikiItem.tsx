@@ -21,6 +21,7 @@ import {
 } from '@/components/knowledge/ObjectWikiItemActions'
 import { Disclosure, DisclosureRow } from './Disclosure'
 import styles from './knowledge.module.css'
+import { STAMP, formatDisplayStamp } from '@/i18n/formats'
 
 type BadgeLook = Pick<BadgeProps, 'tone' | 'icon'>
 
@@ -74,7 +75,7 @@ export function ObjectWikiItem({
     if (!value) return null
     const parsed = new Date(value)
     if (Number.isNaN(parsed.getTime())) return null
-    return format.dateTime(parsed, { dateStyle: 'medium', timeStyle: 'short' })
+    return formatDisplayStamp(null, parsed, undefined, { style: STAMP.medium, plain: true })
   }
 
   const observed = dateTime(item.observed_at)

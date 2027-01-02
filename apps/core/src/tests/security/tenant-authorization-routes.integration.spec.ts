@@ -270,7 +270,7 @@ describe('tenant settings authorization boundaries', () => {
         payload: {
           client_id: 'google-client',
           client_secret: 'google-secret',
-          redirect_uri: 'https://app.getsara.pro/api/integrations/google/callback',
+          redirect_uri: 'https://app.hosted-sara.example/api/integrations/google/callback',
         },
       }),
       app!.inject({

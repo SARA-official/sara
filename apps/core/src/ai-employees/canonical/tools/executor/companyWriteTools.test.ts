@@ -545,6 +545,18 @@ describe('executeCanonicalAgentCompanyWriteTool', () => {
     expect(state.execute).toHaveBeenCalledTimes(1)
   })
 
+  it('refuses a viewer who creates or changes the further company fields in the chat, and writes nothing', async () => {
+    const viewer = { tenantId: TENANT_ID, tenantRole: 'viewer', isPlatformAdmin: false,
+      memberships: [{ tenant_id: TENANT_ID, tenant_name: 'Owner workspace', role: 'viewer' }] }
+    for (const [tool, payload] of [['company_create', { name: 'TEST Musterwerk', postal_addresses: [{ locality: 'Wien' }] }],
+      ['company_update', { company_id: COMPANY_ID, phones: [{ number: '+43 1 5550100' }], relationship_type: 'customer' }]] as const) {
+      state.resolveTenantContext.mockResolvedValueOnce(viewer)
+      const result = await executeCanonicalAgentCompanyWriteTool(dataChangeContext(tool, payload))
+      expect(JSON.parse(result as string)).toMatchObject({ error_code: 'POLICY_DENIED' })
+    }
+    expect(state.execute).not.toHaveBeenCalled()
+  })
+
   it('refuses contact linking for a viewer before creating or updating a company', async () => {
     state.resolveTenantContext.mockResolvedValueOnce({
       tenantId: TENANT_ID,
